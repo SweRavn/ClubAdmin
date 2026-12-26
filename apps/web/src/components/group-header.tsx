@@ -29,6 +29,8 @@ export type GroupPartKey = (typeof GROUP_PARTS)[number];
 interface Part {
   key: string;
   label: string;
+  /** Shows something itself, not only its rows: the calendar, who is in the group. */
+  page?: boolean;
   rows: RowItem[];
 }
 
@@ -110,15 +112,10 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
     {
       key: "activities",
       label: t("group.tabs.activities"),
+      page: calendar !== null,
       rows: [
         ...(calendar
           ? [
-              row(
-                "calendar",
-                t("activities.calendar"),
-                t("group.rows.calendar"),
-                `${base}#group-calendar`,
-              ),
               ...when(reads, () =>
                 row("attendance", t("attendance.summary"), t("group.rows.attendance")),
               ),
@@ -138,15 +135,10 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
     {
       key: "members",
       label: profileWord(t, group.profile?.words, "member")?.many ?? t("group.members"),
+      page: true,
       rows: [
         ...when(group.kind === "collection", () =>
           row("collection", t("sections.collectionGroups"), t("group.rows.collection")),
-        ),
-        row(
-          "roster",
-          t("group.rows.rosterTitle"),
-          t("group.rows.roster"),
-          `${base}#group-members-heading`,
         ),
         ...when(group.canManage || group.canManageMembers || group.canManageOwners, () =>
           row("manage", t("groupAdmin.title"), t("group.rows.manage")),
@@ -270,7 +262,7 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
         ),
       ],
     },
-  ].filter((part) => part.rows.length > 0);
+  ].filter((part) => part.page || part.rows.length > 0);
 });
 
 const isPart = (key: string): key is GroupPartKey => GROUP_PARTS.some((p) => p === key);
@@ -279,6 +271,10 @@ const isPart = (key: string): key is GroupPartKey => GROUP_PARTS.some((p) => p =
 export async function groupPartLabel(groupId: string, key: GroupPartKey): Promise<string> {
   return (await groupParts(groupId)).find((p) => p.key === key)?.label ?? "";
 }
+
+/** Whether the viewer sees the group's activities. */
+export const groupReadsCalendar = async (groupId: string): Promise<boolean> =>
+  (await groupParts(groupId)).some((p) => p.key === "activities" && p.page === true);
 
 /** The tabs and the "Mer" menu of a group, for its header. */
 export async function groupTabs(group: GroupDetail): Promise<Parts> {
@@ -295,7 +291,10 @@ export async function groupTabs(group: GroupDetail): Promise<Parts> {
     { key: "start", href: base, label: t("nav.overview"), current: here === "start" },
     ...parts.map((part) => ({
       key: part.key,
-      href: isPart(part.key) && part.rows.length > 1 ? `${base}/${part.key}` : part.rows[0]!.href,
+      href:
+        isPart(part.key) && (part.page || part.rows.length > 1)
+          ? `${base}/${part.key}`
+          : part.rows[0]!.href,
       // One page only: it is what the tab leads to.
       label:
         isPart(part.key) && part.key === "match" && part.rows.length === 1
@@ -327,24 +326,45 @@ export async function GroupHeader({ group }: { group: GroupDetail }) {
   return <SubPageHeader name={group.name} facts={facts} parts={parts} />;
 }
 
-/** A part's own page: a row for each of its pages. */
+/** A part's own page: what it shows itself, and a row for each of its pages. */
 export async function GroupPart({
   groupId,
   part: key,
+  content,
   children,
 }: {
   groupId: string;
   part: GroupPartKey;
+  /** What the part shows itself: beside the rows on a wide screen, below them on a narrow one. */
+  content?: ReactNode;
   /** The heading, and buttons for what one does there. */
   children: ReactNode;
 }) {
   const part = (await groupParts(groupId)).find((p) => p.key === key);
   if (!part) notFound();
+  const rows = (
+    <LinkRows
+      items={part.rows
+        // The summary (a section's money) is on the page itself.
+        .filter((r) => r.key !== "summary")
+        // Above the list on a phone, the rows are short: names only.
+        .map((r) =>
+          content && r.hint ? { ...r, hint: <span className="max-sm:hidden">{r.hint}</span> } : r,
+        )}
+      testId={`group-part-${key}`}
+    />
+  );
   return (
     <div className="space-y-4">
       {children}
-      {/* The summary (a section's money) is on the page itself. */}
-      <LinkRows items={part.rows.filter((r) => r.key !== "summary")} testId={`group-part-${key}`} />
+      {content && part.rows.length > 0 ? (
+        <div className="grid items-start gap-x-10 gap-y-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
+          {rows}
+          <div className="min-w-0 space-y-8">{content}</div>
+        </div>
+      ) : (
+        (content ?? rows)
+      )}
     </div>
   );
 }
@@ -356,10 +376,16 @@ export async function NewActivityButtons({ groupId }: { groupId: string }) {
   if (!plans) return null;
   return (
     <>
-      <LinkButton href={`/groups/${groupId}/activities/new`} look="primary">
+      <LinkButton
+        href={`/groups/${groupId}/activities/new`}
+        look="primary"
+        data-testid="new-activity"
+      >
         {t("activities.newTitle")}
       </LinkButton>
-      <LinkButton href={`/groups/${groupId}/series/new`}>{t("series.newTitle")}</LinkButton>
+      <LinkButton href={`/groups/${groupId}/series/new`} data-testid="new-series">
+        {t("series.newTitle")}
+      </LinkButton>
     </>
   );
 }

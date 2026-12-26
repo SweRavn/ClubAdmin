@@ -270,16 +270,14 @@
       "money": "Ekonomi",
       "settings": "Inställningar"
     },
+    "next": "Kommande aktiviteter",
     "rows": {
-      "calendar": "Vad som är på gång, vecka för vecka",
       "attendance": "Vem som var med, och statistik",
       "duties": "Kiosk, matchvärd och annat som ska bemannas",
       "bookings": "Tider i föreningens lokaler",
       "programmes": "Läger, cuper och andra dagar med flera punkter",
       "carpools": "Vem som har skjutsat och åkt med",
       "collection": "Grupperna som ingår här",
-      "rosterTitle": "Alla i gruppen",
-      "roster": "Medlemmar, ledare och ägare",
       "manage": "Lägg till, ta bort och ge uppdrag",
       "parts": "Mindre delar inom gruppen",
       "memberDetails": "Till exempel position eller stämma",

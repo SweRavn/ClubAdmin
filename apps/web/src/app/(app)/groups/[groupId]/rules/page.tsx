@@ -4,10 +4,10 @@
 // are chosen where the group says what it does (/profile), and club managers
 // add the club's words.
 import { localDate, offeredOn, successorOf } from "@laganda/shared";
+import { Choices, LinkButton, openerClass } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
-import { secondaryButtonClass } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { RuleCardView, RuleForms, wantedForm } from "../../../../../components/match-rules.tsx";
 import { matchFormatName, referenceOf } from "../../../../../components/matches.tsx";
@@ -63,39 +63,29 @@ export default async function GroupRulesPage({ params, searchParams }: Props) {
         <section className="space-y-2" data-testid="team-forms">
           <h2 className="text-lg font-semibold">{t("matchRules.teamForms")}</h2>
           {mine.length === 0 ? <p className="text-muted">{t("matchRules.noForms")}</p> : null}
-          <ol className="space-y-1">
-            {mine.map((f, index) => {
-              const reference = referenceOf(f);
-              const name = matchFormatName(t, f);
-              return (
-                <li
-                  key={reference}
-                  className="flex flex-wrap items-baseline gap-x-3 gap-y-1"
-                  data-testid="team-form"
-                >
+          {mine.length > 0 ? (
+            <Choices aria-label={t("matchRules.teamForms")}>
+              {mine.map((f, index) => {
+                const reference = referenceOf(f);
+                return (
                   <a
-                    className="font-medium text-accent underline"
+                    key={reference}
                     href={`${base}?format=${encodeURIComponent(reference)}`}
                     aria-current={form && referenceOf(form) === reference ? "page" : undefined}
+                    data-testid="team-form"
                   >
-                    {name}
+                    {matchFormatName(t, f)}
+                    {index === 0 && mine.length > 1 ? ` (${t("matchRules.suggested")})` : null}
                   </a>
-                  {index === 0 && mine.length > 1 ? (
-                    <span className="text-sm text-muted">{t("matchRules.suggested")}</span>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ol>
+                );
+              })}
+            </Choices>
+          ) : null}
           {team.canManage ? (
-            <p className="text-sm">
-              <a
-                href={`/groups/${groupId}/profile#forms`}
-                className="text-accent underline"
-                data-testid="team-forms-change"
-              >
+            <p>
+              <LinkButton href={`/groups/${groupId}/profile#forms`} data-testid="team-forms-change">
                 {t(mine.length > 0 ? "profiles.group.change" : "matchRules.chooseForm")}
-              </a>
+              </LinkButton>
             </p>
           ) : null}
         </section>
@@ -105,9 +95,7 @@ export default async function GroupRulesPage({ params, searchParams }: Props) {
       ) : null}
       {form ? (
         <details>
-          <summary className={`${secondaryButtonClass} cursor-pointer`}>
-            {t("matchRules.chooseForm")}
-          </summary>
+          <summary className={openerClass}>{t("matchRules.chooseForm")}</summary>
           <div className="mt-3">
             <RuleForms base={base} />
           </div>

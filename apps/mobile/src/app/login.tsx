@@ -4,9 +4,10 @@
 
 import { router } from "expo-router";
 import { useState } from "react";
-import { View } from "react-native";
+import { Image, View } from "react-native";
 import { useTranslations } from "use-intl";
 
+import icon from "../../assets/icon.png";
 import { PersonaPicker } from "../components/persona-picker.tsx";
 import { Body, Button, Heading, Muted, Screen } from "../components/ui.tsx";
 import { appConfig, BUILD_VARIANT, DEV_AUTH_BUILD } from "../config.ts";
@@ -43,6 +44,11 @@ export default function Login() {
   return (
     <Screen testID="login-screen">
       <View style={{ gap: theme.space(2), paddingTop: theme.space(10) }}>
+        <Image
+          source={icon}
+          style={{ width: 72, height: 72, borderRadius: 16 }}
+          accessible={false}
+        />
         <Heading>{t("common.appName")}</Heading>
         <Muted>{t("common.tagline")}</Muted>
       </View>

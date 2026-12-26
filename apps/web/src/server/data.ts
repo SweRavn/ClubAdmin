@@ -441,10 +441,10 @@ export const getMyChats = cache((cursor: string | null) => {
 export const getGroupChats = cache((clubId: string, groupId: string) =>
   required(`/api/v1/clubs/${clubId}/groups/${groupId}/chats`, ChatListSchema),
 );
-/** The group's channels, or null when the viewer may not see them or chat is off for the club. */
+/** The group's channels, or null when the viewer may not see them or the club or its plan has no chat. */
 export const getGroupChatsIfAllowed = cache((clubId: string, groupId: string) =>
   apiGet(`/api/v1/clubs/${clubId}/groups/${groupId}/chats`, ChatListSchema, {
-    nullOn: [403, 404],
+    nullOn: [402, 403, 404],
   }),
 );
 export const getClubChannels = cache((clubId: string) =>
@@ -1152,7 +1152,8 @@ export const getLedgerAccounts = cache((clubId: string) =>
 );
 /** A page of the whole chart, inactive accounts too, searched by number or name. */
 export const getChartOfAccounts = cache((clubId: string, q: string, cursor: string | null) => {
-  const query = new URLSearchParams({ limit: "100" });
+  // Each row has its links: a hundred of them would weigh more than the page may.
+  const query = new URLSearchParams({ limit: "50" });
   if (q) query.set("q", q.slice(0, 100));
   if (cursor && isUuid(cursor)) query.set("cursor", cursor);
   return required(`${books(clubId)}/accounts?${query}`, LedgerAccountPageSchema);

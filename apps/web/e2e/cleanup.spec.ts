@@ -7,7 +7,7 @@
 
 import { expect, test } from "@playwright/test";
 
-import { CLUBS, GROUPS, loginAs, PERSONAS } from "./personas.ts";
+import { CLUBS, GROUPS, loginAs, openInGroup, PERSONAS } from "./personas.ts";
 
 test("an event needs only a name and a start date; an end before the start is caught at once", async ({
   page,
@@ -38,11 +38,11 @@ test("Anna creates a group, changes it and deletes it while unused", async ({ pa
   await page.getByTestId("group-name").fill("Felskapad grupp");
   await page.getByTestId("group-create").click();
   await expect(page.getByTestId("notice")).toBeVisible();
-  await page.getByTestId("group-edit").click();
+  await openInGroup(page, "settings", "edit");
   await page.getByTestId("group-name").fill("Felskapad grupp 2");
   await page.getByTestId("group-save").click();
   await expect(page.getByTestId("group-name")).toContainText("Felskapad grupp 2");
-  await page.getByTestId("group-edit").click();
+  await openInGroup(page, "settings", "edit");
   await page.getByTestId("group-delete-confirm").check();
   await page.getByTestId("group-delete").click();
   await page.waitForURL((url) => url.pathname === `/clubs/${CLUBS.svk}/groups`);
@@ -61,7 +61,7 @@ test("Erik changes the club's places but does not archive them", async ({ page }
 });
 
 test("Erik answers for a player from the leaders' list", async ({ page }) => {
-  await loginAs(page, PERSONAS.erik, { returnTo: `/groups/${GROUPS.svkF2017}` });
+  await loginAs(page, PERSONAS.erik, { returnTo: `/groups/${GROUPS.svkF2017}/activities` });
   await page
     .getByTestId("agenda-item")
     .filter({ hasNotText: "Inställd" })

@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { existsSync, readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-
-import { Linter, RuleTester } from "eslint";
+import type { Linter } from "eslint";
+import { RuleTester } from "eslint";
 import tseslint from "typescript-eslint";
 import { describe, expect, it } from "vitest";
 
@@ -46,34 +43,6 @@ new RuleTester({ languageOptions }).run("navigation-look", navigationLook, {
   ],
 });
 
-/** The list as it was when the rule came: a file may leave it, none may join. */
-const FIRST = [
-  "apps/web/src/app/(app)/groups/[groupId]/edit/page.tsx",
-  "apps/web/src/app/(app)/groups/[groupId]/manage/page.tsx",
-  "apps/web/src/app/(app)/groups/[groupId]/page.tsx",
-  "apps/web/src/app/(app)/groups/[groupId]/profile/page.tsx",
-  "apps/web/src/app/(app)/groups/[groupId]/rules/page.tsx",
-];
-
-describe("the files not converted yet", () => {
-  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-  it("only become fewer", () => {
-    expect(FIRST).toEqual(expect.arrayContaining(NAVIGATION_LOOK_UNCONVERTED));
-  });
-  it.each(NAVIGATION_LOOK_UNCONVERTED)("%s still needs its place in the list", (file) => {
-    const full = path.join(root, file);
-    expect(existsSync(full)).toBe(true);
-    const found = new Linter().verify(
-      readFileSync(full, "utf8"),
-      {
-        files: ["**/*.tsx"],
-        languageOptions,
-        plugins: { laganda: { rules: { "navigation-look": navigationLook } } },
-        rules: { "laganda/navigation-look": "error" },
-        linterOptions: { reportUnusedDisableDirectives: "off" },
-      },
-      { filename: "page.tsx" },
-    );
-    expect(found.filter((m) => m.ruleId === "laganda/navigation-look")).not.toEqual([]);
-  });
+it("every page follows the rule", () => {
+  expect(NAVIGATION_LOOK_UNCONVERTED).toEqual([]);
 });

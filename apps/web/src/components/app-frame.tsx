@@ -5,7 +5,14 @@
 // parallel.
 
 import { helpHome } from "@laganda/help";
-import { ClubSwitcher, formatDateTime, Menu, type MenuItem, personLabel } from "@laganda/ui";
+import {
+  BrandMark,
+  ClubSwitcher,
+  formatDateTime,
+  Menu,
+  type MenuItem,
+  personLabel,
+} from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
@@ -187,7 +194,8 @@ export async function AppFrame({ children }: { children: ReactNode }) {
     <>
       <header className="border-b border-border bg-surface print:hidden">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-3 px-4 py-2">
-          <a href="/" className="font-semibold">
+          <a href="/" className="inline-flex items-center gap-2 font-semibold">
+            <BrandMark />
             {t("common.appName")}
           </a>
           {choices.length > 0 ? (

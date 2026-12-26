@@ -13,14 +13,11 @@ export const NAVIGATION_LOOK_EXEMPT = [
   "**/*.test.{ts,tsx}",
 ];
 
-/** Not converted yet. The list may only get shorter (navigation-look.test.ts). */
-export const NAVIGATION_LOOK_UNCONVERTED = [
-  "apps/web/src/app/(app)/groups/[groupId]/edit/page.tsx",
-  "apps/web/src/app/(app)/groups/[groupId]/manage/page.tsx",
-  "apps/web/src/app/(app)/groups/[groupId]/page.tsx",
-  "apps/web/src/app/(app)/groups/[groupId]/profile/page.tsx",
-  "apps/web/src/app/(app)/groups/[groupId]/rules/page.tsx",
-];
+/**
+ * Not converted yet: none, and it stays that way (navigation-look.test.ts).
+ * @type {string[]}
+ */
+export const NAVIGATION_LOOK_UNCONVERTED = [];
 
 const UNDERLINE = /^(?:[a-z-]+:)*underline(?:-offset-.+)?$/;
 const RAW = new Set([

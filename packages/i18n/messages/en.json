@@ -270,16 +270,14 @@
       "money": "Money",
       "settings": "Settings"
     },
+    "next": "Upcoming activities",
     "rows": {
-      "calendar": "What is on, week by week",
       "attendance": "Who took part, and statistics",
       "duties": "Kiosk, match host and other shifts to fill",
       "bookings": "Times in the club's facilities",
       "programmes": "Camps, cups and other days with several items",
       "carpools": "Who has driven and ridden along",
       "collection": "The groups that belong here",
-      "rosterTitle": "Everyone in the group",
-      "roster": "Members, leaders and owners",
       "manage": "Add, remove and give roles",
       "parts": "Smaller parts of the group",
       "memberDetails": "A position or a voice, for example",

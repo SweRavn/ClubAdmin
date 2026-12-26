@@ -25,7 +25,7 @@ Every line must have an account. The cost centre and the project are optional.
 3. Leave the type at “Suggest from the number”. In Sweden and Norway the first digit shows what sort of account it is.
 4. Choose “Add the account”.
 
-Make an account you no longer use inactive. It can then not be chosen, but what is already posted stays. An account that was never used can be deleted under “Edit”.
+Make an account you no longer use inactive under “Edit”. It can then not be chosen, but what is already posted stays. An account that was never used can be deleted in the same place.
 
 > {product} posts to some accounts by itself, for example for membership fees. They can be renamed but not made inactive.
 

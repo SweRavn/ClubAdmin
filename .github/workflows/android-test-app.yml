@@ -1,0 +1,75 @@
+name: Android test app
+
+# The app for the test server as a file (APK) to install straight on a phone,
+# without Google Play and without a computer with the Android SDK
+# (docs/operations/production.md, "Testing from a real phone"). Run by hand.
+# It holds no secret: which server it talks to is in the repository variables.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-test-app
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Build the test app
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Enable Corepack (pnpm version from package.json)
+        run: corepack enable
+
+      - run: pnpm install --frozen-lockfile
+
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Build
+        env:
+          DOMAIN: ${{ vars.TEST_DOMAIN }}
+          CLIENT_ID: ${{ vars.TEST_MOBILE_CLIENT_ID }}
+          PROJECT_ID: ${{ vars.TEST_PROJECT_ID }}
+          EXPO_PROJECT_ID: ${{ vars.EXPO_PROJECT_ID }}
+          GOOGLE_SERVICES: ${{ vars.GOOGLE_SERVICES_JSON }}
+          UPDATES_URL: ${{ vars.TEST_APP_UPDATES_URL }}
+          UPDATES_CERTIFICATE: ${{ vars.APP_UPDATES_CERTIFICATE }}
+          SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}/tree/${{ github.sha }}
+        run: |
+          for name in DOMAIN CLIENT_ID PROJECT_ID; do
+            [ -n "${!name}" ] || { echo "::error::A repository variable is missing: TEST_DOMAIN, TEST_MOBILE_CLIENT_ID and TEST_PROJECT_ID (docs/operations/google-play.md)"; exit 1; }
+          done
+          options=()
+          if [ -n "$GOOGLE_SERVICES" ]; then
+            printf '%s' "$GOOGLE_SERVICES" > "$RUNNER_TEMP/google-services.json"
+            export GOOGLE_SERVICES_FILE="$RUNNER_TEMP/google-services.json"
+          fi
+          if [ -n "$UPDATES_URL" ]; then
+            printf '%s\n' "$UPDATES_CERTIFICATE" > "$RUNNER_TEMP/certificate.pem"
+            options+=(--updates-url "$UPDATES_URL" --updates-certificate "$RUNNER_TEMP/certificate.pem")
+          fi
+          apps/mobile/scripts/build-for-server.sh --variant preview \
+            --domain "$DOMAIN" --client-id "$CLIENT_ID" --project-id "$PROJECT_ID" \
+            --out "$RUNNER_TEMP/laganda-test.apk" "${options[@]}"
+
+      - name: Keep the app
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: laganda-test-apk
+          path: ${{ runner.temp }}/laganda-test.apk
+          if-no-files-found: error
+          retention-days: 14

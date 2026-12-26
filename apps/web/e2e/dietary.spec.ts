@@ -6,7 +6,7 @@
 
 import { expect, test } from "@playwright/test";
 
-import { GROUPS, loginAs, PERSONAS } from "./personas.ts";
+import { GROUPS, loginAs, openInGroup, PERSONAS } from "./personas.ts";
 
 test("a guardian records a child's severe allergy with the consent", async ({ page }) => {
   await loginAs(page, PERSONAS.anna, { returnTo: "/me/dietary" });
@@ -31,7 +31,7 @@ test("a guardian records a child's severe allergy with the consent", async ({ pa
 
 test("the coach sees the team's counts and who has which", async ({ page }) => {
   await loginAs(page, PERSONAS.erik, { returnTo: `/groups/${GROUPS.svkF2017}` });
-  await page.getByTestId("group-dietary").click();
+  await openInGroup(page, "members", "dietary");
   await expect(page.getByTestId("dietary-count-vegetarian")).toContainText("1");
   await expect(page.getByTestId("dietary-count-milk_allergy")).toContainText("1 svår");
   await expect(page.getByTestId("dietary-table")).toContainText("Alva");

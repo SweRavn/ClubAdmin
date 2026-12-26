@@ -147,6 +147,13 @@ describe("the chart, cost centres and projects", () => {
     });
   });
 
+  it("shows the account that was added, wherever it is in the list", () => {
+    const data = form({ clubId: CLUB, number: "41 45", name: "Domarkurser" });
+    expect(ACCOUNTING_ACTIONS["accounting-account-create"]!.done(data, null)).toBe(
+      `/clubs/${CLUB}/accounting/accounts?q=4145&added=1`,
+    );
+  });
+
   it("makes a code from the name when none is given", () => {
     expect(codeFromName("Höstcupen 2026")).toBe("HOSTCUPEN-2026");
     expect(codeFromName("Årsmøte & fest på Ærøskøbing")).toBe("ARSMOTE-FEST-PA-AERO");

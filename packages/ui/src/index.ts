@@ -5,6 +5,7 @@
 // (with TanStack Query) is imported from "@laganda/ui/data-list", so pages
 // without a list do not load it.
 
+export { BrandMark } from "./brand-mark.tsx";
 export { ClubSwitcher, type ClubSwitcherProps } from "./club-switcher.tsx";
 export {
   DateTime,

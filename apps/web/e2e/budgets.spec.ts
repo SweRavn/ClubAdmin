@@ -8,7 +8,7 @@
 // leader, reads F2017's. Peter opens IK Norrbacka's proposal.
 import { expect, type Page, test } from "@playwright/test";
 
-import { CLUBS, GROUPS, loginAs, PERSONAS } from "./personas.ts";
+import { CLUBS, GROUPS, loginAs, openInGroup, PERSONAS } from "./personas.ts";
 
 test.describe.configure({ mode: "serial" });
 
@@ -133,7 +133,7 @@ test("the auditor follows the budget to the ledger and compares versions", async
 
 test("a leader reads the team's budget from the group's page", async ({ page }) => {
   await loginAs(page, PERSONAS.erik, { returnTo: `/groups/${GROUPS.svkF2017}` });
-  await page.getByTestId("group-budget-link").click();
+  await openInGroup(page, "money", "budget");
   await expect(page.getByTestId("follow-up-total-income")).toContainText("76 000");
   await expect(page.getByTestId("group-budget-draft")).toHaveCount(0);
 });
