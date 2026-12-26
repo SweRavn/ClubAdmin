@@ -2,7 +2,8 @@
 // Authorization and person visibility end to end through the HTTP API, on
 // the "matrix" scenario (testing/scenarios.ts): the permission matrix for
 // every permission endpoint, tenant isolation, protected identity, guardians
-// acting on behalf of a ward, cache invalidation and the performance budgets.
+// acting on behalf of a ward and cache invalidation. The performance budgets are
+// in authorization.performance.integration.test.ts, which runs by itself.
 
 import {
   authorizationCacheHandler,
@@ -11,7 +12,7 @@ import {
   type OutboxHandler,
   sql,
 } from "@laganda/db";
-import { countQueries, createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import {
   ON_BEHALF_OF_HEADER,
   PersonParamsSchema,
@@ -4605,82 +4606,4 @@ describe("cache invalidation", () => {
     await dispatchPending();
     expect((await get(extra.id, url)).statusCode).toBe(403);
   });
-});
-
-describe("performance budgets", () => {
-  it("loads the relationship set in one query", async () => {
-    const service = app.app.get(AuthorizationService);
-    await valkey.del(relationshipSetKey(m.parent.id));
-    const { queries, result } = await countQueries(() => service.relationshipSet(m.parent.id));
-    expect(queries).toBe(1);
-    expect(result.wards).toHaveLength(2);
-    const warm = await countQueries(() => service.relationshipSet(m.parent.id));
-    expect(warm.queries).toBe(0);
-  });
-
-  it("checks a permission in under 0.2 ms with a warm cache", async () => {
-    const service = app.app.get(AuthorizationService);
-    const request = { id: "bench", headers: {}, params: { clubId: m.clubA.id } } as never;
-    const principal = {
-      accountId: null,
-      personId: m.member.id,
-      mfa: false,
-      authTime: null,
-      sessionId: null,
-      dev: true,
-    };
-    const authz = await service.forRequest(request, principal);
-    const runs = 2_000;
-    const started = performance.now();
-    for (let i = 0; i < runs; i++) await service.authorize(authz, "club.read", request);
-    expect((performance.now() - started) / runs).toBeLessThan(0.2);
-  });
-
-  it("GET /groups/:id/members: p95 under 50 ms for 40 members, at most 3 queries", async () => {
-    const group = await s.groups.createGroup(m.clubA.ctx, { name: "Forty", kind: "team" });
-    for (let i = 0; i < 40; i++) {
-      const p = await buildPerson(s, { email: null, protectedIdentity: i % 10 === 0 });
-      await s.memberships.addMember(m.clubA.ctx, p.id);
-      await s.memberships.addToGroup(m.clubA.ctx, group.id, p.id);
-    }
-    await s.memberships.addToGroup(m.clubA.ctx, group.id, m.member.id);
-    await dispatchPending();
-    const token = await devToken(m.member.id);
-    const request = () =>
-      inject({
-        method: "GET",
-        url: `/api/v1/groups/${group.id}/members?limit=50`,
-        headers: { authorization: `Bearer ${token}` },
-      });
-    // Warm up (relationship set, protected set, JIT).
-    for (let i = 0; i < 5; i++) expect((await request()).statusCode).toBe(200);
-
-    const { statements, result } = await countQueries(request);
-    expect(result.json<{ items: unknown[]; totalCount: number }>()).toMatchObject({
-      totalCount: 41,
-    });
-    expect(result.json<{ items: unknown[] }>().items).toHaveLength(37);
-    expect(statements.length).toBeGreaterThan(0);
-    expect(statements.length, statements.join("\n")).toBeLessThanOrEqual(3);
-
-    // The best of three rounds: other work on a shared machine only ever adds
-    // time, while slower code is slow in every round.
-    const rounds: number[] = [];
-    for (let round = 0; round < 3; round++) {
-      const times: number[] = [];
-      for (let i = 0; i < 50; i++) {
-        const started = performance.now();
-        await request();
-        times.push(performance.now() - started);
-      }
-      times.sort((x, y) => x - y);
-      rounds.push(times[Math.ceil(times.length * 0.95) - 1]!);
-    }
-    const p95 = Math.min(...rounds);
-    // The budget is 50 ms (docs/performance.md); shared CI runners get a margin,
-    // as in the inbox's timing test. The hardware-independent budget (statements
-    // and pages) is in request-budgets.integration.test.ts.
-    expect(p95, `p95 ${Math.round(p95)} ms`).toBeLessThan(75);
-    // Forty people are made first: a loaded runner needs more than the usual 30 s.
-  }, 120_000);
 });

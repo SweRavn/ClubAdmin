@@ -102,6 +102,15 @@ export interface GroupScopeRow {
 }
 
 /**
+ * The group above, by its key. LIMIT 1 keeps PostgreSQL from joining the whole
+ * groups table instead, which it does when it guesses that `up` has many rows;
+ * these queries run for every request about a group.
+ */
+const parentGroup = sql.raw(`CROSS JOIN LATERAL (
+        SELECT g.id, g.club_id, g.parent_group_id, g.archived_at, g.kind
+        FROM public.groups g WHERE g.id = up.parent_group_id LIMIT 1) p`);
+
+/**
  * A group's club and ancestor chain, as visible to the actor (groups of clubs
  * the actor has no relationship with are invisible: null).
  */
@@ -118,7 +127,7 @@ export async function loadGroupScope(tx: Tx, groupId: string): Promise<GroupScop
       SELECT g.id, g.club_id, g.parent_group_id, g.archived_at, g.kind, 0 AS depth FROM public.groups g WHERE g.id = ${groupId}
       UNION ALL
       SELECT p.id, p.club_id, p.parent_group_id, p.archived_at, p.kind, up.depth + 1
-      FROM up JOIN public.groups p ON p.id = up.parent_group_id
+      FROM up ${parentGroup}
     )
     SELECT s.club_id, s.kind, s.archived_at IS NOT NULL AS archived,
       coalesce((SELECT array_agg(a.id ORDER BY a.depth) FROM up a WHERE a.depth > 0), '{}') AS ancestor_ids,
@@ -161,7 +170,7 @@ export async function loadGroupScopes(
       FROM public.groups g WHERE g.id = ANY(${uuidArray(groupIds)})
       UNION ALL
       SELECT up.start_id, p.id, p.club_id, p.parent_group_id, p.archived_at, p.kind, up.depth + 1
-      FROM up JOIN public.groups p ON p.id = up.parent_group_id
+      FROM up ${parentGroup}
     )
     SELECT s.id AS group_id, s.club_id, s.kind, s.archived_at IS NOT NULL AS archived,
       coalesce((SELECT array_agg(a.id ORDER BY a.depth) FROM up a
