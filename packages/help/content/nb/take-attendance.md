@@ -41,7 +41,7 @@ Der er det ingen lagreknapp. Hvert trykk lagres på telefonen med en gang og sen
 
 ## Si fra til foreldre når et barn ikke kom {#absent}
 
-Klubben kan slå på dette i innstillingene sine. Da finnes «Ferdig» under listen på nettet.
+Klubben kan slå på dette i innstillingene sine. Da finnes «Ferdig» under listen, både på nettet og i appen. I appen trenger du tilkobling for å trykke på den, og de siste markeringene dine sendes først.
 
 1. Merk av alle.
 2. Les hvor mange barns foreldre som får vite det.

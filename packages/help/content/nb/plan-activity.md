@@ -18,6 +18,8 @@ En aktivitet trenger bare fire ting: hva det er, dag, tid og sted.
 2. Velg type. Den typen gruppen la til sist, er allerede valgt, ellers trening.
 3. Fyll inn dag, tid og sted, og velg «Opprett aktiviteten».
 
+I appen finner du «Ny aktivitet» øverst på gruppens side.
+
 Er det en kamp, kommer også felt for motstander og hjemme eller borte. Resten finnes under «Flere valg»: tittel, oppmøte, svar, notater og hvem som kalles inn.
 
 ## Gjenta hver uke {#series}
@@ -26,7 +28,7 @@ Velg «Ny treningsserie» hvis det er samme tid hver uke eller måned. Du ser ba
 
 ## Endre {#change}
 
-Åpne aktiviteten. Trykk på «Mer» ved overskriften og velg «Endre».
+Åpne aktiviteten. Trykk på «Mer» ved overskriften og velg «Endre». I appen finner du knappen på aktivitetens side, under «Administrer aktiviteten». Der finner du også «Avlys».
 
 ## Avlys {#cancel}
 

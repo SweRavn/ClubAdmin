@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// An activity (P1.4): when and where (a map link opens the system's map),
-// meeting time, notes and the leaders of its groups. Answers (P1.5): how many
+// An activity (P1.4): when and where first (a map link opens the system's
+// map), then the answers, then together what those who lead it do with it
+// (P3.34 part C), and after that notes, car pool and leaders. Answers (P1.5): how many
 // are coming and my family's answers with the buttons (through the offline
 // outbox); leaders open the attendance screen. Offline, before the details
 // were ever loaded, the schedule's cached entry is shown. Car pools (P2.5): the cars there and home when the
@@ -8,7 +9,7 @@
 // it (P2.7g; online only).
 
 import { activityKindName, describeRecurrence, enumKey } from "@laganda/i18n";
-import { personLabel } from "@laganda/shared";
+import { NOTICE_HORIZON_DAYS, personLabel } from "@laganda/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { router, Stack } from "expo-router";
 import { useState } from "react";
@@ -21,6 +22,7 @@ import {
   useActivity,
   useActivityDuties,
   useCancelActivity,
+  useCancellation,
   useCarpool,
   useMyGroups,
   useMyPermissions,
@@ -33,6 +35,7 @@ import { DataAge } from "../../../components/data-age.tsx";
 import { DutyShifts } from "../../../components/duties.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
 import { FormError, formErrorsOf, useOnline } from "../../../components/form.tsx";
+import { HelpButton } from "../../../components/help.tsx";
 import { NoticeDocuments } from "../../../components/notice-documents.tsx";
 import { PersonName } from "../../../components/person-name.tsx";
 import { useDetailLines } from "../../../components/profile-details.tsx";
@@ -43,7 +46,17 @@ import { RoleBadge } from "../../../components/role-badge.tsx";
 import { useIdParam } from "../../../components/route-id.ts";
 import { TextInput } from "../../../components/text.tsx";
 import { ActivityPlan } from "../../../components/training-plan.tsx";
-import { Body, Button, Loading, Muted, Row, Screen, Section } from "../../../components/ui.tsx";
+import {
+  Body,
+  Button,
+  Heading,
+  Loading,
+  Muted,
+  Row,
+  Screen,
+  Section,
+} from "../../../components/ui.tsx";
+import { WriteToLeaders } from "../../../components/write-to-leaders.tsx";
 import { useSession } from "../../../state/session.tsx";
 import { useTheme } from "../../../theme.ts";
 import NotFound from "../../+not-found.tsx";
@@ -132,6 +145,7 @@ function Activity({ activityId }: { activityId: string }) {
     groups,
     tools: a?.tools,
   });
+  const plan = a?.canPlan ? <ActivityPlan activity={a} /> : null;
   const when =
     (a?.allDay ?? cached?.allDay)
       ? format.dateTime(startsAt, { dateStyle: "full", timeZone: zone })
@@ -149,7 +163,7 @@ function Activity({ activityId }: { activityId: string }) {
       onRefresh={() => void activity.refetch()}
       testID="activity-screen"
     >
-      <Stack.Screen options={{ title }} />
+      <Stack.Screen options={{ title, headerRight: () => <HelpButton page="answer-activity" /> }} />
       {a ? <DataAge updatedAt={activity.dataUpdatedAt} /> : null}
       <Body
         style={{
@@ -171,6 +185,55 @@ function Activity({ activityId }: { activityId: string }) {
             : t("activities.cancelledNoReason")}
         </Body>
       ) : null}
+      {/* First of all (P3.34 A2), without headings that would push the place down. */}
+      <Section testID="activity-when">
+        <Row last={!place}>
+          <Muted>{t("activities.when")}</Muted>
+          <Body style={{ fontWeight: "600" }}>{when}</Body>
+          {meetAt || a?.meetPlace ? (
+            <Muted>
+              {`${t("activities.meet")}: ${[
+                meetAt
+                  ? format.dateTime(new Date(meetAt), { timeStyle: "short", timeZone: zone })
+                  : null,
+                a?.meetPlace,
+              ]
+                .filter(Boolean)
+                .join(", ")}`}
+            </Muted>
+          ) : null}
+          {a?.recurrence ? (
+            <Muted testID="activity-recurrence">
+              {describeRecurrence(
+                (key, values) => t(key as never, values as never),
+                locale,
+                a.recurrence,
+                (date) =>
+                  format.dateTime(new Date(`${date}T12:00:00Z`), {
+                    dateStyle: "long",
+                    timeZone: "UTC",
+                  }),
+              )}
+            </Muted>
+          ) : null}
+        </Row>
+        {place ? (
+          <Row last testID="activity-place">
+            <Muted>{t("activities.where")}</Muted>
+            <Body style={{ fontWeight: "600" }}>{place}</Body>
+            {address ? <Muted>{address}</Muted> : null}
+            {a?.location?.directions ? <Body>{a.location.directions}</Body> : null}
+            {a?.location?.mapUrl ? (
+              <Button
+                kind="secondary"
+                label={t("activities.map")}
+                onPress={() => void Linking.openURL(a.location!.mapUrl!)}
+                testID="activity-map"
+              />
+            ) : null}
+          </Row>
+        ) : null}
+      </Section>
       {/* My or my wards' call-up taken back (P2.10), also from the cached schedule offline. */}
       <RevokedCallUps revocations={a?.revocations ?? cached?.revocations ?? []} timeZone={zone} />
 
@@ -229,22 +292,32 @@ function Activity({ activityId }: { activityId: string }) {
           ))}
         </Section>
       ) : null}
-      {a?.canManage ? <ManageActivity activityId={activityId} cancelled={cancelled} /> : null}
-      {leads ? (
-        <Button
-          label={t("mobile.takeAttendance")}
-          onPress={() => router.push(`/attendance/${activityId}`)}
-          testID="take-attendance"
-        />
-      ) : null}
-      {documents ? (
-        <Button
-          kind="secondary"
-          label={t("matches.open")}
-          onPress={() => router.push(`/match/${activityId}`)}
-          testID="open-match"
-        />
-      ) : null}
+      {leads || documents ? (
+        <View style={{ gap: theme.space(3) }} testID="activity-tools">
+          <Heading level={2}>{t("mobile.easier.manageActivity")}</Heading>
+          {leads ? (
+            <Button
+              label={t("mobile.takeAttendance")}
+              onPress={() => router.push(`/attendance/${activityId}`)}
+              testID="take-attendance"
+            />
+          ) : null}
+          {documents ? (
+            <Button
+              kind="secondary"
+              label={t("matches.open")}
+              onPress={() => router.push(`/match/${activityId}`)}
+              testID="open-match"
+            />
+          ) : null}
+          {a?.canManage ? <ManageActivity activityId={activityId} cancelled={cancelled} /> : null}
+          {plan}
+          {leads && !cancelled ? <LeaderAnswers activityId={activityId} /> : null}
+          {a?.canManage && !cancelled ? <CallUpToggles activityId={activityId} /> : null}
+        </View>
+      ) : (
+        plan
+      )}
       {rulesOf ? (
         <Button
           kind="secondary"
@@ -260,57 +333,6 @@ function Activity({ activityId }: { activityId: string }) {
         offered={(a?.tools ?? []).includes("repertoire")}
         canManage={a?.canManage === true && !cancelled}
       />
-      {a?.canPlan ? <ActivityPlan activity={a} /> : null}
-
-      <Section title={t("activities.when")}>
-        <Row last>
-          <Body>{when}</Body>
-          {meetAt || a?.meetPlace ? (
-            <Muted>
-              {`${t("activities.meet")}: ${[
-                meetAt
-                  ? format.dateTime(new Date(meetAt), { timeStyle: "short", timeZone: zone })
-                  : null,
-                a?.meetPlace,
-              ]
-                .filter(Boolean)
-                .join(", ")}`}
-            </Muted>
-          ) : null}
-          {a?.recurrence ? (
-            <Muted testID="activity-recurrence">
-              {describeRecurrence(
-                (key, values) => t(key as never, values as never),
-                locale,
-                a.recurrence,
-                (date) =>
-                  format.dateTime(new Date(`${date}T12:00:00Z`), {
-                    dateStyle: "long",
-                    timeZone: "UTC",
-                  }),
-              )}
-            </Muted>
-          ) : null}
-        </Row>
-      </Section>
-
-      {place ? (
-        <Section title={t("activities.where")}>
-          <Row last testID="activity-place">
-            <Body>{place}</Body>
-            {address ? <Muted>{address}</Muted> : null}
-            {a?.location?.directions ? <Body>{a.location.directions}</Body> : null}
-            {a?.location?.mapUrl ? (
-              <Button
-                kind="secondary"
-                label={t("activities.map")}
-                onPress={() => void Linking.openURL(a.location!.mapUrl!)}
-                testID="activity-map"
-              />
-            ) : null}
-          </Row>
-        </Section>
-      ) : null}
 
       {a?.opponent || a?.competition ? (
         <Section title={t("activities.opponent")}>
@@ -421,10 +443,17 @@ function Activity({ activityId }: { activityId: string }) {
           </Row>
         )}
       </Section>
+      {a
+        ? groups.map((g) => (
+            <WriteToLeaders
+              key={g.id}
+              clubId={a.clubId}
+              groupId={g.id}
+              groupName={groups.length > 1 ? g.name : undefined}
+            />
+          ))
+        : null}
       <Muted>{groups.map((g) => g.name).join(", ")}</Muted>
-      {/* Last: the details above stay on the first screen for leaders. */}
-      {leads && !cancelled ? <LeaderAnswers activityId={activityId} /> : null}
-      {a?.canManage && !cancelled ? <CallUpToggles activityId={activityId} /> : null}
     </Screen>
   );
 }
@@ -449,6 +478,7 @@ function LeaderAnswers({ activityId }: { activityId: string }) {
     <Section
       title={t("responses.leadersList")}
       collapsible
+      initiallyCollapsed
       summary={t("responses.summary", {
         coming: items.filter((r) => statusOf(r) === "attending").length,
         notComing: items.filter((r) => statusOf(r) === "not_attending").length,
@@ -498,6 +528,8 @@ function ManageActivity({ activityId, cancelled }: { activityId: string; cancell
   const change = useCancelActivity(activityId);
   const [cancelling, setCancelling] = useState(false);
   const [reason, setReason] = useState("");
+  // How many are told, before it is done; a server without the answer: nothing is said.
+  const { data: told } = useCancellation(activityId, cancelling && !cancelled && online);
   return (
     <View style={{ gap: theme.space(2) }} testID="manage-activity">
       {online ? null : <Muted>{t("mobile.needsConnection")}</Muted>}
@@ -532,6 +564,15 @@ function ManageActivity({ activityId, cancelled }: { activityId: string; cancell
       </View>
       {cancelling && !cancelled ? (
         <View style={{ gap: theme.space(2) }}>
+          {told ? (
+            <Body testID="activity-cancel-told">
+              {told.untold === "started"
+                ? t("activities.cancelStarted")
+                : told.untold === "far_ahead"
+                  ? t("activities.cancelFarAhead", { days: NOTICE_HORIZON_DAYS })
+                  : t("activities.cancelTold", { count: told.recipients })}
+            </Body>
+          ) : null}
           <TextInput
             value={reason}
             onChangeText={setReason}
@@ -557,6 +598,12 @@ function ManageActivity({ activityId, cancelled }: { activityId: string; cancell
               change.mutate({ cancel: true, reason }, { onSuccess: () => setCancelling(false) })
             }
             testID="activity-cancel-confirm"
+          />
+          <Button
+            kind="secondary"
+            label={t("activities.cancelKeep")}
+            onPress={() => setCancelling(false)}
+            testID="activity-cancel-keep"
           />
         </View>
       ) : null}

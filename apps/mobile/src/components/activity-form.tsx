@@ -8,7 +8,12 @@
 // errors are shown next to their fields.
 
 import { enumKey, profileKindName } from "@laganda/i18n";
-import type { PersonSummary, ProfileField, ProfileKind } from "@laganda/shared";
+import {
+  defaultResponseMode,
+  type PersonSummary,
+  type ProfileField,
+  type ProfileKind,
+} from "@laganda/shared";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { useTranslations } from "use-intl";
@@ -50,6 +55,12 @@ export function useKindTitles(): Record<Kind, string> {
     Kind,
     string
   >;
+}
+
+/** The kinds of a group's activity profile (P3.23), named. */
+export function useOwnKinds(kinds: readonly ProfileKind[] = []) {
+  const t = useTranslations();
+  return kinds.map((k) => ({ key: k.key, name: profileKindName(t, k), base: k.base }));
 }
 
 export function ActivityForm({
@@ -112,6 +123,10 @@ export function ActivityForm({
         kindTitle(kind, kindLabel, titles, own),
         titles,
       ),
+      // Answers follow the kind of a new activity until one chooses.
+      ...(!edit && old.responseMode === defaultResponseMode(old.kind)
+        ? { responseMode: defaultResponseMode(kind) }
+        : {}),
     }));
 
   const submit = () => {
@@ -136,11 +151,7 @@ export function ActivityForm({
 
   // The usual kinds, then the profile's own; "Other" last. One the profile no
   // longer has stays while the activity has it.
-  const own = (profile?.kinds ?? []).map((k) => ({
-    key: k.key,
-    name: profileKindName(t, k),
-    base: k.base,
-  }));
+  const own = useOwnKinds(profile?.kinds);
   if (initial.own && !own.some((k) => k.key === initial.own?.key)) {
     own.push({ ...initial.own, base: initial.kind });
   }

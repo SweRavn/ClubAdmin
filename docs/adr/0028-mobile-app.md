@@ -203,3 +203,23 @@ navigation's titles and tabs take the font from its theme (`src/theme.ts`).
 The phone's own fonts show the letters Figtree lacks. The iPhone's "Bold
 Text" changes only iOS' own font, so the app takes the next weight itself. A
 changed font file is native code: it gives a new runtime version.
+
+**Amendment (2026-12-26): order on the screens** (P3.34 parts C and D).
+- The four tabs stay, each with a symbol over its text; the symbols are drawn
+  in `src/components/tab-icons.tsx`, and the bar grows with the phone's text
+  size.
+- "Mer" has three headings: "Att göra", "Min familj" (fees, family,
+  applications, "viewing as") and "Föreningar". Fees and family are no longer
+  in the settings; their addresses (`/settings/payments`, `/settings/family`)
+  are the same, so links and notifications still work. A row in the settings
+  points to the fees for one version ([P3.34](../prompts/P3.34-easier-app.md),
+  decision 4).
+- An activity says when and where first, then the answers, then "Hantera
+  aktiviteten" with everything its leaders do. A group has at most three
+  buttons before the coming activities; the rest is folded under "Hantera
+  laget".
+- Help is opened on the web (`/help/<language>/<page>`), from "Mer" and from
+  the schedule, an activity, attendance, the chats and a new activity. The app
+  has no help texts of its own.
+- What an older server does not have is hidden: a 404 is an answer, not an
+  error.

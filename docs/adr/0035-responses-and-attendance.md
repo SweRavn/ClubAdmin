@@ -268,4 +268,9 @@ until the club turns it on (`clubs.absence_notices`, a manager setting).
   the club's settings.
 - `GET /activities/{id}/attendance` gives those who lead the activity
   `absenceNotices` (counts, and whom nobody hears about) when the club has it
-  on. Older apps ignore it; the app has no "Done" yet.
+  on. Older apps ignore it.
+- **"Done" in the app** (P3.34) says the same as on the web before it is
+  pressed. Pressing it first sends the marks that wait on the phone; while
+  one is unsent, on its way or refused, nobody is told and the screen says
+  why. It needs a connection and never goes through the outbox: a notice sent
+  by itself hours later would be wrong. Two quick taps are one request.

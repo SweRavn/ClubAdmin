@@ -26,10 +26,8 @@ import {
   Screen,
   Section,
 } from "../../../components/ui.tsx";
-import { appConfig } from "../../../config.ts";
 import { useTheme } from "../../../theme.ts";
-
-const webUrl = (path: string) => `${appConfig.apiUrl.replace("://api.", "://")}${path}`;
+import { webUrl } from "../../../web-url.ts";
 
 export default function DeleteAccountScreen() {
   const t = useTranslations();

@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Settings: language, time zone (a searchable list with "The club's time
-// zone" first, P1.6b) and theme (saved to the account, so the web app follows), biometric unlock, sessions, about, log out. Language and
+// Settings: language, time zone (one row that opens a searchable list) and theme (saved to the account, so the web app follows), biometric unlock, sessions, about, log out. Language and
 // time zone are only offered by servers that have preferences (ADR 0029).
 
 import { SUPPORTED_LOCALES } from "@laganda/i18n";
@@ -8,7 +7,7 @@ import { isPlaceholderName, personLabel, THEMES } from "@laganda/shared";
 import * as LocalAuthentication from "expo-local-authentication";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Alert, Switch, View } from "react-native";
+import { Alert, Pressable, Switch, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { usePendingWrites } from "../../../api/outbox.ts";
@@ -61,6 +60,93 @@ export function matchingZones(query: string, limit = 20): string[] {
     .slice(0, limit);
 }
 
+/**
+ * The time zone (P1.6b): one row with the chosen one, which opens the search
+ * with "The club's time zone" first (P3.34); a choice closes it again.
+ */
+function TimeZoneChoice({
+  current,
+  onChoose,
+}: {
+  current: string | null;
+  onChoose: (zone: string | null) => void;
+}) {
+  const t = useTranslations();
+  const theme = useTheme();
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const chosen = current ?? t("preferences.clubTimeZone");
+  return (
+    <Section>
+      <Pressable
+        onPress={() => setOpen(!open)}
+        accessibilityRole="button"
+        accessibilityLabel={`${t("preferences.timeZone")}, ${chosen}`}
+        accessibilityState={{ expanded: open }}
+        testID="open-timezone"
+        style={{
+          minHeight: theme.touch,
+          paddingVertical: theme.layout.rowPadding,
+          flexDirection: "row",
+          alignItems: "center",
+          gap: theme.space(2),
+        }}
+      >
+        <View style={{ flex: 1 }}>
+          <Body>{t("preferences.timeZone")}</Body>
+          <Muted>{chosen}</Muted>
+        </View>
+        <Body style={{ color: theme.colors.muted }}>{open ? "▾" : "▸"}</Body>
+      </Pressable>
+      {open ? (
+        <>
+          <View style={{ paddingBottom: theme.space(2), gap: theme.space(2) }}>
+            <Muted>{t("preferences.timeZoneHint")}</Muted>
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder={t("mobile.searchTimeZone")}
+              autoCapitalize="none"
+              autoCorrect={false}
+              accessibilityLabel={t("mobile.searchTimeZone")}
+              style={{
+                color: theme.colors.fg,
+                borderColor: theme.colors.border,
+                borderWidth: 1,
+                borderRadius: 6,
+                minHeight: theme.touch,
+                paddingHorizontal: theme.space(3),
+              }}
+              testID="timezone-input"
+            />
+          </View>
+          {[null, ...matchingZones(query)].map((value, index, all) => {
+            const label = value ?? t("preferences.clubTimeZone");
+            return (
+              <Row
+                key={value ?? "club"}
+                onPress={() => {
+                  onChoose(value);
+                  setQuery("");
+                  setOpen(false);
+                }}
+                accessibilityLabel={label}
+                last={index === all.length - 1}
+                testID={`timezone-${value ?? "club"}`}
+              >
+                <Body style={{ fontWeight: current === value ? "700" : "400" }}>
+                  {label}
+                  {current === value ? ` · ${t("mobile.selected")}` : ""}
+                </Body>
+              </Row>
+            );
+          })}
+        </>
+      ) : null}
+    </Section>
+  );
+}
+
 export default function Settings() {
   const t = useTranslations();
   const theme = useTheme();
@@ -70,7 +156,6 @@ export default function Settings() {
   const update = useUpdatePreferences();
   const unsent = usePendingWrites().length;
   const preferences = me.data?.preferences;
-  const [zoneQuery, setZoneQuery] = useState("");
   const [biometric, setBiometric] = useState(appSettings.biometricUnlock());
   const [leaving, setLeaving] = useState(false);
   const { density, setDensity } = useDensity();
@@ -134,50 +219,13 @@ export default function Settings() {
             (locale) => update.mutate({ locale }),
             "locale",
           )}
-          {/* The time zone (P1.6b): "The club's time zone" first, then the zones matching a search. */}
-          <Section title={t("preferences.timeZone")}>
-            <View style={{ paddingVertical: theme.space(2), gap: theme.space(2) }}>
-              <Muted>{t("preferences.timeZoneHint")}</Muted>
-              <TextInput
-                value={zoneQuery}
-                onChangeText={setZoneQuery}
-                placeholder={t("mobile.searchTimeZone")}
-                autoCapitalize="none"
-                autoCorrect={false}
-                accessibilityLabel={t("mobile.searchTimeZone")}
-                style={{
-                  color: theme.colors.fg,
-                  borderColor: theme.colors.border,
-                  borderWidth: 1,
-                  borderRadius: 6,
-                  minHeight: theme.touch,
-                  paddingHorizontal: theme.space(3),
-                }}
-                testID="timezone-input"
-              />
-              {update.isError ? (
-                <Body style={{ color: theme.colors.danger }}>{t("preferences.errors.failed")}</Body>
-              ) : null}
-            </View>
-            {[null, ...matchingZones(zoneQuery)].map((value, index, all) => {
-              const current = (preferences.timeZone ?? null) === value;
-              const label = value ?? t("preferences.clubTimeZone");
-              return (
-                <Row
-                  key={value ?? "club"}
-                  onPress={() => update.mutate({ timeZone: value })}
-                  accessibilityLabel={label}
-                  last={index === all.length - 1}
-                  testID={`timezone-${value ?? "club"}`}
-                >
-                  <Body style={{ fontWeight: current ? "700" : "400" }}>
-                    {label}
-                    {current ? ` · ${t("mobile.selected")}` : ""}
-                  </Body>
-                </Row>
-              );
-            })}
-          </Section>
+          <TimeZoneChoice
+            current={preferences.timeZone ?? null}
+            onChoose={(timeZone) => update.mutate({ timeZone })}
+          />
+          {update.isError ? (
+            <Body style={{ color: theme.colors.danger }}>{t("preferences.errors.failed")}</Body>
+          ) : null}
           {choose(
             t("mobile.theme"),
             THEMES,
@@ -263,17 +311,13 @@ export default function Settings() {
         <Row onPress={() => router.push("/settings/dietary")} testID="open-dietary">
           <Body>{t("dietary.title")}</Body>
         </Row>
-        <Row onPress={() => router.push("/settings/payments")} testID="open-payments">
+        {/* Moved to "Mer" (P3.34): points there for one version, then goes. */}
+        <Row onPress={() => router.push("/settings/payments")} testID="open-payments-moved">
           <Body>{t("payments.title")}</Body>
+          <Muted>{t("mobile.easier.feesMoved")}</Muted>
         </Row>
         <Row onPress={() => router.push("/settings/roles")} testID="open-my-roles">
           <Body>{t("rolesAdmin.myRoles")}</Body>
-        </Row>
-        <Row onPress={() => router.push("/me/applications")} testID="open-my-applications">
-          <Body>{t("mobile.joining.applications")}</Body>
-        </Row>
-        <Row onPress={() => router.push("/settings/family")} testID="open-family">
-          <Body>{t("family.title")}</Body>
         </Row>
         <Row onPress={() => router.push("/settings/sessions")} testID="open-sessions">
           <Body>{t("userMenu.sessions")}</Body>

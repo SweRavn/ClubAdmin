@@ -14,6 +14,17 @@ name: Record a cost with a receipt photo
     env:
       PERSONA: 0199a000-0000-7000-8000-000000000007
 - openLink: ${APP_SCHEME}://groups/0199a000-0000-7000-8002-000000000001
+# Folded under "Hantera laget" (P3.34).
+- scrollUntilVisible:
+    element:
+      id: "group-manage-toggle"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 100
+    centerElement: true
+- waitForAnimationToEnd
+- tapOn:
+    id: "group-manage-toggle"
 - scrollUntilVisible:
     element:
       id: "group-cash-desk"

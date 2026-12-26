@@ -18,6 +18,8 @@ En aktivitet behöver bara fyra saker: vad det är, dag, tid och plats.
 2. Välj typ. Den typ gruppen lade till senast är redan vald, annars träning.
 3. Fyll i dag, tid och plats, och välj ”Skapa aktiviteten”.
 
+I appen finns ”Ny aktivitet” överst på gruppens sida.
+
 Är det en match kommer också fält för motståndare och hemma eller borta. Resten finns under ”Fler val”: titel, samling, svar, anteckningar och vilka som kallas.
 
 ## Upprepa varje vecka {#series}
@@ -26,7 +28,7 @@ Välj ”Ny träningsserie” om det är samma tid varje vecka eller månad. Du 
 
 ## Ändra {#change}
 
-Öppna aktiviteten. Tryck på ”Mer” vid rubriken och välj ”Ändra”.
+Öppna aktiviteten. Tryck på ”Mer” vid rubriken och välj ”Ändra”. I appen finns knappen på aktivitetens sida, under ”Hantera aktiviteten”. Där finns också ”Ställ in”.
 
 ## Ställ in {#cancel}
 

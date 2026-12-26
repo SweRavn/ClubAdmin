@@ -15,6 +15,7 @@ import {
   kindTitle,
   leftOut,
   newActivityValues,
+  startKind,
   timeOnDay,
 } from "./activity-logic.ts";
 import { announceGroups, mayAnnounceToClub } from "./announcement-logic.ts";
@@ -23,6 +24,7 @@ import { formErrorsOf } from "./form.tsx";
 
 const titles = { training: "Träning", match: "Match", meeting: "Möte", other: "Övrigt" };
 const zone = "Europe/Stockholm";
+const match = { kind: "match" as const, own: null };
 
 describe("title from kind", () => {
   it("is the kind's name, or what 'other' is called", () => {
@@ -33,7 +35,7 @@ describe("title from kind", () => {
 
   it("is a kind of the group's profile (P3.23): its name, and only its key when changing", () => {
     const own = { key: "own_camp", name: "Läger" };
-    const base = newActivityValues(new Date("2026-11-26T10:00:00Z"), zone, titles);
+    const base = newActivityValues(new Date("2026-11-26T10:00:00Z"), zone, titles, match);
     const v = { ...base, own, kind: "other" as const, title: "" };
     expect(kindTitle("other", "", titles, own)).toBe("Läger");
     const made = activityBody(v, zone, titles, false);
@@ -45,8 +47,8 @@ describe("title from kind", () => {
     const changed = activityBody(v, zone, titles, true);
     expect("body" in changed && "kind" in changed.body).toBe(false);
     // Another kind takes it away; a new activity says nothing about it.
-    const match = activityBody(base, zone, titles, true);
-    expect("body" in match && match.body).toMatchObject({ kind: "match", profileKind: null });
+    const other = activityBody(base, zone, titles, true);
+    expect("body" in other && other.body).toMatchObject({ kind: "match", profileKind: null });
     const fresh = activityBody(base, zone, titles, false);
     expect("body" in fresh && "profileKind" in fresh.body).toBe(false);
   });
@@ -59,9 +61,38 @@ describe("title from kind", () => {
   });
 
   it("is sent as the kind's name when the title is left empty", () => {
-    const v = { ...newActivityValues(new Date("2026-11-26T10:00:00Z"), zone, titles), title: "" };
+    const v = {
+      ...newActivityValues(new Date("2026-11-26T10:00:00Z"), zone, titles, match),
+      title: "",
+    };
     const result = activityBody(v, zone, titles, false);
     expect("body" in result && result.body.title).toBe("Match");
+  });
+});
+
+describe("the kind a new activity begins with", () => {
+  const camp = { key: "own_camp", name: "Läger", base: "other" };
+  const begin = (defaults: Parameters<typeof startKind>[0]) =>
+    newActivityValues(new Date("2026-11-26T10:00:00Z"), zone, titles, startKind(defaults, [camp]));
+
+  it("is what the server says, with its title and its usual answers", () => {
+    expect(begin({ kind: "match", profileKind: null })).toMatchObject({
+      kind: "match",
+      title: "Match",
+      responseMode: "requested",
+    });
+    expect(begin({ kind: "other", profileKind: "own_camp" })).toMatchObject({
+      kind: "other",
+      own: { key: "own_camp", name: "Läger" },
+      title: "Läger",
+      responseMode: "none",
+    });
+  });
+
+  it("is training without an answer, or with one this version does not know", () => {
+    const training = { kind: "training", own: null, title: "Träning", responseMode: "optional" };
+    expect(begin(undefined)).toMatchObject(training);
+    expect(begin({ kind: "sleepover", profileKind: "gone" })).toMatchObject(training);
   });
 });
 
@@ -73,7 +104,7 @@ describe("call-up", () => {
 });
 
 describe("activity body", () => {
-  const base = newActivityValues(new Date("2026-11-26T10:00:00Z"), zone, titles);
+  const base = newActivityValues(new Date("2026-11-26T10:00:00Z"), zone, titles, match);
 
   it("turns local times in the club's zone into UTC", () => {
     const result = activityBody({ ...base, meetTime: "17:30" }, zone, titles, false);
