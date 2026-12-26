@@ -243,6 +243,21 @@ export interface PublicPostResource {
   authorPersonId: string | null;
 }
 
+/**
+ * A question about personal data (:caseId within :clubId; P3.31, ADR 0091):
+ * who asked, whom it is about, and who gets it now by what their roles hold
+ * (app.privacy_case_handlers: never the asker or their family).
+ */
+export interface PrivacyCaseResource {
+  kind: "privacy_case";
+  clubId: string;
+  caseId: string;
+  /** Null: somebody without an account. */
+  askedByPersonId: string | null;
+  subjectPersonId: string | null;
+  handlers: readonly string[];
+}
+
 export interface Resources {
   platform: PlatformResource;
   club: ClubResource;
@@ -264,6 +279,7 @@ export interface Resources {
   cash_desk: CashDeskResource;
   booking_request: BookingRequestResource;
   public_post: PublicPostResource;
+  privacy_case: PrivacyCaseResource;
 }
 export type ResourceKind = keyof Resources;
 export type Resource = Resources[ResourceKind];

@@ -547,6 +547,14 @@ describe("tenant isolation of club-owned tables", () => {
         cl AS (INSERT INTO club_looks (club_id, variant) VALUES (${a.id}, 'water'))
         INSERT INTO club_public_sites (club_id, logo_picture_id) SELECT ${a.id}, id FROM pp`);
       await tx.execute(sql`SELECT app.ensure_group_public_settings(${a.id})`);
+      // A question about personal data (P3.31).
+      await tx.execute(sql`
+        WITH c AS (INSERT INTO privacy_cases (club_id, kind, asker_kind, asked_by_person_id,
+                     subject_person_id, locale, due_at)
+                   VALUES (${a.id}, 'question', 'person', ${member.id}, ${member.id}, 'sv', now())
+                   RETURNING id)
+        INSERT INTO privacy_case_messages (club_id, case_id, from_club, author_person_id, body_sealed)
+        SELECT ${a.id}, id, false, ${member.id}, 'x' FROM c`);
       // The training library (P3.13): an exercise with a drawing, in a session.
       await tx.execute(sql`
         WITH ids AS (SELECT uuidv7() AS e, uuidv7() AS ev, uuidv7() AS s, uuidv7() AS sv),

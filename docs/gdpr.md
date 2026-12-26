@@ -30,6 +30,15 @@
   themselves. The puzzle a suspicious request must solve sets no cookie and
   involves no third party. Operators can list address ranges with an end
   date; ended entries are deleted.
+- **Questions about personal data** (P3.31, ADR 0091): members and guardians
+  ask on their privacy page, and people without an account on the club's public
+  page. The club has one month from when the question came (the country pack's
+  `dataProtection.answerMonths`); the data protection contact is reminded a
+  week before, and the club managers too after the last day. Reminders say
+  only that a question waits. The public form answers the same whoever has the
+  address and never mails it by itself; the address and the texts are sealed
+  with the club's key, and an answer goes by email to that address only. The
+  contact must make sure who an outsider is before giving anything out.
 - The person's global account data (login, preferences) is controlled by the
   operator; this is described in the platform privacy notice.
 
@@ -224,6 +233,7 @@ what). The club's privacy notice says so.
 | People without a login and without any relationship (retention: `orphaned_people`) | Kept `ORPHAN_RETENTION_MONTHS` (an installation setting, default 36, at least 12) after their last relationship ended and every club purged them, in case a club or a guardian links them again; then erased (`privacy.erase_person`, worker `privacy:retention`). A new relationship clears the mark. Accounts with a login are never erased automatically (P1.8a) |
 | Profile view log (P1.12: who opened whose profile, per club, viewer, viewed person and day, with a count; IDs, dates and counts only; retention: `profile_views`) | 24 months after the last view (worker `privacy:profile_views`, daily). Views of protected people are always logged, every view in a club that chose "log every profile view". Legal basis: the club's legitimate interest in securing its register (for protected people also the duty of care); members are told on the profile pages. When someone no longer has any relationship to a club (no membership, also of a ward, role, group function or employment), the club's rows stop naming them, as viewer or viewed (`privacy:anonymize_profile_views` and the daily catch-up); erasure does the same in every club |
 | Anonymisation ledger (P1.12: person and club IDs of anonymisations, applied again after a restore like the deletion ledger and exported next to the backups; retention: `anonymization_ledger`) | 13 months, longer than any backup (worker `privacy:profile_views`) |
+| Questions about personal data (P3.31, ADR 0091: `privacy_cases` and `privacy_case_messages`: kind, who asked or an outsider's sealed address, whom it is about, the last day, the sealed conversation and who at the club opened it; retention: `privacy_cases`) | 24 months after the case was closed (worker `privacy:cases`, daily); an answered case nobody writes in closes after 90 days. A copy of an answer waiting to be mailed goes when it is sent, at the latest after 14 days. Legal basis: the club's duty to answer (GDPR articles 12 to 21) |
 | Payout accounts (P3.9: a member's own account for expense claims, per club, sealed with the club's key; retention: `payout_accounts`) | Until the person changes or deletes it, leaves the club with nothing left to be paid (worker `expenses:retention`, daily), is purged as a former member or erased. Payout batches keep the last digits and a keyed fingerprint |
 | Calendar subscriptions (P1.11: owner, scope, label, the hash of the secret, last fetch; retention: `calendar_feeds`) | Until the owner removes or replaces them; a feed no calendar app fetched for 12 months is revoked and the owner told; revoked feeds are deleted 30 days later (worker `calendar:retention`). Only the SHA-256 hash of the secret is stored (redacted in the history); feed and answer-link paths are redacted from logs and traces. Feeds carry no attendee names, only the owner's own family by name (protected wards as initials) |
 | Restorable club profiles (retention: `restorable_club_profiles`, planned) | Deferred from P1.8 |

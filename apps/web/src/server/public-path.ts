@@ -12,9 +12,9 @@ export const isPublicPagePath = (pathname: string): boolean =>
 export const isPublicTrainingPath = (pathname: string): boolean =>
   pathname === "/training" || pathname.startsWith("/training/");
 
-/** The page with the form "Anmäl innehåll": the only one that may post. */
-export const isPublicReportPath = (pathname: string): boolean =>
-  /^\/c\/[^/]+\/report$/.test(pathname);
+/** The pages with a form, "Anmäl innehåll" and "Fråga om dina uppgifter": the only ones that may post. */
+export const isPublicFormPath = (pathname: string): boolean =>
+  /^\/c\/[^/]+\/(report|privacy\/ask)$/.test(pathname);
 
 /** Where a club's page is on this site. The one place that knows (P3.11b gives clubs more). */
 export const publicPath = (slug: string, page = ""): string =>

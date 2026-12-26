@@ -271,7 +271,8 @@ export class PeopleService {
    * policy: everyone in a chat sees who else is in it (ADR 0047), and former
    * members stay its authors. Only for IDs of a chat the caller may read; pass
    * the rows to PersonPresenter (protected identity) and show erased people
-   * as former members.
+   * as former members. The same for the people of a question about personal
+   * data (P3.31), who may have left the club.
    */
   chatPeople(
     personIds: readonly string[],

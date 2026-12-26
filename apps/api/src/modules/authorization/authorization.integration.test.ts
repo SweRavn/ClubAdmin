@@ -13,6 +13,7 @@ import {
   sql,
 } from "@laganda/db";
 import { addOperator, createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { createKeyring, generateKeyBase64, parseMasterKeys } from "@laganda/server-kit/crypto";
 import {
   ON_BEHALF_OF_HEADER,
   PersonParamsSchema,
@@ -25,6 +26,7 @@ import type { InjectOptions } from "fastify";
 import { Redis } from "ioredis";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { FieldEncryption } from "../../platform/crypto/field-encryption.ts";
 import { Endpoint } from "../../platform/http/endpoint.ts";
 import { EndpointRegistry } from "../../platform/http/endpoint-registry.ts";
 import { subscribeToFeatures } from "../../testing/billing.ts";
@@ -60,6 +62,8 @@ let bookingId = "";
 /** A post of the coach in team T on the public page (P3.11 part B), with a picture. */
 let publicPostId = "";
 let publicPictureId = "";
+/** What the member has asked about their data (P3.31). */
+let privacyCaseId = "";
 /** A date `offset` days from today, as the matrix scenario's series uses (P1.14 rows). */
 const matrixDay = (offset: number) =>
   new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
@@ -107,7 +111,16 @@ let cacheHandler: OutboxHandler;
 
 beforeAll(async () => {
   t = await createTestDatabase();
-  s = createCoreServices(t.db);
+  // One set of keys for the app and the services (sealed questions, P3.31).
+  const keys = { masterKeys: `test:${generateKeyBase64()}`, blindIndexKey: generateKeyBase64() };
+  s = createCoreServices(t.db, {
+    encryption: new FieldEncryption(
+      createKeyring({
+        masterKeys: parseMasterKeys(keys.masterKeys),
+        blindIndexKey: keys.blindIndexKey,
+      }),
+    ),
+  });
   valkey = new Redis(VALKEY_URL, { lazyConnect: true });
   await valkey.connect();
   const versions: CacheVersions = {
@@ -120,6 +133,8 @@ beforeAll(async () => {
     {
       NODE_ENV: "development",
       DATABASE_URL: t.url("app"),
+      ENCRYPTION_MASTER_KEYS: keys.masterKeys,
+      BLIND_INDEX_KEY: keys.blindIndexKey,
       VALKEY_URL,
       DEV_AUTH: "true",
       DEV_AUTH_KEY: TEST_DEV_AUTH_KEY,
@@ -231,6 +246,13 @@ beforeAll(async () => {
   );
   bookingRequestId = booking.request.id;
   bookingId = booking.bookings[0]!.id;
+  // A question about personal data (P3.31), which the member asked.
+  const question = await s.privacyCases.ask(actor(m.member.id, m.clubA.id), m.member.id, {
+    kind: "question",
+    aboutContact: false,
+    text: "Matrix",
+  });
+  privacyCaseId = question.id;
   await s.bookings.cancel(m.clubA.ctx, bookingRequestId, { decide: true });
   await dispatchPending();
 });
@@ -3975,6 +3997,74 @@ describe("permission matrix", () => {
       url: () => `/api/v1/groups/${m.team.id}/consents`,
       expected: { ...TEAM_MANAGERS(200), registrar: 200 },
     },
+    // Questions about personal data (P3.31, ADR 0091): the member asked; the
+    // club managers answer (nobody is appointed) with a second factor, which
+    // these tokens do not have. That there is a question is told to nobody else.
+    "GET /api/v1/clubs/:clubId/privacy/overview": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/privacy/overview`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "GET /api/v1/clubs/:clubId/privacy/cases": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/privacy/cases?state=waiting`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "GET /api/v1/clubs/:clubId/privacy/cases/:caseId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/privacy/cases/${privacyCaseId}`,
+      expected: { ...ALL_NOT_FOUND, manager: 403 },
+    },
+    "GET /api/v1/clubs/:clubId/privacy/cases/:caseId/messages": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/privacy/cases/${privacyCaseId}/messages`,
+      expected: { ...ALL_NOT_FOUND, manager: 403 },
+    },
+    "POST /api/v1/clubs/:clubId/privacy/cases/:caseId/open": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/privacy/cases/${privacyCaseId}/open`,
+      expected: { ...ALL_NOT_FOUND, manager: 403 },
+      body: {},
+    },
+    "POST /api/v1/clubs/:clubId/privacy/cases/:caseId/messages": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/privacy/cases/${privacyCaseId}/messages`,
+      expected: { ...ALL_NOT_FOUND, manager: 403 },
+      body: { text: "Matrix" },
+    },
+    "POST /api/v1/clubs/:clubId/privacy/cases/:caseId/close": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/privacy/cases/${privacyCaseId}/close`,
+      expected: { ...ALL_NOT_FOUND, manager: 403 },
+      body: { outcome: "withdrawn" },
+    },
+    "POST /api/v1/clubs/:clubId/privacy/cases/:caseId/to-managers": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/privacy/cases/${privacyCaseId}/to-managers`,
+      expected: { ...ALL_NOT_FOUND, manager: 403 },
+      body: {},
+    },
+    "PUT /api/v1/clubs/:clubId/privacy/contacts/:personId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/privacy/contacts/${m.coach.id}`,
+      expected: CLUB_FORBIDDEN,
+      body: { officer: true },
+    },
+    "POST /api/v1/clubs/:clubId/privacy/my-cases": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/privacy/my-cases`,
+      expected: {
+        ...(Object.fromEntries(MATRIX_PERSONAS.map((p) => [p, 201])) as typeof ALL_OK),
+        // The only one who could answer it asks it: refused, not lost.
+        manager: 409,
+        outsider: 404,
+        operator: 404,
+      },
+      body: { kind: "question", text: "Matrix" },
+    },
+    "GET /api/v1/clubs/:clubId/privacy/my-cases/:caseId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/privacy/my-cases/${privacyCaseId}`,
+      expected: { ...ALL_NOT_FOUND, member: 200 },
+    },
+    "GET /api/v1/clubs/:clubId/privacy/my-cases/:caseId/messages": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/privacy/my-cases/${privacyCaseId}/messages`,
+      expected: { ...ALL_NOT_FOUND, member: 200 },
+    },
+    "POST /api/v1/clubs/:clubId/privacy/my-cases/:caseId/messages": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/privacy/my-cases/${privacyCaseId}/messages`,
+      expected: { ...ALL_NOT_FOUND, member: 201 },
+      body: { text: "Matrix" },
+    },
     "GET /api/v1/clubs/:clubId/privacy": {
       url: () => `/api/v1/clubs/${m.clubA.id}/privacy`,
       expected: INSIDERS,
@@ -4495,6 +4585,7 @@ describe("reads", () => {
       "club.join_requests.manage",
       "club.invitations.manage",
       "club.chats.direct",
+      "club.privacy.cases.ask",
       "club.documents.read",
       // Given to the registrar by the matrix scenario (P2.4).
       "club.governing_documents.manage",
@@ -4522,6 +4613,7 @@ describe("reads", () => {
       "club.read",
       "club.events.read",
       "club.chats.direct",
+      "club.privacy.cases.ask",
       "club.documents.read",
       "club.activity_profiles.read",
       "club.bookings.rent",

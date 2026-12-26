@@ -296,6 +296,14 @@ export const NOTIFICATION_TYPES = {
   "public_picture.held": { category: "website" },
   "public_page.shown": { category: "website" },
   "duty.swap": { category: "duties", immediate: true },
+  // Questions about personal data (P3.31, ADR 0091): fixed texts, never what
+  // was asked, by whom or about whom. A deadline is behind them, so the
+  // emails cannot be turned off.
+  "privacy_case.received": { category: "club_admin", mandatoryEmail: true, immediate: true },
+  "privacy_case.due_soon": { category: "club_admin", mandatoryEmail: true, immediate: true },
+  "privacy_case.overdue": { category: "club_admin", mandatoryEmail: true, immediate: true },
+  "privacy_case.answered": { category: "account", mandatoryEmail: true, immediate: true },
+  "privacy_case.opened": { category: "account", mandatoryEmail: true, immediate: true },
   // Announcements (P2.3, ADR 0053): emailed at once; important ones to
   // everyone whatever their settings (never to an address that bounced).
   "announcement.sent": { category: "announcements", immediate: true },

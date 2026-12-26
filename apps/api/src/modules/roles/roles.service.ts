@@ -13,7 +13,7 @@ import {
   type TenantContext,
   type Tx,
 } from "@laganda/db";
-import { type ClubRole, ClubRoleSchema } from "@laganda/shared";
+import { type ClubRole, ClubRoleSchema, PRIVACY_CONTACTS_MAX } from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
@@ -278,6 +278,45 @@ export class RolesService {
   }
 
   /** People currently holding the role in the club. */
+  /** The club's data protection contacts (P3.31): officer or not, and what all their roles hold. */
+  dataProtectionContactsInTx(
+    tx: Tx,
+    clubId: string,
+  ): Promise<{ personId: string; officer: boolean; permissions: string[] }[]> {
+    return repo.holdersWithPermissions(
+      tx,
+      clubId,
+      "club.privacy.cases.manage",
+      PRIVACY_CONTACTS_MAX,
+    );
+  }
+
+  /** Whether a data protection contact is the club's appointed officer (ADR 0091 decision 4). */
+  setDataProtectionOfficer(
+    context: TenantContext,
+    personId: string,
+    officer: boolean,
+  ): Promise<void> {
+    return this.db.withTenant(context, async (tx) => {
+      const { held, changed } = await repo.setOfficer(
+        tx,
+        context.clubId,
+        personId,
+        "club.privacy.cases.manage",
+        officer,
+      );
+      if (!held) throw new DomainError("not_found");
+      for (const id of changed) {
+        await audit.record(tx, {
+          action: officer ? "privacy_case.officer_chosen" : "privacy_case.officer_ended",
+          resourceType: "club_role_assignment",
+          resourceId: id,
+          changedFields: ["data_protection_officer"],
+        });
+      }
+    });
+  }
+
   activeHolders(context: TenantContext, role: ClubRole): Promise<string[]> {
     return this.db.withTenant(context, (tx) => repo.activeHolders(tx, context.clubId, role));
   }

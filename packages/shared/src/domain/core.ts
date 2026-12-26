@@ -28,6 +28,7 @@ export const CLUB_ROLES = [
   "registrar",
   "safeguarding_officer",
   "communications",
+  "data_protection_contact",
   "staff",
 ] as const;
 export type ClubRole = (typeof CLUB_ROLES)[number];

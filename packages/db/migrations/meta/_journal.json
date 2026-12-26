@@ -878,10 +878,24 @@
       "breakpoints": true
     },
     {
+      "idx": 152,
+      "version": "7",
+      "when": 1802304000000,
+      "tag": "0152_data_protection_contact",
+      "breakpoints": true
+    },
+    {
       "idx": 153,
       "version": "7",
       "when": 1802390400000,
       "tag": "0153_support_cases",
+      "breakpoints": true
+    },
+    {
+      "idx": 155,
+      "version": "7",
+      "when": 1802563200000,
+      "tag": "0155_board_reads_what_it_shows",
       "breakpoints": true
     }
   ]

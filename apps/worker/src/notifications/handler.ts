@@ -42,6 +42,8 @@ import {
   eventFacts,
   eventParams,
   participants,
+  privacyCaseAsker,
+  privacyCasePeople,
   publicPostApprovers,
   publicPostPeople,
   registrants,
@@ -265,6 +267,12 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "public_post.returned",
       "public_picture.held",
       "public_post.shown",
+      // Questions about personal data (P3.31).
+      "privacy_case.received",
+      "privacy_case.due_soon",
+      "privacy_case.overdue",
+      "privacy_case.answered",
+      "privacy_case.opened",
       // Grant reports (P2.7 part C): a deadline near.
       "grant.deadline.near",
       // Bookkeeping (P3.5): a reopening requested or ended.
@@ -1402,6 +1410,71 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
         }
         // The public page (P3.11 part B): something waits for somebody who may
         // publish, or was reported. Never the writer, a title, a name or why.
+        // Questions about personal data (P3.31, ADR 0091): to whoever answers
+        // them, and after the last day also to the club managers. Never what
+        // was asked, by whom or about whom.
+        case "privacy_case.received":
+        case "privacy_case.due_soon":
+        case "privacy_case.overdue": {
+          const { type } = event;
+          const { clubId, caseId } = DOMAIN_EVENTS[type].parse(event.payload);
+          await useClub(tx, clubId);
+          const { outside, handlers, others } = await privacyCasePeople(
+            tx,
+            clubId,
+            caseId,
+            type === "privacy_case.overdue",
+          );
+          // Many questions from outside in an hour are one notice.
+          const once =
+            type === "privacy_case.received" && outside
+              ? `outside:${clubId}:${Math.floor(now().getTime() / HOUR_MS)}`
+              : event.idempotencyKey;
+          const notice = (recipientPersonId: string) => ({
+            recipientPersonId,
+            clubId,
+            type,
+            about: [],
+            params: {},
+            dedupeKey: `${type}:${once}:${recipientPersonId}`,
+          });
+          await notify(tx, [
+            ...handlers.map((id) => ({
+              ...notice(id),
+              subjectType: "privacy_case",
+              subjectId: caseId,
+            })),
+            // They see that one is late, not which: it is not theirs to read.
+            ...others.map((id) => ({
+              ...notice(id),
+              subjectType: "privacy_cases",
+              subjectId: clubId,
+            })),
+          ]);
+          return;
+        }
+        // The asker: an answer, and that a protected person's case was opened.
+        case "privacy_case.answered":
+        case "privacy_case.opened": {
+          const { type } = event;
+          const { clubId, caseId } = DOMAIN_EVENTS["privacy_case.opened"].parse(event.payload);
+          await useClub(tx, clubId);
+          const asker = await privacyCaseAsker(tx, clubId, caseId);
+          if (!asker) return;
+          await notify(tx, [
+            {
+              recipientPersonId: asker,
+              clubId,
+              type,
+              subjectType: "my_privacy_case",
+              subjectId: caseId,
+              about: [],
+              params: {},
+              dedupeKey: `${type}:${event.idempotencyKey}:${asker}`,
+            },
+          ]);
+          return;
+        }
         case "public_post.waiting":
         case "public_post.reported": {
           const { clubId, postId } = DOMAIN_EVENTS["public_post.waiting"].parse(event.payload);

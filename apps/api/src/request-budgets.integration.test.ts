@@ -122,6 +122,9 @@ let ids: {
   previewedRun: string;
 };
 
+/** What Johan has asked about his data (P3.31), answered by Mikael. */
+let privacyCaseId = "";
+
 interface Case {
   /** "GET /api/v1/me/schedule" as the app writes it (path parameters in braces). */
   route: string;
@@ -200,6 +203,13 @@ const forgetSupportEvents = async () => {
     "DELETE FROM ops.operator_actions WHERE resource_type = 'support_case' AND created_at > $1",
     [measuringSince],
   );
+};
+/** The job queue as the seed left it (the vacuum gives back the pages at its end). */
+const forgetNewJobs = async () => {
+  await t.query("admin", "DELETE FROM graphile_worker._private_jobs WHERE created_at > $1", [
+    measuringSince,
+  ]);
+  await t.query("admin", "VACUUM graphile_worker._private_jobs");
 };
 const forgetSupportWrites = async () => {
   await forgetSupportEvents();
@@ -2524,9 +2534,10 @@ const CASES: Case[] = [
     route: "GET /api/v1/clubs/{clubId}/audit-events",
     persona: "sara",
     method: "GET",
-    // A page long enough to have events with something to name, whatever the
-    // seed and the other cases wrote last (the names are one statement more).
-    url: () => `/api/v1/clubs/${key("svk")}/audit-events?limit=100`,
+    // A long page of what the seed did, which has something to name (one
+    // statement more), and not what the other cases wrote last.
+    url: () =>
+      `/api/v1/clubs/${key("svk")}/audit-events?limit=100&to=${new Date(measuringSince).toISOString()}`,
     statements: 4,
     pages: 60,
     mfa: true,
@@ -2940,6 +2951,77 @@ const CASES: Case[] = [
     url: () => `/api/v1/groups/${key("svk-f2017")}/consents`,
     statements: 5,
     pages: 400,
+  },
+  // Questions about personal data (P3.31): Mikael, SVK's contact, and what
+  // Johan asked, which he has answered (the club's index by state, the case's
+  // conversation by its own).
+  {
+    route: "GET /api/v1/clubs/{clubId}/privacy/overview",
+    persona: "mikael",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/privacy/overview`,
+    mfa: true,
+    statements: 5,
+    pages: 90,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/privacy/cases",
+    persona: "mikael",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/privacy/cases?state=answered`,
+    mfa: true,
+    statements: 2,
+    pages: 30,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/privacy/cases/{caseId}",
+    persona: "mikael",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/privacy/cases/${privacyCaseId}`,
+    mfa: true,
+    statements: 4,
+    pages: 70,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/privacy/cases/{caseId}/messages",
+    persona: "mikael",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/privacy/cases/${privacyCaseId}/messages`,
+    mfa: true,
+    statements: 4,
+    pages: 35,
+  },
+  {
+    route: "GET /api/v1/me/privacy-cases",
+    persona: "johan",
+    method: "GET",
+    url: () => "/api/v1/me/privacy-cases",
+    statements: 2,
+    pages: 15,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/privacy/my-cases/{caseId}",
+    persona: "johan",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/privacy/my-cases/${privacyCaseId}`,
+    statements: 3,
+    pages: 35,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/privacy/my-cases/{caseId}/messages",
+    persona: "johan",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/privacy/my-cases/${privacyCaseId}/messages`,
+    statements: 2,
+    pages: 30,
+  },
+  {
+    route: "GET /api/v1/public/clubs/{slug}/privacy",
+    persona: null,
+    method: "GET",
+    url: () => "/api/v1/public/clubs/strandvikens-vk/privacy",
+    statements: 2,
+    pages: 60,
   },
   {
     route: "GET /api/v1/clubs/{clubId}/privacy",
@@ -3482,8 +3564,10 @@ const CASES: Case[] = [
     mfa: true,
     // Also with an open invitation from an operator: its waiting time and whether it was seen.
     statements: 6,
-    // The job queue is read whole: here everything the seed enqueued, no worker running.
+    // The job queue is read whole: here everything the seed enqueued, no worker
+    // running, and not what the cases above enqueued.
     pages: 110,
+    reset: forgetNewJobs,
   },
   {
     route: "GET /api/v1/ops/club-creation-requests",
@@ -3501,8 +3585,10 @@ const CASES: Case[] = [
     url: () => "/api/v1/ops/jobs",
     mfa: true,
     statements: 3,
-    // The job queue is read whole: here everything the seed enqueued, no worker running.
+    // The job queue is read whole: here everything the seed enqueued, no worker
+    // running, and not what the cases above enqueued.
     pages: 110,
+    reset: forgetNewJobs,
   },
   {
     route: "GET /api/v1/ops/applets",
@@ -5669,6 +5755,11 @@ beforeAll(async () => {
     [POST_SLUG],
   );
   Object.assign(publicPost, postRows[0]);
+  const { rows: asked } = await t.query<{ id: string }>(
+    "admin",
+    "SELECT id FROM privacy_cases WHERE state = 'answered'",
+  );
+  privacyCaseId = asked[0]!.id;
   measuringSince = new Date().toISOString();
   await t.query("admin", "VACUUM (ANALYZE)");
   for (const c of MEASURED) before.set(c.route, await measure(c));
@@ -5704,6 +5795,20 @@ beforeAll(async () => {
        RETURNING id, club_id, current_version_id)
      INSERT INTO training_item_versions (id, club_id, item_id, number, content)
      SELECT current_version_id, club_id, id, 1, '{"title": "Budget"}' FROM i`,
+    [data.clubs.map((c) => c.id)],
+  );
+  // Questions about personal data (P3.31): a hundred in every load club, a
+  // third of them waiting, each with a conversation.
+  await t.query(
+    "admin",
+    `WITH c AS (
+       INSERT INTO privacy_cases (club_id, kind, asker_kind, address_sealed, locale, state, due_at)
+       SELECT c.id, 'question', 'outsider', 'x', 'sv',
+         CASE WHEN n % 3 = 0 THEN 'waiting' ELSE 'answered' END, now() + n * interval '1 hour'
+       FROM clubs c, generate_series(1, 100) n WHERE NOT c.id = ANY ($1::uuid[])
+       RETURNING id, club_id)
+     INSERT INTO privacy_case_messages (club_id, case_id, from_club, body_sealed)
+     SELECT club_id, id, n = 2, 'x' FROM c, generate_series(1, 2) n`,
     [data.clubs.map((c) => c.id)],
   );
   // What the load clubs have shared (part C), older and newer than SVK's.

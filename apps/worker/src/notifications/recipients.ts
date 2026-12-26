@@ -419,3 +419,50 @@ export async function publicPostPeople(tx: Tx, clubId: string, postId: string): 
       - make_interval(years => ages.publication_age), true)`);
   return rows.map((r) => r.person_id);
 }
+
+/**
+ * Who is told about a question on personal data (P3.31, ADR 0091): those who
+ * answer it now, and after its last day (`late`) the club managers besides;
+ * never the asker, whom it is about or their guardians. In the club's scope.
+ */
+export async function privacyCasePeople(
+  tx: Tx,
+  clubId: string,
+  caseId: string,
+  late: boolean,
+): Promise<{ outside: boolean; handlers: string[]; others: string[] }> {
+  const { rows } = await tx.execute<{ outside: boolean; handlers: string[]; managers: string[] }>(
+    sql`
+    SELECT c.asker_kind = 'outsider' AS outside,
+      app.privacy_case_handlers(c.handled_by, c.asked_by_person_id, c.subject_person_id,
+        d.contacts, d.managers, d.chairs) AS handlers,
+      app.privacy_case_handlers('managers', c.asked_by_person_id, c.subject_person_id,
+        d.contacts, d.managers, d.chairs) AS managers
+    FROM public.privacy_cases c, app.privacy_case_duty(${clubId}::uuid) d
+    WHERE c.club_id = ${clubId}::uuid AND c.id = ${caseId}::uuid AND c.state = 'waiting'`,
+  );
+  const row = rows[0];
+  if (!row) return { outside: false, handlers: [], others: [] };
+  return {
+    outside: row.outside,
+    handlers: row.handlers,
+    others: late ? row.managers.filter((id) => !row.handlers.includes(id)) : [],
+  };
+}
+
+/** Who asked, while they may read the answer: about a child only while they act for them. */
+export async function privacyCaseAsker(
+  tx: Tx,
+  clubId: string,
+  caseId: string,
+): Promise<string | null> {
+  const { rows } = await tx.execute<{ asker: string }>(sql`
+    SELECT c.asked_by_person_id AS asker FROM public.privacy_cases c
+    WHERE c.club_id = ${clubId}::uuid AND c.id = ${caseId}::uuid
+      AND c.asked_by_person_id IS NOT NULL
+      AND (c.subject_person_id = c.asked_by_person_id OR EXISTS (
+        SELECT 1 FROM public.guardianships g
+        WHERE g.guardian_person_id = c.asked_by_person_id AND g.ward_person_id = c.subject_person_id
+          AND g.kind IN ('parent', 'legal_guardian') AND g.status = 'active'))`);
+  return rows[0]?.asker ?? null;
+}

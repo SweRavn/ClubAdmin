@@ -1054,6 +1054,7 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
       "protected": false,
       "roles": [
         "svk: auditor",
+        "svk: data_protection_contact",
       ],
     },
     "nadia": {

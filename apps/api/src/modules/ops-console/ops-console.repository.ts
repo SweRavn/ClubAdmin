@@ -189,15 +189,18 @@ export async function appletNumbers(
 /**
  * Jobs given up on. The queue holds only what waits or has failed (a job that
  * succeeds is deleted), so it is read whole; Graphile Worker owns the table
- * and its indexes.
+ * and its indexes. Their events are looked up one by one, by key: a plain join
+ * read every event there is, and those are kept (OFFSET 0 keeps it apart).
  */
 const FAILED = sql`
   SELECT j.id, t.identifier AS task, e.type AS event, ops.error_cause(j.last_error) AS cause,
     coalesce(e.club_id::text, j.payload->>'clubId') AS club_id, e.id AS event_id, j.updated_at
   FROM graphile_worker._private_jobs j
   JOIN graphile_worker._private_tasks t ON t.id = j.task_id
-  LEFT JOIN outbox.events e
-    ON t.identifier = 'outbox:dispatch' AND e.id = (j.payload->>'eventId')::uuid
+  LEFT JOIN LATERAL (
+    SELECT o.id, o.type, o.club_id FROM outbox.events o
+    WHERE t.identifier = 'outbox:dispatch' AND o.id = (j.payload->>'eventId')::uuid
+    OFFSET 0) e ON true
   WHERE j.attempts >= j.max_attempts AND j.locked_at IS NULL`;
 
 export type FailedGroupKey = {

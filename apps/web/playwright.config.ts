@@ -274,5 +274,11 @@ export default defineConfig({
         { name: "pictures", testMatch: /pictures\.spec\.ts/, dependencies: ["history"] },
         { name: "waitlists", testMatch: /waitlists\.spec\.ts/, dependencies: ["pictures"] },
         { name: "privacy", testMatch: /privacy\.spec\.ts/, dependencies: ["waitlists"] },
+        // Questions about personal data (P3.31).
+        {
+          name: "data-protection",
+          testMatch: /data-protection\.spec\.ts/,
+          dependencies: ["privacy"],
+        },
       ],
 });

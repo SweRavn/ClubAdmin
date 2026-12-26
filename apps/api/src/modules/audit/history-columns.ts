@@ -189,6 +189,7 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
     columns: {
       person_id: "hidden",
       role: "name_only",
+      data_protection_officer: bool("data_protection_officer"),
       assigned_by_person_id: "hidden",
       ended_by_person_id: "hidden",
       ...validity,
@@ -951,6 +952,12 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "the two-person rule's reads of a reported chat: on the case page and in the audit log",
   "public.chat_mutes":
     "who may not write in the club's chats: on the safeguarding page and in the audit log (chat.member.muted)",
+  // Questions about personal data (P3.31, ADR 0091): only the person's own and
+  // whoever answers them, on the case page. What was written is sealed.
+  "public.privacy_cases":
+    "questions about personal data: on the case page for whoever answers them and in the audit log (privacy_case.*)",
+  "public.privacy_case_messages":
+    "the conversation of a question about personal data (sealed), and who opened it: on the case page and in the audit log",
   // The file archive (P2.2, ADR 0049): a folder and a file show their own
   // record (versions with uploader and date, the audience); every change and
   // the downloads of narrower audiences are in the audit log (document.*).
