@@ -22,6 +22,7 @@ describe("onBehalfApplies", () => {
     ["/api/v1/clubs/c/chats/x/messages", false],
     ["/api/v1/clubs/c/direct-chats", false],
     ["/api/v1/clubs/c/groups/g/chats", false],
+    ["/api/v1/clubs/c/groups/g/leaders-chat", false],
     ["/api/v1/clubs/c/groups/g/members", true],
   ])("%s → %s", (path, expected) => {
     expect(onBehalfApplies(path)).toBe(expected);

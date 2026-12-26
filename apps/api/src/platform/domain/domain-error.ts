@@ -288,6 +288,8 @@ export const DOMAIN_ERRORS = {
   chat_member_not_allowed: "forbidden",
   /** The group's channel follows the group: its members, name and archiving. */
   chat_default_channel: "conflict",
+  leaders_chat_off: "forbidden",
+  leaders_chat_no_leaders: "conflict",
   /** Direct messages keep their two members. */
   chat_direct_members: "conflict",
   /** The guardian rule requires this guardian while their child is with another adult. */

@@ -21,11 +21,13 @@ Det går från en timme före start.
 
 ## Markera vilka som är där {#mark}
 
-1. Välj ”Närvarande”, ”Frånvarande” eller ”Anmält frånvaro” för varje person. Den som har svarat är redan ifylld efter sitt svar. Ändra det som inte stämmer.
-2. Markera ledarna också. De står i en egen lista.
-3. Välj ”Spara närvaro”.
+1. Välj ”Alla som svarat Kommer är här”. Då markeras de som har svarat ”Kommer” och inte är markerade än.
+2. Tryck ”Närvarande”, ”Frånvarande” eller ”Anmält frånvaro” för de andra, och för dem som inte kom.
+3. Markera ledarna också. De står i en egen lista.
 
-> Ett svar blir aldrig närvaro av sig självt. Listan räknas först när du har sparat den.
+Varje tryck sparas direkt. Tryckte du fel? Tryck på det rätta. Kan ett tryck inte sparas går markeringen tillbaka och du får se det vid namnet.
+
+> Ett svar blir aldrig närvaro av sig självt. Det är du som markerar.
 
 ### I appen {#app}
 
@@ -39,10 +41,10 @@ Där finns ingen knapp för att spara. Varje tryck sparas direkt i telefonen och
 
 ## Lägg till en gäst {#guests}
 
-Är någon med som inte finns i listan? På webben väljer du personen under ”Lägg till en gäst (medlem i föreningen)”. Där finns medlemmarna i de andra grupper som du är ledare för.
+Är någon med som inte finns i listan? På webben väljer du personen under ”Lägg till en gäst (medlem i föreningen)” och sedan ”Lägg till gästen”. Där finns medlemmarna i de andra grupper som du är ledare för.
 
 ## Rätta i efterhand {#correct}
 
-Öppna listan igen, ändra och spara. Efter en tid, oftast 30 dagar, låses den. Då behövs behörigheten ”Föra och rätta närvaro” för hela föreningen, och den som rättar skriver en orsak.
+Öppna listan igen och ändra. Efter en tid, oftast 30 dagar, låses den. Då behövs behörigheten ”Föra och rätta närvaro” för hela föreningen. Den som rättar skriver en orsak och väljer ”Spara rättelse”.
 
 Ser du en överstruken kamera vid ett namn? Då har personen [skyddad identitet](help:protected-identity). Fotografera eller dela inte listan.

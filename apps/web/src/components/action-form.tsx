@@ -11,8 +11,10 @@ export { buttonClass, secondaryButtonClass } from "@laganda/ui/look";
 
 import { currentPath, requireSession } from "../server/data.ts";
 import { EDIT_ACTIONS } from "../server/edit-forms.ts";
+import { SECOND_FACTOR_ACTIONS } from "../server/second-factor-actions.ts";
 import { EnhancedForm } from "./enhanced-form.tsx";
 import { fieldCodesOf } from "./field-errors.ts";
+import { SecondFactorNotice } from "./second-factor-notice.tsx";
 
 export async function ActionForm({
   action,
@@ -108,6 +110,7 @@ export async function ActionForm({
           }
         : {})}
     >
+      {!to && SECOND_FACTOR_ACTIONS.has(action) ? <SecondFactorNotice about={action} /> : null}
       {children}
     </EnhancedForm>
   );

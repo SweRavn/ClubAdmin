@@ -5,7 +5,7 @@ summary: Answer “Coming” or “Not coming” for yourself or your child.
 guides: member 10, young 10
 screens: /, /activities/[activityId]
 keywords: sign up, sign off, call-up, sick, absence, RSVP
-updated: 2026-12-24
+updated: 2026-12-26
 ---
 
 The leaders plan by your answers. So please answer as soon as you know.
@@ -15,7 +15,7 @@ The leaders plan by your answers. So please answer as soon as you know.
 1. Open “My schedule”.
 2. Choose “Coming” or “Not coming” at the activity.
 
-The answer is saved at once. You can change it until the deadline.
+The answer shows and is saved at once. If it cannot be saved, it goes back and you see it by the button. You can change it until the deadline.
 
 ## Answer for your child {#child}
 
@@ -24,6 +24,8 @@ Your children's activities are in your schedule, with the child's name at the an
 ## Write to the leaders {#note}
 
 Open the activity and write under “Note to the leaders (optional)”. Then choose “Save the message”. The button shows when you have answered.
+
+Do you want to ask something? Choose “Write to the leaders” on the page of the activity or the group. It opens a [chat](help:chat) with all the group's leaders.
 
 > Do not write more than the leaders need to know. It is enough to write that your child is ill, not what it is.
 

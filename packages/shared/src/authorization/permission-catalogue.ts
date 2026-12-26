@@ -191,6 +191,7 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "group.channels.manage": role("group", "communication"),
   "club.channels.create": role("club", "communication"),
   "club.chats.direct": builtIn,
+  "group.leaders.write": builtIn,
   "chat.read": builtIn,
   "chat.join": builtIn,
   "chat.post": builtIn,

@@ -260,6 +260,7 @@ export async function buildMatrixScenario(
     archived: false,
     createdByPersonId: coach.id,
     defaultForGroupId: null,
+    leadersOfGroupId: null,
     groups: [{ clubId: clubA.id, groupId: team.id, ancestorIds: [section.id] }],
     membership: "active" as const,
     wardMembers: [],

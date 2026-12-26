@@ -160,7 +160,7 @@ and models are decided when it is built.
   opened. A group nobody used can still be deleted: its channel goes with
   it unless someone wrote in it (migration 0038); otherwise the group is
   archived, as any group in use.
-- **The app** keeps chats cache first: "Mina kanaler", a chat's members
+- **The app** keeps chats cache first: "Mina chattar", a chat's members
   and its messages show from the encrypted cache at once. The real-time
   connection is open only while a chat screen is shown and the app is in
   the foreground; its events (IDs only) mark the cached data stale.
@@ -207,3 +207,39 @@ and models are decided when it is built.
   and never the text or the sender's name in any chat: stricter than the
   rule, which asked it for chats with children. The privacy notice template
   v2 describes chat; clubs move to it when they next publish their notice.
+
+## Amendment (P3.33, 2026-12-26): "Write to the leaders"
+
+A member, or a guardian of one, writes to **all** the leaders of a group in
+one chat, from the group's and the activity's page. The rules above are
+unchanged; this says how they apply, and takes the safest reading where they
+said nothing.
+
+- **One chat per person and group** (`chats.leaders_of_group_id`): closed,
+  named after the group in the club's language, found again by the next tap.
+  Its members are the writer and the group's leaders (`group_leader`), those
+  who lead by their role. Nobody manages it; a leader is in it as long as
+  they lead the group and turns off the push instead of leaving.
+- **Who may** (`group.leaders.write`): those in the group and guardians of
+  someone in it, for themselves, never on behalf of a child. Not the group's
+  own leaders. Not when the club has turned it off
+  (`clubs.write_to_leaders`, on by default), which stops new chats; those
+  already there go on.
+- **A child who writes** gets their guardians in the chat at once (rule 3).
+  Leaders without the background check the club requires are left out of it
+  (rule 9), and so is a leader who joins later: nobody is added to a chat with
+  children by itself (the worker's `chat:sync`), they join as the group's
+  leader by themselves, which the chat shows.
+- **A leader who is a child** is not reached by an adult who is not their
+  guardian (rule 2); by another child they are.
+- **A leader with a protected identity** is offered the chat, never added
+  (rule 10). They are told, without the text or who wrote, and see the chat
+  in their own list. The writer is told only that so many people with a
+  protected identity are not shown; when the leader has accepted, they are
+  shown as such, without a name.
+- **The leaders see who writes** (`counterpart`): the name of the chat is the
+  same for everyone who writes to that group. Other people of the group and
+  its chat managers do not see that the chat exists.
+- **"Send message"** on a person's page follows
+  `GET /clubs/{clubId}/direct-chats/{personId}` (`canWrite`): the same checks as opening the chat, so the button is there exactly when it
+  works. It says nothing about why not.

@@ -1385,14 +1385,17 @@ only by the person, their family and the clubs they belong to.
 
 ### Chat (P2.1, ADR 0016, ADR 0047)
 Club-owned tables (tenant RLS; outside a club context a person reads only
-their own and their wards' memberships and those chats, for "Mina kanaler"):
+their own and their wards' memberships and those chats, for "Mina chattar"):
 
 - `chats`: `kind` (`channel` | `direct`), `name`, `description`,
   `visibility` (`open`: the people of its groups see it and may join;
   `closed`: only those added), `default_for_group_id` (a group's channel:
   everyone in the group, created on first use, archived with the group),
   `created_by_person_id`, `archived_at`/`archived_by_person_id`,
-  `has_children` (kept by the guardian rule), `last_message_id`/`_at`.
+  `has_children` (kept by the guardian rule), `last_message_id`/`_at`,
+  `leaders_of_group_id` (P3.33: one person's chat with all the leaders of a
+  group; one per writer and group). `clubs.write_to_leaders` (default on)
+  lets members and guardians open one.
 - `chat_groups`: the groups a chat was made for (none for direct messages
   and club channels). A chat is not owned by a group: its members are its
   own list, so chats across groups need no new model.
@@ -1401,6 +1404,7 @@ their own and their wards' memberships and those chats, for "Mina kanaler"):
   `reason` (`creator`, `added`, `joined`, `group`, `guardian_auto`,
   `guardian_joined`, `leader_joined`; `group_tree` and `collection` for a
   section's or collection's reached members in its default channel, P3.20;
+  `group_leader` for the leaders of a chat with a group's leaders, P3.33;
   everyone in the chat sees it), `role`
   (`owner` | `member`), `push` (`all` | `mentions` | `off`), the read
   pointer (`last_read_message_id`, no record history).
@@ -2000,6 +2004,7 @@ each role the permissions listed here.
 | `person.consents.read` | person (`?clubId`) | the person, full guardians, club managers, registrars; status only for owners and leaders of the person's groups (P1.8a) |
 | `person.consents.manage` | person (`?clubId`) | the person (from the consent age), full guardians (giving below the consent age, withdrawing until the adult age, their own contact purposes), registrars and club managers (a paper consent with a note, withdrawing on request) |
 | `group.consents.read` | group | the group's leaders and owners (also of parent groups), club managers, registrars |
+| `group.leaders.write` | group | those in the group and guardians of someone in it, not its own leaders, not archived, never on behalf (P3.33); the service applies the club's setting and ADR 0047 |
 | `group.channels.create` | group | holders of `group.channels.create` (template: `member` (children too), `head_coach`, `assistant_coach`, `team_manager`) and owners; never acting on behalf (P2.1) |
 | `club.channels.create` | club | holders (template: `club_manager`, `chair`) (P2.1) |
 | `club.chats.direct` | club | insiders, not acting on behalf; the service applies the direct-message rules (P2.1, ADR 0047) |

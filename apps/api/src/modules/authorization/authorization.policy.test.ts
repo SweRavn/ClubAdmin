@@ -260,6 +260,7 @@ const chatR = (overrides: Partial<Extract<Resource, { kind: "chat" }>> = {}): Re
   archived: false,
   createdByPersonId: null,
   defaultForGroupId: null,
+  leadersOfGroupId: null,
   groups: [{ clubId: club, groupId: team, ancestorIds: [section] }],
   membership: null,
   wardMembers: [],
@@ -1550,7 +1551,28 @@ const CASES: Record<Permission, Case[]> = {
       allowed: false,
     },
   ],
+  "group.leaders.write": [
+    { name: "someone in the group", actor: teammate, resource: teamR, allowed: true },
+    { name: "a guardian of someone in it", actor: parent, resource: teamR, allowed: true },
+    { name: "one of its leaders", actor: coach, resource: teamR, allowed: false },
+    { name: "archived group", actor: teammate, resource: archivedTeamR, allowed: false },
+    {
+      name: "member of the club, not the group",
+      actor: plainMember,
+      resource: teamR,
+      allowed: false,
+    },
+    { name: "club manager, not in the group", actor: manager, resource: teamR, allowed: false },
+    { name: "acting on behalf of a ward", actor: onBehalf, resource: teamR, allowed: false },
+    { name: "outsider", actor: outsider, resource: teamR, allowed: false },
+  ],
   "chat.read": [
+    {
+      name: "someone's chat with the leaders: another in the group who manages its chats",
+      actor: coach,
+      resource: closedChatR({ leadersOfGroupId: team }),
+      allowed: false,
+    },
     {
       name: "member",
       actor: plainMember,
@@ -1696,6 +1718,22 @@ const CASES: Record<Permission, Case[]> = {
     },
   ],
   "chat.manage": [
+    {
+      name: "who writes to the leaders",
+      actor: teammate,
+      resource: closedChatR({
+        membership: "active",
+        createdByPersonId: teammate.personId,
+        leadersOfGroupId: team,
+      }),
+      allowed: false,
+    },
+    {
+      name: "a leader who is written to",
+      actor: coach,
+      resource: closedChatR({ membership: "active", leadersOfGroupId: team }),
+      allowed: false,
+    },
     {
       name: "creator in the chat",
       actor: teammate,

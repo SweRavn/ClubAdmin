@@ -158,6 +158,8 @@ export const UpdateClubSettingsSchema = z
     groupOwnersAdmitToClub: z.boolean(),
     /** Children's pictures only to the child, their guardians and their groups' leaders (P3.3). */
     hideMinorPictures: z.boolean(),
+    /** Members and parents write to a group's leaders in one chat (P3.33, ADR 0047). */
+    writeToLeaders: z.boolean(),
     /** Match documentation (P3.22): coaches record line-ups and playing time. */
     matchPlayingTime: z.boolean(),
     /** Coaches take spoken and written notes at matches. */

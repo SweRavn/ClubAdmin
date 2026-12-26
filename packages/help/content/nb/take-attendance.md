@@ -21,11 +21,13 @@ Det går fra en time før start.
 
 ## Merk av hvem som er der {#mark}
 
-1. Velg «Til stede», «Fraværende» eller «Meldt forfall» for hver person. Den som har svart, er allerede fylt ut etter svaret sitt. Endre det som ikke stemmer.
-2. Merk av lederne også. De står i en egen liste.
-3. Velg «Lagre oppmøte».
+1. Velg «Alle som svarte Kommer, er her». Da merkes de som har svart «Kommer» og ikke er merket ennå.
+2. Trykk «Til stede», «Fraværende» eller «Meldt forfall» for de andre, og for dem som ikke kom.
+3. Merk av lederne også. De står i en egen liste.
 
-> Et svar blir aldri oppmøte av seg selv. Listen teller først når du har lagret den.
+Hvert trykk lagres med en gang. Trykket du feil? Trykk på det riktige. Kan et trykk ikke lagres, går merkingen tilbake, og du ser det ved navnet.
+
+> Et svar blir aldri oppmøte av seg selv. Det er du som merker av.
 
 ### I appen {#app}
 
@@ -39,10 +41,10 @@ Der er det ingen lagreknapp. Hvert trykk lagres på telefonen med en gang og sen
 
 ## Legg til en gjest {#guests}
 
-Er noen med som ikke står i listen? På nettet velger du personen under «Legg til en gjest (medlem i klubben)». Der finner du medlemmene i de andre gruppene som du er leder for.
+Er noen med som ikke står i listen? På nettet velger du personen under «Legg til en gjest (medlem i klubben)» og så «Legg til gjesten». Der finner du medlemmene i de andre gruppene som du er leder for.
 
 ## Rett etterpå {#correct}
 
-Åpne listen igjen, endre og lagre. Etter en tid, oftest 30 dager, låses den. Da trengs tillatelsen «Føre og rette oppmøte» for hele klubben, og den som retter, skriver en begrunnelse.
+Åpne listen igjen og endre. Etter en tid, oftest 30 dager, låses den. Da trengs tillatelsen «Føre og rette oppmøte» for hele klubben. Den som retter, skriver en begrunnelse og velger «Lagre rettelse».
 
 Ser du et overstrøket kamera ved et navn? Da har personen [beskyttet identitet](help:protected-identity). Ikke fotografer eller del listen.

@@ -169,3 +169,21 @@ else the error's own text); with JavaScript the form marks each field
 (`aria-invalid`, the message after it, `aria-describedby`) and focuses the
 first; the summary at the top says how many fields are marked. Codes and
 field names only, never values.
+
+**Taps and errors where one is (P3.33, 2026-12-26).** Rule 4 was promised for
+answers and not kept on the web. Now:
+- A choice's button with `data-now` (`TapChoice`, the answer buttons) shows as
+  chosen at once. A tap while the last one is sent is sent after it. If it is
+  not saved, the choice goes back and the message stands by the button.
+- A link, or a form that loads another page (whom one views as), waits until
+  what is being sent is saved.
+- Attendance is saved tap by tap (`attendance-form.tsx`): one request at a
+  time, in order, the last mark per person; what is left is sent when the page
+  is closed. After the club's lock a correction is a form with a reason and a
+  save button. Without JavaScript attendance is a form with a save button.
+- The page's error (`FormError`) is moved to the button that was pressed, on
+  every page, and read out there. Without JavaScript it stands at the top.
+- A form whose saving always needs a second factor says so before it is filled
+  in, to whoever has logged in without one. The API's document marks such
+  endpoints (`x-second-factor`); the web's list is
+  `server/second-factor-actions.ts`, compared with it by a unit test.

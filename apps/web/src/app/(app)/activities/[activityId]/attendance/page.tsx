@@ -1,17 +1,25 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Taking attendance (P1.5): the roster with present / absent / excused per
-// person, prefilled from the answers, the leaders in their own section, a
-// guest from the members of the viewer's other groups, and the LOK-stöd
-// hints. After the club's lock the list is read-only for leaders; club
-// managers and registrars correct it with a reason. Works without client
-// JavaScript (one form, radio buttons).
+// person, what they answered, the leaders in their own section, a guest from
+// the members of the viewer's other groups, and the LOK-stöd hints. Every tap
+// is saved at once (P3.33, attendance-form.tsx), and one button marks
+// everyone who answered yes. After the club's lock the list is read-only for
+// leaders; club managers and registrars correct it with a reason, in a form
+// that is saved. Works without client JavaScript (one form, radio buttons
+// and a save button).
 import { enumKey } from "@laganda/i18n";
 import { ATTENDANCE_STATUSES, type AttendanceMark } from "@laganda/shared";
 import { personLabel, PersonName } from "@laganda/ui";
 import { BackLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
-import { ActionForm, buttonClass, inputClass } from "../../../../../components/action-form.tsx";
+import {
+  ActionForm,
+  buttonClass,
+  inputClass,
+  secondaryButtonClass,
+} from "../../../../../components/action-form.tsx";
+import { AttendanceForm } from "../../../../../components/attendance-form.tsx";
 import { ClubTime } from "../../../../../components/club-time.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { HelpButton } from "../../../../../components/help-button.tsx";
@@ -21,7 +29,15 @@ import {
   getAttendance,
   getGroupMembers,
   getMyGroups,
+  requireSession,
 } from "../../../../../server/data.ts";
+
+/** One of the three marks, 44 px high; the radio in it is only seen by a screen reader. */
+const choice =
+  "flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-border px-1 " +
+  "text-center text-sm leading-tight hover:bg-surface has-checked:border-accent has-checked:bg-accent " +
+  "has-checked:text-accent-fg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 " +
+  "has-focus-visible:outline-focus has-disabled:cursor-default has-disabled:opacity-60 sm:px-3";
 
 type Props = {
   params: Promise<{ activityId: string }>;
@@ -34,11 +50,12 @@ export async function generateMetadata() {
 
 export default async function AttendancePage({ params, searchParams }: Props) {
   const [{ activityId }, query] = await Promise.all([params, searchParams]);
-  const [t, activity, sheet, myGroups] = await Promise.all([
+  const [t, activity, sheet, myGroups, session] = await Promise.all([
     getTranslations(),
     getActivity(activityId),
     getAttendance(activityId),
     getMyGroups(),
+    requireSession(),
   ]);
   const editable = sheet.canRecord || sheet.canCorrect;
   const protectedLabel = t("protected.tooltip");
@@ -75,7 +92,7 @@ export default async function AttendancePage({ params, searchParams }: Props) {
   const row = (mark: AttendanceMark) => (
     <li
       key={mark.person.id}
-      className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2"
+      className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2"
       data-testid="attendance-row"
     >
       <span className="min-w-48 flex-1">
@@ -83,10 +100,10 @@ export default async function AttendancePage({ params, searchParams }: Props) {
         {mark.guest ? (
           <span className="ml-2 text-xs text-muted">({t("attendance.guests")})</span>
         ) : null}
-        {mark.status === null && mark.suggested ? (
-          <span className="block text-xs text-muted">
-            {t("attendance.suggested", {
-              status: t(enumKey("attendanceStatus", mark.suggested)),
+        {mark.suggested ? (
+          <span className="block text-xs text-muted" data-testid="attendance-answer">
+            {t("attendance.answered", {
+              status: t(mark.suggested === "present" ? "responses.coming" : "responses.notComing"),
             })}
           </span>
         ) : null}
@@ -97,16 +114,24 @@ export default async function AttendancePage({ params, searchParams }: Props) {
         ) : null}
       </span>
       <input type="hidden" name={`role.${mark.person.id}`} value={mark.role} />
-      <span className="flex gap-3" role="radiogroup" aria-label={personLabel(mark.person)}>
+      {/* Marked already: "everyone" does not change it. */}
+      {mark.suggested === "present" ? (
+        <input type="hidden" name="saidYes" value={mark.person.id} />
+      ) : null}
+      <span
+        className="grid w-full grid-cols-3 gap-2 sm:w-auto"
+        role="radiogroup"
+        aria-label={personLabel(mark.person)}
+      >
         {ATTENDANCE_STATUSES.map((status) => (
-          <label key={status} className="inline-flex items-center gap-1 text-sm">
+          <label key={status} className={choice}>
             <input
               type="radio"
               name={`mark.${mark.person.id}`}
               value={status}
-              defaultChecked={(mark.status ?? mark.suggested) === status}
+              defaultChecked={mark.status === status}
               disabled={!editable}
-              className="h-5 w-5"
+              className="sr-only"
               data-testid={`mark-${status}`}
             />
             {t(enumKey("attendanceStatus", status))}
@@ -114,6 +139,75 @@ export default async function AttendancePage({ params, searchParams }: Props) {
         ))}
       </span>
     </li>
+  );
+
+  const saidYes = [...sheet.participants, ...sheet.leaders].filter(
+    (m) => m.suggested === "present",
+  );
+  const content = (
+    <>
+      {sheet.canRecord ? (
+        <div className="space-y-1">
+          {saidYes.length > 0 ? (
+            <button
+              type="submit"
+              name="everyone"
+              value="1"
+              className={`${secondaryButtonClass} min-h-11`}
+              disabled={saidYes.every((m) => m.status !== null)}
+              data-testid="attendance-everyone"
+            >
+              {t("attendance.everyoneIsHere")}
+            </button>
+          ) : null}
+          <p className="text-sm text-muted">
+            {saidYes.length > 0 ? `${t("attendance.everyoneHint")} ` : null}
+            <span className="hidden in-data-tapped:inline">{t("attendance.savedAtOnce")}</span>
+          </p>
+        </div>
+      ) : null}
+      <section aria-labelledby="attendance-participants" className="space-y-2">
+        <h2 id="attendance-participants" className="text-lg font-semibold">
+          {t("attendance.participants")}
+        </h2>
+        {divided.map((part) => (
+          <div key={part.id} className="space-y-1" data-testid="attendance-part">
+            {part.name ? <h3 className="text-sm font-semibold">{part.name}</h3> : null}
+            <ul className="divide-y divide-border rounded-lg border border-border bg-raised">
+              {part.marks.map(row)}
+            </ul>
+          </div>
+        ))}
+      </section>
+      <section aria-labelledby="attendance-leaders" className="space-y-2">
+        <h2 id="attendance-leaders" className="text-lg font-semibold">
+          {t("attendance.leaders")}
+        </h2>
+        <ul className="divide-y divide-border rounded-lg border border-border bg-raised">
+          {sheet.leaders.map(row)}
+        </ul>
+      </section>
+      {editable && guests.size > 0 ? (
+        <div className="flex max-w-md flex-wrap items-end gap-2">
+          <label className="block min-w-48 flex-1 space-y-1">
+            <span className="text-sm">{t("attendance.addGuest")}</span>
+            <select name="guestId" className={inputClass} defaultValue="" data-testid="guest">
+              <option value="">{t("attendance.guestPlaceholder")}</option>
+              {[...guests.values()].map((p) => (
+                <option key={p.id} value={p.id}>
+                  {personLabel(p)}
+                </option>
+              ))}
+            </select>
+          </label>
+          {sheet.canRecord ? (
+            <button type="submit" className={secondaryButtonClass} data-testid="guest-add">
+              {t("attendance.guestAdd")}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+    </>
   );
 
   return (
@@ -152,43 +246,29 @@ export default async function AttendancePage({ params, searchParams }: Props) {
         </ul>
       ) : null}
 
-      <ActionForm action="record-attendance" className="space-y-6" testId="attendance-form">
-        <input type="hidden" name="activityId" value={activity.id} />
-        <section aria-labelledby="attendance-participants" className="space-y-2">
-          <h2 id="attendance-participants" className="text-lg font-semibold">
-            {t("attendance.participants")}
-          </h2>
-          {divided.map((part) => (
-            <div key={part.id} className="space-y-1" data-testid="attendance-part">
-              {part.name ? <h3 className="text-sm font-semibold">{part.name}</h3> : null}
-              <ul className="divide-y divide-border rounded-lg border border-border bg-raised">
-                {part.marks.map(row)}
-              </ul>
-            </div>
-          ))}
-        </section>
-        <section aria-labelledby="attendance-leaders" className="space-y-2">
-          <h2 id="attendance-leaders" className="text-lg font-semibold">
-            {t("attendance.leaders")}
-          </h2>
-          <ul className="divide-y divide-border rounded-lg border border-border bg-raised">
-            {sheet.leaders.map(row)}
-          </ul>
-        </section>
-        {editable && guests.size > 0 ? (
-          <label className="block max-w-md space-y-1">
-            <span className="text-sm">{t("attendance.addGuest")}</span>
-            <select name="guestId" className={inputClass} defaultValue="" data-testid="guest">
-              <option value="">{t("attendance.guestPlaceholder")}</option>
-              {[...guests.values()].map((p) => (
-                <option key={p.id} value={p.id}>
-                  {personLabel(p)}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
-        {sheet.canCorrect ? (
+      {sheet.canRecord ? (
+        <AttendanceForm
+          csrf={session.record.csrf}
+          back={`/activities/${activity.id}/attendance`}
+          activityId={activity.id}
+          notSaved={t("attendance.notSaved")}
+          severalNotSaved={t("attendance.severalNotSaved")}
+        >
+          {content}
+          {/* Without JavaScript; with it every tap is saved. */}
+          <button
+            type="submit"
+            className={`${buttonClass} in-data-tapped:hidden`}
+            data-testid="attendance-save"
+          >
+            {t("attendance.save")}
+          </button>
+        </AttendanceForm>
+      ) : sheet.canCorrect ? (
+        // After the lock: a correction with its reason, saved with the button.
+        <ActionForm action="record-attendance" className="space-y-6" testId="attendance-form" guard>
+          <input type="hidden" name="activityId" value={activity.id} />
+          {content}
           <label className="block max-w-md space-y-1">
             <span className="text-sm">{t("attendance.correctionReason")}</span>
             <input
@@ -199,13 +279,13 @@ export default async function AttendancePage({ params, searchParams }: Props) {
               data-testid="correction-reason"
             />
           </label>
-        ) : null}
-        {editable ? (
           <button type="submit" className={buttonClass} data-testid="attendance-save">
-            {sheet.canCorrect ? t("attendance.correct") : t("attendance.save")}
+            {t("attendance.correct")}
           </button>
-        ) : null}
-      </ActionForm>
+        </ActionForm>
+      ) : (
+        <div className="space-y-6">{content}</div>
+      )}
     </div>
   );
 }

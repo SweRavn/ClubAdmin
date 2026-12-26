@@ -35,6 +35,7 @@ import { ResponseButtons, ResponseForm } from "../../../../components/response-b
 import { activityParts, GroupBackLinks, PageHeader } from "../../../../components/thing-header.tsx";
 import { ActivityPlanSummary } from "../../../../components/training-plans.tsx";
 import { WriteReportLink } from "../../../../components/write-post-link.tsx";
+import { WriteToLeaders } from "../../../../components/write-to-leaders.tsx";
 import {
   getActivity,
   getActivityDutyShifts,
@@ -497,6 +498,18 @@ export default async function ActivityPage({ params, searchParams }: Props) {
             ))}
           </ul>
         )}
+        {activity.groups.length > 0 ? (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {activity.groups.map((g) => (
+              <WriteToLeaders
+                key={g.id}
+                clubId={activity.clubId}
+                groupId={g.id}
+                groupName={activity.groups.length > 1 ? g.name : undefined}
+              />
+            ))}
+          </div>
+        ) : null}
       </section>
 
       {activity.canManage ? (

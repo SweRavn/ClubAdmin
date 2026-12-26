@@ -78,7 +78,7 @@ export async function AppFrame({ children }: { children: ReactNode }) {
       label: t("nav.home"),
       current: pathname === "/" || pathname.startsWith("/activit"),
     },
-    // "Mina kanaler" (P2.1): every chat across clubs and groups.
+    // "Mina chattar" (P2.1): every chat across clubs and groups.
     {
       key: "chat",
       href: "/me/chats",

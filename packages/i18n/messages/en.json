@@ -154,6 +154,7 @@
   "secondFactor": {
     "title": "Two-step verification",
     "how": "How to add and use two-step verification",
+    "needed": "To save here you need to have logged in with two-step verification.",
     "intro": "With two-step verification, someone who gets hold of your password still cannot log in. You need it to change roles, export members and handle money, for example.",
     "add": {
       "title": "Add an app or a security key",
@@ -1081,11 +1082,13 @@
     "club_type_role_names_required": "The role needs names in Swedish, English and Norwegian.",
     "template_role_exists": "The club already has that role.",
     "chat_not_a_member": "Join the chat to read and write.",
-    "chat_child_protected": "You cannot write directly to someone else's child. The child's leaders and parents can; write in the group's channel instead.",
+    "chat_child_protected": "You cannot write directly to someone else's child. The child's leaders and parents can; write in the group's chat instead.",
     "chat_self": "You cannot send a message to yourself.",
     "chat_not_in_club": "The person does not belong to the club.",
-    "chat_member_not_allowed": "Someone you chose cannot be added to this channel.",
-    "chat_default_channel": "The group's channel follows the group: its members and name change with the group.",
+    "chat_member_not_allowed": "Someone you chose cannot be added to this chat.",
+    "chat_default_channel": "The chat follows the group: who is in it and its name change with the group.",
+    "leaders_chat_off": "The club has turned off writing to all the leaders at once. Write to one of them instead.",
+    "leaders_chat_no_leaders": "The group has no leader you can write to here. Contact the club.",
     "chat_direct_members": "A direct message always has the same two people.",
     "chat_guardian_required": "The parent must stay while an adult is with their child in the chat. Turn notifications off instead.",
     "chat_message_hidden": "The message was deleted.",
@@ -2067,7 +2070,13 @@
     "guests": "Guests",
     "addGuest": "Add a guest (a member of the club)",
     "guestPlaceholder": "Choose a member",
-    "suggested": "From the answer: {status}",
+    "answered": "Answered: {status}",
+    "everyoneIsHere": "Everyone who answered Coming is here",
+    "everyoneHint": "Marks only those who answered Coming and are not marked yet.",
+    "savedAtOnce": "Every tap is saved at once.",
+    "notSaved": "Not saved. Try again.",
+    "severalNotSaved": "Several marks were not saved. Try again.",
+    "guestAdd": "Add the guest",
     "save": "Save attendance",
     "saved": "Attendance was saved.",
     "stale": "{count, plural, one {# mark was} other {# marks were}} not saved: someone recorded a newer one.",
@@ -2312,7 +2321,6 @@
   "clubSettings": {
     "title": "Club settings",
     "saved": "The settings were saved.",
-    "mfaHint": "Saving needs a login with a second factor (MFA).",
     "timeZone": "Time zone",
     "defaultLocale": "Default language",
     "email": "Email",
@@ -4255,6 +4263,8 @@
     "queueBypassReason": "Reason for adding past the waiting list ({count} waiting)",
     "groupWaiting": "{count, plural, =0 {Nobody is waiting} one {# person waiting} other {# people waiting}}",
     "applyPlace": "Apply for a place",
+    "joinAnother": "Put another child in the queue",
+    "applyAnother": "Apply for a place for another child",
     "applyPlaceButton": "Send the application",
     "directOpen": "Places free: a leader admits the application",
     "closedGroup": "The group does not take applications; contact a leader.",
@@ -4963,19 +4973,19 @@
         "example": "For example, can download an invoice for the accounts."
       },
       "group_channels_create": {
-        "name": "Create channels in the group",
-        "description": "Can create chat channels in the group and choose who is in them. The child-safety rules always apply.",
-        "example": "For example, can create a “Match info” channel for the whole team or a channel for the coaches."
+        "name": "Create chats in the group",
+        "description": "Can create chats in the group and choose who is in them. The child-safety rules always apply.",
+        "example": "For example, can create a “Match info” chat for the whole team or a chat for the coaches."
       },
       "group_channels_manage": {
-        "name": "Manage the group's channels",
-        "description": "Can change the members of, and archive, channels others created in the group.",
-        "example": "For example, can remove a player who has left from the team's channels."
+        "name": "Manage the group's chats",
+        "description": "Can change who is in, and archive, chats others created in the group.",
+        "example": "For example, can remove a player who has left from the team's chats."
       },
       "club_channels_create": {
-        "name": "Create club channels",
-        "description": "Can create chat channels for the whole club, not tied to a group, and choose who is in them.",
-        "example": "For example, can create a channel for the board or for all leaders."
+        "name": "Create club chats",
+        "description": "Can create chats for the whole club, not tied to a group, and choose who is in them.",
+        "example": "For example, can create a chat for the board or for all leaders."
       },
       "club_safeguarding_handle": {
         "name": "Handle safeguarding reports",
@@ -5441,18 +5451,18 @@
   },
   "chat": {
     "nav": "Chat",
-    "title": "My channels",
-    "empty": "You are not in any chat yet. Each group's channels are on its page.",
+    "title": "My chats",
+    "empty": "You are not in any chat yet. Each group's chats are on its page.",
     "unread": "{count, plural, one {# unread} other {# unread}}",
     "noMessages": "No messages yet",
     "directWith": "Direct message",
-    "groupChannels": "Channels",
-    "groupChannelsHint": "The group's channel has everyone in the group. Anyone in the group can join open channels; closed ones are seen only by those added.",
-    "newChannel": "New channel",
-    "clubChannels": "Club channels",
+    "groupChannels": "Chats",
+    "groupChannelsHint": "The group's chat has everyone in the group. Anyone in the group can join open chats; closed ones are seen only by those added.",
+    "newChannel": "New chat",
+    "clubChannels": "Club chats",
     "name": "Name",
     "description": "Description (optional)",
-    "visibility": "Who sees the channel?",
+    "visibility": "Who sees the chat?",
     "visibilities": {
       "open": "Open: everyone in the group sees it and can join",
       "closed": "Closed: only the people you add"
@@ -5463,8 +5473,8 @@
     },
     "everyone": "Add everyone in the group",
     "chooseMembers": "Choose who is in it",
-    "create": "Create the channel",
-    "defaultChannel": "Group channel",
+    "create": "Create the chat",
+    "defaultChannel": "Group chat",
     "archived": "Archived",
     "members": "In this chat",
     "hiddenMembers": "{count, plural, one {# person with protected identity} other {# people with protected identity}}",
@@ -5477,7 +5487,8 @@
       "guardian_joined": "parent, joined",
       "leader_joined": "leader, joined",
       "group_tree": "in a group in the section",
-      "collection": "in a group in the collection"
+      "collection": "in a group in the collection",
+      "group_leader": "leads the group"
     },
     "offeredStatus": "offered, has not answered",
     "child": "child",
@@ -5574,7 +5585,18 @@
       "loading": "Loading …"
     },
     "addReaction": "More reactions",
-    "offlineReason": "Technical reason: {reason}"
+    "offlineReason": "Technical reason: {reason}",
+    "leadersChat": {
+      "name": "The leaders of {group}",
+      "from": "{name} to the leaders of {group}",
+      "write": "Write to the leaders",
+      "writeIn": "Write to the leaders of {group}",
+      "hint": "All the group's leaders get what you write and can answer, in one chat. Someone who becomes a leader later can read what is already there. When a child writes, the parents are included.",
+      "settingTitle": "Write to the leaders",
+      "settingIntro": "Members and parents can write to all the leaders of a group at once, from the group's and the activity's page. If you turn it off, chats that have already started remain.",
+      "on": "On",
+      "off": "Off"
+    }
   },
   "safeguarding": {
     "title": "Safeguarding cases",
@@ -5630,7 +5652,7 @@
   "chatHelp": {
     "children": {
       "title": "If you are a child",
-      "body": "You can chat with your teammates and make your own channels with them.\nIf a leader or another adult writes to you, your parents always join the same chat. No adult may be alone with you in a chat.\nYour parents can see which chats you are in. If they join, everyone in the chat sees it.\nIf something feels wrong, scary or mean: tap “Report”. The person you report will not know it was you. You can also always talk to a parent or leader you trust."
+      "body": "You can chat with your teammates and make your own chats with them.\nIf a leader or another adult writes to you, your parents always join the same chat. No adult may be alone with you in a chat.\nYour parents can see which chats you are in. If they join, everyone in the chat sees it.\nIf something feels wrong, scary or mean: tap “Report”. The person you report will not know it was you. You can also always talk to a parent or leader you trust."
     }
   },
   "documents": {
@@ -6388,6 +6410,7 @@
   "forms": {
     "saved": "Saved",
     "done": "Done",
+    "notSaved": "It could not be saved. Try again.",
     "copyWhat": "Copy {what}",
     "copied": "Copied",
     "link": "the link",
@@ -7847,7 +7870,7 @@
       "condition_not_met": "The condition was not met",
       "filter_not_met": "The filter did not match",
       "skipped_protected": "Skipped for a person with protected identity",
-      "skipped_child_channel": "Skipped: the channel has adults outside the child's group",
+      "skipped_child_channel": "Skipped: the chat has adults outside the child's group",
       "no_recipients": "No one to send to",
       "bulk": "A bulk change (import)",
       "daily_limit": "The day's limit of runs was reached",
@@ -7858,7 +7881,7 @@
       "declined": "Declined",
       "error": "An error occurred",
       "test": "Test to you",
-      "no_channel": "The group has no channel of its own"
+      "no_channel": "The group has no chat of its own"
     },
     "actions": {
       "message": "Send a message",
@@ -10325,7 +10348,7 @@
       "answer": "Answer whether you or your child is coming. You can change the answer until the deadline."
     },
     "attendance": {
-      "take": "Mark who is here and save. Those who have answered are already filled in from their answer, but the list counts only when you have saved it."
+      "take": "Tap what applies to each person. Every tap is saved at once. Choose “Everyone who answered Coming is here” first, and then change those who did not come."
     },
     "bookings": {
       "calendar": "Here you see when the facilities are taken, and you can ask for a time. An activity does not book its place by itself.",
@@ -10345,7 +10368,7 @@
     },
     "chat": {
       "child": "Here you see which chats your child is in. You read the messages only if you join, and then everyone in the chat sees it.",
-      "create": "Choose a name and who can see the channel. If an adult is in a channel with children, the children's parents are added automatically.",
+      "create": "Choose a name and who can see the chat. If an adult is in a chat with children, the children's parents are added automatically.",
       "mine": "Here are all the chats you are in, from all your groups and clubs.",
       "room": "Everyone in the chat sees what you write. If children are in it, their parents can see who is there and join themselves."
     },
@@ -10930,7 +10953,7 @@
       },
       "myChats": {
         "title": "Chat",
-        "words": "my channels message write talk"
+        "words": "my channels message write talk chats channel"
       },
       "myAnnouncements": {
         "title": "Read the noticeboard",
@@ -11057,8 +11080,8 @@
         "words": "send information email news message all members"
       },
       "clubChannelNew": {
-        "title": "Create a chat channel in the club",
-        "words": "new"
+        "title": "Create a chat in the club",
+        "words": "new channel"
       },
       "clubGroupNew": {
         "title": "Create a group or a team",
@@ -11381,8 +11404,8 @@
         "words": "send information team email parents message"
       },
       "groupChannelNew": {
-        "title": "Create a chat channel for a group",
-        "words": "team new"
+        "title": "Create a chat for a group",
+        "words": "team new channel"
       },
       "groupDocuments": {
         "title": "A group’s documents",

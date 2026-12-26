@@ -56,6 +56,38 @@ export async function ClubMatchSettings({ club, back }: Props) {
   );
 }
 
+/** P3.33 (ADR 0047): "Write to the leaders" on the pages of groups and activities. */
+export async function ClubChatSettings({ club, back }: Props) {
+  if (!club.chatSettings) return null;
+  const t = await getTranslations("chat.leadersChat");
+  return (
+    <section className="space-y-3" data-testid="club-chat-settings">
+      <h2 className="text-lg font-semibold">{t("settingTitle")}</h2>
+      <p className="text-sm text-muted">{t("settingIntro")}</p>
+      <ActionForm action="update-club-chat-settings" className="flex flex-wrap gap-2">
+        <input type="hidden" name="clubId" value={club.id} />
+        <input type="hidden" name="back" value={back} />
+        {([true, false] as const).map((value) => {
+          const on = club.chatSettings?.writeToLeaders === value;
+          return (
+            <button
+              key={String(value)}
+              type="submit"
+              name="writeToLeaders"
+              value={String(value)}
+              aria-pressed={on}
+              className={on ? buttonClass : secondaryButtonClass}
+              data-testid={`write-to-leaders-${value ? "on" : "off"}`}
+            >
+              {t(value ? "on" : "off")}
+            </button>
+          );
+        })}
+      </ActionForm>
+    </section>
+  );
+}
+
 /** P3.3 (ADR 0061): who sees children's profile pictures. */
 export async function ClubPictureSettings({ club, back }: Props) {
   if (!club.pictureSettings) return null;

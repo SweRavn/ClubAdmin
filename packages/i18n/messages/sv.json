@@ -25,7 +25,7 @@
     "appName": "{product}",
     "tagline": "Medlemmar, lag och aktiviteter för din förening.",
     "skipToContent": "Hoppa till huvudinnehållet",
-    "testServer": "Testserver: påhittade klubbar och personer. Lägg inte in riktiga uppgifter.",
+    "testServer": "Testserver: påhittade föreningar och personer. Lägg inte in riktiga uppgifter.",
     "loading": "Laddar…",
     "loadMore": "Visa fler",
     "loadMoreFailed": "Kunde inte hämta fler. Försök igen.",
@@ -154,6 +154,7 @@
   "secondFactor": {
     "title": "Tvåstegsverifiering",
     "how": "Så lägger du till och använder tvåstegsverifiering",
+    "needed": "För att spara här behöver du ha loggat in med tvåstegsverifiering.",
     "intro": "Med tvåstegsverifiering räcker det inte att någon får tag i ditt lösenord. Du behöver den för att till exempel ändra roller, exportera medlemmar och hantera pengar.",
     "add": {
       "title": "Lägg till en app eller säkerhetsnyckel",
@@ -1004,25 +1005,25 @@
     "notification_mandatory": "De här e-postmeddelandena går inte att stänga av.",
     "push_not_available": "Pushnotiser finns inte på den här servern.",
     "unsubscribe_token_invalid": "Avregistreringslänken fungerar inte.",
-    "consent_purpose_not_asked": "Klubben ber inte om det här samtycket.",
+    "consent_purpose_not_asked": "Föreningen ber inte om det här samtycket.",
     "consent_not_applicable": "Samtycket gäller inte för en person med skyddad identitet.",
     "consent_age_required": "Vid den här åldern bestämmer någon annan om samtycket.",
-    "consent_text_outdated": "Klubben har publicerat en ny text. Läs den och försök igen.",
-    "consent_text_language_required": "Skriv texten åtminstone på klubbens språk.",
-    "roles_must_be_removed": "Lämna dina uppdrag i klubben först.",
-    "outstanding_invoices": "Det finns fakturor från klubben som måste regleras först.",
+    "consent_text_outdated": "Föreningen har publicerat en ny text. Läs den och försök igen.",
+    "consent_text_language_required": "Skriv texten åtminstone på föreningens språk.",
+    "roles_must_be_removed": "Lämna dina uppdrag i föreningen först.",
+    "outstanding_invoices": "Det finns fakturor från föreningen som måste regleras först.",
     "decision_required": "Inställningen beslutas av styrelsen: registrera beslutet på integritetssidan.",
     "decision_invalid": "Beslutet är inte giltigt: kontrollera datumet och värdena.",
-    "guardian_must_leave": "En vårdnadshavare lämnar klubben åt dig.",
+    "guardian_must_leave": "En vårdnadshavare lämnar föreningen åt dig.",
     "export_expired": "Filen har raderats. Begär en ny.",
     "erasure_pending": "En radering är redan planerad.",
     "erasure_blocked": "Något måste ordnas först; se listan.",
     "ward_has_login": "Barnet har en egen inloggning och raderar sitt konto själv.",
     "erasure_unavailable": "Radering går inte just nu. Försök igen senare.",
-    "history_scope_too_large": "Posten har för mycket historik för panelen; använd klubbens ändringar.",
+    "history_scope_too_large": "Posten har för mycket historik för panelen; använd föreningens ändringar.",
     "range_too_large": "Välj en kortare period (högst 90 dagar med filter).",
     "history_timeout": "Det tog för lång tid. Välj en kortare period.",
-    "owner_not_eligible": "En gruppägare måste vara en myndig medlem i klubben med inloggning.",
+    "owner_not_eligible": "En gruppägare måste vara en myndig medlem i föreningen med inloggning.",
     "group_full": "Gruppen är full. Kryssa i ”Lägg till trots att gruppen är full” för att ändå lägga till.",
     "admission_closed": "Gruppen tar inte emot ansökningar.",
     "already_on_waitlist": "Står redan i den här kön.",
@@ -1031,7 +1032,7 @@
     "out_of_order_reason_required": "Någon står före i kön: ange ett skäl.",
     "queue_bypass_reason_required": "Det finns personer i kön till gruppen: ange ett skäl för att lägga till en medlem direkt.",
     "priority_reason_required": "Förtur kräver ett skäl.",
-    "join_request_rejected": "Klubben godkände inte medlemskapet.",
+    "join_request_rejected": "Föreningen godkände inte medlemskapet.",
     "already_in_group": "Finns redan i gruppen.",
     "too_many_feeds": "Du har så många kalenderprenumerationer som går. Ta bort en först.",
     "feed_scope_invalid": "Det går inte att ändra för den här prenumerationen.",
@@ -1081,11 +1082,13 @@
     "club_type_role_names_required": "Rollen behöver namn på svenska, engelska och norska.",
     "template_role_exists": "Föreningen har redan den rollen.",
     "chat_not_a_member": "Gå med i chatten för att läsa och skriva.",
-    "chat_child_protected": "Du kan inte skriva direkt till någon annans barn. Barnets ledare och föräldrar kan; skriv i gruppens kanal i stället.",
+    "chat_child_protected": "Du kan inte skriva direkt till någon annans barn. Barnets ledare och föräldrar kan; skriv i gruppens chatt i stället.",
     "chat_self": "Du kan inte skicka ett meddelande till dig själv.",
     "chat_not_in_club": "Personen hör inte till föreningen.",
-    "chat_member_not_allowed": "Någon av dem du valde kan inte läggas till i den här kanalen.",
-    "chat_default_channel": "Gruppens kanal följer gruppen: dess medlemmar och namn ändras via gruppen.",
+    "chat_member_not_allowed": "Någon av dem du valde kan inte läggas till i den här chatten.",
+    "chat_default_channel": "Chatten följer gruppen: vilka som är med och vad den heter ändras via gruppen.",
+    "leaders_chat_off": "Föreningen har stängt av att skriva till alla ledare på en gång. Skriv till en av dem i stället.",
+    "leaders_chat_no_leaders": "Gruppen har ingen ledare som du kan skriva till här. Kontakta föreningen.",
     "chat_direct_members": "Ett direktmeddelande har alltid samma två personer.",
     "chat_guardian_required": "Föräldern måste vara med så länge en vuxen är med barnet i chatten. Stäng av notiserna i stället.",
     "chat_message_hidden": "Meddelandet är borttaget.",
@@ -1312,15 +1315,15 @@
     "match_format_other_sport": "Spelformen hör till en annan idrott än gruppens. Byt idrott först, eller välj en annan spelform.",
     "match_formation_size": "En uppställning behöver en position för varje spelare på planen.",
     "match_format_in_use": "Antalet spelare kan inte ändras så länge sporten har uppställningar. Ta bort dem först.",
-    "match_formats_full": "Klubben har så många sporter eller uppställningar den kan ha. Ta bort någon först.",
+    "match_formats_full": "Föreningen har så många sporter eller uppställningar den kan ha. Ta bort någon först.",
     "match_notes_full": "Du har så många anteckningar du kan ha på matchen. Ta bort någon först.",
     "match_note_empty": "Skriv något först.",
     "match_note_no_audio": "Inspelningen går inte att spela än, eller gick inte att använda.",
     "match_notes_storage_unavailable": "Inspelningar kan inte hanteras just nu. Försök igen senare.",
     "match_event_refused": "Rättelsen kunde inte sparas. Ladda om sidan och försök igen.",
     "activity_profile_unknown": "Profilen finns inte längre. Välj en annan.",
-    "activity_profile_name_taken": "Klubben har redan en profil med det namnet.",
-    "activity_profiles_full": "Klubben har så många profiler som den kan ha. Ta bort en först.",
+    "activity_profile_name_taken": "Föreningen har redan en profil med det namnet.",
+    "activity_profiles_full": "Föreningen har så många profiler som den kan ha. Ta bort en först.",
     "profile_kind_unknown": "Gruppen har inte längre den typen av aktivitet. Välj en annan.",
     "profile_field_invalid": "En av uppgifterna går inte att spara som den är. Kontrollera den och försök igen.",
     "group_part_unknown": "Gruppen har ändrats sedan du öppnade sidan. Ladda om den och försök igen.",
@@ -1468,9 +1471,9 @@
     "marketing": "Marknadsföring",
     "federation_sharing": "Delning med förbund",
     "contacts_group": "Kontaktuppgifter till laget",
-    "contacts_club": "Kontaktuppgifter till klubben",
-    "name_publication": "Namn på klubbens öppna webbsida",
-    "contact_publication": "Namn och uppdrag på klubbens öppna webbsida"
+    "contacts_club": "Kontaktuppgifter till föreningen",
+    "name_publication": "Namn på föreningens öppna webbsida",
+    "contact_publication": "Namn och uppdrag på föreningens öppna webbsida"
   },
   "downloads": {
     "starting": "Filen hämtas nu. Händer det inget?",
@@ -2067,7 +2070,13 @@
     "guests": "Gäster",
     "addGuest": "Lägg till en gäst (medlem i föreningen)",
     "guestPlaceholder": "Välj en medlem",
-    "suggested": "Enligt svaret: {status}",
+    "answered": "Svarade: {status}",
+    "everyoneIsHere": "Alla som svarat Kommer är här",
+    "everyoneHint": "Markerar bara dem som har svarat Kommer och inte är markerade än.",
+    "savedAtOnce": "Varje tryck sparas direkt.",
+    "notSaved": "Sparades inte. Försök igen.",
+    "severalNotSaved": "Flera markeringar sparades inte. Försök igen.",
+    "guestAdd": "Lägg till gästen",
     "save": "Spara närvaro",
     "saved": "Närvaron sparades.",
     "stale": "{count, plural, one {# markering} other {# markeringar}} sparades inte: någon har registrerat en nyare.",
@@ -2118,7 +2127,7 @@
     "reason": "Anledning om någon tas bort",
     "reasonHint": "Kallelsen har redan gått ut. Spelaren och vårdnadshavarna får ett meddelande om återkallelse och ser anledningen.",
     "others": "Kalla från andra grupper",
-    "searchPlaceholder": "Sök medlem i klubben",
+    "searchPlaceholder": "Sök medlem i föreningen",
     "search": "Sök",
     "noneFound": "Ingen aktiv medlem hittades.",
     "call": "Kalla",
@@ -2302,7 +2311,7 @@
     "deleteHint": "Gruppen har aldrig använts (inga medlemmar, aktiviteter eller evenemang) och kan tas bort helt.",
     "deleteConfirm": "Ja, ta bort {group} för gott",
     "delete": "Ta bort gruppen",
-    "waitlistVisiblePublicly": "Visa kön i klubbsöket (personer utanför klubben kan söka)",
+    "waitlistVisiblePublicly": "Visa kön i föreningssöket (personer utanför föreningen kan söka)",
     "waitlistAutoOffer": "Erbjudanden går automatiskt till nästa i kön",
     "admissionModesHint": "Direkt: medlemmar ansöker och en ledare antar dem (eller lägger till dem själv). Kö: medlemmar ställer sig i kö och erbjuds plats i tur och ordning. Stängd: inga ansökningar; bara ledare lägger till medlemmar."
   },
@@ -2312,7 +2321,6 @@
   "clubSettings": {
     "title": "Föreningens inställningar",
     "saved": "Inställningarna sparades.",
-    "mfaHint": "Att spara kräver inloggning med en andra faktor (MFA).",
     "timeZone": "Tidszon",
     "defaultLocale": "Standardspråk",
     "email": "E-post",
@@ -2551,7 +2559,7 @@
     "assignment": {
       "ended": {
         "title": "Någon har lämnat ett uppdrag i {club}",
-        "body": "Ett uppdrag har avslutats ({kind, select, role {en roll i klubben} group_function {en ledarfunktion} other {ett gruppägarskap}}). Se om det behöver en efterträdare."
+        "body": "Ett uppdrag har avslutats ({kind, select, role {en roll i föreningen} group_function {en ledarfunktion} other {ett gruppägarskap}}). Se om det behöver en efterträdare."
       }
     },
     "privacy": {
@@ -2574,7 +2582,7 @@
       "entry": {
         "closed": {
           "title": "En köplats i {club} har stängts",
-          "body": "{group}: {closedReason, select, group_archived {gruppen har lagts ner, så kön har stängts.} left_club {platsen stängdes när medlemskapet upphörde.} join_request_rejected {klubben godkände inte medlemskapet, så platsen har stängts.} no_longer_eligible {gruppens ägare tog bort platsen: uppfyller inte längre gruppens krav.} duplicate {gruppens ägare tog bort platsen: den var en dubblett.} no_reply {gruppens ägare tog bort platsen: inget svar.} other {gruppens ägare har tagit bort platsen.}}"
+          "body": "{group}: {closedReason, select, group_archived {gruppen har lagts ner, så kön har stängts.} left_club {platsen stängdes när medlemskapet upphörde.} join_request_rejected {föreningen godkände inte medlemskapet, så platsen har stängts.} no_longer_eligible {gruppens ägare tog bort platsen: uppfyller inte längre gruppens krav.} duplicate {gruppens ägare tog bort platsen: den var en dubblett.} no_reply {gruppens ägare tog bort platsen: inget svar.} other {gruppens ägare har tagit bort platsen.}}"
         },
         "created": {
           "title": "I kön till {group}",
@@ -3071,31 +3079,31 @@
     "v1": {
       "controller": {
         "title": "Vem som ansvarar",
-        "body": "{club} (organisationsnummer {organizationNumber}) är personuppgiftsansvarig för uppgifterna om sina medlemmar, deras vårdnadshavare och sina ledare. {product} behandlar uppgifterna för klubbens räkning."
+        "body": "{club} (organisationsnummer {organizationNumber}) är personuppgiftsansvarig för uppgifterna om sina medlemmar, deras vårdnadshavare och sina ledare. {product} behandlar uppgifterna för föreningens räkning."
       },
       "data": {
         "title": "Vad vi sparar",
-        "body": "Namn, födelsedatum, de kontaktuppgifter du väljer att dela med klubben, medlemskap, lag och grupper, uppdrag, svar på aktiviteter och närvaro, anmälningar till evenemang och de samtycken du ger."
+        "body": "Namn, födelsedatum, de kontaktuppgifter du väljer att dela med föreningen, medlemskap, lag och grupper, uppdrag, svar på aktiviteter och närvaro, anmälningar till evenemang och de samtycken du ger."
       },
       "purposes": {
         "title": "Varför",
-        "body": "För att driva klubben: medlemskap, lag, aktiviteter, kommunikation, årsredovisning och bidragsansökningar. Det mesta behövs för ditt medlemskap; det som är frivilligt bygger på ditt samtycke."
+        "body": "För att driva föreningen: medlemskap, lag, aktiviteter, kommunikation, årsredovisning och bidragsansökningar. Det mesta behövs för ditt medlemskap; det som är frivilligt bygger på ditt samtycke."
       },
       "consents": {
         "title": "Samtycken",
-        "body": "Klubben ber om dessa samtycken: {purposes}. Du ger eller tar tillbaka vart och ett för sig, när som helst, i {product}. Barn under samtyckesåldern företräds av sina vårdnadshavare."
+        "body": "Föreningen ber om dessa samtycken: {purposes}. Du ger eller tar tillbaka vart och ett för sig, när som helst, i {product}. Barn under samtyckesåldern företräds av sina vårdnadshavare."
       },
       "retention": {
         "title": "Hur länge",
-        "body": "När du lämnat klubben sparar vi dina kontaktuppgifter i {formerMemberMonths} månader, därefter finns bara ditt medlemsnummer, dina medlemsdatum och medlemstyp, dina grupper och uppdrag kvar. Svar och närvaro sparas i {attendanceMonths} månader efter aktiviteten. Granskningsloggen sparas i {auditMonths} månader och ändringshistoriken i {historyMonths} månader. Personer utan inloggning och utan koppling till någon klubb raderas efter {orphanMonths} månader."
+        "body": "När du lämnat föreningen sparar vi dina kontaktuppgifter i {formerMemberMonths} månader, därefter finns bara ditt medlemsnummer, dina medlemsdatum och medlemstyp, dina grupper och uppdrag kvar. Svar och närvaro sparas i {attendanceMonths} månader efter aktiviteten. Granskningsloggen sparas i {auditMonths} månader och ändringshistoriken i {historyMonths} månader. Personer utan inloggning och utan koppling till någon förening raderas efter {orphanMonths} månader."
       },
       "recipients": {
         "title": "Vem som får uppgifter",
-        "body": "De förbund klubben tillhör, i den omfattning deras regler kräver, och de leverantörer av drift, e-post och pushnotiser som {product} använder. Uppgifter säljs aldrig."
+        "body": "De förbund föreningen tillhör, i den omfattning deras regler kräver, och de leverantörer av drift, e-post och pushnotiser som {product} använder. Uppgifter säljs aldrig."
       },
       "rights": {
         "title": "Dina rättigheter",
-        "body": "Du får se vilka uppgifter klubben har om dig, rätta dem, ladda ner dem, få dem raderade när de inte längre behövs, invända mot behandlingen och ta tillbaka dina samtycken. Du kan klaga hos Integritetsskyddsmyndigheten."
+        "body": "Du får se vilka uppgifter föreningen har om dig, rätta dem, ladda ner dem, få dem raderade när de inte längre behövs, invända mot behandlingen och ta tillbaka dina samtycken. Du kan klaga hos Integritetsskyddsmyndigheten."
       },
       "contact": {
         "title": "Kontakt",
@@ -3105,31 +3113,31 @@
     "v2": {
       "controller": {
         "title": "Vem som ansvarar",
-        "body": "{club} (organisationsnummer {organizationNumber}) är personuppgiftsansvarig för uppgifterna om sina medlemmar, deras vårdnadshavare och sina ledare. {product} behandlar uppgifterna för klubbens räkning."
+        "body": "{club} (organisationsnummer {organizationNumber}) är personuppgiftsansvarig för uppgifterna om sina medlemmar, deras vårdnadshavare och sina ledare. {product} behandlar uppgifterna för föreningens räkning."
       },
       "data": {
         "title": "Vad vi sparar",
-        "body": "Namn, födelsedatum, de kontaktuppgifter du väljer att dela med klubben, medlemskap, lag och grupper, uppdrag, svar på aktiviteter och närvaro, anmälningar till evenemang och de samtycken du ger."
+        "body": "Namn, födelsedatum, de kontaktuppgifter du väljer att dela med föreningen, medlemskap, lag och grupper, uppdrag, svar på aktiviteter och närvaro, anmälningar till evenemang och de samtycken du ger."
       },
       "purposes": {
         "title": "Varför",
-        "body": "För att driva klubben: medlemskap, lag, aktiviteter, kommunikation, årsredovisning och bidragsansökningar. Det mesta behövs för ditt medlemskap; det som är frivilligt bygger på ditt samtycke."
+        "body": "För att driva föreningen: medlemskap, lag, aktiviteter, kommunikation, årsredovisning och bidragsansökningar. Det mesta behövs för ditt medlemskap; det som är frivilligt bygger på ditt samtycke."
       },
       "consents": {
         "title": "Samtycken",
-        "body": "Klubben ber om dessa samtycken: {purposes}. Du ger eller tar tillbaka vart och ett för sig, när som helst, i {product}. Barn under samtyckesåldern företräds av sina vårdnadshavare."
+        "body": "Föreningen ber om dessa samtycken: {purposes}. Du ger eller tar tillbaka vart och ett för sig, när som helst, i {product}. Barn under samtyckesåldern företräds av sina vårdnadshavare."
       },
       "retention": {
         "title": "Hur länge",
-        "body": "När du lämnat klubben sparar vi dina kontaktuppgifter i {formerMemberMonths} månader, därefter finns bara ditt medlemsnummer, dina medlemsdatum och medlemstyp, dina grupper och uppdrag kvar. Svar och närvaro sparas i {attendanceMonths} månader efter aktiviteten. Granskningsloggen sparas i {auditMonths} månader och ändringshistoriken i {historyMonths} månader. Personer utan inloggning och utan koppling till någon klubb raderas efter {orphanMonths} månader."
+        "body": "När du lämnat föreningen sparar vi dina kontaktuppgifter i {formerMemberMonths} månader, därefter finns bara ditt medlemsnummer, dina medlemsdatum och medlemstyp, dina grupper och uppdrag kvar. Svar och närvaro sparas i {attendanceMonths} månader efter aktiviteten. Granskningsloggen sparas i {auditMonths} månader och ändringshistoriken i {historyMonths} månader. Personer utan inloggning och utan koppling till någon förening raderas efter {orphanMonths} månader."
       },
       "recipients": {
         "title": "Vem som får uppgifter",
-        "body": "De förbund klubben tillhör, i den omfattning deras regler kräver, och de leverantörer av drift, e-post och pushnotiser som {product} använder. Uppgifter säljs aldrig."
+        "body": "De förbund föreningen tillhör, i den omfattning deras regler kräver, och de leverantörer av drift, e-post och pushnotiser som {product} använder. Uppgifter säljs aldrig."
       },
       "rights": {
         "title": "Dina rättigheter",
-        "body": "Du får se vilka uppgifter klubben har om dig, rätta dem, ladda ner dem, få dem raderade när de inte längre behövs, invända mot behandlingen och ta tillbaka dina samtycken. Du kan klaga hos Integritetsskyddsmyndigheten."
+        "body": "Du får se vilka uppgifter föreningen har om dig, rätta dem, ladda ner dem, få dem raderade när de inte längre behövs, invända mot behandlingen och ta tillbaka dina samtycken. Du kan klaga hos Integritetsskyddsmyndigheten."
       },
       "contact": {
         "title": "Kontakt",
@@ -3143,31 +3151,31 @@
     "v3": {
       "controller": {
         "title": "Vem som ansvarar",
-        "body": "{club} (organisationsnummer {organizationNumber}) är personuppgiftsansvarig för uppgifterna om sina medlemmar, deras vårdnadshavare och sina ledare. {product} behandlar uppgifterna för klubbens räkning."
+        "body": "{club} (organisationsnummer {organizationNumber}) är personuppgiftsansvarig för uppgifterna om sina medlemmar, deras vårdnadshavare och sina ledare. {product} behandlar uppgifterna för föreningens räkning."
       },
       "data": {
         "title": "Vad vi sparar",
-        "body": "Namn, födelsedatum, de kontaktuppgifter du väljer att dela med klubben, medlemskap, lag och grupper, uppdrag, svar på aktiviteter och närvaro, anmälningar till evenemang och de samtycken du ger."
+        "body": "Namn, födelsedatum, de kontaktuppgifter du väljer att dela med föreningen, medlemskap, lag och grupper, uppdrag, svar på aktiviteter och närvaro, anmälningar till evenemang och de samtycken du ger."
       },
       "purposes": {
         "title": "Varför",
-        "body": "För att driva klubben: medlemskap, lag, aktiviteter, kommunikation, årsredovisning och bidragsansökningar. Det mesta behövs för ditt medlemskap; det som är frivilligt bygger på ditt samtycke."
+        "body": "För att driva föreningen: medlemskap, lag, aktiviteter, kommunikation, årsredovisning och bidragsansökningar. Det mesta behövs för ditt medlemskap; det som är frivilligt bygger på ditt samtycke."
       },
       "consents": {
         "title": "Samtycken",
-        "body": "Klubben ber om dessa samtycken: {purposes}. Du ger eller tar tillbaka vart och ett för sig, när som helst, i {product}. Barn under samtyckesåldern företräds av sina vårdnadshavare."
+        "body": "Föreningen ber om dessa samtycken: {purposes}. Du ger eller tar tillbaka vart och ett för sig, när som helst, i {product}. Barn under samtyckesåldern företräds av sina vårdnadshavare."
       },
       "retention": {
         "title": "Hur länge",
-        "body": "När du lämnat klubben sparar vi dina kontaktuppgifter i {formerMemberMonths} månader, därefter finns bara ditt medlemsnummer, dina medlemsdatum och medlemstyp, dina grupper och uppdrag kvar. Svar och närvaro sparas i {attendanceMonths} månader efter aktiviteten. Granskningsloggen sparas i {auditMonths} månader och ändringshistoriken i {historyMonths} månader. Personer utan inloggning och utan koppling till någon klubb raderas efter {orphanMonths} månader."
+        "body": "När du lämnat föreningen sparar vi dina kontaktuppgifter i {formerMemberMonths} månader, därefter finns bara ditt medlemsnummer, dina medlemsdatum och medlemstyp, dina grupper och uppdrag kvar. Svar och närvaro sparas i {attendanceMonths} månader efter aktiviteten. Granskningsloggen sparas i {auditMonths} månader och ändringshistoriken i {historyMonths} månader. Personer utan inloggning och utan koppling till någon förening raderas efter {orphanMonths} månader."
       },
       "recipients": {
         "title": "Vem som får uppgifter",
-        "body": "De förbund klubben tillhör, i den omfattning deras regler kräver, och de leverantörer av drift, e-post och pushnotiser som {product} använder. Uppgifter säljs aldrig."
+        "body": "De förbund föreningen tillhör, i den omfattning deras regler kräver, och de leverantörer av drift, e-post och pushnotiser som {product} använder. Uppgifter säljs aldrig."
       },
       "rights": {
         "title": "Dina rättigheter",
-        "body": "Du får se vilka uppgifter klubben har om dig, rätta dem, ladda ner dem, få dem raderade när de inte längre behövs, invända mot behandlingen och ta tillbaka dina samtycken. Du kan klaga hos Integritetsskyddsmyndigheten."
+        "body": "Du får se vilka uppgifter föreningen har om dig, rätta dem, ladda ner dem, få dem raderade när de inte längre behövs, invända mot behandlingen och ta tillbaka dina samtycken. Du kan klaga hos Integritetsskyddsmyndigheten."
       },
       "contact": {
         "title": "Kontakt",
@@ -3178,8 +3186,8 @@
         "body": "Om föreningen använder chatten sparas meddelanden, vem som är med i varje chatt och varför, läsmarkeringar och reaktioner. Meddelanden sparas så länge chatten finns; ett meddelande som tas bort döljs men sparas, och tidigare versioner av redigerade meddelanden sparas. Ingen vuxen kan vara ensam med ett barn i en chatt: barnets föräldrar läggs till automatiskt och kan alltid se vilka chattar barnet är med i. Den som anmäler något i en chatt är okänd för den som anmäls. Föreningens trygghetsansvariga tar emot anmälningar och läser en anmäld chatt bara när två av dem är överens, och varje läsning loggas. Meddelanden äldre än tre år visas bara för de som är med i chatten och, vid en anmälan, för de trygghetsansvariga."
       },
       "public_page": {
-        "title": "Klubbens öppna webbsida",
-        "body": "Om klubben har slagit på sin öppna webbsida kan alla på internet läsa den. En person visas där bara med eget samtycke, ett barn bara om också en vårdnadshavare sagt ja, och av barn visas bara förnamnet. Den som har skyddad identitet visas aldrig. Tar du tillbaka samtycket försvinner uppgiften från sidan direkt. Sidan sätter inga kakor och spårar inte besökare."
+        "title": "Föreningens öppna webbsida",
+        "body": "Om föreningen har slagit på sin öppna webbsida kan alla på internet läsa den. En person visas där bara med eget samtycke, ett barn bara om också en vårdnadshavare sagt ja, och av barn visas bara förnamnet. Den som har skyddad identitet visas aldrig. Tar du tillbaka samtycket försvinner uppgiften från sidan direkt. Sidan sätter inga kakor och spårar inte besökare."
       }
     }
   },
@@ -3221,26 +3229,26 @@
   },
   "privacy": {
     "title": "Integritet och skydd",
-    "intro": "Välj vad dina klubbar får göra med dina och dina barns uppgifter, skydda din identitet, se vem som har öppnat din profil, ladda ned dina uppgifter eller lämna en klubb.",
+    "intro": "Välj vad dina föreningar får göra med dina och dina barns uppgifter, skydda din identitet, se vem som har öppnat din profil, ladda ned dina uppgifter eller lämna en förening.",
     "consents": "Samtycken",
-    "noClubs": "Du är inte medlem i någon klubb.",
-    "noneAsked": "Klubben ber inte om några samtycken.",
+    "noClubs": "Du är inte medlem i någon förening.",
+    "noneAsked": "Föreningen ber inte om några samtycken.",
     "me": "Jag",
     "policyLink": "Integritetspolicy",
     "notApplicable": "Fotograferas, sänds och listas inte (skyddad identitet)",
     "givenOn": "Givet {when} av {by}",
     "notGiven": "Inte givet",
-    "newText": "Klubben har en ny text",
+    "newText": "Föreningen har en ny text",
     "give": "Ge",
     "withdraw": "Ta tillbaka",
     "readText": "Läs texten",
     "consentGiven": "Samtycket är givet.",
     "consentWithdrawn": "Samtycket är tillbakataget.",
-    "left": "Du har lämnat klubben.",
+    "left": "Du har lämnat föreningen.",
     "steppedDown": "Du har lämnat uppdraget.",
     "leaveSelf": "Lämna {club}",
     "leaveFor": "{name} lämnar {club}",
-    "leaveTitle": "Lämna en klubb",
+    "leaveTitle": "Lämna en förening",
     "leaveHeading": "Lämna {club}",
     "ends": "Det här avslutas nu",
     "endsItems": {
@@ -3249,19 +3257,19 @@
       "join_requests": "Väntande ansökningar",
       "waiting_lists": "Platser i köer",
       "event_registrations": "Anmälningar till kommande evenemang",
-      "consents": "Samtycken till klubben"
+      "consents": "Samtycken till föreningen"
     },
-    "keeps": "Det här sparar klubben",
+    "keeps": "Det här sparar föreningen",
     "keepsText": "Dina kontaktuppgifter i {months} månader efter att du lämnat, därefter bara medlemsnummer, medlemsdatum, grupper och uppdrag.",
-    "assignmentsFirst": "Du har uppdrag i klubben. Lämna vart och ett innan du lämnar klubben:",
+    "assignmentsFirst": "Du har uppdrag i föreningen. Lämna vart och ett innan du lämnar föreningen:",
     "functionIn": "{function} i {group}",
     "ownerOf": "Ägare av {group}",
     "stepDown": "Lämna uppdraget",
-    "invoicesFirst": "{count, plural, one {Det finns en faktura} other {Det finns # fakturor}} från klubben att reglera först. Kontakta {role}.",
-    "removeNow": "Ta bort mina kontaktuppgifter från klubben nu",
-    "removeNowHint": "Bara medlemsnummer, medlemsdatum, grupper och uppdrag finns kvar, för klubbens rapporter.",
+    "invoicesFirst": "{count, plural, one {Det finns en faktura} other {Det finns # fakturor}} från föreningen att reglera först. Kontakta {role}.",
+    "removeNow": "Ta bort mina kontaktuppgifter från föreningen nu",
+    "removeNowHint": "Bara medlemsnummer, medlemsdatum, grupper och uppdrag finns kvar, för föreningens rapporter.",
     "leaveConfirm": "Ja, lämna {club}",
-    "leaveButton": "Lämna klubben",
+    "leaveButton": "Lämna föreningen",
     "clubTitle": "Integritet",
     "clubHeading": "Integritet i {club}",
     "policy": "Integritetspolicy, version {version} (från {date})",
@@ -3278,7 +3286,7 @@
     "settings": {
       "former_member_retention_months": "Tidigare medlemmars uppgifter sparas",
       "attendance_retention_months": "Svar och närvaro sparas",
-      "consent_purposes": "Samtycken klubben ber om",
+      "consent_purposes": "Samtycken föreningen ber om",
       "consent_reconfirm_on_new_version": "En ny samtyckestext frågar alla igen",
       "mileage_rate": "Milersättning (öre per km, tomt = ingen ersättning)"
     },
@@ -3303,7 +3311,7 @@
     "groupConsents": "Samtycken",
     "groupConsentsOf": "Samtycken i {group}",
     "purpose": "Samtycke",
-    "allPurposes": "Allt klubben ber om",
+    "allPurposes": "Allt föreningen ber om",
     "show": "Visa",
     "countOf": "{consented} av {total}",
     "member": "Medlem",
@@ -3315,7 +3323,7 @@
     "recordPaper": "Registrera pappersamtycke",
     "exports": {
       "title": "Hämta mina uppgifter",
-      "intro": "Få en fil med allt {product} och dina klubbar har om dig eller dina barn: läsbar i en webbläsare och som data. Den är klar inom några minuter och kan laddas ned i sju dagar.",
+      "intro": "Få en fil med allt {product} och dina föreningar har om dig eller dina barn: läsbar i en webbläsare och som data. Den är klar inom några minuter och kan laddas ned i sju dagar.",
       "includesHistory": "Den innehåller också historiken för dina uppgifter: vem som ändrade vad, och när.",
       "requestSelf": "Begär mina uppgifter",
       "requestFor": "Begär {name}s uppgifter",
@@ -3338,12 +3346,12 @@
       "intro": "Din inloggning och allt om dig raderas efter {days} dagar. Fram till dess kan du ångra dig.",
       "open": "Radera mitt konto…",
       "heading": "Radera mitt konto",
-      "whatHappens": "Efter {days} dagar lämnar du alla klubbar, dina familjekopplingar upphör och ditt namn och dina uppgifter raderas överallt, även ur återställda säkerhetskopior. Klubbarna behåller bara det lagen kräver, utan ditt namn.",
+      "whatHappens": "Efter {days} dagar lämnar du alla föreningar, dina familjekopplingar upphör och ditt namn och dina uppgifter raderas överallt, även ur återställda säkerhetskopior. Föreningarna behåller bara det lagen kräver, utan ditt namn.",
       "blockersTitle": "Innan du kan radera ditt konto",
       "blocker": {
         "roles_must_be_removed": "{club}: lämna dina uppdrag först.",
-        "last_club_manager": "{club}: du är enda klubbansvarig; lämna över till någon först.",
-        "outstanding_invoices": "{club}: {count, plural, one {# faktura är} other {# fakturor är}} inte reglerade; kontakta klubbens {role}."
+        "last_club_manager": "{club}: du är enda föreningsansvarig; lämna över till någon först.",
+        "outstanding_invoices": "{club}: {count, plural, one {# faktura är} other {# fakturor är}} inte reglerade; kontakta föreningens {role}."
       },
       "manageAssignments": "Lämna uppdrag i {club}",
       "wardsTitle": "Dina barn utan inloggning",
@@ -3388,10 +3396,10 @@
     },
     "readme": {
       "title": "Om den här filen",
-      "intro": "Filen innehåller det {product} har om personen, från plattformen och från varje klubb. data.json innehåller samma sak i maskinläsbar form (beskrivet i dokumentationen för {product}, docs/api/data-export.md).",
-      "controllers": "Varje klubb ansvarar för sin del; {product} ansvarar för inloggning, inställningar, familjekopplingar och aviseringar.",
-      "notIncluded": "Ingår inte: klubbarnas interna anteckningar, andras kontaktuppgifter, tekniska säkerhetsloggar och säkerhetskopior.",
-      "askClub": "Vill du se en klubbs interna anteckningar eller be den rätta eller radera något, kontakta klubben: kontaktuppgifterna finns i dess integritetspolicy.",
+      "intro": "Filen innehåller det {product} har om personen, från plattformen och från varje förening. data.json innehåller samma sak i maskinläsbar form (beskrivet i dokumentationen för {product}, docs/api/data-export.md).",
+      "controllers": "Varje förening ansvarar för sin del; {product} ansvarar för inloggning, inställningar, familjekopplingar och aviseringar.",
+      "notIncluded": "Ingår inte: föreningarnas interna anteckningar, andras kontaktuppgifter, tekniska säkerhetsloggar och säkerhetskopior.",
+      "askClub": "Vill du se en förenings interna anteckningar eller be den rätta eller radera något, kontakta föreningen: kontaktuppgifterna finns i dess integritetspolicy.",
       "formats": "Datum visas i din tidszon. Personer som du inte kan se i {product} namnges inte.",
       "files": "Filer du har gett {product} (dokument du laddat upp, profilbilder) ligger i mappen files; tabellerna anger var varje fil ligger."
     },
@@ -3406,10 +3414,10 @@
       "dataExports": "Begäranden om dina uppgifter",
       "erasureRequests": "Begäranden om radering",
       "history": "Ändringshistorik",
-      "clubProfile": "Klubbprofil",
+      "clubProfile": "Föreningsprofil",
       "memberships": "Medlemskap",
       "groupMemberships": "Grupper",
-      "roles": "Klubbroller",
+      "roles": "Föreningsroller",
       "employments": "Anställningar",
       "consents": "Samtycken",
       "joinRequests": "Ansökningar",
@@ -3418,7 +3426,7 @@
       "attendance": "Närvaro",
       "callUps": "Kallelser",
       "eventRegistrations": "Anmälningar till evenemang",
-      "invitationsSent": "Skickade klubbinbjudningar",
+      "invitationsSent": "Skickade föreningsinbjudningar",
       "paymentRequests": "Betalningskrav",
       "payments": "Betalningar",
       "feeInvoices": "Fakturor",
@@ -3517,9 +3525,9 @@
       "actorPersonId": "Ändrad av",
       "actorKind": "Ändrad av (typ)",
       "memberNumber": "Medlemsnummer",
-      "sharedFields": "Delat med klubben",
+      "sharedFields": "Delat med föreningen",
       "emergencyContacts": "Nödkontakter",
-      "protectedIdentityClub": "Skyddad i klubben",
+      "protectedIdentityClub": "Skyddad i föreningen",
       "membershipType": "Medlemskapstyp",
       "groupName": "Grupp",
       "function": "Funktion",
@@ -3539,7 +3547,7 @@
       "revokedReason": "Varför det upphörde",
       "text": "Texten som godkändes",
       "message": "Meddelande",
-      "decisionMessage": "Klubbens svar",
+      "decisionMessage": "Föreningens svar",
       "decidedAt": "Beslutat",
       "queuedAt": "I kön sedan",
       "applicantNote": "Din anteckning",
@@ -3593,10 +3601,10 @@
     "actorSystem": "Automatiskt",
     "actorJob": "Automatiskt ({job})",
     "onBehalf": "{actor} för {person}",
-    "tooLarge": "Posten har för mycket historik för panelen. Använd klubbens ändringar filtrerade på den.",
+    "tooLarge": "Posten har för mycket historik för panelen. Använd föreningens ändringar filtrerade på den.",
     "error": "Historiken kunde inte hämtas.",
-    "clubTitle": "Ändringar i klubben",
-    "clubIntro": "Alla ändringar i klubbens uppgifter, nyast först. Filtrera på typ av post eller person för att se upp till 90 dagar.",
+    "clubTitle": "Ändringar i föreningen",
+    "clubIntro": "Alla ändringar i föreningens uppgifter, nyast först. Filtrera på typ av post eller person för att se upp till 90 dagar.",
     "filterTable": "Typ av post",
     "filterActor": "Vem",
     "filterFrom": "Från",
@@ -3647,7 +3655,7 @@
       "phone": "Telefon",
       "priority": "Prioritet",
       "protected_identity": "Skyddad identitet",
-      "protected_identity_club": "Skyddad identitet i klubben",
+      "protected_identity_club": "Skyddad identitet i föreningen",
       "published_at": "Publicerad",
       "purpose": "Ändamål",
       "reason": "Orsak",
@@ -3660,7 +3668,7 @@
       "rights": "Rättigheter",
       "role_preset": "Roll",
       "row_count": "Rader",
-      "shared_fields": "Delas med klubben",
+      "shared_fields": "Delas med föreningen",
       "short_name": "Kortnamn",
       "source": "Givet av",
       "starts_at": "Börjar",
@@ -3690,10 +3698,10 @@
     },
     "resources": {
       "person": "Person",
-      "club_profile": "Klubbprofil",
+      "club_profile": "Föreningsprofil",
       "club_membership": "Medlemskap",
       "group_membership": "Gruppmedlemskap",
-      "club_role_assignment": "Klubbroll",
+      "club_role_assignment": "Föreningsroll",
       "employment": "Anställning",
       "consent": "Samtycke",
       "join_request": "Medlemsansökan",
@@ -3717,9 +3725,9 @@
       "event_group": "Evenemangets grupp",
       "event_activity": "Evenemangets aktivitet",
       "event_registration": "Anmälan",
-      "club": "Klubb",
+      "club": "Förening",
       "location": "Plats",
-      "club_phone_number": "Klubbens telefonnummer",
+      "club_phone_number": "Föreningens telefonnummer",
       "consent_text": "Samtyckestext",
       "club_setting_decision": "Styrelsebeslut",
       "club_privacy_policy": "Integritetspolicy",
@@ -3728,8 +3736,8 @@
       "invitation_acceptance": "Accepterad inbjudan",
       "member_export": "Export av medlemsregistret",
       "member_import": "Medlemsimport",
-      "club_manager_handover": "Överlämning av klubbansvar",
-      "club_manager_reassignment": "Ny klubbansvarig via operatören",
+      "club_manager_handover": "Överlämning av föreningsansvar",
+      "club_manager_reassignment": "Ny föreningsansvarig via operatören",
       "guardian_invitation": "Inbjudan av vårdnadshavare",
       "subscription": "Abonnemang",
       "calendar_feed": "Kalenderprenumeration",
@@ -3767,7 +3775,7 @@
       "withdrawn": "Återtagen",
       "removed_by_owner": "Borttagen av gruppen",
       "join_request_rejected": "Medlemskapet godkändes inte",
-      "left_club": "Lämnade klubben",
+      "left_club": "Lämnade föreningen",
       "group_archived": "Gruppen arkiverades",
       "no_longer_eligible": "Uppfyller inte längre kraven",
       "duplicate": "Dubblett",
@@ -3788,7 +3796,7 @@
   },
   "audit": {
     "title": "Granskningslogg",
-    "intro": "Vem som gjorde vad i klubben, och när. Bara fältnamn, aldrig värden.",
+    "intro": "Vem som gjorde vad i föreningen, och när. Bara fältnamn, aldrig värden.",
     "sentence": "{actor} {verb}: {resource}",
     "category": "Kategori",
     "empty": "Inga händelser under perioden.",
@@ -3903,7 +3911,7 @@
       "account_email_changed": "{actor} ändrade e-postadressen för inloggning",
       "account_email_change_requested": "{actor} bad om att byta e-postadress för inloggning",
       "person_contact_updated": "{actor} ändrade en persons kontaktuppgifter",
-      "club_phone_numbers_updated": "{actor} ändrade klubbens telefonnummer",
+      "club_phone_numbers_updated": "{actor} ändrade föreningens telefonnummer",
       "guardianship_ward_adult": "Ett barn blev myndigt",
       "guardianship_adult_decided": "{actor} beslutade om vårdnad efter myndighetsdagen",
       "billing_subscription_plan_changed": "{actor} bytte abonnemangsnivå",
@@ -3922,7 +3930,7 @@
       "billing_payment_failed": "{actor} registrerade en misslyckad betalning",
       "billing_plan_created": "{actor} skapade en abonnemangsnivå",
       "billing_plan_updated": "{actor} uppdaterade en abonnemangsnivå",
-      "club_access_state_changed": "{actor} ändrade klubbens åtkomst",
+      "club_access_state_changed": "{actor} ändrade föreningens åtkomst",
       "activity_series_split": "{actor} delade en aktivitetsserie",
       "activity_series_dates_skipped": "{actor} tog bort datum ur en aktivitetsserie",
       "activity_series_date_restored": "{actor} tog tillbaka ett datum i en aktivitetsserie",
@@ -3995,7 +4003,7 @@
       "match_note_shared": "{actor} delade en anteckning från en match med lagets tränare",
       "activity_profile_created": "{actor} lade till en verksamhetsprofil",
       "activity_profile_changed": "{actor} ändrade en verksamhetsprofil",
-      "club_default_profile_changed": "{actor} ändrade vilken verksamhetsprofil klubbens grupper har från början",
+      "club_default_profile_changed": "{actor} ändrade vilken verksamhetsprofil föreningens grupper har från början",
       "club_tool_changed": "{actor} slog på eller av ett verktyg",
       "group_profile_changed": "{actor} valde gruppens verksamhetsprofil",
       "group_parts_changed": "{actor} ändrade gruppens indelning",
@@ -4011,7 +4019,7 @@
       "training_item_shown": "{actor} visade en övning eller ett pass för föreningens ledare",
       "training_item_archived": "{actor} arkiverade en övning eller ett pass",
       "training_item_deleted": "{actor} tog bort ett utkast till en övning eller ett pass",
-      "match_rule_note_changed": "{actor} ändrade klubbens tillägg till reglerna",
+      "match_rule_note_changed": "{actor} ändrade föreningens tillägg till reglerna",
       "group_match_formats_changed": "{actor} valde vilka spelformer gruppen har",
       "budget_created": "{actor} skapade en budget",
       "budget_changed": "{actor} ändrade en budget",
@@ -4105,10 +4113,10 @@
     "placesUnlimited": "{occupied} spelare, ingen gräns för antal platser",
     "full": "Gruppen är full.",
     "ownersTitle": "Ägare",
-    "ownersEmpty": "Inga ägare: klubbansvariga sköter gruppen.",
+    "ownersEmpty": "Inga ägare: föreningsansvariga sköter gruppen.",
     "removeOwner": "Ta bort",
     "addOwnerTitle": "Lägg till ägare",
-    "ownerHint": "En ägare måste vara en myndig medlem i klubben med inloggning.",
+    "ownerHint": "En ägare måste vara en myndig medlem i föreningen med inloggning.",
     "search": "Namn eller medlemsnummer",
     "searchButton": "Sök",
     "noMatches": "Ingen matchar.",
@@ -4127,7 +4135,7 @@
     "born": "född {year}",
     "memberNumber": "nr {number}",
     "seasonsTitle": "Platser per säsong",
-    "seasonsEmpty": "Klubben har inga säsonger än.",
+    "seasonsEmpty": "Föreningen har inga säsonger än.",
     "seasonCapacity": "Platser",
     "seasonCapacityHint": "Tomt: gruppens eget antal platser.",
     "saveSeason": "Spara",
@@ -4143,7 +4151,7 @@
     "archiveMembers": "{count, plural, =0 {inga spelare lämnar den} one {# spelare lämnar den} other {# spelare lämnar den}}",
     "archiveLeaders": "{count, plural, =0 {inga ledare lämnar den} one {# ledare lämnar den} other {# ledare lämnar den}}",
     "archiveWaitlist": "{count, plural, =0 {ingen står i dess kö} one {# person i kön får veta att platsen har stängts} other {# personer i kön får veta att platserna har stängts}}",
-    "archiveStay": "De förblir medlemmar i klubben. Ägarna kan fortfarande läsa gruppen; aktiviteter och historik finns kvar.",
+    "archiveStay": "De förblir medlemmar i föreningen. Ägarna kan fortfarande läsa gruppen; aktiviteter och historik finns kvar.",
     "archiveRestoreNote": "Om gruppen återställs senare kommer bara gruppen tillbaka, inte dess medlemmar eller kö.",
     "archiveChildren": "Arkivera {count, plural, one {undergruppen} other {de # undergrupperna}} först.",
     "archiveConfirm": "Arkivera gruppen",
@@ -4151,7 +4159,7 @@
     "archived": "Gruppen arkiverades.",
     "settingsTitle": "Grupper",
     "coOwners": "Gruppägare får utse fler ägare",
-    "ownersAdmit": "Gruppägare antar nya klubbmedlemmar från sina köer",
+    "ownersAdmit": "Gruppägare antar nya föreningsmedlemmar från sina köer",
     "saveSettings": "Spara",
     "settingsSaved": "Gruppinställningarna sparades.",
     "typeMore": "Fler än tio träffar: skriv fler bokstäver."
@@ -4161,7 +4169,7 @@
     "title": "Kö: {group}",
     "summary": "{occupied} av {capacity} platser tagna, {offers, plural, =0 {inga erbjudanden ute} one {# erbjudande ute} other {# erbjudanden ute}}, {waiting} i kön",
     "summaryUnlimited": "{occupied} platser tagna (ingen gräns), {offers, plural, =0 {inga erbjudanden ute} one {# erbjudande ute} other {# erbjudanden ute}}, {waiting} i kön",
-    "awaitingClubCount": "{count, plural, one {# accepterad plats väntar} other {# accepterade platser väntar}} på att klubben godkänner medlemskapet",
+    "awaitingClubCount": "{count, plural, one {# accepterad plats väntar} other {# accepterade platser väntar}} på att föreningen godkänner medlemskapet",
     "autoOfferOn": "Erbjudanden går automatiskt till nästa i kön.",
     "empty": "Ingen står i kön.",
     "emptyClosed": "Inga platser har stängts de senaste 12 månaderna.",
@@ -4183,7 +4191,7 @@
     "priorityValue": "Förtur {priority}: {reason}",
     "offeredUntil": "Erbjuden, svar senast {date}",
     "autoOffer": "erbjuden automatiskt",
-    "awaitingClub": "Accepterad: väntar på att klubben godkänner medlemskapet",
+    "awaitingClub": "Accepterad: väntar på att föreningen godkänner medlemskapet",
     "outOfOrder": "Före sin tur: {reason}",
     "closedBecause": "{status}: {reason}",
     "offer": "Erbjud plats",
@@ -4193,7 +4201,7 @@
     "removeReason": "Varför",
     "withdrawOffer": "Dra tillbaka erbjudandet",
     "save": "Spara",
-    "skipReason": "Skäl att gå förbi dem som står före i kön (klubbens administratörer ser det)",
+    "skipReason": "Skäl att gå förbi dem som står före i kön (föreningens administratörer ser det)",
     "skipHint": "Lämna tomt när det här är nästa i kön.",
     "overCapacity": "Gruppen är full: gör det ändå",
     "statuses": {
@@ -4255,6 +4263,8 @@
     "queueBypassReason": "Skäl att lägga till förbi kön ({count} i kön)",
     "groupWaiting": "{count, plural, =0 {Ingen i kön} one {# person i kön} other {# personer i kön}}",
     "applyPlace": "Ansök om plats",
+    "joinAnother": "Ställ ett barn till i kön",
+    "applyAnother": "Ansök om plats för ett barn till",
     "applyPlaceButton": "Skicka ansökan",
     "directOpen": "Lediga platser: en ledare antar ansökan",
     "closedGroup": "Gruppen tar inte emot ansökningar; kontakta en ledare.",
@@ -4305,7 +4315,7 @@
       "scopes": {
         "my_schedule": "Mitt schema",
         "group": "Grupp",
-        "club": "Klubbkalender"
+        "club": "Föreningskalender"
       },
       "rename": "Byt namn",
       "regenerate": "Ny länk",
@@ -4963,19 +4973,19 @@
         "example": "Kan till exempel ladda ner en faktura till bokföringen."
       },
       "group_channels_create": {
-        "name": "Skapa kanaler i gruppen",
-        "description": "Kan skapa chattkanaler i gruppen och välja vilka som är med. Barnsäkerhetsreglerna gäller alltid.",
-        "example": "Kan till exempel skapa kanalen ”Matchinfo” för hela laget eller en kanal för tränarna."
+        "name": "Skapa chattar i gruppen",
+        "description": "Kan skapa chattar i gruppen och välja vilka som är med. Barnsäkerhetsreglerna gäller alltid.",
+        "example": "Kan till exempel skapa chatten ”Matchinfo” för hela laget eller en chatt för tränarna."
       },
       "group_channels_manage": {
-        "name": "Hantera gruppens kanaler",
-        "description": "Kan ändra medlemmar i och arkivera kanaler som andra skapat i gruppen.",
-        "example": "Kan till exempel ta bort en spelare som slutat ur lagets kanaler."
+        "name": "Hantera gruppens chattar",
+        "description": "Kan ändra vilka som är med i, och arkivera, chattar som andra skapat i gruppen.",
+        "example": "Kan till exempel ta bort en spelare som slutat ur lagets chattar."
       },
       "club_channels_create": {
-        "name": "Skapa föreningskanaler",
-        "description": "Kan skapa chattkanaler för hela föreningen, utan koppling till en grupp, och välja vilka som är med.",
-        "example": "Kan till exempel skapa en kanal för styrelsen eller för alla ledare."
+        "name": "Skapa chattar i föreningen",
+        "description": "Kan skapa chattar för hela föreningen, utan koppling till en grupp, och välja vilka som är med.",
+        "example": "Kan till exempel skapa en chatt för styrelsen eller för alla ledare."
       },
       "club_safeguarding_handle": {
         "name": "Hantera trygghetsärenden",
@@ -5194,7 +5204,7 @@
       },
       "club_match_formats_manage": {
         "name": "Hantera sporter och uppställningar",
-        "description": "Kan lägga till och ändra de sporter och uppställningar som klubbens lag väljer bland i matcher.",
+        "description": "Kan lägga till och ändra de sporter och uppställningar som föreningens lag väljer bland i matcher.",
         "example": "Till exempel kan den som har rollen lägga till en sport som saknas i listan, med perioder och positioner."
       },
       "group_match_score_record": {
@@ -5204,7 +5214,7 @@
       },
       "club_activity_profiles_manage": {
         "name": "Hantera verksamhetsprofiler och verktyg",
-        "description": "Kan bestämma vad klubbens grupper kan vara, göra egna profiler och slå på och av verktyg.",
+        "description": "Kan bestämma vad föreningens grupper kan vara, göra egna profiler och slå på och av verktyg.",
         "example": "Till exempel kan den som har rollen lägga till en profil för boule."
       },
       "group_badges_award": {
@@ -5225,7 +5235,7 @@
       "club_public_pages_manage": {
         "name": "Hantera föreningens webbsida",
         "description": "Kan slå på och av föreningens öppna webbsida, bestämma hur den ser ut och vad lagen får visa för alla.",
-        "example": "Till exempel kan den som sköter klubbens information välja färger och skriva om klubben."
+        "example": "Till exempel kan den som sköter föreningens information välja färger och skriva om föreningen."
       },
       "group_public_page_manage": {
         "name": "Hantera lagets sida",
@@ -5255,7 +5265,7 @@
       "club_public_posts_publish": {
         "name": "Publicera på föreningens webbsida",
         "description": "Kan skriva nyheter och läsa och godkänna det som lagen vill visa för alla på internet.",
-        "example": "Till exempel kan den som sköter klubbens information skriva en nyhet om årsmötet."
+        "example": "Till exempel kan den som sköter föreningens information skriva en nyhet om årsmötet."
       },
       "group_public_posts_publish": {
         "name": "Publicera för laget på webbsidan",
@@ -5441,18 +5451,18 @@
   },
   "chat": {
     "nav": "Chatt",
-    "title": "Mina kanaler",
-    "empty": "Du är inte med i någon chatt ännu. Gruppernas kanaler finns på gruppsidorna.",
+    "title": "Mina chattar",
+    "empty": "Du är inte med i någon chatt ännu. Gruppernas chattar finns på gruppsidorna.",
     "unread": "{count, plural, one {# oläst} other {# olästa}}",
     "noMessages": "Inga meddelanden ännu",
     "directWith": "Direktmeddelande",
-    "groupChannels": "Kanaler",
-    "groupChannelsHint": "Gruppens kanal har alla i gruppen med. Öppna kanaler kan alla i gruppen gå med i; slutna syns bara för de som lagts till.",
-    "newChannel": "Ny kanal",
-    "clubChannels": "Föreningens kanaler",
+    "groupChannels": "Chattar",
+    "groupChannelsHint": "Gruppens chatt har alla i gruppen med. Öppna chattar kan alla i gruppen gå med i; slutna syns bara för de som lagts till.",
+    "newChannel": "Ny chatt",
+    "clubChannels": "Föreningens chattar",
     "name": "Namn",
     "description": "Beskrivning (valfri)",
-    "visibility": "Vem ser kanalen?",
+    "visibility": "Vem ser chatten?",
     "visibilities": {
       "open": "Öppen: alla i gruppen ser den och kan gå med",
       "closed": "Sluten: bara de du lägger till"
@@ -5463,8 +5473,8 @@
     },
     "everyone": "Lägg till alla i gruppen",
     "chooseMembers": "Välj vilka som är med",
-    "create": "Skapa kanalen",
-    "defaultChannel": "Gruppens kanal",
+    "create": "Skapa chatten",
+    "defaultChannel": "Gruppens chatt",
     "archived": "Arkiverad",
     "members": "Med i chatten",
     "hiddenMembers": "{count, plural, one {# person med skyddad identitet} other {# personer med skyddad identitet}}",
@@ -5477,7 +5487,8 @@
       "guardian_joined": "förälder, gick med",
       "leader_joined": "ledare, gick med",
       "group_tree": "i en grupp i sektionen",
-      "collection": "i en grupp i samlingen"
+      "collection": "i en grupp i samlingen",
+      "group_leader": "ledare i gruppen"
     },
     "offeredStatus": "erbjuden, har inte svarat",
     "child": "barn",
@@ -5574,7 +5585,18 @@
       "loading": "Laddar …"
     },
     "addReaction": "Fler reaktioner",
-    "offlineReason": "Teknisk orsak: {reason}"
+    "offlineReason": "Teknisk orsak: {reason}",
+    "leadersChat": {
+      "name": "Ledarna i {group}",
+      "from": "{name} till ledarna i {group}",
+      "write": "Skriv till ledarna",
+      "writeIn": "Skriv till ledarna i {group}",
+      "hint": "Alla gruppens ledare får det du skriver och kan svara, i en och samma chatt. Den som blir ledare senare kan läsa det som redan står där. Skriver ett barn är föräldrarna med.",
+      "settingTitle": "Skriv till ledarna",
+      "settingIntro": "Medlemmar och föräldrar kan skriva till alla ledare i en grupp på en gång, från gruppens och aktivitetens sida. Stänger du av det finns de chattar som redan börjat kvar.",
+      "on": "På",
+      "off": "Av"
+    }
   },
   "safeguarding": {
     "title": "Trygghetsärenden",
@@ -5630,15 +5652,15 @@
   "chatHelp": {
     "children": {
       "title": "Om du är barn",
-      "body": "Du kan chatta med dina lagkompisar och göra egna kanaler med dem.\nOm en ledare eller en annan vuxen skriver till dig, kommer dina föräldrar alltid med i samma chatt. Ingen vuxen får vara ensam med dig i chatten.\nDina föräldrar kan se vilka chattar du är med i. Om de går med syns det för alla i chatten.\nOm något känns fel, läskigt eller elakt: tryck på ”Anmäl”. Den du anmäler får inte veta att det var du. Du kan också alltid prata med en förälder eller ledare du litar på."
+      "body": "Du kan chatta med dina lagkompisar och göra egna chattar med dem.\nOm en ledare eller en annan vuxen skriver till dig, kommer dina föräldrar alltid med i samma chatt. Ingen vuxen får vara ensam med dig i chatten.\nDina föräldrar kan se vilka chattar du är med i. Om de går med syns det för alla i chatten.\nOm något känns fel, läskigt eller elakt: tryck på ”Anmäl”. Den du anmäler får inte veta att det var du. Du kan också alltid prata med en förälder eller ledare du litar på."
     }
   },
   "documents": {
     "title": "Dokument",
-    "intro": "Klubbens mappar och filer. Du ser de mappar och filer som visas för dig.",
+    "intro": "Föreningens mappar och filer. Du ser de mappar och filer som visas för dig.",
     "groupIntro": "Gruppens mappar och filer, till exempel matchscheman och kallelser.",
     "mine": "Mina dokument",
-    "mineIntro": "De senaste filerna från dina (och dina barns) grupper och klubbar. Nya filer är markerade tills du har öppnat gruppens eller klubbens dokument.",
+    "mineIntro": "De senaste filerna från dina (och dina barns) grupper och föreningar. Nya filer är markerade tills du har öppnat gruppens eller föreningens dokument.",
     "mineEmpty": "Inga dokument ännu.",
     "new": "Ny",
     "more": "Visa fler",
@@ -5680,11 +5702,11 @@
       "legend": "Visas för",
       "shownTo": "Visas för: {who}",
       "inherit": "Samma som mappen ovanför",
-      "club": "Hela klubben",
+      "club": "Hela föreningen",
       "public": "Alla (publik, även utan inloggning)",
       "leaders": "Gruppens ledare",
       "custom": "Valda grupper och roller",
-      "guardians": "Vårdnadshavare ser det deras barn ser (om de får klubbens meddelanden).",
+      "guardians": "Vårdnadshavare ser det deras barn ser (om de får föreningens meddelanden).",
       "group": "{group}",
       "groupRoles": "{group} ({roles})",
       "clubRole": "{role}",
@@ -5709,7 +5731,7 @@
     "notice": {
       "title": "Dokument",
       "none": "Inga dokument bifogade.",
-      "shownToClub": "Bifogade dokument visas för hela klubben.",
+      "shownToClub": "Bifogade dokument visas för hela föreningen.",
       "shownToCalledUp": "Bifogade dokument visas för {count, plural, one {# kallad} other {# kallade}} och deras vårdnadshavare.",
       "shownToGroups": "Bifogade dokument visas för {groups}.",
       "pick": "Bifoga från dina dokument",
@@ -5717,10 +5739,10 @@
     },
     "storage": {
       "title": "Lagring",
-      "intro": "Hur mycket utrymme klubbens filer använder, och gränser för klubben och för enskilda grupper.",
+      "intro": "Hur mycket utrymme föreningens filer använder, och gränser för föreningen och för enskilda grupper.",
       "used": "{used} av {limit} används.",
-      "operator": "Driftens gräns för klubben: {limit}.",
-      "clubLimit": "Klubbens gräns (MB)",
+      "operator": "Driftens gräns för föreningen: {limit}.",
+      "clubLimit": "Föreningens gräns (MB)",
       "limitHelp": "Lämna tomt för att använda driftens gräns.",
       "group": "Grupp",
       "groupUsed": "Använt",
@@ -6388,6 +6410,7 @@
   "forms": {
     "saved": "Sparat",
     "done": "Klart",
+    "notSaved": "Det gick inte att spara. Försök igen.",
     "copyWhat": "Kopiera {what}",
     "copied": "Kopierad",
     "link": "länken",
@@ -7847,7 +7870,7 @@
       "condition_not_met": "Villkoret uppfylldes inte",
       "filter_not_met": "Filtret stämde inte",
       "skipped_protected": "Hoppades över för en person med skyddad identitet",
-      "skipped_child_channel": "Hoppades över: kanalen har vuxna utanför barnets grupp",
+      "skipped_child_channel": "Hoppades över: chatten har vuxna utanför barnets grupp",
       "no_recipients": "Ingen att skicka till",
       "bulk": "En massändring (import)",
       "daily_limit": "Dagens gräns för körningar nåddes",
@@ -7858,7 +7881,7 @@
       "declined": "Avböjd",
       "error": "Ett fel uppstod",
       "test": "Test till dig",
-      "no_channel": "Gruppen har ingen egen kanal"
+      "no_channel": "Gruppen har ingen egen chatt"
     },
     "actions": {
       "message": "Skicka ett meddelande",
@@ -8255,8 +8278,8 @@
   "cashDesks": {
     "title": "Lagkassor",
     "groupTitle": "Lagkassa",
-    "intro": "Lagens egna kassor: saldo, insättningar, utgifter med kvitton och avstämningar. Allt bokförs i klubbens bokföring.",
-    "unavailable": "Lagkassor ingår inte i klubbens abonnemang.",
+    "intro": "Lagens egna kassor: saldo, insättningar, utgifter med kvitton och avstämningar. Allt bokförs i föreningens bokföring.",
+    "unavailable": "Lagkassor ingår inte i föreningens abonnemang.",
     "tabs": {
       "overview": "Översikt",
       "categories": "Kategorier"
@@ -8279,7 +8302,7 @@
     "saved": "Sparat.",
     "date": "Datum",
     "desk": "Kassa",
-    "empty": "Klubben har inga lagkassor än.",
+    "empty": "Föreningen har inga lagkassor än.",
     "entries": "Transaktioner",
     "export": "Exportera CSV",
     "filter": "Filtrera",
@@ -8292,7 +8315,7 @@
     "heldTotal": "varav {amount} reserverat",
     "holding": "Förvaring",
     "holdings": {
-      "club_account": "Klubbens konto",
+      "club_account": "Föreningens konto",
       "own_account": "Eget bankkonto",
       "cash": "Kontanter"
     },
@@ -8373,10 +8396,10 @@
     "totalDesks": "{count, plural, one {# lagkassa} other {# lagkassor}}",
     "transfer": {
       "title": "Flytta pengar",
-      "intro": "Mellan två lagkassor eller mellan en lagkassa och klubben.",
+      "intro": "Mellan två lagkassor eller mellan en lagkassa och föreningen.",
       "from": "Från",
       "to": "Till",
-      "club": "Klubben",
+      "club": "Föreningen",
       "held": "Reservera beloppet i den mottagande kassan",
       "submit": "Flytta"
     },
@@ -8577,7 +8600,7 @@
     "open": "Matchdokumentation",
     "running": "En match pågår.",
     "openRunning": "Öppna matchen",
-    "off": "Klubben har stängt av speltid i matcher.",
+    "off": "Föreningen har stängt av speltid i matcher.",
     "onlyCoaches": "Speltid ser bara lagets tränare.",
     "protectedPlayer": "Skyddad spelare",
     "protectedPlayerNumber": "Skyddad spelare, nummer {number}",
@@ -8587,7 +8610,7 @@
     "sameAsLast": "Samma som sist",
     "back": "Tillbaka till sporter",
     "ownFormation": "Lagets egen",
-    "clubFormation": "Klubbens egen",
+    "clubFormation": "Föreningens egen",
     "formatFacts": "{players, plural, one {# spelare} other {# spelare}} på planen, {count} × {length}",
     "minutes": "{minutes} min",
     "setFacts": "{players, plural, one {# spelare} other {# spelare}} på planen, upp till {count} set",
@@ -8792,9 +8815,9 @@
     "admin": {
       "title": "Matchuppställningar",
       "intro": "Sporterna och uppställningarna som tränarna väljer mellan när de dokumenterar en match. De inbyggda finns alltid. En match behåller den uppställning den startades med, även om du ändrar den här.",
-      "clubSports": "Klubbens egna sporter",
+      "clubSports": "Föreningens egna sporter",
       "shippedSports": "Inbyggda sporter",
-      "noClubSports": "Klubben har inte lagt till någon sport.",
+      "noClubSports": "Föreningen har inte lagt till någon sport.",
       "newSport": "Lägg till en sport",
       "editSport": "Ändra sporten",
       "addSport": "Lägg till",
@@ -8831,7 +8854,7 @@
       "copyFormation": "Kopiera",
       "noFormations": "Ingen uppställning än. Utan en går sporten inte att välja.",
       "forWhom": "Vilka kan välja den",
-      "wholeClub": "Alla klubbens lag",
+      "wholeClub": "Alla föreningens lag",
       "team": "Lagets egen",
       "help": "Dra positionerna på planen, eller markera en och använd piltangenterna. Siffrorna nedanför säger samma sak.",
       "positions": "Positioner",
@@ -8848,7 +8871,7 @@
       "settingOff": "Av",
       "notesTitle": "Anteckningar på matcher",
       "notesIntro": "Tränare kan göra talade och skrivna anteckningar under en match. En anteckning är tränarens egen om den inte delas med lagets andra tränare, och tas bort {days} dagar efter matchen.",
-      "scoreIntro": "Tränare och lagledare kan föra resultatet under en match. Ge fler rätt till det med en egen roll i klubben.",
+      "scoreIntro": "Tränare och lagledare kan föra resultatet under en match. Ge fler rätt till det med en egen roll i föreningen.",
       "minOnPitch": "Minst antal på planen",
       "points": "Poäng per set",
       "lastPoints": "Poäng i avgörande set",
@@ -10325,7 +10348,7 @@
       "answer": "Svara om du eller ditt barn kommer. Du kan ändra svaret tills svarstiden går ut."
     },
     "attendance": {
-      "take": "Markera vilka som är här och spara. De som har svarat är redan ifyllda efter sitt svar, men listan räknas först när du har sparat."
+      "take": "Tryck på det som gäller för var och en. Varje tryck sparas direkt. Välj ”Alla som svarat Kommer är här” först och ändra sedan dem som inte kom."
     },
     "bookings": {
       "calendar": "Här ser du när lokalerna är tagna och kan be om en tid. En aktivitet bokar inte sin plats av sig själv.",
@@ -10345,7 +10368,7 @@
     },
     "chat": {
       "child": "Här ser du vilka chattar ditt barn är med i. Meddelandena läser du bara om du går med, och då ser alla i chatten det.",
-      "create": "Välj ett namn och vem som ska se kanalen. Är en vuxen med i en kanal med barn läggs barnens föräldrar till av sig själva.",
+      "create": "Välj ett namn och vem som ska se chatten. Är en vuxen med i en chatt med barn läggs barnens föräldrar till av sig själva.",
       "mine": "Här finns alla chattar du är med i, från alla dina grupper och föreningar.",
       "room": "Alla som är med i chatten ser det du skriver. Är barn med kan deras föräldrar se vilka som är med och gå med själva."
     },
@@ -10930,7 +10953,7 @@
       },
       "myChats": {
         "title": "Chatta",
-        "words": "mina kanaler meddelande skriva prata"
+        "words": "mina kanaler meddelande skriva prata chatt chattar kanal"
       },
       "myAnnouncements": {
         "title": "Läsa anslagstavlan",
@@ -10990,7 +11013,7 @@
       },
       "findClub": {
         "title": "Hitta en förening att gå med i",
-        "words": "söka klubb bli medlem ansöka anmäla"
+        "words": "söka klubb bli medlem ansöka anmäla förening"
       },
       "joinCode": {
         "title": "Gå med med en inbjudningskod",
@@ -10998,11 +11021,11 @@
       },
       "createClub": {
         "title": "Skapa en ny förening",
-        "words": "starta klubb registrera"
+        "words": "starta klubb registrera förening"
       },
       "clubHome": {
         "title": "Föreningens startsida och kontaktuppgifter",
-        "words": "om klubben kontakt telefon adress styrelse"
+        "words": "om klubben kontakt telefon adress styrelse föreningen"
       },
       "clubGroups": {
         "title": "Se föreningens grupper och lag",
@@ -11057,7 +11080,7 @@
         "words": "skicka information mejl nyhet utskick meddelande alla medlemmar"
       },
       "clubChannelNew": {
-        "title": "Skapa en chattkanal i föreningen",
+        "title": "Skapa en chatt i föreningen",
         "words": "chatt kanal ny"
       },
       "clubGroupNew": {
@@ -11194,7 +11217,7 @@
       },
       "clubPublicSite": {
         "title": "Föreningens hemsida, logotyp och färger",
-        "words": "webbplats publik sida logga klubbmärke tema utseende"
+        "words": "webbplats publik sida logga klubbmärke tema utseende föreningens hemsida"
       },
       "clubPublicPosts": {
         "title": "Nyheter på hemsidan",
@@ -11381,7 +11404,7 @@
         "words": "skicka information till laget mejl föräldrar meddelande"
       },
       "groupChannelNew": {
-        "title": "Skapa en chattkanal för en grupp",
+        "title": "Skapa en chatt för en grupp",
         "words": "chatt kanal laget ny"
       },
       "groupDocuments": {

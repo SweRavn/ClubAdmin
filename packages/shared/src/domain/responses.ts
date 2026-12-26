@@ -97,6 +97,8 @@ export const ClubDetailSchema = ClubSchema.extend({
     .optional(),
   /** Profile pictures (P3.3): children's pictures only to the child, guardians and their leaders. */
   pictureSettings: z.object({ hideMinorPictures: z.boolean() }).optional(),
+  /** Chat (P3.33): members and parents write to a group's leaders in one chat. */
+  chatSettings: z.object({ writeToLeaders: z.boolean() }).optional(),
   /** Match documentation (P3.22): which tools the club uses. */
   matchSettings: z
     .object({ matchPlayingTime: z.boolean(), matchNotes: z.boolean(), matchScore: z.boolean() })

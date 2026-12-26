@@ -33,6 +33,8 @@ export const CHAT_MEMBER_REASONS = [
   "group_tree",
   /** A collection's default channel: in a group in (or below one in) the collection (P3.20). */
   "collection",
+  /** Leads the group whose leaders someone writes to (P3.33); follows who leads it. */
+  "group_leader",
 ] as const;
 export type ChatMemberReason = (typeof CHAT_MEMBER_REASONS)[number];
 
@@ -115,8 +117,17 @@ export const ChatSummarySchema = z
     groups: z.array(z.object({ id: z.uuid(), name: z.string() })),
     /** The group's default channel (everyone in the group). */
     defaultForGroupId: z.uuid().nullable(),
+    /**
+     * Someone's chat with all the leaders of a group (P3.33); absent: not
+     * one. Its name is the same for everyone who writes, so clients show the
+     * leaders `counterpart`: who writes to them.
+     */
+    leadersOfGroupId: z.uuid().optional(),
     archived: z.boolean(),
-    /** The other person of a direct message, as the viewer may see them. */
+    /**
+     * The other person of a direct message, as the viewer may see them; in a
+     * chat with a group's leaders the one who writes to them (for the others).
+     */
     counterpart: ChatPersonSchema.nullable(),
     /** The caller's membership: null when they see the chat without being in it. */
     membership: z
@@ -180,6 +191,24 @@ export const ChatDetailSchema = z
   })
   .openapi("ChatDetail");
 export type ChatDetail = z.infer<typeof ChatDetailSchema>;
+
+/** Whether the caller may write to the group's leaders (P3.33, ADR 0047). */
+export const LeadersChatSchema = z
+  .object({
+    /** The club has it on, the group has leaders to write to, and the caller is not one. */
+    canWrite: z.boolean(),
+  })
+  .openapi("LeadersChat");
+export type LeadersChat = z.infer<typeof LeadersChatSchema>;
+
+/** Whether the caller may send the person a direct message (P3.33). */
+export const DirectChatAccessSchema = z
+  .object({
+    /** ADR 0047's rules, as opening the chat would answer now; not why not. */
+    canWrite: z.boolean(),
+  })
+  .openapi("DirectChatAccess");
+export type DirectChatAccess = z.infer<typeof DirectChatAccessSchema>;
 
 const nameField = z.string().trim().min(1).max(CHAT_NAME_MAX_LENGTH);
 

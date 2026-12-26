@@ -6,13 +6,12 @@ import type { ActorContext } from "@laganda/db";
 import { createParamDecorator, type ExecutionContext, SetMetadata } from "@nestjs/common";
 import type { FastifyRequest } from "fastify";
 
+import { REQUIRE_MFA } from "../../platform/http/endpoint.ts";
 import type { Principal } from "../../platform/http/principal.ts";
 import { ProblemError } from "../../platform/http/problem-error.ts";
 
 export { RECENT_AUTH, RecentAuth } from "../../platform/http/recent-auth.ts";
 export type { Principal };
-
-export const REQUIRE_MFA = "laganda:require-mfa";
 
 /** The endpoint needs a login with a second factor (403 mfa-required otherwise). */
 export const RequireMfa = (): MethodDecorator & ClassDecorator => SetMetadata(REQUIRE_MFA, true);

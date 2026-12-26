@@ -681,6 +681,7 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       owners_can_appoint_co_owners: "name_only",
       group_owners_admit_to_club: "name_only",
       hide_minor_pictures: "name_only",
+      write_to_leaders: "name_only",
       match_playing_time: "name_only",
       match_score: "name_only",
       match_notes: "name_only",
