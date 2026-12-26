@@ -65,6 +65,9 @@ of it and tells the page its role.
   the address; the tournament (`/turnering`) is the first. A new small app is
   a container of its own in `compose.yml`, a `handle /<name>*` block for it in
   the Caddyfile and one more `<li>` on the front page.
+- **The look** is Laganda's (`look/laganda.css`: colours, Figtree, the mark at
+  the top of every page, `docs/graphic-profile.md`), served from here and not
+  from a font company. New small apps link the same file.
 - **Roles and links.** "Skapa ny turnering" on the page `/turnering` makes a
   tournament and opens the leaders' page. Keys travel in the link's
   #fragment, so they never reach the server's or Caddy's logs, and the

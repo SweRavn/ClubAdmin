@@ -5,66 +5,50 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Turnering</title>
-    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/look/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/look/laganda.css" />
     <style>
       :root {
-        color-scheme: light dark;
-        --bg: light-dark(#efedea, #141312);
-        --ink: light-dark(#1b1a18, #eeeae5);
-        --accent: light-dark(#c9481a, #ff7a45);
-        --band: light-dark(#0f5c63, #0b3d42);
+        --page: 720px;
       }
-      body {
-        margin: 0;
-        background: var(--bg);
-        color: var(--ink);
-        font:
-          17px/1.5 system-ui,
-          sans-serif;
-      }
-      header,
       main {
-        padding: 28px max(5vw, 16px);
-        max-width: 720px;
+        box-sizing: content-box;
+        max-width: var(--page);
         margin: 0 auto;
-      }
-      header {
-        background: var(--band);
-        color: #fff;
-        max-width: none;
+        padding: 28px max(5vw, 16px);
       }
       h1 {
-        margin: 0 auto;
-        max-width: 720px;
-        font-size: clamp(32px, 6vw, 48px);
-        line-height: 1.05;
+        margin: 0;
+        font-size: 32px;
+        font-weight: 800;
+        line-height: 1.1;
       }
       button {
         font: inherit;
-        font-weight: 700;
+        font-weight: 600;
         min-height: 48px;
         padding: 10px 20px;
         border: 0;
-        border-radius: 10px;
+        border-radius: 8px;
         background: var(--accent);
-        color: #fff;
+        color: var(--accent-ink);
         cursor: pointer;
       }
       button:disabled {
         opacity: 0.6;
       }
-      a {
-        color: inherit;
-      }
       #error {
-        color: var(--accent);
+        color: var(--warn);
       }
     </style>
   </head>
   <body>
-    <header><h1>Turnering</h1></header>
+    <div class="brand noprint">
+      <a href="/"><img src="/look/icon.svg" alt="" />Laganda</a>
+    </div>
     <main>
       <p><a href="/">Alla småappar</a></p>
+      <h1>Turnering</h1>
       <p>
         Jämna lag ur en rankinglista, gruppspel och slutspel. Skapa en turnering och dela länken:
         alla med länken ser resultat och tabeller, och de som får rapportlänken kan skriva in

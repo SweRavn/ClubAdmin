@@ -3,7 +3,7 @@
 // live events, and data kept across a restart.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
@@ -42,10 +42,19 @@ test("a tournament: leaders, teams and watchers", async () => {
   const front = await fetch(base + "/");
   assert.equal(front.status, 200);
   assert.match(await front.text(), /href="\/turnering"/);
-  assert.equal((await fetch(base + "/figtree.woff2")).headers.get("content-type"), "font/woff2");
+  assert.equal(
+    (await fetch(base + "/look/figtree.woff2")).headers.get("content-type"),
+    "font/woff2",
+  );
   const page = await fetch(base + "/turnering");
   assert.equal(page.status, 200);
   assert.match(await page.text(), /id="create"/);
+  // Laganda's look from this server: no page tells another company who visits.
+  for (const file of ["shared.html", "server/apps.html", "server/start.html"]) {
+    const html = readFileSync(new URL("../" + file, import.meta.url), "utf8");
+    assert.match(html, /look\/laganda\.css/);
+    assert.doesNotMatch(html, /https?:/);
+  }
   assert.match(page.headers.get("content-security-policy"), /default-src 'self'/);
   assert.equal((await fetch(base + "/qrcode.js")).status, 200);
 

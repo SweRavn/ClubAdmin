@@ -690,7 +690,7 @@
     tick();
   }
 
-  const ball = document.querySelector("header svg");
+  const header = document.querySelector("header");
   const titleEl = document.querySelector("header h1");
   const introEl = document.querySelector("header p");
   let logoImg = null;
@@ -707,12 +707,11 @@
         logoImg = document.createElement("img");
         logoImg.className = "logo";
         logoImg.alt = "";
-        ball?.after(logoImg);
+        header?.append(logoImg);
       }
       if (logoImg.src !== logo) logoImg.src = logo;
     }
     if (logoImg) logoImg.hidden = !logo;
-    if (ball) ball.classList.toggle("gone", !!logo);
   }
 
   function tournamentSection(editable) {

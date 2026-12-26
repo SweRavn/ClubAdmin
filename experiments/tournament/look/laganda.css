@@ -1,0 +1,73 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Laganda's look for the small apps: its colours, typeface and mark
+   (docs/graphic-profile.md; the colours are those of packages/ui/src/tokens.css).
+   Every page behind this address links this file first. */
+@font-face {
+  font-family: Figtree;
+  src: url("figtree.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+}
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #131017);
+  --card: light-dark(#ffffff, #241f2c);
+  --surface: light-dark(#f6f4f9, #1b1721);
+  --ink: light-dark(#1d1626, #ece8f2);
+  --muted: light-dark(#5b5366, #b0a8bd);
+  --line: light-dark(#dcd5e5, #40374d);
+  --accent: light-dark(#7650ad, #cbb2f0);
+  --accent-ink: light-dark(#ffffff, #1a1322);
+  --accent-soft: light-dark(#f0e9fa, #32264a);
+  --warn: light-dark(#a61b1b, #ff9c9c);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px/1.5 Figtree,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+}
+a {
+  color: var(--accent);
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+/* The top of every page: the mark and the name, which lead to the list of apps. */
+.brand {
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) max(5vw, 16px, env(safe-area-inset-right, 0px))
+    8px max(5vw, 16px, env(safe-area-inset-left, 0px));
+}
+.brand > * {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: var(--page, 1040px);
+  margin: 0 auto;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.brand img {
+  width: 32px;
+  height: 32px;
+}
