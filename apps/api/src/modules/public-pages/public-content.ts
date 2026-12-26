@@ -5,7 +5,10 @@
 
 import { sql, type Tx } from "@laganda/db";
 import {
+  DEFAULT_PRIMARY_COLOUR,
   HOME_AWAY,
+  lookAccent,
+  lookPrimary,
   PUBLIC_POST_KINDS,
   PUBLIC_THEMES,
   type PublicMarkItem,
@@ -18,6 +21,7 @@ import type {
   PublicMarkSource,
 } from "../../platform/domain/public-content.ts";
 import { TRAINING_TIMES_PUBLIC_CONTENT, UPCOMING_PUBLIC_CONTENT } from "../activities/index.ts";
+import { lookBase, parseLook, type RawClubLook } from "../club-looks/index.ts";
 import { DOCUMENTS_PUBLIC_CONTENT } from "../documents/index.ts";
 import { EVENTS_MARK_SOURCE, EVENTS_PUBLIC_CONTENT } from "../events/index.ts";
 import {
@@ -169,7 +173,7 @@ export async function readContent<K extends PublicContentName>(
   ) as { [P in K]: ValueOf<P> };
 }
 
-/** The page itself (app.public_site). */
+/** The page itself (app.public_site_v2). */
 export const PublicSiteRowSchema = z
   .object({
     clubId: z.uuid(),
@@ -190,20 +194,40 @@ export const PublicSiteRowSchema = z
   .strict();
 export type PublicSiteRow = z.infer<typeof PublicSiteRowSchema>;
 
-const siteOf = (value: unknown): PublicSiteRow | null =>
-  value ? PublicSiteRowSchema.parse(value) : null;
+/**
+ * The page's colours are the club's look (ADR 0092): its own, else its
+ * variant's. A page turned on in the old default, before clubs had a look,
+ * keeps that until the club chooses something (`stored`, the old column).
+ */
+export function publicColours(
+  look: RawClubLook,
+  stored: string | null,
+): { primaryColour: string; accentColour: string | null } {
+  const base = lookBase(look);
+  return base.primaryColour === null && stored === DEFAULT_PRIMARY_COLOUR
+    ? { primaryColour: DEFAULT_PRIMARY_COLOUR, accentColour: null }
+    : { primaryColour: lookPrimary(base), accentColour: lookAccent(base) };
+}
+
+function siteOf(value: unknown): PublicSiteRow | null {
+  if (!value) return null;
+  const { look, ...site } = value as Record<string, unknown>;
+  const row = PublicSiteRowSchema.parse(site);
+  const raw = parseLook(look);
+  return { ...row, ...publicColours(raw, row.primaryColour), logo: raw.logo };
+}
 
 /** The page of an address: null when there is none, it is off or the club is closed. */
 export async function siteOfSlug(tx: Tx, slug: string): Promise<PublicSiteRow | null> {
   const { rows } = await tx.execute<{ site: unknown }>(sql`
-    SELECT app.public_site(c) AS site FROM app.public_club(${slug}) c`);
+    SELECT app.public_site_v2(c) AS site FROM app.public_club(${slug}) c`);
   return siteOf(rows[0]?.site);
 }
 
 /** The page of the transaction's own club, also while it is off (the preview). */
 export async function siteOfClub(tx: Tx, clubId: string): Promise<PublicSiteRow | null> {
   const { rows } = await tx.execute<{ site: unknown }>(
-    sql`SELECT app.public_site(${clubId}) AS site`,
+    sql`SELECT app.public_site_v2(${clubId}) AS site`,
   );
   return siteOf(rows[0]?.site);
 }

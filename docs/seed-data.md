@@ -641,6 +641,12 @@ schedule (Ola left two years ago).
   preview in Norwegian in `classic`. Try the settings as Anna
   (`/clubs/<svk>/public-site`) and the team's as Erik
   (`/groups/<svk-f2017>/public-page`).
+  Colours and logos (P3.32, ADR 0092) are the clubs' own look, on the pages
+  for members too: Strandviken is blue and yellow with a drawn logo (when the
+  seed has file storage), IK Norrbacka green and Fjordvik wine red. The choir
+  and the scouts have chosen nothing and show the ready-made variants for
+  music and scouting. Try it as Anna on `/clubs/<svk>/look`; switch between
+  the clubs as Lars.
   Posts (part B): Erik's match report about F2017's match against Kustens VK
   with a drawing, naming Elsa and Maja and calling Alva "en spelare"; Anna's
   news "Prova på volleyboll i höst"; and Johan's post in Herr senior, whose

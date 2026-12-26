@@ -2672,6 +2672,33 @@ describe("permission matrix", () => {
       url: () => `/api/v1/people/${m.child.id}/badges?clubId=${m.clubA.id}`,
       expected: { ...ALL_NOT_FOUND, owner: 200, coach: 200, parent: 200 },
     },
+    // The club's own look (P3.32, ADR 0092).
+    "GET /api/v1/clubs/:clubId/look": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/look`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "PUT /api/v1/clubs/:clubId/look": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/look`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+      body: { variant: "water" },
+    },
+    "DELETE /api/v1/clubs/:clubId/look": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/look`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "POST /api/v1/clubs/:clubId/look/logo/uploads": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/look/logo/uploads`,
+      expected: { ...CLUB_FORBIDDEN, manager: 400 },
+      body: { contentType: "text/html", size: 1 },
+    },
+    "POST /api/v1/clubs/:clubId/look/logo/uploads/:pictureId/complete": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/look/logo/uploads/${uuidv7()}/complete`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+    },
+    "DELETE /api/v1/clubs/:clubId/look/logo": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/look/logo`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
     // Public club pages (P3.11, ADR 0077): the club's page for the managers,
     // a team's for its leaders and owners, a thing's mark for either.
     "GET /api/v1/clubs/:clubId/public-site": {
@@ -3974,6 +4001,7 @@ describe("tenant isolation", () => {
       `/api/v1/clubs/${m.clubA.id}/badges`,
       `/api/v1/groups/${m.team.id}/badge-awards`,
       `/api/v1/people/${m.child.id}/badges?clubId=${m.clubA.id}`,
+      `/api/v1/clubs/${m.clubA.id}/look`,
       `/api/v1/clubs/${m.clubA.id}/public-site`,
       `/api/v1/clubs/${m.clubA.id}/public-site/preview`,
       `/api/v1/clubs/${m.clubA.id}/public-contacts`,

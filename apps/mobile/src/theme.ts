@@ -6,7 +6,16 @@
 // touch target stays 44 pt in both (rows and controls keep a minimum height
 // or a hit slop instead of padding). Text scales with the system font size.
 
-import { createContext, createElement, type ReactNode, useContext, useState } from "react";
+import {
+  isProductLook,
+  lookAccent,
+  type LookBase,
+  type LookColours,
+  lookPrimary,
+  lookTheme,
+  PRODUCT_LOOK,
+} from "@laganda/shared";
+import { createContext, createElement, type ReactNode, useContext, useMemo, useState } from "react";
 import { useColorScheme } from "react-native";
 
 import { appSettings } from "./cache/settings.ts";
@@ -29,7 +38,12 @@ export interface Theme {
     warning: string;
     warningFg: string;
     danger: string;
+    /** "Viewing as": the product's own, whatever the club chose (ADR 0092). */
+    viewingAs: string;
+    viewingAsAction: string;
   };
+  /** The club's line under the header (P3.32); null: the product's look, without one. */
+  clubLine: string | null;
   /** Spacing step n (4 pt per step, 3 pt from the second step when compact). */
   space: (n: number) => number;
   /** Minimum touch target (pt), the same in both densities. */
@@ -70,12 +84,12 @@ const lightColors: Theme["colors"] = {
   fg: "#1d1626",
   muted: "#5b5366",
   border: "#dcd5e5",
-  accent: "#7650ad",
-  accentFg: "#ffffff",
-  accentSoft: "#f0e9fa",
+  ...PRODUCT_LOOK.light,
   warning: "#fff4d6",
   warningFg: "#5c4300",
   danger: "#a3241b",
+  viewingAs: PRODUCT_LOOK.light.accentSoft,
+  viewingAsAction: PRODUCT_LOOK.light.accent,
 };
 
 const darkColors: Theme["colors"] = {
@@ -84,41 +98,85 @@ const darkColors: Theme["colors"] = {
   fg: "#ece8f2",
   muted: "#b0a8bd",
   border: "#40374d",
-  accent: "#cbb2f0",
-  accentFg: "#1a1322",
-  accentSoft: "#32264a",
+  ...PRODUCT_LOOK.dark,
   warning: "#3d3010",
   warningFg: "#ffe3a3",
   danger: "#ff8a80",
+  viewingAs: PRODUCT_LOOK.dark.accentSoft,
+  viewingAsAction: PRODUCT_LOOK.dark.accent,
 };
 
 export type ThemePreference = "light" | "dark" | "system" | null | undefined;
+
+/** What a club's look changes, for both modes; null: nothing (the product's own look). */
+export function clubColours(
+  look: LookBase | null | undefined,
+): Record<"light" | "dark", LookColours> | null {
+  if (!look || isProductLook(look)) return null;
+  try {
+    return lookTheme(lookPrimary(look), lookAccent(look));
+  } catch {
+    // A colour that this version cannot read must not stop the app.
+    return null;
+  }
+}
 
 export function themeFor(
   preference: ThemePreference,
   system: string | null | undefined,
   density: Density = "compact",
+  club: ReturnType<typeof clubColours> = null,
 ): Theme {
   const mode = preference === "light" || preference === "dark" ? preference : system;
   const dark = mode === "dark";
-  return { dark, density, colors: dark ? darkColors : lightColors, touch: 44, ...DENSITY[density] };
+  const own = dark ? darkColors : lightColors;
+  const { line, ...accents } = club ? club[dark ? "dark" : "light"] : { line: null };
+  return {
+    dark,
+    density,
+    colors: { ...own, ...accents },
+    clubLine: line,
+    touch: 44,
+    ...DENSITY[density],
+  };
 }
 
 const ThemeContext = createContext<ThemePreference>(null);
+const LookContext = createContext<ReturnType<typeof clubColours>>(null);
 const DensityContext = createContext<{ density: Density; setDensity: (d: Density) => void }>({
   density: "compact",
   setDensity: () => undefined,
 });
 
-/** The user's theme preference (GET /me) for everything below. */
+/** The user's theme preference (GET /me) and the chosen club's look for everything below. */
 export function ThemeProvider({
   preference,
+  look,
   children,
 }: {
   preference: ThemePreference;
+  /** The chosen club's (P3.32), from what is kept on the phone; null: the product's. */
+  look?: LookBase | null | undefined;
   children: ReactNode;
 }) {
-  return createElement(ThemeContext.Provider, { value: preference }, children);
+  const { variant, primaryColour, accentColour } = look ?? {};
+  // By the look's values: the clubs are fetched anew often, the colours rarely change.
+  const club = useMemo(
+    () =>
+      variant === undefined
+        ? null
+        : clubColours({
+            variant,
+            primaryColour: primaryColour ?? null,
+            accentColour: accentColour ?? null,
+          }),
+    [variant, primaryColour, accentColour],
+  );
+  return createElement(
+    ThemeContext.Provider,
+    { value: preference },
+    createElement(LookContext.Provider, { value: club }, children),
+  );
 }
 
 /** This phone's density ("Kompakt"/"Luftigt", kept on the phone) for everything below. */
@@ -145,5 +203,11 @@ export function useDensity() {
 export function useTheme(): Theme {
   const system = useColorScheme();
   const { density } = useContext(DensityContext);
-  return themeFor(useContext(ThemeContext), system, density);
+  const preference = useContext(ThemeContext);
+  const club = useContext(LookContext);
+  // One theme for as long as nothing changes: hundreds of components read it.
+  return useMemo(
+    () => themeFor(preference, system, density, club),
+    [preference, system, density, club],
+  );
 }

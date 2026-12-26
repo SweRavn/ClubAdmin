@@ -77,6 +77,7 @@ export * from "./http/meta.ts";
 export * from "./http/problem.ts";
 export * from "./ids/uuidv7.ts";
 export * from "./logging/redact.ts";
+export * from "./look/index.ts";
 export * from "./markdown.ts";
 export * from "./markdown-write.ts";
 export * from "./matches/index.ts";

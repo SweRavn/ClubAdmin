@@ -77,7 +77,8 @@ duplicate), `created_by_person_id`.
 ### `accounts` (global, optional per person)
 Login identity: `person_id` (unique), `email` (unique, case-insensitive,
 stored normalised: trimmed, lower-case), `email_verified_at`, `idp_subject`,
-`locale`, `time_zone`, `theme`, `notification_settings`.
+`locale`, `time_zone`, `theme`, `notification_settings`, `same_colours` (the
+product's colours in all clubs, P3.32).
 No password data (that lives in Zitadel).
 - One account per person, one person per account.
 - Changing email requires verifying the new address; the old address is
@@ -1875,6 +1876,7 @@ each role the permissions listed here.
 | `club.read` | club | insiders |
 | `club.settings.update` | club | club managers, with MFA |
 | `club.setup.manage` | club | whoever may change the club's settings, without MFA: the guide for new clubs remembers which steps are done, nothing else (ADR 0087) |
+| `club.look.manage` | club | whoever may change the club's settings, without MFA: the club's colours, variant and logo (ADR 0092) |
 | `club.roles.manage` | club | club managers, with MFA |
 | `club.members.read` | club | the member register (P1.2): club managers and registrars (full), the board roles (limited); see "The member register" |
 | `club.members.manage` | club | registrars; club managers with MFA (pause, resume, end, change type) |
@@ -2030,6 +2032,13 @@ P2.7d).
 Migrations 0103 and 0104. What everyone on the internet may read about a club,
 at `/c/<slug>`. All tables are the club's, with row-level security.
 
+- `club_looks` (migration 0147, P3.32, ADR 0092): the club's own look on its
+  pages for members, in the app and here: `variant` (null: the one that follows
+  from the club's activity profile), `primary_colour`, `accent_colour` (null:
+  the variant's) and `logo_picture_id`. No row: nothing chosen. Read through
+  `app.club_look(club)` in the statement that reads the clubs. The columns with
+  the same names in `club_public_sites` are written alongside by triggers for
+  servers of the version before; a later migration drops them.
 - `club_public_sites`: one per club that has set something up. On since
   `turned_on_at` (null: off), theme, colours, the text about the club, the
   blocks of the home page in order, which items teams may show

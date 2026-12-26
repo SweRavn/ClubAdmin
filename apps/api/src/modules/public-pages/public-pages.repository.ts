@@ -10,17 +10,15 @@ export interface SiteRow {
   id: string;
   turnedOnAt: string | null;
   theme: PublicTheme;
-  primaryColour: string;
-  accentColour: string | null;
+  /** The old column, written alongside the club's look (migration 0147). */
+  storedColour: string;
   about: string | null;
   blocks: { key: string; shown: boolean }[];
   groupItems: PublicGroupItem[];
   indexed: boolean;
-  logoPictureId: string | null;
 }
-const SITE = sql.raw(`id, turned_on_at AS "turnedOnAt", theme, primary_colour AS "primaryColour",
-  accent_colour AS "accentColour", about, blocks, group_items AS "groupItems", indexed,
-  logo_picture_id AS "logoPictureId"`);
+const SITE = sql.raw(`id, turned_on_at AS "turnedOnAt", theme, primary_colour AS "storedColour",
+  about, blocks, group_items AS "groupItems", indexed`);
 
 export async function findSite(tx: Tx, clubId: string): Promise<SiteRow | null> {
   const { rows } = await tx.execute<SiteRow & Record<string, unknown>>(sql`
@@ -45,11 +43,10 @@ export async function lockSite(tx: Tx, clubId: string): Promise<SiteRow> {
 
 export async function updateSite(
   tx: Tx,
-  site: Omit<SiteRow, "turnedOnAt" | "logoPictureId">,
+  site: Omit<SiteRow, "turnedOnAt" | "storedColour">,
 ): Promise<void> {
   await tx.execute(sql`
     UPDATE public.club_public_sites SET theme = ${site.theme},
-      primary_colour = ${site.primaryColour}, accent_colour = ${site.accentColour},
       about = ${site.about}, blocks = ${JSON.stringify(site.blocks)}::jsonb,
       group_items = ${array(site.groupItems)}::text[], indexed = ${site.indexed}
     WHERE id = ${site.id}`);
@@ -61,76 +58,6 @@ export async function setOn(tx: Tx, siteId: string, by: string | null): Promise<
     SET turned_on_at = CASE WHEN ${by}::uuid IS NULL THEN NULL ELSE now() END,
       turned_on_by_person_id = ${by}
     WHERE id = ${siteId}`);
-}
-
-export async function setLogo(tx: Tx, siteId: string, pictureId: string | null): Promise<void> {
-  await tx.execute(sql`
-    UPDATE public.club_public_sites SET logo_picture_id = ${pictureId} WHERE id = ${siteId}`);
-}
-
-// --- The logo ----------------------------------------------------------------------
-
-export interface PictureRow {
-  id: string;
-  status: "uploading" | "processing" | "ready" | "failed";
-  width: number | null;
-  height: number | null;
-}
-
-/** The logo and the newest upload that is not ready. */
-export async function logoPictures(
-  tx: Tx,
-  clubId: string,
-  logoId: string | null,
-): Promise<PictureRow[]> {
-  const { rows } = await tx.execute<PictureRow & Record<string, unknown>>(sql`
-    (SELECT id, status, width, height FROM public.public_pictures
-     WHERE club_id = ${clubId} AND id = ${logoId}::uuid)
-    UNION ALL
-    (SELECT id, status, width, height FROM public.public_pictures
-     WHERE club_id = ${clubId} AND purpose = 'logo' AND id IS DISTINCT FROM ${logoId}::uuid
-     ORDER BY created_at DESC, id DESC LIMIT 1)`);
-  return rows;
-}
-
-export async function uploadsSince(tx: Tx, clubId: string, since: Date): Promise<number> {
-  const { rows } = await tx.execute<{ n: number }>(sql`
-    SELECT count(*)::int AS n FROM public.public_pictures
-    WHERE club_id = ${clubId} AND purpose = 'logo' AND created_at > ${since}`);
-  return rows[0]!.n;
-}
-
-export async function insertPicture(
-  tx: Tx,
-  row: { id: string; clubId: string; contentType: string; size: number; uploadedBy: string },
-): Promise<void> {
-  await tx.execute(sql`
-    INSERT INTO public.public_pictures (id, club_id, purpose, content_type, size, uploaded_by_person_id)
-    VALUES (${row.id}, ${row.clubId}, 'logo', ${row.contentType}, ${row.size}, ${row.uploadedBy})`);
-}
-
-/** The picture's status, locked. */
-export async function lockPicture(
-  tx: Tx,
-  clubId: string,
-  id: string,
-): Promise<PictureRow["status"] | null> {
-  const { rows } = await tx.execute<{ status: PictureRow["status"] }>(sql`
-    SELECT status FROM public.public_pictures
-    WHERE id = ${id} AND club_id = ${clubId} AND purpose = 'logo' FOR UPDATE`);
-  return rows[0]?.status ?? null;
-}
-
-export async function markProcessing(tx: Tx, id: string): Promise<void> {
-  await tx.execute(sql`
-    UPDATE public.public_pictures SET status = 'processing' WHERE id = ${id}`);
-}
-
-/** Every picture of the club's logo, also unfinished ones; their IDs. */
-export async function deleteLogoPictures(tx: Tx, clubId: string): Promise<string[]> {
-  const { rows } = await tx.execute<{ id: string }>(sql`
-    DELETE FROM public.public_pictures WHERE club_id = ${clubId} AND purpose = 'logo' RETURNING id`);
-  return rows.map((r) => r.id);
 }
 
 // --- Groups ------------------------------------------------------------------------

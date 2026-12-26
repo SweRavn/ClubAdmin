@@ -3,11 +3,13 @@
 
 import { enumKey } from "@laganda/i18n";
 import { Link, router, Stack } from "expo-router";
+import { View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { useClub, useClubGroups } from "../../../../api/queries.ts";
 import { useAdminEntries } from "../../../../components/admin-entries.ts";
 import { BillingNotice } from "../../../../components/banners.tsx";
+import { ClubMark } from "../../../../components/club-mark.tsx";
 import { DataAge } from "../../../../components/data-age.tsx";
 import { DateTime } from "../../../../components/date-time.tsx";
 import { ErrorView } from "../../../../components/error-view.tsx";
@@ -54,6 +56,12 @@ function Club({ clubId }: { clubId: string }) {
       testID="club-screen"
     >
       <Stack.Screen options={{ title: club.data.name }} />
+      <View style={{ flexDirection: "row", alignItems: "center", gap: theme.space(3) }}>
+        <ClubMark look={club.data.look} size={44} />
+        <Body style={{ flex: 1, fontSize: theme.type.h1, fontWeight: "700" }}>
+          {club.data.name}
+        </Body>
+      </View>
       <DataAge updatedAt={club.dataUpdatedAt} />
       <BillingNotice clubId={clubId} />
       {admin.entries.length > 0 ? (

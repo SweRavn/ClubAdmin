@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Language and time zone of the account (null: the club's, then the browser's).
+// Language and time zone of the account (null: the club's, then the browser's),
+// and whether each club has its own colours or all the product's (P3.32).
 // The time zone is a list with "The club's time zone" first (P1.6b).
 import { enumKey } from "@laganda/i18n";
 import { UI_LOCALES } from "@laganda/shared";
 import { buttonClass, LinkButton } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
+import { ActionForm } from "../../../../components/action-form.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
+import { TapChoice } from "../../../../components/tap-choice.tsx";
 import { TimeZoneSelect } from "../../../../components/time-zone-select.tsx";
 import { getMe, requireSession } from "../../../../server/data.ts";
 
@@ -79,6 +82,18 @@ export default async function PreferencesPage({ searchParams }: Props) {
           {t("common.save")}
         </button>
       </form>
+      {/* One tap (ADR 0055): the product's colours instead of each club's (ADR 0092). */}
+      <ActionForm action="same-colours" className="space-y-2" testId="same-colours-form">
+        <TapChoice
+          name="on"
+          value={me.preferences.sameColours ? "false" : "true"}
+          chosen={me.preferences.sameColours === true}
+          testId="same-colours"
+        >
+          {t("preferences.sameColours")}
+        </TapChoice>
+        <p className="text-sm text-muted">{t("preferences.sameColoursHint")}</p>
+      </ActionForm>
       <p>
         <LinkButton href="/me/calendar">{t("calendar.ui.subscribe")}</LinkButton>
       </p>

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { asc, eq, inArray, schema, type Tx } from "@laganda/db";
+import { asc, eq, getTableColumns, inArray, schema, sql, type Tx } from "@laganda/db";
 
 const { clubs, clubPhoneNumbers } = schema;
 
@@ -21,6 +21,21 @@ export async function findClubs(tx: Tx, ids: readonly string[]): Promise<ClubRow
   if (ids.length === 0) return [];
   return tx
     .select()
+    .from(clubs)
+    .where(inArray(clubs.id, [...ids]));
+}
+
+/** A club with its look (ADR 0092), as `app.club_look_of` answers it; the club-looks module reads it. */
+export type ClubWithLook = ClubRow & { look: unknown };
+
+/** The same with their looks, in the same statement: every page asks for them. */
+export async function findClubsWithLooks(tx: Tx, ids: readonly string[]): Promise<ClubWithLook[]> {
+  if (ids.length === 0) return [];
+  return tx
+    .select({
+      ...getTableColumns(clubs),
+      look: sql<unknown>`app.club_look_of(${clubs.id}, ${clubs.profileKey}, ${clubs.profileId})`,
+    })
     .from(clubs)
     .where(inArray(clubs.id, [...ids]));
 }

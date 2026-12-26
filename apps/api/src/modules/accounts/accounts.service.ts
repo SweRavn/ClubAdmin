@@ -55,6 +55,7 @@ function preferencesOf(account: Account | null): Preferences {
     locale: pick(account?.locale, UI_LOCALES),
     timeZone: account?.timeZone ?? null,
     theme: pick(account?.theme, THEMES),
+    sameColours: account?.sameColours ?? false,
   };
 }
 

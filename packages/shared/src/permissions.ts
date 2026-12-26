@@ -9,6 +9,8 @@ export const PERMISSIONS = [
   "club.settings.update",
   // How far a new club has come in its guide (ADR 0087).
   "club.setup.manage",
+  // The club's own colours and logo (P3.32, ADR 0092).
+  "club.look.manage",
   "club.roles.manage",
   // Club-defined roles (P1.15 A2): the roles page and who holds what.
   "club.roles.read",

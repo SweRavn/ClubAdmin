@@ -457,6 +457,13 @@ const CASES: Record<Permission, Case[]> = {
     { name: "treasurer", actor: treasurer, resource: clubR, allowed: false },
     { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
   ],
+  "club.look.manage": [
+    { name: "manager", actor: manager, resource: clubR, allowed: true },
+    { name: "manager without MFA", actor: managerWithoutMfa, resource: clubR, allowed: true },
+    { name: "treasurer", actor: treasurer, resource: clubR, allowed: false },
+    { name: "member", actor: plainMember, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
   "club.roles.manage": [
     { name: "manager", actor: manager, resource: clubR, allowed: true },
     { name: "registrar", actor: registrar, resource: clubR, allowed: false },

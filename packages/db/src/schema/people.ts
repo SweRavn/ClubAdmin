@@ -122,6 +122,8 @@ export const accounts = pgTable(
     locale: text(),
     timeZone: text(),
     theme: text(),
+    /** The product's own colours in every club too (P3.32). */
+    sameColours: boolean().notNull().default(false),
     notificationSettings: jsonb().$type<Record<string, unknown>>().notNull().default({}),
     /** An adult's car-pool defaults (P2.7f): seats, place, note, minutes after the end. */
     carpoolSettings: jsonb().$type<Record<string, unknown>>(),

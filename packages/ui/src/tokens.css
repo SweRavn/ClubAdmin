@@ -5,10 +5,13 @@
  * the browser's preference by default, or the account's choice
  * (data-theme="light" | "dark" on <html>). Text colours meet WCAG AA (4.5:1)
  * on the background and surface colours of their theme. The colours are "Syren",
- * the product's own (docs/graphic-profile.md).
+ * the product's own (docs/graphic-profile.md). On a club's pages a style sheet
+ * (/club-look/, ADR 0092) replaces the accents, the focus ring and the club's
+ * line, and nothing else. [data-preview] is a preview in a theme of its own.
  */
 
-:root {
+:root,
+[data-preview="light"] {
   color-scheme: light;
   --ca-bg: #ffffff;
   --ca-surface: #f6f4f9;
@@ -25,6 +28,9 @@
   --ca-protected-soft: #fde8e8;
   --ca-danger: #a61b1b;
   --ca-focus: #7650ad;
+  --ca-club-line: #dcd5e5;
+  --ca-viewing-as: #7650ad;
+  --ca-viewing-as-fg: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -45,10 +51,14 @@
     --ca-protected-soft: #3b1a1a;
     --ca-danger: #ff9c9c;
     --ca-focus: #cbb2f0;
+    --ca-club-line: #40374d;
+    --ca-viewing-as: #cbb2f0;
+    --ca-viewing-as-fg: #1a1322;
   }
 }
 
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+[data-preview="dark"] {
   color-scheme: dark;
   --ca-bg: #131017;
   --ca-surface: #1b1721;
@@ -65,6 +75,9 @@
   --ca-protected-soft: #3b1a1a;
   --ca-danger: #ff9c9c;
   --ca-focus: #cbb2f0;
+  --ca-club-line: #40374d;
+  --ca-viewing-as: #cbb2f0;
+  --ca-viewing-as-fg: #1a1322;
 }
 
 @theme inline {
@@ -83,6 +96,9 @@
   --color-protected-soft: var(--ca-protected-soft);
   --color-danger: var(--ca-danger);
   --color-focus: var(--ca-focus);
+  --color-club-line: var(--ca-club-line);
+  --color-viewing-as: var(--ca-viewing-as);
+  --color-viewing-as-fg: var(--ca-viewing-as-fg);
 }
 
 @theme {

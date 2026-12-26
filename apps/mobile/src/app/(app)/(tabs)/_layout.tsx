@@ -5,14 +5,21 @@
 // deep links and notifications work as before.
 
 import { Tabs } from "expo-router";
+import { View } from "react-native";
 import { useTranslations } from "use-intl";
 
-import { useMyChats } from "../../../api/queries.ts";
+import { useMe, useMyChats } from "../../../api/queries.ts";
+import { ClubMark } from "../../../components/club-mark.tsx";
+import { useCurrentClub } from "../../../state/club.tsx";
 import { useTheme } from "../../../theme.ts";
 
 export default function TabsLayout() {
   const t = useTranslations();
   const theme = useTheme();
+  // The chosen club's logo or mark and its line (P3.32), as on the web.
+  const { club } = useCurrentClub();
+  const me = useMe();
+  const look = me.data?.preferences?.sameColours ? null : club?.club.look;
   // The chat list is cached and kept fresh by the realtime connection.
   const chats = useMyChats();
   const unread = (chats.data?.pages ?? [])
@@ -22,7 +29,15 @@ export default function TabsLayout() {
     <Tabs
       backBehavior="history"
       screenOptions={{
-        headerStyle: { backgroundColor: theme.colors.surface },
+        headerStyle: {
+          backgroundColor: theme.colors.surface,
+          ...(theme.clubLine ? { borderBottomColor: theme.clubLine, borderBottomWidth: 3 } : {}),
+        },
+        headerLeft: () => (
+          <View style={{ paddingLeft: theme.layout.screen }}>
+            <ClubMark look={look} />
+          </View>
+        ),
         headerTintColor: theme.colors.fg,
         tabBarStyle: { backgroundColor: theme.colors.surface, borderTopColor: theme.colors.border },
         tabBarActiveTintColor: theme.colors.accent,

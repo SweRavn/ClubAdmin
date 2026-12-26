@@ -68,7 +68,7 @@ export const EDIT_ACTIONS: ReadonlySet<string> = new Set([
   "notice-attachments",
   "public-post-save",
   "public-picture-answers",
-  "public-site-colours",
+  "club-look-colours",
   "public-site-about",
   "public-site-blocks",
   "group-public-introduction",

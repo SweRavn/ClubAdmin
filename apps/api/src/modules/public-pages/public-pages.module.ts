@@ -5,6 +5,7 @@ import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform
 import { OBJECT_STORAGE, type OptionalObjectStorage } from "../../platform/infra/object-storage.ts";
 import { VALKEY_CLIENT, type ValkeyClient } from "../../platform/infra/valkey.ts";
 import { AuthorizationModule, PublicPersonPresenter } from "../authorization/index.ts";
+import { ClubLooksModule, ClubLooksService } from "../club-looks/index.ts";
 import { ClubsModule, ClubsService } from "../clubs/index.ts";
 import { DocumentsModule, DocumentsService } from "../documents/index.ts";
 import { EntitlementsService } from "../entitlements/index.ts";
@@ -21,7 +22,14 @@ import { PublicSiteSettingsController } from "./public-site-settings.controller.
 import { PublicSiteSettingsService } from "./public-site-settings.service.ts";
 
 @Module({
-  imports: [AuthorizationModule, PeopleModule, DocumentsModule, ClubsModule, ClubRolesModule],
+  imports: [
+    AuthorizationModule,
+    PeopleModule,
+    DocumentsModule,
+    ClubsModule,
+    ClubLooksModule,
+    ClubRolesModule,
+  ],
   controllers: [PublicPagesController, PublicSiteSettingsController, PublicPostsController],
   providers: [
     {
@@ -42,13 +50,13 @@ import { PublicSiteSettingsService } from "./public-site-settings.service.ts";
     },
     {
       provide: PublicSiteSettingsService,
-      inject: [DATABASE, ClubsService, ClubRolesService, OBJECT_STORAGE],
+      inject: [DATABASE, ClubsService, ClubRolesService, ClubLooksService],
       useFactory: (
         db: OptionalDatabase,
         clubs: ClubsService,
         roles: ClubRolesService,
-        storage: OptionalObjectStorage,
-      ) => new PublicSiteSettingsService(requireDatabase(db), { clubs, roles, storage }),
+        looks: ClubLooksService,
+      ) => new PublicSiteSettingsService(requireDatabase(db), { clubs, roles, looks }),
     },
     {
       provide: PublicPostsService,

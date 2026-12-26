@@ -6,12 +6,13 @@ import { Module } from "@nestjs/common";
 
 import { AdministratorsModule } from "../administrators/index.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
+import { ClubLooksModule } from "../club-looks/index.ts";
 import { PeopleModule } from "../people/index.ts";
 import { ClubsController } from "./clubs.controller.ts";
 import { ClubsModule } from "./clubs.module.ts";
 
 @Module({
-  imports: [ClubsModule, AdministratorsModule, PeopleModule, AuthorizationModule],
+  imports: [ClubsModule, ClubLooksModule, AdministratorsModule, PeopleModule, AuthorizationModule],
   controllers: [ClubsController],
 })
 export class ClubsApiModule {}

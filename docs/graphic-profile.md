@@ -21,6 +21,33 @@ original. Keep a margin of at least one tenth around it, never change its
 proportions, and use the one-colour version (all white or all lilac) where
 colours are few. A change of the app's icon needs a new build for the stores.
 
+## The variants
+A new club has the mark with a small picture in the corner and a colour of its
+own, after what the club does. The club keeps it until it chooses its own look
+on "Föreningens utseende" (P3.32), where it can also choose any of the others.
+
+| Variant | Colour | Leg | Picture | From the start for |
+|---|---|---|---|---|
+| `general` | `#7f5bb5` | `#dcc6f5` | none | clubs of no particular activity |
+| `sport` | `#2f74a8` | `#b9dcf5` | ball | sport |
+| `music` | `#a04d7c` | `#f7c6dd` | notes | music |
+| `scouting` | `#3f7d54` | `#c2e6c5` | tent | scouting |
+| `outdoors` | `#5b7a34` | `#dbe8ae` | tree | – |
+| `water` | `#22808a` | `#b3e6e4` | waves | – |
+| `winter` | `#4b6fb8` | `#cfe0fb` | snowflake | – |
+| `dance` | `#b5506a` | `#fbcbd3` | flower | – |
+| `culture` | `#8a4a9c` | `#ecc8f3` | mask | – |
+| `games` | `#5a5fb0` | `#cdd0fa` | pawn | – |
+| `local` | `#a85f3c` | `#f8d3bb` | house | – |
+| `animals` | `#7d6a45` | `#ebdcb6` | paw | – |
+
+The drawings are in `packages/shared/src/look/drawings.ts`, and the web
+(`packages/ui/src/brand-mark.tsx`) and the app
+(`apps/mobile/src/components/club-mark.tsx`) draw them from there. A club with
+colours of its own gets its variant in them, and in the light and dark themes
+`packages/shared/src/look/colours.ts` computes the colours of buttons, links
+and lines so that they can be read.
+
 ## The colours: "Syren"
 | Name | Light | Dark | Used for |
 |---|---|---|---|
@@ -37,6 +64,8 @@ decoration. Red is only for danger and for protected identity.
 
 Text has a contrast of at least 4.5:1 on every background it is used on. The
 values are in `packages/ui/src/tokens.css` (web), `apps/mobile/src/theme.ts`
-(app) and `infra/zitadel/laganda.json` (login): change all three together.
+(app, with `PRODUCT_LOOK` in `packages/shared/src/look/colours.ts`) and
+`infra/zitadel/laganda.json` (login): change all of them together; tests
+compare the first three.
 
 Emails are plain text and have no colours.

@@ -171,14 +171,16 @@ export async function processPublicPicture(
     "public_pages:process_picture",
     { clubId },
     async (tx): Promise<LogoOutcome> => {
-      const { rows: sites } = await tx.execute<{ id: string }>(sql`
-        SELECT id FROM public.club_public_sites WHERE club_id = ${clubId}::uuid FOR UPDATE`);
+      // The logo is the club's look (ADR 0092); the row is there since the upload began.
+      const { rows: looks } = await tx.execute<{ id: string }>(sql`
+        INSERT INTO public.club_looks AS l (club_id) VALUES (${clubId}::uuid)
+        ON CONFLICT (club_id) DO UPDATE SET club_id = l.club_id RETURNING id`);
       const { rows: current } = await tx.execute(sql`
         SELECT 1 FROM public.public_pictures
         WHERE club_id = ${clubId}::uuid AND id = ${pictureId}::uuid AND status = 'processing'
         FOR UPDATE`);
       // Removed meanwhile: its images go too.
-      if (current.length === 0 || !sites[0]) return "stale";
+      if (current.length === 0 || !looks[0]) return "stale";
       if (outcome !== "ready") {
         await tx.execute(sql`
           UPDATE public.public_pictures SET status = 'failed'
@@ -201,15 +203,15 @@ export async function processPublicPicture(
         SET status = 'ready', width = ${measured.width}, height = ${measured.height}
         WHERE club_id = ${clubId}::uuid AND id = ${pictureId}::uuid`);
       await tx.execute(sql`
-        UPDATE public.club_public_sites SET logo_picture_id = ${pictureId}::uuid
-        WHERE id = ${sites[0].id}::uuid`);
+        UPDATE public.club_looks SET logo_picture_id = ${pictureId}::uuid
+        WHERE id = ${looks[0].id}::uuid`);
       const { rows: earlier } = await tx.execute<{ id: string }>(sql`
         DELETE FROM public.public_pictures
         WHERE club_id = ${clubId}::uuid AND purpose = 'logo' AND status = 'ready'
           AND id <> ${pictureId}::uuid
         RETURNING id`);
       await audit.record(tx, {
-        action: "public_site.changed",
+        action: "club.look.changed",
         resourceType: "club",
         resourceId: clubId,
         changedFields: ["logo"],
