@@ -110,16 +110,18 @@ export class OpsConsoleService {
     };
 
     const updatedAt = await this.db.withActor(operator, async (tx) => {
-      const { versionStartedAt, invitedClubs, status, ...messages } = await repo.overviewNumbers(
+      const { versionStartedAt, invitedClubs, status, ...waiting } = await repo.overviewNumbers(
         tx,
         this.deps.version,
       );
+      if (may("support")) say("support_cases", "decision", waiting.supportCases);
       if (may("messages")) {
-        say("messages_to_approve", "decision", messages.messagesToApprove);
-        say("messages_unconfirmed", "problem", messages.clubsUnconfirmed);
+        say("messages_to_approve", "decision", waiting.messagesToApprove);
+        say("messages_unconfirmed", "problem", waiting.clubsUnconfirmed);
       }
       if (may("clubs")) {
         say("creation_requests", "decision", await this.deps.onboarding.pendingRequestsInTx(tx));
+        say("suspensions_to_confirm", "decision", waiting.suspensions);
         say("operator_invitations", "problem", invitedClubs);
       }
       if (may("maintenance")) {
@@ -217,7 +219,7 @@ export class OpsConsoleService {
       if (!club) throw new DomainError("not_found");
       const managers = await this.deps.roles.activeManagersInTx(tx, clubId);
       const invitations = await this.deps.invitations.openManagerInvitationsInTx(tx, clubId);
-      const { failedJobs, unconfirmedMessages, seen, numbers } = await repo.clubState(
+      const { seen, numbers, ...waiting } = await repo.clubState(
         tx,
         clubId,
         invitations.filter((i) => i.byOperator).map((i) => i.id),
@@ -243,8 +245,7 @@ export class OpsConsoleService {
           acceptableFrom: i.acceptableFrom,
           managerActive: seen.has(i.id),
         })),
-        failedJobs,
-        unconfirmedMessages,
+        ...waiting,
         actions: actions.map(toAction),
       };
     });

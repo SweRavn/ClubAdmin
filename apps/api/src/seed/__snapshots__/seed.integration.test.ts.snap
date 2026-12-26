@@ -130,9 +130,7 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
         "active": 22,
       },
       "slug": "ik-norrbacka",
-      "supportGrants": [
-        "operator by karin",
-      ],
+      "supportGrants": [],
       "timeZone": "Europe/Stockholm",
     },
     "lbtk": {
@@ -305,7 +303,9 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
         "paused": 1,
       },
       "slug": "strandvikens-vk",
-      "supportGrants": [],
+      "supportGrants": [
+        "volunteer by sara",
+      ],
       "timeZone": "Europe/Stockholm",
     },
   },

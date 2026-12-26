@@ -120,6 +120,35 @@ export async function administratorsAndChair(tx: Tx, clubId: string): Promise<st
   return rows.map((r) => r.person_id);
 }
 
+/**
+ * Who hears of something new in a support case (P3.26 part D). The club: the
+ * one who wrote it, or everybody who may write to the support once they no
+ * longer may. The support: whoever handles it, or all of it before anybody
+ * does; never the one who wrote it.
+ */
+async function supportCaseRecipients(
+  tx: Tx,
+  clubId: string,
+  caseId: string,
+  to: "support" | "club",
+): Promise<string[]> {
+  const { rows } = await tx.execute<{ person_id: string }>(sql`
+    WITH c AS (SELECT created_by_person_id AS author, handled_by_person_id AS handler
+      FROM public.support_cases WHERE id = ${caseId}::uuid AND club_id = ${clubId}::uuid),
+    able AS (${
+      to === "club"
+        ? clubHolders(clubId, "club.support.manage")
+        : sql`SELECT o.person_id FROM public.platform_operators o
+            JOIN public.platform_operator_capabilities k ON k.person_id = o.person_id
+            CROSS JOIN c WHERE o.valid_to IS NULL AND k.valid_to IS NULL AND k.capability = 'support'
+              AND o.person_id IS DISTINCT FROM c.author`
+    })
+    SELECT able.person_id FROM able CROSS JOIN c
+    WHERE able.person_id = ${to === "club" ? sql`c.author` : sql`c.handler`}
+      OR NOT EXISTS (SELECT 1 FROM able a WHERE a.person_id = ${to === "club" ? sql`c.author` : sql`c.handler`})`);
+  return rows.map((r) => r.person_id);
+}
+
 async function suspensionFacts(
   tx: Tx,
   suspensionId: string,
@@ -264,6 +293,8 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       // An operator's invitation to become manager (P3.26).
       "club.manager.invited",
       "club.manager.invitation_accepted",
+      // A case with the support (P3.26 part D): something new for the other side.
+      "support.case.changed",
       "club.privacy_policy.published",
       "privacy.export.ready",
       "privacy.erasure.scheduled",
@@ -1834,6 +1865,26 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
               about: [personId],
               params: {},
               dedupeKey: `administrator.added:${event.idempotencyKey}`,
+            })),
+          );
+          return;
+        }
+        case "support.case.changed": {
+          const { clubId, caseId, ref, to } = DOMAIN_EVENTS[event.type].parse(event.payload);
+          await useClub(tx, clubId);
+          const recipients = await supportCaseRecipients(tx, clubId, caseId, to);
+          await notify(
+            tx,
+            recipients.map((recipientPersonId) => ({
+              recipientPersonId,
+              // An operator is nobody in the club; neither text says what the case is about.
+              clubId: to === "club" ? clubId : null,
+              type: to === "club" ? "support.case.answered" : "support.case.received",
+              subjectType: to === "club" ? "support_case" : "ops_support_case",
+              subjectId: caseId,
+              about: [],
+              params: {},
+              dedupeKey: `support.case:${ref}`,
             })),
           );
           return;

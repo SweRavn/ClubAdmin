@@ -60,7 +60,7 @@ export async function summariseSeed(t: TestDatabase, data: DemoData): Promise<Se
       [c.id],
     );
     const grants = await q<{ operator_person_id: string; granted_by_person_id: string }>(
-      "SELECT operator_person_id, granted_by_person_id FROM support_access_grants WHERE club_id = $1 AND revoked_at IS NULL AND expires_at > now()",
+      "SELECT c.handled_by_person_id AS operator_person_id, g.granted_by_person_id FROM support_access_grants g JOIN support_cases c ON c.id = g.case_id WHERE g.club_id = $1 AND revoked_at IS NULL AND expires_at > now()",
       [c.id],
     );
     const employments = await q<{ person_id: string; title: string }>(

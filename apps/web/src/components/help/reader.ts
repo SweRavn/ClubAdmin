@@ -12,7 +12,12 @@ import { CSRF_COOKIE } from "../../server/cookies.ts";
 export interface Reader {
   /** Permissions held in any club or group. */
   held: ReadonlySet<string>;
-  clubs: { id: string; name: string }[];
+  clubs: {
+    id: string;
+    name: string;
+    /** The reader may write to the support for it. */
+    support: boolean;
+  }[];
 }
 
 interface Clubs {
@@ -48,7 +53,11 @@ async function askReader(): Promise<Reader | null> {
         p ? [...p.permissions, ...p.groups.flatMap((g) => g.permissions)] : [],
       ),
     ]),
-    clubs: mine.clubs.map((c) => ({ id: c.club.id, name: c.club.name })),
+    clubs: mine.clubs.map((c) => ({
+      id: c.club.id,
+      name: c.club.name,
+      support: c.permissions.includes("club.support.manage"),
+    })),
   };
 }
 

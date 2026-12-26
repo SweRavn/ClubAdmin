@@ -8,10 +8,11 @@ import { AuthorizationModule } from "../authorization/index.ts";
 import { PeopleModule } from "../people/index.ts";
 import { AdministratorsController } from "./administrators.controller.ts";
 import { AdministratorsService } from "./administrators.service.ts";
+import { OpsSuspensionsController } from "./ops-suspensions.controller.ts";
 
 @Module({
   imports: [AuthorizationModule, PeopleModule],
-  controllers: [AdministratorsController],
+  controllers: [AdministratorsController, OpsSuspensionsController],
   providers: [
     {
       provide: AdministratorsService,

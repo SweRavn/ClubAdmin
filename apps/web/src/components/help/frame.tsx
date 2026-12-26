@@ -7,6 +7,8 @@ import { Choices, TextLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
+import { AskSupport } from "./ask-support.tsx";
+
 export async function HelpFrame({
   locale,
   page,
@@ -57,6 +59,14 @@ export async function HelpFrame({
       </header>
       <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 py-6">
         {children}
+        <AskSupport
+          texts={{
+            title: t("help.support.title"),
+            body: t("help.support.body"),
+            write: t("help.support.write"),
+            writeFor: t("help.support.writeFor", { club: "#" }),
+          }}
+        />
       </main>
     </>
   );

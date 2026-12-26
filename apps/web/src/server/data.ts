@@ -240,6 +240,9 @@ import {
   OpsJobsSchema,
   OpsMessageClubListSchema,
   OpsOverviewSchema,
+  OpsSupportCasePageSchema,
+  OpsSupportCaseSchema,
+  OpsSuspensionListSchema,
   OpsWatchSourcePageSchema,
   parseChallengeSolution,
   PaymentPageSchema,
@@ -305,6 +308,13 @@ import {
   SizesListSchema,
   StorageSchema,
   SubscriptionResponseSchema,
+  SupportCasePageSchema,
+  SupportCaseSchema,
+  SupportGroupsViewSchema,
+  SupportMembersViewSchema,
+  SupportRolesViewSchema,
+  SupportSettingsViewSchema,
+  type SupportView,
   SuspensionReviewSchema,
   SuspiciousNetworkPageSchema,
   TestServerUserPageSchema,
@@ -2575,6 +2585,63 @@ export const getOpsMessageUnconfirmed = cache((messageId: string, cursor: string
     UnconfirmedClubsSchema,
     { nullOn: [403] },
   ),
+);
+// Support cases and suspensions (part D).
+const cursorOf = (cursor: string | null): Record<string, string> =>
+  cursor && isUuid(cursor) ? { cursor } : {};
+export const getSupportCases = cache((clubId: string, cursor: string | null) =>
+  required(
+    `/api/v1/clubs/${requireId(clubId)}/support-cases${page(new URLSearchParams(cursorOf(cursor)))}`,
+    SupportCasePageSchema,
+  ),
+);
+export const getSupportCase = cache((clubId: string, caseId: string) =>
+  required(
+    `/api/v1/clubs/${requireId(clubId)}/support-cases/${requireId(caseId)}`,
+    SupportCaseSchema,
+  ),
+);
+export const getOpsSupportCases = cache((closed: boolean, cursor: string | null) =>
+  apiGet(
+    `/api/v1/ops/support/cases${page(
+      new URLSearchParams({ ...(closed ? { closed: "1" } : {}), ...cursorOf(cursor) }),
+    )}`,
+    OpsSupportCasePageSchema,
+    { nullOn: [403] },
+  ),
+);
+export const getOpsSupportCase = cache((caseId: string) =>
+  apiGet(`/api/v1/ops/support/cases/${requireId(caseId)}`, OpsSupportCaseSchema, {
+    nullOn: [403],
+  }),
+);
+/** Opens one part of a club with the access it gave: written in its log each time. Null: no access. */
+export async function openSupportView(caseId: string, view: SupportView, cursor: string | null) {
+  const path = `/api/v1/ops/support/cases/${requireId(caseId)}/access/${view}${page(
+    new URLSearchParams(cursorOf(cursor)),
+  )}`;
+  const none = { nullOn: [403] };
+  switch (view) {
+    case "settings": {
+      const data = await apiGet(path, SupportSettingsViewSchema, none);
+      return data && { view, data };
+    }
+    case "groups": {
+      const data = await apiGet(path, SupportGroupsViewSchema, none);
+      return data && { view, data };
+    }
+    case "roles": {
+      const data = await apiGet(path, SupportRolesViewSchema, none);
+      return data && { view, data };
+    }
+    case "members": {
+      const data = await apiGet(path, SupportMembersViewSchema, none);
+      return data && { view, data };
+    }
+  }
+}
+export const getOpsSuspensions = cache(() =>
+  apiGet("/api/v1/ops/administrator-suspensions", OpsSuspensionListSchema, { nullOn: [403] }),
 );
 export const findOpsMessageClubs = cache((q: string) =>
   apiGet(

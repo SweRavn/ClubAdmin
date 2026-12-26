@@ -9,7 +9,7 @@ prose and tables; change both together.
 |---|---|
 | `personas.json` | The named people: fixed ID, name, age (birth dates are computed from it), login (`account`, `none` for children, `invited`), email (`.test` only), locale, phone, address, protected identity, who added a child, and the description and tags shown in the `DEV_AUTH` persona picker |
 | `clubs.json` | Clubs (founder, founding time, the persona who acts for the club by default) and groups (hierarchy, owners, admission, how many generated members) |
-| `relationships.json` | Guardianships, club memberships, roles, group functions, manager hand-overs, own logins, employments, consents, shared fields, join requests, club invitations, platform operators and support grants |
+| `relationships.json` | Guardianships, club memberships, roles, group functions, manager hand-overs, own logins, employments, consents, shared fields, join requests, club invitations and platform operators |
 | `waitlists.json` | Waiting-list entries (named or generated applicants, status, queue time, offers) |
 | `history.json` | Changes replayed with their past time so the History panel has content |
 | `feeds/` | The demo's watched news (P3.19): RSS files in the style of Svenska Volleybollförbundet, Riksidrottsförbundet and Norges idrettsforbund (made-up news; the seed stores their items, the newest two days old), a district's feed no club follows, and the page every item link opens. Caddy serves them in development at `https://feeds.laganda.localhost/` |

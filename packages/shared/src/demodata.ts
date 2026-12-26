@@ -358,15 +358,6 @@ export const DemoRelationshipsFileSchema = z.object({
       agreementSignedOn: RelativeTimeSchema.nullable(),
     }),
   ),
-  supportGrants: z.array(
-    z.object({
-      operator: key,
-      club: key,
-      grantedBy: key,
-      reason: z.string(),
-      expiresIn: RelativeTimeSchema,
-    }),
-  ),
   /** Past exports of the member register (P1.2): records only, their files are gone. */
   memberExports: z
     .array(

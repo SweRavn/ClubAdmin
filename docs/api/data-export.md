@@ -58,6 +58,7 @@ with two entries:
 | `account` | Login email, language, time zone, theme, notification settings, car-pool defaults (never the identity provider's subject or session handles) |
 | `pushDevices` | Phones with notifications: service, platform, app variant, last used, turned off (never the token) |
 | `calendarFeeds` | Calendar subscriptions (P1.11): scope, club and group, the chosen people, label, last fetched, revoked and why (never the secret or its hash) |
+| `supportMessages` | What the subject wrote to Laganda's support for the club (P3.26 part D): the case's subject, the text and when (decrypted for this file only). The support's answers and notes are not included |
 | `dietaryNeeds` | Dietary choices and allergies (P3.4): the choices, the allergies marked severe, the note, when the consent was given (decrypted for this file only) |
 | `clothingSizes` | Clothing sizes (P2.11): top, bottom, shoe, when and by whom confirmed |
 | `pictures` | Common profile pictures (P3.3): status, type, size, who uploaded, `current` (the one shown), `file` |

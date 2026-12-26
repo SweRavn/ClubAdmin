@@ -41,7 +41,11 @@ import {
 } from "./modules/joining/index.ts";
 import { MatchesService, MatchNotesService } from "./modules/matches/index.ts";
 import { MeetingsService } from "./modules/meetings/index.ts";
-import { MemberImportsService, MemberIntakeService } from "./modules/members/index.ts";
+import {
+  MemberImportsService,
+  MemberIntakeService,
+  MembersService,
+} from "./modules/members/index.ts";
 import { MembershipsService } from "./modules/memberships/index.ts";
 import { OnboardingService } from "./modules/onboarding/index.ts";
 import { PaymentsService } from "./modules/payments/index.ts";
@@ -67,6 +71,7 @@ import {
 import { RealtimeBus, RealtimePublisher } from "./modules/realtime/index.ts";
 import { RepertoireService } from "./modules/repertoire/index.ts";
 import { ClubRolesService, RolesService } from "./modules/roles/index.ts";
+import { SupportService } from "./modules/support/index.ts";
 import {
   SharedContentService,
   TrainingLibraryService,
@@ -150,6 +155,8 @@ export interface CoreServices {
   clubLooks: ClubLooksService;
   publicPosts: PublicPostsService;
   leaving: LeavingService;
+  /** The clubs' cases with the support (P3.26 part D). */
+  support: SupportService;
   dataExports: DataExportsService;
   erasure: ErasureService;
 }
@@ -373,6 +380,18 @@ export function createCoreServices(
       accounting,
       meetings,
       signer: inAppSignatureProvider(),
+    }),
+    support: new SupportService(db, {
+      encryption,
+      clubs,
+      groups,
+      members: new MembersService(db, options.storage ?? null, {
+        exportsPerPersonPerDay: 0,
+        exportsPerClubPerDay: 0,
+      }),
+      people,
+      roles: clubRoles,
+      version: "seed",
     }),
     dataExports: new DataExportsService(db, { storage: options.storage ?? null }),
     erasure: new ErasureService(db, {

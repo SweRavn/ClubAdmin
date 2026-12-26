@@ -32,10 +32,16 @@ describe("operator forms", () => {
       email: "a@example.org",
       messageId: ID,
       testUserId: ID,
+      caseId: ID,
+      suspensionId: ID,
     };
     // A draft to the clubs changes nothing for anybody: only sending it says why.
-    const drafts = ["create", "save", "clubs", "delete"].map((a) => `ops-message-${a}`);
-    for (const action of Object.keys(OPS_ACTIONS).filter((a) => !drafts.includes(a))) {
+    // A note on a support case is the operators' own (part D).
+    const without = [
+      ...["create", "save", "clubs", "delete"].map((a) => `ops-message-${a}`),
+      "ops-support-note",
+    ];
+    for (const action of Object.keys(OPS_ACTIONS).filter((a) => !without.includes(a))) {
       const sent = call(action, values) as { body: Record<string, unknown> };
       // A paused automation's reason is the note its maker sees.
       expect([sent.body.reason, sent.body.note], action).toContain(REASON);

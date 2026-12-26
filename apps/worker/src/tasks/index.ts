@@ -92,6 +92,7 @@ import {
 import { sharedContentReportsRetentionTask } from "./shared-content.ts";
 import { signaturePageTask } from "./signature-page.ts";
 import { sizesRetentionTask } from "./sizes.ts";
+import { supportCasesRetentionTask } from "./support-cases.ts";
 import { testServerRetentionTask } from "./test-server.ts";
 import {
   cleanupTrainingPicturesTask,
@@ -288,6 +289,7 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     "announcements:due": dueAnnouncementsTask(deps.db),
     "sizes:retention": sizesRetentionTask(deps.db),
     "test_server:retention": testServerRetentionTask(deps.db),
+    "support_cases:retention": supportCasesRetentionTask(deps.db),
     "dietary:retention": dietaryRetentionTask(deps.db),
     ...billingTasks(deps),
     ...notificationTasks(deps),
@@ -461,6 +463,7 @@ export const crontab = [
   "13 8 * * * notifications:size_checks ?fill=2d",
   "41 5 * * * sizes:retention ?fill=2d",
   "44 5 * * * test_server:retention ?fill=2d",
+  "49 5 * * * support_cases:retention ?fill=2d",
   "47 5 * * * dietary:retention ?fill=2d",
   "13 6 * * * fees:daily ?fill=2d",
   "49 5 * * * fees:retention ?fill=2d",

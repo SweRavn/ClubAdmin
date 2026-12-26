@@ -108,9 +108,16 @@ describe("tenant isolation of club-owned tables", () => {
       await tx.execute(sql`
         INSERT INTO member_exports (club_id, requested_by_person_id, columns)
         VALUES (${a.id}, ${a.manager.id}, '{name}')`);
+      // A case with the support (P3.26 part D), with access given.
       await tx.execute(sql`
-        INSERT INTO support_access_grants (club_id, operator_person_id, granted_by_person_id, reason, expires_at)
-        VALUES (${a.id}, ${family.guardian.id}, ${a.manager.id}, 'Import help', now() + interval '1 day')`);
+        WITH c AS (
+          INSERT INTO support_cases (club_id, created_by_person_id, app_version)
+          VALUES (${a.id}, ${a.manager.id}, 'test') RETURNING id, club_id),
+        m AS (
+          INSERT INTO support_case_messages (club_id, case_id, from_support, author_person_id, body_sealed)
+          SELECT club_id, id, false, ${a.manager.id}, 'sealed' FROM c)
+        INSERT INTO support_access_grants (club_id, case_id, granted_by_person_id, expires_at)
+        SELECT club_id, id, ${a.manager.id}, now() + interval '1 day' FROM c`);
       await tx.execute(sql`
         INSERT INTO member_imports (club_id, created_by_person_id, status, options)
         VALUES (${a.id}, ${a.manager.id}, 'review', '{}')`);

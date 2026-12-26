@@ -263,6 +263,14 @@ export const DOMAIN_EVENTS = {
   "platform.message.changed": z.object({ messageId: id }),
   /** An operator sent a message to the clubs: the worker sends it club by club. */
   "platform.message.sent": z.object({ messageId: id }),
+  /** A support case has something new for the other side (P3.26 part D); `ref`: what it is, for one notice each. */
+  "support.case.changed": z.object({
+    clubId: id,
+    caseId: id,
+    ref: id,
+    /** Who is told: the support, or the club. */
+    to: z.enum(["support", "club"]),
+  }),
   "administrator.suspended": z.object({ clubId: id, suspensionId: id, personId: id }),
   /** An open request was cancelled by its initiator or expired: target and initiator are told. */
   "administrator.suspension.closed": z.object({

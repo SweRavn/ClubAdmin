@@ -41,7 +41,7 @@ export interface GroupAssignment {
 
 export interface RelationshipSet {
   personId: string;
-  /** Platform operator: no club access without a support grant. */
+  /** Platform operator: no access to any club (support access: the support module). */
   operator: boolean;
   /** What the operator may do (P3.26); absent in a set cached before it existed. */
   operatorCapabilities?: OperatorCapability[];
@@ -53,8 +53,6 @@ export interface RelationshipSet {
   /** Groups the person owns directly; ownership of a parent includes its children. */
   ownedGroups: { clubId: string; groupId: string }[];
   employments: { clubId: string; startsOn: string; endsOn: string | null }[];
-  /** Unrevoked support grants (operators); expiry is checked when used. */
-  supportGrants: { clubId: string; expiresAt: string }[];
   /** Active guardianships where the person is the guardian. */
   wards: { personId: string; kind: GuardianshipKind; rights: GuardianshipRight[] }[];
   /** Active guardianships where the person is the ward. */
@@ -193,7 +191,6 @@ export class Actor {
           })),
         ownedGroups: [],
         employments: [],
-        supportGrants: [],
         wards: [],
         guardians: [],
         wardMemberships: [],
@@ -285,15 +282,6 @@ export class Actor {
     );
   }
 
-  /** Unexpired support access granted by the club; operators must use a second factor. */
-  hasSupportAccess(clubId: string): boolean {
-    if (!this.hasCapability("support") || !this.mfa) return false;
-    const now = this.now().getTime();
-    return this.relationships.supportGrants.some(
-      (g) => g.clubId === clubId && Date.parse(g.expiresAt) > now,
-    );
-  }
-
   /** Guardian of the person, with the right if given (relatives hold only some rights). */
   isGuardianOf(personId: string, right?: GuardianshipRight): boolean {
     return this.relationships.wards.some(
@@ -325,8 +313,8 @@ export class Actor {
   }
 
   /**
-   * Any current relationship with the club (member, role, employment, support
-   * access, guardian of a member). Without one, the club and everything in it
+   * Any current relationship with the club (member, role, employment,
+   * guardian of a member). Without one, the club and everything in it
    * does not exist for the actor (404).
    */
   hasClubRelationship(clubId: string): boolean {
@@ -334,7 +322,6 @@ export class Actor {
       this.isClubMember(clubId) ||
       this.hasAnyClubRole(clubId) ||
       this.isEmployee(clubId) ||
-      this.hasSupportAccess(clubId) ||
       this.isGuardianOfClubMember(clubId)
     );
   }

@@ -63,6 +63,7 @@ beforeAll(async () => {
     events: s.events,
     dietary: s.dietary,
     payouts: s.payouts,
+    support: s.support,
     presenter: new PersonPresenter(new PersonVisibility(t.db, cache)),
     authorization: new AuthorizationService(t.db, cache),
   };

@@ -114,6 +114,9 @@ let ids: {
   peterMessage: string;
   /** The operators' security message, which FIL has not confirmed (P3.26 part C). */
   platformMessage: string;
+  /** Sara's open support case, handled by Selma, and Kari's, which nobody has taken (part D). */
+  supportCase: string;
+  freeSupportCase: string;
   /** F2017's own reminder, and a fee run waiting to be sent (P3.10). */
   teamAutomation: string;
   previewedRun: string;
@@ -178,6 +181,44 @@ const unreadPlatformMessage = async () => {
      c AS (UPDATE platform_message_clubs SET read_by = 0, confirmed_at = NULL WHERE club_id = $1)
      UPDATE platform_messages SET read_people = 12, confirmed_clubs = sent_clubs - 1`,
     [key("fil")],
+  );
+};
+
+/** The support cases as seeded, with nothing the cases below wrote (P3.26 part D). */
+const supportNote = { reason: "Budget", explanation: "Budget" };
+/** Their events (the club's page in the console reads the whole queue) and what the operator did. */
+const forgetSupportEvents = async () => {
+  await t.query(
+    "admin",
+    `WITH e AS (DELETE FROM outbox.events
+       WHERE type LIKE 'support.case.%' AND created_at > $1 RETURNING id)
+     DELETE FROM graphile_worker._private_jobs WHERE payload->>'eventId' IN (SELECT id::text FROM e)`,
+    [measuringSince],
+  );
+  await t.query(
+    "admin",
+    "DELETE FROM ops.operator_actions WHERE resource_type = 'support_case' AND created_at > $1",
+    [measuringSince],
+  );
+};
+const forgetSupportWrites = async () => {
+  await forgetSupportEvents();
+  await t.query("admin", "DELETE FROM support_case_messages WHERE created_at > $1", [
+    measuringSince,
+  ]);
+  await t.query("admin", "DELETE FROM support_case_notes WHERE created_at > $1", [measuringSince]);
+  await t.query("admin", "DELETE FROM support_access_grants WHERE created_at > $1", [
+    measuringSince,
+  ]);
+  await t.query("admin", "UPDATE support_access_grants SET revoked_at = NULL WHERE case_id = $1", [
+    ids.supportCase,
+  ]);
+  await t.query(
+    "admin",
+    `UPDATE support_cases SET status = 'open', closed_at = NULL,
+       handled_by_person_id = CASE WHEN id = $1 THEN first_handled_by_person_id END
+     WHERE id IN ($1, $2)`,
+    [ids.supportCase, ids.freeSupportCase],
   );
 };
 
@@ -3538,6 +3579,174 @@ const CASES: Case[] = [
     statements: 3,
     pages: 30,
   },
+  // Support cases (part D): each by its keys, the lists by their indexes; what
+  // the access opens is one page at a time, with its line in the club's log first.
+  {
+    route: "GET /api/v1/clubs/{clubId}/support-cases",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/support-cases?limit=50`,
+    mfa: true,
+    statements: 1,
+    pages: 30,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/support-cases/{caseId}",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/support-cases/${ids.supportCase}`,
+    mfa: true,
+    statements: 3,
+    pages: 40,
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/support-cases",
+    persona: "sara",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("svk")}/support-cases`,
+    body: () => ({ subject: "Budget", body: "Budget", page: "/clubs" }),
+    mfa: true,
+    reset: async () => {
+      await forgetSupportWrites();
+      await t.query("admin", "DELETE FROM support_cases WHERE created_at > $1 AND club_id = $2", [
+        measuringSince,
+        key("svk"),
+      ]);
+    },
+    statements: 7,
+    pages: 165,
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/support-cases/{caseId}/messages",
+    persona: "sara",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("svk")}/support-cases/${ids.supportCase}/messages`,
+    body: () => ({ body: "Budget" }),
+    mfa: true,
+    reset: forgetSupportWrites,
+    statements: 5,
+    pages: 110,
+  },
+  {
+    route: "PUT /api/v1/clubs/{clubId}/support-cases/{caseId}/access",
+    persona: "sara",
+    method: "PUT",
+    url: () => `/api/v1/clubs/${key("svk")}/support-cases/${ids.supportCase}/access`,
+    body: () => ({ hours: 24 }),
+    mfa: true,
+    reset: forgetSupportWrites,
+    statements: 5,
+    pages: 150,
+  },
+  {
+    route: "DELETE /api/v1/clubs/{clubId}/support-cases/{caseId}/access",
+    persona: "sara",
+    method: "DELETE",
+    url: () => `/api/v1/clubs/${key("svk")}/support-cases/${ids.supportCase}/access`,
+    mfa: true,
+    reset: forgetSupportWrites,
+    statements: 3,
+    pages: 55,
+  },
+  {
+    route: "GET /api/v1/ops/support/cases",
+    persona: "volunteer",
+    method: "GET",
+    url: () => "/api/v1/ops/support/cases?limit=50",
+    mfa: true,
+    statements: 1,
+    pages: 120,
+  },
+  {
+    route: "GET /api/v1/ops/support/cases/{caseId}",
+    persona: "volunteer",
+    method: "GET",
+    url: () => `/api/v1/ops/support/cases/${ids.supportCase}`,
+    mfa: true,
+    statements: 4,
+    pages: 50,
+  },
+  {
+    route: "POST /api/v1/ops/support/cases/{caseId}/take",
+    persona: "volunteer",
+    method: "POST",
+    url: () => `/api/v1/ops/support/cases/${ids.freeSupportCase}/take`,
+    body: () => supportNote,
+    mfa: true,
+    reset: forgetSupportWrites,
+    statements: 5,
+    pages: 90,
+  },
+  {
+    route: "POST /api/v1/ops/support/cases/{caseId}/messages",
+    persona: "volunteer",
+    method: "POST",
+    url: () => `/api/v1/ops/support/cases/${ids.supportCase}/messages`,
+    body: () => ({ ...supportNote, body: "Budget" }),
+    mfa: true,
+    reset: forgetSupportWrites,
+    statements: 8,
+    pages: 180,
+  },
+  {
+    route: "POST /api/v1/ops/support/cases/{caseId}/notes",
+    persona: "volunteer",
+    method: "POST",
+    url: () => `/api/v1/ops/support/cases/${ids.supportCase}/notes`,
+    body: () => ({ body: "Budget" }),
+    mfa: true,
+    reset: forgetSupportWrites,
+    statements: 4,
+    pages: 70,
+  },
+  {
+    route: "POST /api/v1/ops/support/cases/{caseId}/close",
+    persona: "volunteer",
+    method: "POST",
+    url: () => `/api/v1/ops/support/cases/${ids.supportCase}/close`,
+    body: () => supportNote,
+    mfa: true,
+    reset: forgetSupportWrites,
+    statements: 6,
+    pages: 130,
+  },
+  {
+    route: "GET /api/v1/ops/support/cases/{caseId}/access/settings",
+    persona: "volunteer",
+    method: "GET",
+    url: () => `/api/v1/ops/support/cases/${ids.supportCase}/access/settings`,
+    mfa: true,
+    statements: 4,
+    pages: 60,
+  },
+  {
+    route: "GET /api/v1/ops/support/cases/{caseId}/access/groups",
+    persona: "volunteer",
+    method: "GET",
+    url: () => `/api/v1/ops/support/cases/${ids.supportCase}/access/groups`,
+    mfa: true,
+    statements: 4,
+    pages: 70,
+  },
+  {
+    route: "GET /api/v1/ops/support/cases/{caseId}/access/roles",
+    persona: "volunteer",
+    method: "GET",
+    url: () => `/api/v1/ops/support/cases/${ids.supportCase}/access/roles`,
+    mfa: true,
+    statements: 4,
+    pages: 70,
+  },
+  {
+    route: "GET /api/v1/ops/support/cases/{caseId}/access/members",
+    persona: "volunteer",
+    method: "GET",
+    url: () => `/api/v1/ops/support/cases/${ids.supportCase}/access/members`,
+    mfa: true,
+    // A page of members with their groups, each by its keys: measured 352→646 pages.
+    statements: 5,
+    pages: 800,
+  },
   {
     route: "GET /api/v1/me/platform-messages/{messageId}",
     persona: "kari",
@@ -4403,6 +4612,8 @@ const NOT_HERE: Record<string, string> = {
   "PUT /api/v1/me/notification-settings": "one account row",
   "DELETE /api/v1/me/sessions/{sessionId}": "Valkey, plus an audit row and the revocation",
   "PUT /api/v1/activities/{activityId}/attendance": "leaders after a session; attendance tests",
+  "POST /api/v1/activities/{activityId}/attendance/done":
+    "a rare write: the sheet as GET, one mark for the absent, audit and outbox (attendance tests)",
   "DELETE /api/v1/activities/{activityId}/responses/{personId}": "as the PUT",
   "PUT /api/v1/events/{eventId}/registrations/{personId}": "sign-up under a lock; events tests",
   "DELETE /api/v1/events/{eventId}/registrations/{personId}": "as the sign-up",
@@ -5235,6 +5446,8 @@ beforeAll(async () => {
     welcomeAutomation: string;
     peterMessage: string;
     platformMessage: string;
+    supportCase: string;
+    freeSupportCase: string;
     teamAutomation: string;
   }>(
     "admin",
@@ -5276,6 +5489,8 @@ beforeAll(async () => {
           AND r.purpose <> 'cash_desk_contribution') AS "alvaPayment",
        (SELECT id FROM fee_invoices WHERE payer_person_id = $6 AND reminder_step = 1) AS "erikInvoice",
        (SELECT id FROM platform_messages LIMIT 1) AS "platformMessage",
+       (SELECT id FROM support_cases WHERE status = 'open' AND handled_by_person_id IS NOT NULL) AS "supportCase",
+       (SELECT id FROM support_cases WHERE handled_by_person_id IS NULL) AS "freeSupportCase",
        (SELECT i.id FROM automation_installations i
         JOIN applet_versions v ON v.id = i.applet_version_id JOIN applets a ON a.id = v.applet_id
         WHERE i.club_id = $3 AND a.key = 'laganda.welcome-club') AS "welcomeAutomation",
@@ -5503,6 +5718,34 @@ beforeAll(async () => {
      INSERT INTO shared_training_items (id, publisher_club_id, publisher_name, kind, reach,
        current_version_id, licence, title, language)
      SELECT id, club, 'Budget', 'exercise', 'clubs', version, 'cc-by-4.0', 'Budget boll ' || n, 'sv' FROM n`,
+    [data.clubs.map((c) => c.id)],
+  );
+  // Support cases (P3.26 part D): sixty that wait, and two thousand closed ones
+  // (nothing here reads those: what they say is not sealed).
+  const { rows: writers } = await t.query<{ clubId: string; personId: string }>(
+    "admin",
+    `SELECT DISTINCT ON (club_id) club_id AS "clubId", person_id AS "personId"
+     FROM club_role_assignments WHERE role = 'club_manager' AND NOT club_id = ANY ($1::uuid[])
+     ORDER BY club_id LIMIT 3`,
+    [data.clubs.map((c) => c.id)],
+  );
+  for (const writer of writers) {
+    for (let i = 0; i < 20; i += 1) {
+      await env.services.support.create(
+        { actorKind: "person", requestId: "budget", ...writer },
+        { subject: "Budget", body: "Budget" },
+      );
+    }
+  }
+  await forgetSupportEvents();
+  await t.query(
+    "admin",
+    `WITH c AS (
+       INSERT INTO support_cases (club_id, app_version, status, status_since, closed_at)
+       SELECT c.id, 'budget', 'closed', now(), now() FROM clubs c, generate_series(1, 50) n
+       WHERE NOT c.id = ANY ($1::uuid[]) RETURNING id, club_id)
+     INSERT INTO support_case_messages (club_id, case_id, from_support, body_sealed)
+     SELECT club_id, id, false, 'budget' FROM c`,
     [data.clubs.map((c) => c.id)],
   );
   // VACUUM as well: a measurement must not depend on whether autovacuum has

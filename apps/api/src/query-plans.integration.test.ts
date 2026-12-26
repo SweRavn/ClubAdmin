@@ -47,9 +47,6 @@ const LOAD_SQL = `
   INSERT INTO platform_operators (person_id) SELECT id FROM lp WHERE i % 100 = 1;
   INSERT INTO platform_operator_capabilities (person_id, capability)
     SELECT id, c FROM lp, unnest(ARRAY['support', 'clubs', 'maintenance']) c WHERE i % 100 = 1;
-  INSERT INTO support_access_grants (club_id, operator_person_id, granted_by_person_id, reason, expires_at)
-    SELECT lc.id, lp.id, lp.id, 'Load', now() + interval '1 day'
-    FROM lp JOIN lc ON lc.i = (lp.i % 100) + 1 WHERE lp.i % 10 = 1;
   INSERT INTO join_requests (club_id, person_id, requested_by_person_id)
     SELECT lc.id, lp.id, lp.id FROM lp JOIN lc ON lc.i = ((lp.i + 7) % 100) + 1 WHERE lp.i % 5 = 0;
   INSERT INTO guardianships (guardian_person_id, ward_person_id, kind, rights)

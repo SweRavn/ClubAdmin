@@ -324,6 +324,9 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   | The operator console: first page (twelve are the backup status), a club, jobs (P3.26) | 17, 6, 3 | budget 40, 110, 110 |
   | Its lists: clubs, automations, new clubs, operators, their actions, the database report (P3.26) | 2, 2, 1, 1, 1, 2 | budget 30, 70, 20, 20, 20, 30 |
   | Messages to the clubs: the list, one, its unconfirmed clubs (P3.26 part C) | 2, 2, 3 | budget 20, 30, 30 |
+  | Support cases for the club: the list, one, writing one, answering, giving and ending access (P3.26 part D) | 1, 3, 7, 5, 5, 3 | budget 30, 40, 165, 110, 150, 55 |
+  | Support cases for operators: the list, one, taking, answering, a note, closing (P3.26 part D) | 1, 4, 5, 8, 4, 6 | budget 120, 50, 90, 180, 70, 130 |
+  | What a club lets the support read: settings, groups, roles, members, each logged (P3.26 part D) | 4, 4, 4, 5 | budget 60, 70, 70, 800 |
   | A message from the operators: reading, marking read, confirming (P3.26 part C) | 1, 3, 4 | budget 30, 40, 130 |
   | The treasurer's cash desk overview, a desk's reconciliations, the categories (P3.8) | 7, 2, 1 | budget 40, 15, 10 |
   | A group's cash desk, the families' summary, a desk's entries (P3.8) | 8, 6, 7 | budget 50, 40, 70 |
@@ -664,9 +667,10 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
     (cache)" log line; the median must stay under 2 s (shown in the job
     summary). First measurement (P0.10, CI run 31): median 989 ms (857–1049 ms
     over five runs). In December 2026 the same app took 1.2 to 2.1 s
-    depending on how fast the runner was, so the script also prints the cold start
-    of Android's own Settings, to tell a slow machine from a slower app. It is
-    not part of the verdict.
+    depending on how fast the runner was, and followed the cold start of
+    Android's own Settings (364 to 823 ms) in every run. So the script
+    measures Settings too: the 2 s are for a machine that starts it in
+    450 ms, and a slower one gets as much more time as it is slower.
 - k6 load tests (`load/README.md`, P3.16): four scenarios at once (Sunday
   evening, match day with WebSocket listeners, a sign-up rush with payments,
   the treasurer's run) against the `load` seed scenario on the production

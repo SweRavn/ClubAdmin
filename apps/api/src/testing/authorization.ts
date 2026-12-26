@@ -72,7 +72,6 @@ export function relationships(overrides: RelationshipOverrides = {}): Relationsh
     memberships: [],
     ownedGroups: [],
     employments: [],
-    supportGrants: [],
     wards: [],
     guardians: [],
     wardMemberships: [],

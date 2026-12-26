@@ -21,7 +21,7 @@ The console is for you who run {product} for the clubs. Only operators have it: 
 
 Write briefly why you do something, for example how the club got in touch. Only the operators read it.
 
-When it touches a club, you also write an explanation to it. Those who manage the club read it in their own log, together with what was done. They do not see who you are or the internal reason.
+When it touches a club, you also write an explanation to it. Those who manage the club read it in their own log, together with what was done. They never see the internal reason, nor who you are. Only in a [support case](help:answer-support) do they see what you are called here.
 
 Write no names in either field.
 

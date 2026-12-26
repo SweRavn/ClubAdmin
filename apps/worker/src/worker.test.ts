@@ -74,6 +74,7 @@ describe("worker", () => {
       "notifications:size_checks",
       "sizes:retention",
       "test_server:retention",
+      "support_cases:retention",
       "dietary:retention",
       "fees:daily",
       "fees:retention",

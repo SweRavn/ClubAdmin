@@ -22,6 +22,11 @@ export const OPS_NAVIGATION: readonly {
   links: readonly OpsLink[];
 }[] = [
   {
+    key: "support",
+    capability: "support",
+    links: [{ key: "support", href: "/ops/support" }],
+  },
+  {
     key: "clubs",
     capability: "clubs",
     links: [
@@ -29,6 +34,7 @@ export const OPS_NAVIGATION: readonly {
       { key: "requests", href: "/ops/creation-requests" },
       { key: "clubTypes", href: "/ops/club-types" },
       { key: "sessions", href: "/ops/sessions" },
+      { key: "suspensions", href: "/ops/suspensions" },
     ],
   },
   {
@@ -137,16 +143,26 @@ export async function ReasonField({
   label,
   help,
   name = "reason",
+  value,
 }: {
   label?: string | undefined;
   help?: string | undefined;
+  /** Filled in from the start; the operator can change it. */
+  value?: string | undefined;
   name?: "reason" | "internalReason" | undefined;
 }) {
   const t = await getTranslations("ops.reason");
   return (
     <label className="block space-y-1">
       <span className="block text-sm font-medium">{label ?? t("label")}</span>
-      <input name={name} required minLength={5} maxLength={1000} className={inputClass} />
+      <input
+        name={name}
+        required
+        minLength={5}
+        maxLength={1000}
+        defaultValue={value}
+        className={inputClass}
+      />
       <span className="block text-xs text-muted">{help ?? t("help")}</span>
     </label>
   );
@@ -157,14 +173,27 @@ export async function ReasonField({
  * reason, and what the club's managers read. Two fields, never one text in
  * the other's place.
  */
-export async function ClubNoteFields(props: Parameters<typeof ReasonField>[0]) {
+export async function ClubNoteFields({
+  defaults,
+  ...props
+}: Parameters<typeof ReasonField>[0] & {
+  /** Everyday actions (an answer to a support case) have both filled in. */
+  defaults?: { reason: string; explanation: string };
+}) {
   const t = await getTranslations("ops.explanation");
   return (
     <>
-      <ReasonField {...props} />
+      <ReasonField {...props} value={defaults?.reason} />
       <label className="block space-y-1">
         <span className="block text-sm font-medium">{t("label")}</span>
-        <input name="explanation" required minLength={5} maxLength={500} className={inputClass} />
+        <input
+          name="explanation"
+          required
+          minLength={5}
+          maxLength={500}
+          defaultValue={defaults?.explanation}
+          className={inputClass}
+        />
         <span className="block text-xs text-muted">{t("help")}</span>
       </label>
     </>

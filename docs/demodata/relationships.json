@@ -823,15 +823,6 @@
       "agreementSignedOn": "-2mo"
     }
   ],
-  "supportGrants": [
-    {
-      "operator": "operator",
-      "club": "ikn",
-      "grantedBy": "karin",
-      "reason": "Help importing the member register",
-      "expiresIn": "+7d"
-    }
-  ],
   "memberExports": [
     {
       "club": "svk",

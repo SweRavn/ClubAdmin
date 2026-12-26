@@ -1503,7 +1503,13 @@
     "platform_message_unfinished": "The text still has something from the template in square brackets. Finish it or take it out.",
     "test_user_not_added": "The right could not be given. Either nobody logs in with the address, or the person's birth date is missing or shows that they are under 18, or the person has the right already. For privacy reasons you are not told which.",
     "absence_notices_off": "The club has not chosen to tell parents.",
-    "absence_notices_closed": "Parents can be told from when the activity starts until a day after it has ended."
+    "absence_notices_closed": "Parents can be told from when the activity starts until a day after it has ended.",
+    "support_cases_too_many": "The club already has 20 open cases. Close one first.",
+    "support_case_closed": "The case is closed. Write a new one if there is something more.",
+    "support_case_full": "The case has no room for more messages. Write a new one.",
+    "support_case_not_yours": "Take the case first.",
+    "support_case_yours": "You already handle the case.",
+    "support_access_missing": "The club has not given you access, or it has ended."
   },
   "memberExport": {
     "columns": {
@@ -3101,6 +3107,18 @@
         "title": "Came after all: {title} {when}",
         "body": "The child who was marked as absent has come. {club}"
       }
+    },
+    "support": {
+      "case": {
+        "answered": {
+          "title": "Something new from the support",
+          "body": "Open the case to read it."
+        },
+        "received": {
+          "title": "A support case is waiting",
+          "body": "Open it to read."
+        }
+      }
     }
   },
   "notifyCategories": {
@@ -3601,7 +3619,8 @@
       "payoutAccount": "Account for payouts",
       "trainingItems": "Exercises and training sessions",
       "publicPosts": "Posts on the website",
-      "publicAppearances": "Where the person is shown on the website"
+      "publicAppearances": "Where the person is shown on the website",
+      "supportMessages": "What you wrote to the support"
     },
     "fields": {
       "givenName": "Given name",
@@ -3886,7 +3905,8 @@
       "activity_invitee_override": "Exception to the series' call-up",
       "activity_callup_revocation": "Withdrawn call-up",
       "person_clothing_sizes": "Clothing sizes",
-      "person_dietary_needs": "Dietary needs"
+      "person_dietary_needs": "Dietary needs",
+      "support_case": "Support case"
     },
     "statuses": {
       "scheduled": "Scheduled",
@@ -4256,7 +4276,18 @@
       "platform_test_user_added": "{actor} gave somebody the right to the test server",
       "platform_test_user_refused": "{actor} tried to give somebody the right to the test server",
       "platform_test_user_ended": "{actor} took back somebody’s right to the test server",
-      "attendance_guardians_told": "{actor} told parents about the attendance"
+      "attendance_guardians_told": "{actor} told parents about the attendance",
+      "support_case_created": "{actor} wrote to the support",
+      "support_case_answered": "{actor} answered in a support case",
+      "support_case_taken": "{actor} took a support case",
+      "support_case_closed": "{actor} closed a support case",
+      "support_case_noted": "{actor} wrote an internal note on a support case",
+      "support_access_given": "{actor} gave the support access",
+      "support_access_revoked": "{actor} took the support's access back",
+      "support_access_settings_read": "{actor} opened the club's settings with your access",
+      "support_access_groups_read": "{actor} opened the club's groups with your access",
+      "support_access_roles_read": "{actor} opened the club's roles with your access",
+      "support_access_members_read": "{actor} opened the list of members with your access"
     },
     "explanation": "The operators’ explanation: {text}"
   },
@@ -5433,6 +5464,11 @@
         "name": "Publish for the team on the website",
         "description": "Can write match reports and posts that everyone on the internet can read, and approve what others in the team have written.",
         "example": "For example, a coach can publish a short report with a picture after the match."
+      },
+      "club_support_manage": {
+        "name": "Write to the support",
+        "description": "Can write to the support for the club, read the cases and give the support access for some hours.",
+        "example": "Can for example ask why a leader does not see their group."
       }
     }
   },
@@ -6670,7 +6706,8 @@
     "activity": "Sport and activities",
     "activities": "Activities and places",
     "money": "Money",
-    "tools": "Tools"
+    "tools": "Tools",
+    "support": "Support"
   },
   "roleMatrix": {
     "title": "Role overview",
@@ -10650,6 +10687,12 @@
         "title": "For you who run the service",
         "text": "The operator console: helping clubs and keeping everything running."
       }
+    },
+    "support": {
+      "title": "Did you not find the answer?",
+      "body": "You can write to the support for the club.",
+      "write": "Write to the support",
+      "writeFor": "Write to the support for {club}"
     }
   },
   "helpTopics": {
@@ -10744,7 +10787,8 @@
     },
     "club": {
       "look": "Choose colours, a symbol and a logo. Every member sees them on the club's pages and in the app.",
-      "setup": "Eight short steps for a new club. Skip what you do not need and go on later: the guide remembers what is done."
+      "setup": "Eight short steps for a new club. Skip what you do not need and go on later: the guide remembers what is done.",
+      "support": "Write when something does not work or is hard to understand. The support does not see your club unless you give access, and you can take it back at any time."
     },
     "accounting": {
       "accounts": "The chart of accounts is the list of the club's accounts. An account says what the money went to, such as hall rent or referees.",
@@ -10765,7 +10809,9 @@
       "testUsers": "Only adults who test for you. Give the right to nobody you have not talked to.",
       "log": "Everything operators have done and why. The log cannot be changed.",
       "messages": "Write to those who manage the clubs. You see how many have read it, never who.",
-      "message": "Everything that is sent goes to real people. Read the preview before you send."
+      "message": "Everything that is sent goes to real people. Read the preview before you send.",
+      "support": "The clubs' questions. You see nothing of a club until it has given you access, and all you open shows in its log.",
+      "suspensions": "In a club with two administrators you can be the second person to confirm. First check by other means that it is right."
     }
   },
   "budgets": {
@@ -11907,6 +11953,18 @@
       "opsMessageNew": {
         "title": "Write to the clubs",
         "words": "operator incident news"
+      },
+      "support": {
+        "title": "Write to the support",
+        "words": "help question problem error case contact support"
+      },
+      "opsSupport": {
+        "title": "Support cases",
+        "words": "operator case question help club support"
+      },
+      "opsSuspensions": {
+        "title": "Suspensions to confirm",
+        "words": "operator administrator break-in suspension confirm"
       }
     }
   },
@@ -12034,7 +12092,8 @@
         "automations": "Automations and sources",
         "content": "Shared content",
         "operators": "Operators",
-        "messages": "Messages"
+        "messages": "Messages",
+        "support": "Support"
       },
       "links": {
         "clubs": "All clubs",
@@ -12056,7 +12115,9 @@
         "log": "What has been done",
         "overview": "Right now",
         "hosting": "Who runs the service",
-        "messages": "Messages to the clubs"
+        "messages": "Messages to the clubs",
+        "support": "Support cases",
+        "suspensions": "Suspensions"
       }
     },
     "reason": {
@@ -12088,7 +12149,9 @@
       "invoices_overdue": "{count, plural, one {# overdue invoice} other {# overdue invoices}}",
       "payments_failed": "{count, plural, one {# card payment has} other {# card payments have}} failed",
       "messages_to_approve": "{count, plural, one {# message} other {# messages}} to the members to approve",
-      "messages_unconfirmed": "{count, plural, one {# club has} other {# clubs have}} not confirmed a security message"
+      "messages_unconfirmed": "{count, plural, one {# club has} other {# clubs have}} not confirmed a security message",
+      "support_cases": "{count, plural, one {# support case is} other {# support cases are}} waiting for an answer",
+      "suspensions_to_confirm": "{count, plural, one {# suspension} other {# suspensions}} of a club administrator to confirm"
     },
     "fine": {
       "creation_requests": "new clubs",
@@ -12107,7 +12170,9 @@
       "invoices_overdue": "invoices",
       "payments_failed": "card payments",
       "messages_to_approve": "messages to approve",
-      "messages_unconfirmed": "confirmations from the clubs"
+      "messages_unconfirmed": "confirmations from the clubs",
+      "support_cases": "support cases",
+      "suspensions_to_confirm": "suspensions"
     },
     "accessStates": {
       "active": "Open",
@@ -12167,7 +12232,9 @@
           "suspended": "Suspend the club"
         }
       },
-      "unconfirmedMessages": "Unconfirmed security messages"
+      "unconfirmedMessages": "Unconfirmed security messages",
+      "supportCases": "Open support cases",
+      "suspensionsToConfirm": "Suspensions to confirm"
     },
     "requests": {
       "title": "New clubs",
@@ -12305,7 +12372,7 @@
       "appointIntro": "The person must have logged in once and needs two-step verification to open the console.",
       "email": "The address the person logs in with",
       "label": "Short name",
-      "labelHelp": "This is what the other operators see, for example “Maintenance” or “Support 2”.",
+      "labelHelp": "This is what the other operators see, for example “Maintenance” or “Support 2”. In support cases the club sees it too.",
       "volunteer": "Works as a volunteer: gets support only, and only after signing the confidentiality agreement",
       "agreement": "Agreement signed on (volunteers)",
       "done": {
@@ -12466,6 +12533,90 @@
         "title": "Security incident in {product} [date]",
         "body": "On [date and time] we found that [what happened, in one sentence].\n\n**What it means for your club:** [which data, how many people, what we do not know yet].\n\n**What we have done:** [steps].\n\n**What you need to do:** You are responsible for your members’ personal data. You may have to report this to your data protection authority within 72 hours of getting this message. We help you with the facts. [Change passwords, inform members].\n\nWe write again [date and time]. Questions: [who and how]."
       }
+    },
+    "support": {
+      "title": "Support cases",
+      "open": "Open",
+      "closed": "Closed",
+      "empty": "No case is waiting.",
+      "emptyClosed": "No closed case.",
+      "club": "Club",
+      "theirs": "The club",
+      "status": "State",
+      "handler": "Handled by",
+      "statuses": {
+        "open": "Waiting for an answer",
+        "waiting": "Waiting for the club",
+        "closed": "Closed"
+      },
+      "nobody": "Nobody has taken it",
+      "mine": "You",
+      "plain": "The text comes from the club. Do not follow links in it that you do not recognise.",
+      "take": "Take the case",
+      "takeOver": "Take the case over",
+      "takeOverHelp": "{handler} handles the case. If you take it over you do not get the access the club has given: it has to give it again.",
+      "logTitle": "What the logs will say",
+      "reply": "Answer the club",
+      "send": "Send the answer",
+      "close": "Close the case",
+      "notes": {
+        "title": "Internal notes",
+        "help": "Only operators see them, never the club.",
+        "add": "Save the note",
+        "label": "New note",
+        "none": "No note yet."
+      },
+      "access": {
+        "title": "The club's information",
+        "none": "The club has not given access. Ask for it in your answer if you need it.",
+        "notYours": "The access is for the one who handles the case.",
+        "open": "You may read until {until}. Each page you open shows at once in the club's log.",
+        "logged": "This has been written in the club's log. You may read until {until}."
+      },
+      "views": {
+        "settings": "Settings",
+        "groups": "Groups",
+        "roles": "Roles",
+        "members": "Members"
+      },
+      "fields": {
+        "name": "Name",
+        "country": "Country",
+        "locale": "Language",
+        "timeZone": "Time zone",
+        "accessState": "Access",
+        "joinPolicy": "How one becomes a member",
+        "number": "Member number",
+        "type": "Membership",
+        "groups": "Groups",
+        "archived": "Ended",
+        "holders": "{count, plural, =0 {Nobody has the role} one {# person has the role} other {# people have the role}}"
+      },
+      "membersHelp": "Those with a protected identity are not in the list, and it does not say how many they are.",
+      "defaults": {
+        "takeReason": "Taking the support case",
+        "takeTold": "The support has taken your case.",
+        "answerReason": "Answer in the support case",
+        "answerTold": "The support has answered in your case.",
+        "closeReason": "The case is done",
+        "closeTold": "The support has closed your case."
+      },
+      "done": {
+        "taken": "You handle the case.",
+        "answered": "The answer has been sent.",
+        "noted": "The note is saved.",
+        "closed": "The case is closed."
+      }
+    },
+    "suspensions": {
+      "title": "Suspensions to confirm",
+      "intro": "A club administrator wants to suspend another. It takes two, and the club has only two: then you can be the second. You do not see whom it is about. Call the club on a number you know and ask before you confirm.",
+      "empty": "No suspension is waiting.",
+      "asked": "Requested {when}. Expires {until}.",
+      "demote": "The person's other roles in the club end too.",
+      "compromised": "The person is logged out everywhere.",
+      "confirm": "Confirm the suspension",
+      "done": "The suspension is confirmed."
     }
   },
   "platformMessage": {
@@ -12475,5 +12626,75 @@
     "confirmHelp": "The operators see that the club has read it, not who in it. The club’s own log says who confirmed.",
     "confirm": "I have read this",
     "confirmed": "You confirmed on {when}."
+  },
+  "support": {
+    "title": "Support",
+    "intro": "Write when something does not work or is hard to understand. Everyone who may write to the support for the club sees the cases.",
+    "new": "Write to the support",
+    "empty": "No case yet.",
+    "older": "Show older",
+    "untitled": "The text has been removed",
+    "statuses": {
+      "open": "Waiting for the support",
+      "waiting": "Waiting for you",
+      "closed": "Closed"
+    },
+    "since": "since {when}",
+    "closedAt": "{when}",
+    "form": {
+      "subject": "What is it about?",
+      "body": "Tell us",
+      "bodyHelp": "What did you do, and what happened? Write no personal identity numbers or passwords, and preferably no names of members.",
+      "page": "It is about the page {page}. Whom or which group it showed is not sent.",
+      "version": "Which version of {product} you have is sent too. The content of the page never is.",
+      "send": "Send"
+    },
+    "access": {
+      "title": "Give the support access",
+      "intro": "Only needed if the support asks for it. The one who handles the case may then read this, and can change nothing:",
+      "opens": "Settings, groups and roles, and a list of the members with name, member number, status and groups.",
+      "never": "Never: anyone with a protected identity, addresses, telephone numbers, email, birth dates, personal identity numbers, pictures, diet and health, chats, documents, attendance or money.",
+      "log": "All that is opened shows here and in the club's log.",
+      "needsMfa": "You must have logged in with a second factor to give access. You can send the case now and give access later.",
+      "length": "For how long",
+      "none": "No access",
+      "hours": "{count, plural, one {# hour} other {# hours}}",
+      "give": "Give access",
+      "again": "Change the time",
+      "open": "The support has access until {until}.",
+      "openFor": "{handler} has access until {until}.",
+      "back": "Take the access back now",
+      "closed": "The support has no access."
+    },
+    "reads": {
+      "title": "What the support has opened",
+      "none": "Nothing yet.",
+      "settings": "Settings",
+      "groups": "Groups",
+      "roles": "Roles",
+      "members": "The list of members",
+      "line": "{view}, {who}, {when}"
+    },
+    "case": {
+      "us": "Your club",
+      "support": "The support",
+      "handler": "{handler} handles the case.",
+      "noHandler": "Nobody has taken the case yet. You are notified when the support answers.",
+      "reply": "Answer",
+      "send": "Send the answer",
+      "close": "Close the case",
+      "closeHelp": "The support's access ends at the same time.",
+      "closed": "The case was closed {when}. It is deleted after 24 months.",
+      "waiting": "If we hear nothing for 30 days the case is closed.",
+      "page": "Page",
+      "version": "Version"
+    },
+    "done": {
+      "created": "The case has been sent.",
+      "answered": "The answer has been sent.",
+      "closed": "The case is closed.",
+      "access": "The support has access.",
+      "revoked": "The access has been taken back."
+    }
   }
 }

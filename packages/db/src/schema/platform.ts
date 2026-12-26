@@ -37,18 +37,21 @@ export const platformOperators = pgTable(
   ],
 );
 
-/** Support access a club manager granted to an operator, until it expires or is revoked. */
+/** Access a club gave the support in a case, until it expires or is taken back (ADR 0084, part D). */
 export const supportAccessGrants = pgTable(
   "support_access_grants",
   {
     id: id(),
     clubId: clubRef(),
-    operatorPersonId: personRef(),
+    /** The support case it belongs to (P3.26 part D); a row without one opens nothing. */
+    caseId: uuid(),
+    /** Who handled the case when it was given; null: whoever takes it first. */
+    operatorPersonId: uuid().references(() => people.id),
     grantedByPersonId: uuid()
       .notNull()
       .references(() => people.id),
-    /** Why support needs access (shown to club managers). */
-    reason: text().notNull(),
+    /** Before there were cases. */
+    reason: text(),
     expiresAt: timestamp(tz).notNull(),
     revokedAt: timestamp(tz),
     revokedByPersonId: uuid().references(() => people.id),

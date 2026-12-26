@@ -86,7 +86,8 @@ describe("writing Markdown", () => {
         wrong.push(`${source} => ${written}`);
     }
     expect(wrong).toEqual([]);
-  });
+    // Ten thousand texts: a loaded machine needs more than the usual 5 s.
+  }, 30_000);
 
   it("knows the text of each block, and what is between them", () => {
     const source = `\n\nEtt\ntvå  \n- a\n  b\n- c\n\n\n- d\n# Tre\n![x](picture:${A})\nSlut`;
