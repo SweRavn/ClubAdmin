@@ -72,6 +72,9 @@ export const HELP_TOPICS = {
   "training.item": { page: "write-training-sessions", section: "share" },
   "training.library": { page: "write-training-sessions", section: null },
   "training.plan": { page: "choose-training-plan", section: null },
+  "training.report": { page: "share-training-sessions", section: "report" },
+  "training.share": { page: "share-training-sessions", section: "share" },
+  "training.shared": { page: "share-training-sessions", section: "use" },
   "training.write": { page: "write-training-sessions", section: "exercise" },
 } as const satisfies Record<string, { page: string; section: string | null }>;
 

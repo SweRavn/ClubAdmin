@@ -49,6 +49,7 @@ export const OPERATOR_PERMISSIONS = {
   "ops.database.read": "maintenance",
   "ops.plugins.manage": "maintenance",
   "ops.applets.review": "maintenance",
+  "ops.shared_content.review": "maintenance",
   "ops.sources.manage": "maintenance",
   "ops.anti_abuse.manage": "maintenance",
   "ops.hosting.manage": "maintenance",
@@ -74,6 +75,7 @@ export const OPERATOR_INVITATION_WAIT_DAYS = 7;
 export const OPS_ISSUES = [
   "creation_requests",
   "applet_reviews",
+  "shared_content_reports",
   "clubs_without_manager",
   "operator_invitations",
   "jobs_failed",

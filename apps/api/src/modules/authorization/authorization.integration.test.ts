@@ -695,6 +695,19 @@ describe("permission matrix", () => {
       expected: { ...CLUB_FORBIDDEN, manager: 404, coach: 404 },
       body: {},
     },
+    "GET /api/v1/ops/shared-content-reports": {
+      url: () => "/api/v1/ops/shared-content-reports",
+      expected: ALL_FORBIDDEN,
+    },
+    "GET /api/v1/ops/shared-content-reports/:reportId": {
+      url: () => `/api/v1/ops/shared-content-reports/${SOME_ID}`,
+      expected: ALL_FORBIDDEN,
+    },
+    "POST /api/v1/ops/shared-content-reports/:reportId/decision": {
+      url: () => `/api/v1/ops/shared-content-reports/${SOME_ID}/decision`,
+      expected: ALL_FORBIDDEN,
+      body: { decision: "keep", reason: "Därför" },
+    },
     "GET /api/v1/ops/applet-reviews": {
       url: () => "/api/v1/ops/applet-reviews",
       expected: ALL_FORBIDDEN,
@@ -2819,6 +2832,28 @@ describe("permission matrix", () => {
       url: () => `/api/v1/clubs/${m.clubA.id}/training-items/${uuidv7()}/copies`,
       expected: TEAM_MANAGERS(404),
       body: {},
+    },
+    // Sharing outside the club (part C); what is shared is read by everyone signed in.
+    "POST /api/v1/clubs/:clubId/training-items/from-shared": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/training-items/from-shared`,
+      expected: TEAM_MANAGERS(404),
+      body: { sharedVersionId: uuidv7() },
+    },
+    "POST /api/v1/clubs/:clubId/training-items/:itemId/publication": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/training-items/${uuidv7()}/publication`,
+      // Club managers and head coaches; owning a group does not give it.
+      expected: { ...TEAM_MANAGERS(404), owner: 403 },
+      body: {
+        ifVersion: uuidv7(),
+        reach: "clubs",
+        licence: "cc-by-4.0",
+        confirmRights: true,
+        confirmNoNames: true,
+      },
+    },
+    "DELETE /api/v1/clubs/:clubId/training-items/:itemId/publication": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/training-items/${uuidv7()}/publication`,
+      expected: { ...TEAM_MANAGERS(404), owner: 403 },
     },
     "GET /api/v1/activities/:activityId/training-plans": {
       url: () => `/api/v1/activities/${m.activityId}/training-plans`,

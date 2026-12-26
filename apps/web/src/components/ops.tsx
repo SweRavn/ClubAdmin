@@ -58,6 +58,11 @@ export const OPS_NAVIGATION: readonly {
     ],
   },
   {
+    key: "content",
+    capability: "maintenance",
+    links: [{ key: "sharedContent", href: "/ops/shared-content-reports" }],
+  },
+  {
     key: "operators",
     capability: "operators",
     links: [

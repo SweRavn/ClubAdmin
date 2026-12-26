@@ -362,6 +362,8 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   | A group asking for 55 dates, answering a request, the request (P3.15) | 16, 18, 7 | budget 11000, 2700, 340 |
   | The club's, a group's and one's own booking requests (P3.15) | 1, 2, 1 | budget 260, 320, 120 |
   | The training library: a page, a session with its exercises (P3.13) | 1, 4 | budget 20, 35 |
+  | Shared between clubs: a page, a session with its six exercises, copying it, sharing it, no longer sharing it (P3.13 C) | 1, 3, 11, 19, 3 | budget 10, 75, 600, 835, 70 |
+  | Shared with everyone: the list, a session, a report, the operators' queue, one report (P3.13 D) | 1, 4, 1, 1, 5 | budget 10, 75, 30, 30, 120 |
   | Writing a session, saving, showing, archiving, copying (P3.13) | 9, 10, 8, 3, 11 | budget 190, 150, 110, 75, 400 |
   | A picture for an exercise: the upload link, uploaded (P3.13) | 2, 3 | budget 50, 75 |
   | An activity's training plan, choosing it, a series' plan, choosing it (P3.13 B) | 6, 11, 6, 12 | budget 195, 355, 220, 390 |

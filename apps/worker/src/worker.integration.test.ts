@@ -38,6 +38,7 @@ import { flagAdultWards, notifyOwnLoginAge } from "./tasks/guardianships.ts";
 import { createTaskList } from "./tasks/index.ts";
 import { deleteExpiredJoiningData } from "./tasks/joining.ts";
 import { expireMemberExports, purgeMemberImports, runMemberExport } from "./tasks/members.ts";
+import { deleteDecidedReports } from "./tasks/shared-content.ts";
 import { runWaitlistOffers } from "./tasks/waitlists.ts";
 
 let t: TestDatabase;
@@ -67,7 +68,11 @@ async function dispatchMail(
   provider: ReturnType<typeof memoryMailProvider>,
   invitationTokenKey: string | undefined,
 ): Promise<void> {
-  const mail = { webUrl: "https://laganda.test", invitationTokenKey };
+  const mail = {
+    webUrl: "https://laganda.test",
+    invitationTokenKey,
+    operatorContact: "drift@example.test",
+  };
   await outbox.dispatch(t.db, eventId, [
     mailHandler({ provider, ...mail }),
     notificationsHandler({ channels: { email: true, push: false }, mail }),
@@ -417,6 +422,86 @@ describe("transactional email (P1.1)", () => {
     }
     return { club, manager, member };
   }
+
+  it("tells who shares that shared content is hidden, and answers the report once (P3.13)", async () => {
+    const { club, manager } = await clubWithManager();
+    const ids = { item: uuidv7(), version: uuidv7(), shared: uuidv7(), snapshot: uuidv7() };
+    const [report, old] = [uuidv7(), uuidv7()];
+    const session = await t.connect("admin");
+    try {
+      await session.query("BEGIN");
+      await session.query(
+        `INSERT INTO training_items (id, club_id, kind, status, shown_at, title, language, current_version_id)
+         VALUES ($1, $2, 'exercise', 'club', now(), 'Kull', 'sv', $3)`,
+        [ids.item, club, ids.version],
+      );
+      await session.query(
+        `INSERT INTO training_item_versions (id, club_id, item_id, number, content)
+         VALUES ($1, $2, $3, 1, '{}')`,
+        [ids.version, club, ids.item],
+      );
+      await session.query(
+        `INSERT INTO shared_training_items (id, publisher_club_id, publisher_name, kind, reach,
+           current_version_id, licence, title, language, status, hidden_from, hidden_at,
+           hidden_ground, hidden_reason)
+         VALUES ($1, $2, 'Mail IF', 'exercise', 'clubs', $3, 'cc-by-4.0', 'Kull', 'sv', 'hidden',
+           'listed', now(), 'people', 'Ett ansikte syns')`,
+        [ids.shared, club, ids.snapshot],
+      );
+      await session.query(
+        `INSERT INTO shared_training_versions (id, item_id, number, licence, content, checksum)
+         VALUES ($1, $2, 1, 'cc-by-4.0', '{}', repeat('a', 64))`,
+        [ids.snapshot, ids.shared],
+      );
+      await session.query(
+        `INSERT INTO training_publications (club_id, item_id, version_id, shared_item_id, shared_version_id)
+         VALUES ($1, $2, $3, $4, $5)`,
+        [club, ids.item, ids.version, ids.shared, ids.snapshot],
+      );
+      await session.query(
+        `INSERT INTO shared_content_reports (id, shared_item_id, reason, email, locale, status,
+           decision, decision_reason, decided_at)
+         VALUES ($1, $3, 'people', 'anmalare@example.test', 'sv', 'decided', 'hide',
+             'Ett ansikte syns', now()),
+           ($2, $3, 'people', NULL, 'sv', 'decided', 'keep', 'Nej', now() - interval '13 months')`,
+        [report, old, ids.shared],
+      );
+      await session.query("COMMIT");
+    } finally {
+      await session.end();
+    }
+    const [hidden, decided] = await t.db.withSystem("test", { clubId: club }, async (tx) => [
+      await outbox.publish(tx, "shared_content.hidden", { clubId: club, sharedItemId: ids.shared }),
+      await outbox.publish(tx, "shared_content_report.decided", { reportId: report }),
+    ]);
+    const provider = memoryMailProvider();
+    await dispatchMail(hidden, provider, key);
+    const { rows: notices } = await t.query<{ recipient_person_id: string; type: string }>(
+      "admin",
+      "SELECT recipient_person_id, type FROM notifications WHERE subject_id = $1",
+      [ids.item],
+    );
+    // The manager, not the member.
+    expect(notices).toEqual([{ recipient_person_id: manager, type: "training.hidden" }]);
+    expect(provider.sent).toHaveLength(1);
+    expect(provider.sent[0]!.text).toContain(`/clubs/${club}/training/${ids.item}`);
+
+    await dispatchMail(decided, provider, key);
+    const answer = provider.sent.find((m) => m.to === "anmalare@example.test")!;
+    expect(answer.text).toContain("Ett ansikte syns");
+    expect(answer.text).toContain("drift@example.test");
+    const { rows } = await t.query(
+      "admin",
+      "SELECT email FROM shared_content_reports WHERE id = $1",
+      [report],
+    );
+    expect(rows).toEqual([{ email: null }]);
+
+    // Twelve months after the decision the report is gone.
+    expect(await deleteDecidedReports(t.db)).toBe(1);
+    const { rows: left } = await t.query("admin", "SELECT id FROM shared_content_reports");
+    expect(left).toEqual([{ id: report }]);
+  });
 
   it("sends an invitation with the derived link; a protected inviter stays unnamed", async () => {
     for (const protectedManager of [false, true]) {

@@ -219,6 +219,9 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "booking_request.waiting",
       "booking_request.answered",
       "booking.cancelled",
+      // Shared training content that an operator hid or shows again (P3.13).
+      "shared_content.hidden",
+      "shared_content.restored",
       // Paying claims and buying out duties (P3.9).
       "expense_claim.paid",
       "expense_payout_account.changed",
@@ -1437,6 +1440,39 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
                 params: { ...request.params, ...(reminder ? { kind: reminder } : {}) },
                 dedupeKey: `booking:${requestId}:${reminder ?? "requested"}:${r.person_id}`,
               })),
+          );
+          return;
+        }
+        // Shared training content (P3.13, ADR 0078): an operator hid it or shows
+        // it again. To those who share in the club; the reason is on its page.
+        case "shared_content.hidden":
+        case "shared_content.restored": {
+          const { clubId, sharedItemId } = DOMAIN_EVENTS["shared_content.hidden"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          const { rows: items } = await tx.execute<{ item_id: string; title: string }>(sql`
+            SELECT p.item_id, i.title FROM public.training_publications p
+            JOIN public.shared_training_items i ON i.id = p.shared_item_id
+            WHERE p.shared_item_id = ${sharedItemId} LIMIT 1`);
+          const item = items[0];
+          if (!item) return;
+          const { rows } = await tx.execute<{ person_id: string }>(
+            clubHolders(clubId, "club.training_library.share"),
+          );
+          await notify(
+            tx,
+            rows.map((r) => ({
+              recipientPersonId: r.person_id,
+              clubId,
+              type:
+                event.type === "shared_content.hidden" ? "training.hidden" : "training.restored",
+              subjectType: "training_item",
+              subjectId: item.item_id,
+              about: [],
+              params: { title: item.title },
+              dedupeKey: `${event.idempotencyKey}:${r.person_id}`,
+            })),
           );
           return;
         }

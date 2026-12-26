@@ -50,6 +50,8 @@ export const CHOSEN: Readonly<Record<string, string>> = {
   "/ops/billing/clubs/[id]": "for the operator, who is not in the club",
   "/ops/clubs/[id]": "for the operator, who is not in the club",
   "/ops/club-types/[id]": "for the operator, about all clubs",
+  "/ops/shared-content-reports/[id]": "for the operator, about all clubs",
+  "/shared-training/[id]": "shared by a club to all the others",
 };
 
 const RULES = Object.entries(CLUB_OF_PAGE).map(([start, rule]) => ({

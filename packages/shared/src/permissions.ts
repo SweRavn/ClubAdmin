@@ -223,6 +223,9 @@ export const PERMISSIONS = [
   // have the group's permission for; and the club's managers of automations.
   "group.automations.manage",
   "ops.applets.review",
+  // Reports of what clubs share (P3.13, ADR 0078): hiding it, keeping it or
+  // showing it again (operators).
+  "ops.shared_content.review",
   // Watches (P3.19 part A): reading the club's news from followed sources
   // (the board, communications); choosing sources and forwarding items as
   // announcement drafts; curating the source catalogue (operators).
@@ -298,6 +301,8 @@ export const PERMISSIONS = [
   "club.training_library.read",
   "club.training_library.contribute",
   "club.training_library.manage",
+  // Sharing outside the club (part C): club managers and head coaches.
+  "club.training_library.share",
   // Plans from it on an activity or a series: read and chosen by whoever
   // manages one of its groups' activities.
   "activity.training_plans.manage",

@@ -27,36 +27,48 @@ export interface SystemStatusRow {
   diskTotalBytes: number | null;
 }
 
+const STATUS = sql`
+  SELECT measured_at::text AS "measuredAt", vacuum_backlog AS "vacuumBacklog",
+    transaction_id_age AS "transactionIdAge", statements_slower AS "statementsSlower",
+    statements_more_pages AS "statementsMorePages", failed_jobs AS "failedJobs",
+    failed_emails AS "failedEmails", clubs_without_manager AS "clubsWithoutManager",
+    invoices_overdue AS "invoicesOverdue", payments_failed AS "paymentsFailed",
+    database_bytes::float8 AS "databaseBytes", disk_free_bytes::float8 AS "diskFreeBytes",
+    disk_total_bytes::float8 AS "diskTotalBytes"
+  FROM ops.system_status`;
+type StatusDb = Omit<SystemStatusRow, "measuredAt"> & { measuredAt: string };
+const statusRow = (row: StatusDb | null | undefined): SystemStatusRow | null =>
+  row ? { ...row, measuredAt: new Date(row.measuredAt) } : null;
+
 export async function systemStatus(tx: Tx): Promise<SystemStatusRow | null> {
-  const { rows } = await tx.execute<Omit<SystemStatusRow, "measuredAt"> & { measuredAt: string }>(
-    sql`
-    SELECT measured_at::text AS "measuredAt", vacuum_backlog AS "vacuumBacklog",
-      transaction_id_age AS "transactionIdAge", statements_slower AS "statementsSlower",
-      statements_more_pages AS "statementsMorePages", failed_jobs AS "failedJobs",
-      failed_emails AS "failedEmails", clubs_without_manager AS "clubsWithoutManager",
-      invoices_overdue AS "invoicesOverdue", payments_failed AS "paymentsFailed",
-      database_bytes::float8 AS "databaseBytes", disk_free_bytes::float8 AS "diskFreeBytes",
-      disk_total_bytes::float8 AS "diskTotalBytes"
-    FROM ops.system_status`,
-  );
-  const row = rows[0];
-  return row ? { ...row, measuredAt: new Date(row.measuredAt) } : null;
+  const { rows } = await tx.execute<StatusDb>(STATUS);
+  return statusRow(rows[0]);
 }
 
 /**
- * What the first page needs besides the status, in one statement: when the
- * version was first started here (null before the worker has said so), and how
- * many clubs have an open invitation from an operator (none for operators
+ * What the first page needs of the console's own numbers, in one statement:
+ * last night's status, when the version was first started here (null before
+ * the worker has said so), and how many clubs have an open invitation from an operator (none for operators
  * without `clubs`).
  */
 export async function overviewNumbers(
   tx: Tx,
   version: string,
-): Promise<{ versionStartedAt: Date | null; invitedClubs: number }> {
-  const { rows } = await tx.execute<{ at: string | null; n: number }>(sql`
+): Promise<{
+  versionStartedAt: Date | null;
+  invitedClubs: number;
+  status: SystemStatusRow | null;
+}> {
+  const { rows } = await tx.execute<{ at: string | null; n: number; status: StatusDb | null }>(sql`
     SELECT (SELECT first_started_at::text FROM ops.app_versions WHERE version = ${version}) AS at,
-      (SELECT count(*)::int FROM ops.clubs_with_operator_invitation()) AS n`);
-  return { versionStartedAt: date(rows[0]!.at), invitedClubs: rows[0]!.n };
+      (SELECT count(*)::int FROM ops.clubs_with_operator_invitation()) AS n,
+      (SELECT to_jsonb(s) FROM (${STATUS}) s) AS status`);
+  const row = rows[0]!;
+  return {
+    versionStartedAt: date(row.at),
+    invitedClubs: row.n,
+    status: statusRow(row.status),
+  };
 }
 
 export interface JobRunRow {

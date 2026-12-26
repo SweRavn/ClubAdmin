@@ -30,29 +30,15 @@ import { Body, Controller, Param, Query } from "@nestjs/common";
 import { Endpoint } from "../../platform/http/endpoint.ts";
 import {
   CurrentAuthorization,
-  permits,
   PersonPresenter,
   type RequestAuthorization,
-  resourceOf,
-  tenantContext,
 } from "../authorization/index.ts";
 import { PeopleService } from "../people/index.ts";
-import {
-  type TrainingContext,
-  type TrainingItemView,
-  TrainingLibraryService,
-} from "./training-library.service.ts";
+import { presentTrainingItem, trainingContextOf } from "./training-item.presenter.ts";
+import { type TrainingItemView, TrainingLibraryService } from "./training-library.service.ts";
 
 const TAGS = ["training-library"];
 type ItemParams = z.infer<typeof TrainingItemParamsSchema>;
-
-function contextOf(authz: RequestAuthorization): TrainingContext {
-  const club = resourceOf(authz, "club");
-  return {
-    tenant: tenantContext(authz, club.clubId),
-    manages: permits(authz.actor, "club.training_library.manage", club),
-  };
-}
 
 @Controller()
 export class TrainingLibraryController {
@@ -79,7 +65,7 @@ export class TrainingLibraryController {
     @CurrentAuthorization() authz: RequestAuthorization,
     @Query() query: TrainingItemsQuery,
   ): Promise<TrainingItemList> {
-    return this.library.list(contextOf(authz), query);
+    return this.library.list(trainingContextOf(authz), query);
   }
 
   @Endpoint({
@@ -96,7 +82,7 @@ export class TrainingLibraryController {
     @CurrentAuthorization() authz: RequestAuthorization,
     @Body() body: CreateTrainingItemInput,
   ): Promise<TrainingItem> {
-    return this.present(authz, await this.library.create(contextOf(authz), body));
+    return this.present(authz, await this.library.create(trainingContextOf(authz), body));
   }
 
   @Endpoint({
@@ -112,7 +98,7 @@ export class TrainingLibraryController {
     @CurrentAuthorization() authz: RequestAuthorization,
     @Param() params: ItemParams,
   ): Promise<TrainingItem> {
-    return this.present(authz, await this.library.get(contextOf(authz), params.itemId));
+    return this.present(authz, await this.library.get(trainingContextOf(authz), params.itemId));
   }
 
   @Endpoint({
@@ -129,7 +115,10 @@ export class TrainingLibraryController {
     @Param() params: ItemParams,
     @Body() body: PutTrainingItemInput,
   ): Promise<TrainingItem> {
-    return this.present(authz, await this.library.update(contextOf(authz), params.itemId, body));
+    return this.present(
+      authz,
+      await this.library.update(trainingContextOf(authz), params.itemId, body),
+    );
   }
 
   @Endpoint({
@@ -145,7 +134,7 @@ export class TrainingLibraryController {
     @CurrentAuthorization() authz: RequestAuthorization,
     @Param() params: ItemParams,
   ): Promise<TrainingItem> {
-    return this.present(authz, await this.library.show(contextOf(authz), params.itemId));
+    return this.present(authz, await this.library.show(trainingContextOf(authz), params.itemId));
   }
 
   @Endpoint({
@@ -162,7 +151,7 @@ export class TrainingLibraryController {
     @CurrentAuthorization() authz: RequestAuthorization,
     @Param() params: ItemParams,
   ): Promise<null> {
-    await this.library.remove(contextOf(authz), params.itemId);
+    await this.library.remove(trainingContextOf(authz), params.itemId);
     return null;
   }
 
@@ -181,7 +170,10 @@ export class TrainingLibraryController {
     @Param() params: ItemParams,
     @Body() body: CopyTrainingItemInput,
   ): Promise<TrainingItem> {
-    return this.present(authz, await this.library.copy(contextOf(authz), params.itemId, body));
+    return this.present(
+      authz,
+      await this.library.copy(trainingContextOf(authz), params.itemId, body),
+    );
   }
 
   @Endpoint({
@@ -198,7 +190,7 @@ export class TrainingLibraryController {
     @CurrentAuthorization() authz: RequestAuthorization,
     @Body() body: StartTrainingPictureInput,
   ): Promise<PictureUploadStarted> {
-    const started = await this.library.startPicture(contextOf(authz), body);
+    const started = await this.library.startPicture(trainingContextOf(authz), body);
     return { ...started, uploadExpiresAt: started.uploadExpiresAt.toISOString() };
   }
 
@@ -216,21 +208,11 @@ export class TrainingLibraryController {
     @CurrentAuthorization() authz: RequestAuthorization,
     @Param() params: z.infer<typeof TrainingPictureParamsSchema>,
   ): Promise<null> {
-    await this.library.completePicture(contextOf(authz), params.pictureId);
+    await this.library.completePicture(trainingContextOf(authz), params.pictureId);
     return null;
   }
 
-  private async present(
-    authz: RequestAuthorization,
-    { authorId, ...item }: TrainingItemView,
-  ): Promise<TrainingItem> {
-    const { clubId } = resourceOf(authz, "club");
-    const [author] = authorId
-      ? await this.people.summaries(tenantContext(authz, clubId), [authorId])
-      : [];
-    return {
-      ...item,
-      author: author ? await this.presenter.presentOne(authz, clubId, author) : null,
-    };
+  private present(authz: RequestAuthorization, item: TrainingItemView): Promise<TrainingItem> {
+    return presentTrainingItem(authz, item, this.people, this.presenter);
   }
 }

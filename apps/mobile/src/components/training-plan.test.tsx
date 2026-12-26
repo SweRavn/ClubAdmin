@@ -202,6 +202,37 @@ it("a tap opens an exercise, with pictures from the phone and films only on a ta
   expect(open).toHaveBeenCalledWith("https://film.example/abc");
 });
 
+it("what another club shared says whose it is, and what was taken back that it is gone", () => {
+  const shared = { itemId: "s1", publisher: "Strandvikens VK", licence: "view-only" };
+  const credit = {
+    sharedVersionId: "sv1",
+    title: "Serve",
+    credit: "Strandvikens VK",
+    licence: "view-only",
+    url: null,
+    changed: false,
+  };
+  mockPlans = plansOf({
+    source: "activity",
+    gone: 1,
+    items: [
+      { ...EXERCISE, version: { ...EXERCISE.version, shared, credits: [credit] } },
+      {
+        ...SESSION,
+        version: {
+          ...SESSION.version,
+          blocks: [{ minutes: 10, text: null, exercise: null, goneVersionId: "sv2" }],
+        },
+      },
+    ],
+  });
+  show(<TrainingPlanScreen />);
+  expect(screen.getByText("Upphov")).toBeTruthy();
+  expect(screen.getByText("Serve av Strandvikens VK, får inte kopieras")).toBeTruthy();
+  expect(screen.getByText("1. Övningen finns inte längre")).toBeTruthy();
+  expect(screen.getByText(/^En del av planen delas inte längre/)).toBeTruthy();
+});
+
 it("a picture in a text stands where the text has it, and only there (ADR 0088)", () => {
   const id = "0199a000-0000-7000-8000-00000000000a";
   mockPlans = plansOf({

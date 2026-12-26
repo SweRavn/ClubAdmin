@@ -546,6 +546,12 @@ export const AUDIT_ACTIONS = [
   "training_item.shown",
   "training_item.archived",
   "training_item.deleted",
+  "training_item.shared",
+  "training_item.withdrawn",
+  // Operators' decisions about reported shared content (P3.13 part D).
+  "shared_content.hidden",
+  "shared_content.kept",
+  "shared_content.restored",
   "activity.training_plans.changed",
   "activity.series.training_plans_changed",
   // The operator console (P3.26); the reasons are in ops.operator_actions.

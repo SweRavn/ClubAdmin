@@ -34,7 +34,20 @@ export function planLength(
 export function planSource(t: T, plans: ActivityTrainingPlans): string | null {
   if (plans.source === "series") return t("training.plan.fromSeries");
   if (plans.source !== "activity" || !plans.seriesHasPlan) return null;
-  return t(plans.items.length > 0 ? "training.plan.own" : "training.plan.noneThisTime");
+  return t(
+    plans.items.length > 0 || plans.gone ? "training.plan.own" : "training.plan.noneThisTime",
+  );
+}
+
+/** What other clubs shared and have taken back since it was chosen (part C). */
+export async function PlanGone({ count = 0 }: { count?: number | undefined }) {
+  if (count === 0) return null;
+  const t = await getTranslations();
+  return (
+    <p className="max-w-prose text-sm" data-testid="training-plan-gone">
+      {t("training.plan.gone", { count })}
+    </p>
+  );
 }
 
 /** The plan on the activity's page, for its leaders. */
@@ -43,7 +56,7 @@ export async function ActivityPlanSummary({ activity }: { activity: ActivityDeta
   const offered = (activity.tools ?? []).includes("training_plans");
   const [t, plans] = await Promise.all([getTranslations(), getActivityTrainingPlans(activity.id)]);
   // What was chosen before the tool was turned off can still be read.
-  if (!plans || (plans.items.length === 0 && !offered)) return null;
+  if (!plans || (plans.items.length === 0 && !plans.gone && !offered)) return null;
   const page = `/activities/${activity.id}/training-plan`;
   const length = planLength(t, plans, activity);
   const source = planSource(t, plans);
@@ -69,6 +82,7 @@ export async function ActivityPlanSummary({ activity }: { activity: ActivityDeta
       ) : plans.source === null ? (
         <p className="text-sm text-muted">{t("training.plan.none")}</p>
       ) : null}
+      <PlanGone count={plans.gone} />
       {source ? <p className="text-sm text-muted">{source}</p> : null}
       <p>
         <LinkButton

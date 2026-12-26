@@ -86,6 +86,7 @@ const billing = config.BILLING_ENABLED ? billingSettings(config) : null;
 const emailCode = {
   webUrl: config.PUBLIC_WEB_URL,
   invitationTokenKey: config.INVITATION_TOKEN_KEY,
+  operatorContact: config.OPERATOR_CONTACT_EMAIL,
 };
 
 const schedule = config.BILLING_ENABLED ? `${crontab}\n${BILLING_CRONTAB}` : crontab;

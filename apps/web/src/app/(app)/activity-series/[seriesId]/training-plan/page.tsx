@@ -17,6 +17,7 @@ import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { type Query, stringOf } from "../../../../../components/history-filters.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { PlanEditor } from "../../../../../components/plan-editor.tsx";
+import { PlanGone } from "../../../../../components/training-plans.tsx";
 import {
   getGroupIfAllowed,
   getSeries,
@@ -80,7 +81,9 @@ export default async function SeriesTrainingPlanPage({ params, searchParams }: P
                   <span className="block text-sm text-muted">
                     {now ? t("training.plan.now") : t("training.plan.from", { date })}
                   </span>
-                  {period.items.map((i) => i.title).join(", ") || t("training.plan.noneFrom")}
+                  {period.items.map((i) => i.title).join(", ") ||
+                    (period.gone ? null : t("training.plan.noneFrom"))}
+                  <PlanGone count={period.gone} />
                 </span>
                 {now ? null : (
                   <>
@@ -125,9 +128,8 @@ export default async function SeriesTrainingPlanPage({ params, searchParams }: P
             items={current?.items ?? []}
             fields={{ seriesId, fromDate: from }}
             keep={{ from }}
-            q={stringOf(query.q)}
+            query={query}
             group={group}
-            all={stringOf(query.all) === "1"}
           />
         </section>
       ) : null}

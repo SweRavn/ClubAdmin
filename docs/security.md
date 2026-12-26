@@ -621,6 +621,16 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   must read it first. Public documents (`/public/clubs/:slug/documents`)
   are only files whose audience includes `public`, rate limited per
   address.
+- **Shared training content (P3.13 part D, ADR 0078).** `/training` is read
+  without an account as an anonymous visitor: row-level security shows only
+  listed items with the reach `public`, never a person or the club's own
+  library. The pages use no cookies and load nothing from other sites. The
+  picture route checks at every request that the item is still shown, and
+  sends the bytes itself, so no address of a file leaves the API. Signed links
+  that signed-in users already have work until they expire. A report is limited
+  per address, may get a challenge, and stores neither who sent it nor their
+  address on the network. Operators decide with `ops.shared_content.review`
+  and a second factor.
 - **Real-time connection (P2.1).** The chat's WebSocket
   (`/api/v1/realtime`) opens only with a single-use ticket (32 random bytes,
   only its SHA-256 stored in Valkey for 60 seconds, consumed on use) issued
@@ -674,8 +684,8 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   tests).
 
   **Challenges on suspicious sign-up and joining** (S.1, ADR 0018). Creating
-  a club, asking to join, accepting an invitation and the public invitation
-  lookup (`@Endpoint({ challenge: true })`) answer `428 challenge-required`
+  a club, asking to join, accepting an invitation, reporting shared content
+  and the public invitation lookup (`@Endpoint({ challenge: true })`) answer `428 challenge-required`
   with a proof-of-work puzzle when the request is suspicious: the account
   made more than 10 or the address (IPv6: the /64) more than 20 of these
   requests in the last hour (`ANTI_ABUSE_SOFT_*`), the account is less than

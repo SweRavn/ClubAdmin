@@ -8,7 +8,12 @@ import { type NextRequest, NextResponse } from "next/server";
 
 import { checkoutOrigins, isTestServer } from "./server/config.ts";
 import { PATH_HEADER } from "./server/data.ts";
-import { isPublicPagePath, isPublicReportPath, PUBLIC_PAGE_HEADER } from "./server/public-path.ts";
+import {
+  isPublicPagePath,
+  isPublicReportPath,
+  isPublicTrainingPath,
+  PUBLIC_PAGE_HEADER,
+} from "./server/public-path.ts";
 import { contentSecurityPolicy, newNonce } from "./server/security-headers.ts";
 
 /**
@@ -55,7 +60,8 @@ const formActions = (): string[] => {
  * request's cookies are taken away before anything can read them, so no page
  * under /c/ can know who the visitor is, and the layout is told not to ask.
  * It loads nothing from other addresses, connects nowhere and posts nothing,
- * except the report form (part B).
+ * except the report form (part B). The same for what clubs share with everyone
+ * (P3.13, /training), whose search and report form go to this site.
  */
 function publicPage(request: NextRequest): NextResponse {
   const csp = contentSecurityPolicy({
@@ -64,6 +70,7 @@ function publicPage(request: NextRequest): NextResponse {
     formActions: [],
     publicPage: true,
     publicForm: isPublicReportPath(request.nextUrl.pathname),
+    publicForms: isPublicTrainingPath(request.nextUrl.pathname),
   });
   const requestHeaders = new Headers(request.headers);
   requestHeaders.delete("cookie");
@@ -109,6 +116,7 @@ export const config = {
   matcher: [
     // Every request for a club's public pages, prefetches too: their cookies are taken away.
     { source: "/c/:path*" },
+    { source: "/training/:path*" },
     // Pages only: not the API proxy or static files. No request is left out: one without
     // the path header would be shown as the start page, with its menu.
     "/((?!api/|_next/static|_next/image|favicon.ico|robots.txt).*)",

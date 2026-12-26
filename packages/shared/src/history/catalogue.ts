@@ -399,6 +399,11 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "training_item.shown",
   "training_item.archived",
   "training_item.deleted",
+  "training_item.shared",
+  "training_item.withdrawn",
+  "shared_content.hidden",
+  "shared_content.kept",
+  "shared_content.restored",
   // The operator console (P3.26): a club reads the first two in its own log.
   "club.manager.invited",
   "invitation.resent",

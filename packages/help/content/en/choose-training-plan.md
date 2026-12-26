@@ -22,6 +22,8 @@ A plan can have several parts. Move them with the arrows. At the top you see how
 
 If you add a draft of your own, it is shown to the club's leaders, so that the other leaders can read the plan.
 
+Under “Show” you can choose “From other clubs” and add something that another club has [shared](help:share-training-sessions), without copying it.
+
 ## Plan a whole series {#series}
 
 Open the series and choose “Training plan”. Every occasion gets the plan. Under “Change the plan from a date” you choose when the next plan starts.
@@ -33,6 +35,8 @@ If you split the series with “Change this and following sessions”, the plan 
 ## When an exercise has been changed {#newer}
 
 The plan does not change by itself. You see that the exercise or session has been changed, and choose “Use the new version” if you want it.
+
+If another club has stopped sharing something in the plan, it may say that a part can no longer be shown. Choose something else instead. The missing part is removed when you save the plan.
 
 ## Read the plan in the app {#app}
 

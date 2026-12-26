@@ -2218,6 +2218,11 @@ const CASES: Record<Permission, Case[]> = {
     { name: "club manager", actor: manager, resource: platformR, allowed: false },
     { name: "outsider", actor: outsider, resource: platformR, allowed: false },
   ],
+  "ops.shared_content.review": [
+    { name: "platform operator", actor: operatorWithoutGrant, resource: platformR, allowed: true },
+    { name: "club manager", actor: manager, resource: platformR, allowed: false },
+    { name: "outsider", actor: outsider, resource: platformR, allowed: false },
+  ],
   "ops.applets.review": [
     { name: "platform operator", actor: operatorWithoutGrant, resource: platformR, allowed: true },
     { name: "club manager", actor: manager, resource: platformR, allowed: false },
@@ -2679,6 +2684,14 @@ const CASES: Record<Permission, Case[]> = {
       resource: activityR,
       allowed: false,
     },
+  ],
+  "club.training_library.share": [
+    { name: "club manager", actor: manager, resource: clubR, allowed: true },
+    { name: "head coach", actor: coach, resource: clubR, allowed: true },
+    { name: "assistant coach", actor: assistantCoach, resource: clubR, allowed: false },
+    { name: "player", actor: teammate, resource: clubR, allowed: false },
+    { name: "parent acting on behalf", actor: onBehalf, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
   ],
   "club.training_library.manage": [
     { name: "club manager", actor: manager, resource: clubR, allowed: true },

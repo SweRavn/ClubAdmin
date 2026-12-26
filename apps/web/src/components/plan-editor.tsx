@@ -3,22 +3,21 @@
 // and series. Only leaders get here. Every button saves the whole plan in
 // place (ADR 0055). Apart from training-plans.tsx, so that the activity's own
 // page does not load the editor's code.
-import { enumKey, profileName } from "@laganda/i18n";
+import { enumKey } from "@laganda/i18n";
 import {
   type GroupDetail,
   shippedKeyOf,
   TRAINING_PLANS_MAX,
   type TrainingItemKind,
 } from "@laganda/shared";
-import { LinkButton, quietButtonClass, TextLink } from "@laganda/ui/links";
+import { LinkButton, quietButtonClass } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
-import { getTrainingItems } from "../server/data.ts";
-import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./action-form.tsx";
+import { ActionForm, buttonClass, inputClass } from "./action-form.tsx";
 import { DragRows } from "./drag-rows.tsx";
-import { LiveFilters } from "./live-filters.tsx";
-import { LiveSearch, SubmitWithoutScript } from "./live-search.tsx";
-import { RowButtons, trainingFacts } from "./training.tsx";
+import type { Query } from "./history-filters.tsx";
+import { RowButtons } from "./training.tsx";
+import { TrainingPicker } from "./training-picker.tsx";
 
 type T = Awaited<ReturnType<typeof getTranslations<never>>>;
 
@@ -31,41 +30,27 @@ export interface PlanEditorItem {
   newerVersionId: string | null;
 }
 
-/** The editor of a plan; `fields` say whose it is, `keep` what the search leaves in the URL. */
+/** The editor of a plan; `fields` say whose it is, `keep` what the search leaves in the URL,
+ * `query` the page's. */
 export async function PlanEditor({
   clubId,
   items,
   fields,
   keep,
-  q,
+  query,
   group = null,
-  all = false,
 }: {
   clubId: string;
   items: readonly PlanEditorItem[];
   fields: Record<string, string>;
   keep: Record<string, string>;
-  q: string;
-  /** Whose activity it is: the choices are those of what it does, unless `all`. */
+  query: Query;
+  /** Whose activity it is: the choices are those of what it does, unless `query.all`. */
   group?: GroupDetail | null | undefined;
-  all?: boolean;
 }) {
   const full = items.length >= TRAINING_PLANS_MAX;
+  const t = await getTranslations();
   const sport = group?.profile ? shippedKeyOf(group.profile, group.sport) : null;
-  const search = (profileKey: string | null) =>
-    getTrainingItems(
-      clubId,
-      new URLSearchParams({
-        limit: "10",
-        ...(q.length >= 2 ? { q } : {}),
-        ...(profileKey ? { profileKey } : {}),
-      }).toString(),
-    );
-  const [t, own] = await Promise.all([getTranslations(), full ? null : search(all ? null : sport)]);
-  // Nothing written for the sport yet: everything rather than an empty list.
-  const narrowed = Boolean(sport && !all && own && own.items.length > 0);
-  const found = own && !narrowed && sport && !all ? await search(null) : own;
-  const everything = `?${new URLSearchParams({ ...keep, ...(q ? { q } : {}), all: "1" })}`;
   const form = "training-plan-form";
   const hidden = Object.entries(fields).map(([name, value]) => (
     <input key={name} type="hidden" name={name} value={value} />
@@ -99,71 +84,21 @@ export async function PlanEditor({
           </button>
         ) : null}
       </ActionForm>
-      {found ? (
+      {full ? (
+        <p className="text-sm text-muted">{t("training.plan.full", { max: TRAINING_PLANS_MAX })}</p>
+      ) : (
         <section className="space-y-3">
           <h3 className="font-semibold">{t("training.plan.add")}</h3>
-          <LiveFilters>
-            {Object.entries({ ...keep, ...(all ? { all: "1" } : {}) }).map(([name, value]) => (
-              <input key={name} type="hidden" name={name} value={value} />
-            ))}
-            <LiveSearch
-              name="q"
-              defaultValue={q}
-              label={t("training.plan.search")}
-              resultsId="training-plan-choices"
-              testId="training-plan-search"
-              className={inputClass}
-            />
-            <SubmitWithoutScript>
-              <button type="submit" className={secondaryButtonClass}>
-                {t("training.filter")}
-              </button>
-            </SubmitWithoutScript>
-          </LiveFilters>
-          {narrowed && sport ? (
-            <p className="text-sm text-muted" data-testid="training-plan-sport">
-              {t("training.plan.onlySport", { name: profileName(t, { key: sport, name: sport }) })}{" "}
-              <TextLink href={everything}>{t("training.plan.allSports")}</TextLink>
-            </p>
-          ) : null}
-          <ul
-            id="training-plan-choices"
-            className="divide-y divide-border rounded-lg border border-border bg-raised"
-          >
-            {found.items.map((choice) => (
-              <li
-                key={choice.id}
-                className="flex flex-wrap items-center gap-3 px-3 py-2"
-                data-testid="training-plan-choice"
-              >
-                <span className="min-w-48 flex-1">
-                  {choice.title}
-                  <span className="block text-sm text-muted">
-                    {[
-                      t(enumKey("training.kinds", choice.kind)),
-                      choice.status === "draft" ? t("training.statuses.draft") : null,
-                      trainingFacts(t, choice),
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </span>
-                </span>
-                <button
-                  type="submit"
-                  form={form}
-                  name="add"
-                  value={choice.versionId}
-                  className={secondaryButtonClass}
-                  aria-label={t("training.addNamed", { title: choice.title })}
-                >
-                  {t("training.add")}
-                </button>
-              </li>
-            ))}
-            {found.items.length === 0 ? (
-              <li className="px-3 py-2 text-sm text-muted">{t("training.plan.nothingFound")}</li>
-            ) : null}
-          </ul>
+          <TrainingPicker
+            clubId={clubId}
+            form={form}
+            name="training-plan"
+            query={query}
+            keep={keep}
+            sport={sport}
+            valueOf={(choice) => choice.versionId}
+            labels={{ search: t("training.plan.search"), none: t("training.plan.nothingFound") }}
+          />
           <p className="text-sm text-muted">{t("training.plan.addHint")}</p>
           <p className="text-sm">
             <LinkButton href={`/clubs/${clubId}/training${sport ? `?profile=${sport}` : ""}`}>
@@ -171,8 +106,6 @@ export async function PlanEditor({
             </LinkButton>
           </p>
         </section>
-      ) : (
-        <p className="text-sm text-muted">{t("training.plan.full", { max: TRAINING_PLANS_MAX })}</p>
       )}
     </div>
   );

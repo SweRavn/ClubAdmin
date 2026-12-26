@@ -1333,6 +1333,9 @@ export const POLICIES: readonly Policy[] = [
   // Automations (P3.18, ADR 0066): offered applets are reviewed, and harmful
   // ones blocked, by operators; they see the manifest, never a club's data.
   operatorPolicy("ops.applets.review", "platform"),
+  // Reports of shared training content (P3.13, ADR 0078): what clubs have
+  // chosen to show others, never the rest of their library.
+  operatorPolicy("ops.shared_content.review", "platform"),
   definePolicy(
     "club.plugins.manage",
     "club",
@@ -1716,6 +1719,16 @@ export const POLICIES: readonly Policy[] = [
     "club",
     ({ actor, resource }) =>
       !actor.onBehalfOf && actor.holds("club.training_library.manage", resource.clubId),
+  ),
+  // Sharing outside the club: held in the club, or in one of its groups, and
+  // then for the whole library, since its items are the club's.
+  definePolicy(
+    "club.training_library.share",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      (actor.holds("club.training_library.share", resource.clubId) ||
+        actor.holdsInAnyGroup("club.training_library.share", resource.clubId)),
   ),
   // An activity's or a series' plan: whoever manages one of its groups'
   // activities, also when it is held with a group they do not lead.

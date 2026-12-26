@@ -278,6 +278,9 @@ export function noticeLink(input: NoticeInput): string {
       return id ? `/public-posts/${id}` : "/";
     case "public_appearance":
       return "/me/privacy";
+    // Shared training content (P3.13): the club's item, which says why it was hidden.
+    case "training_item":
+      return input.clubId && id ? `/clubs/${input.clubId}/training/${id}` : "/";
     // Automations (P3.18): the message's page; the club's automations.
     case "automation_message":
       return input.clubId && id ? `/me/messages/${input.clubId}/${id}` : "/";

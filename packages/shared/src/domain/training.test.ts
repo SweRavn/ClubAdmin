@@ -3,7 +3,14 @@ import { describe, expect, it } from "vitest";
 
 import {
   CreateTrainingItemSchema,
+  DecideSharedContentReportSchema,
+  licencesFor,
+  ReportSharedContentSchema,
+  ShareTrainingItemSchema,
+  TRAINING_LICENCES,
   TrainingItemsQuerySchema,
+  trainingLicenceKey,
+  trainingLicenceUrl,
   trainingPicturesBeside,
   trainingTextPictures,
   videoHost,
@@ -59,5 +66,53 @@ describe("a training item", () => {
       players: 12,
       tag: "game",
     });
+  });
+});
+
+describe("sharing a training item", () => {
+  it("under a share-alike source allows only the same licence", () => {
+    const from = (...licences: (typeof TRAINING_LICENCES)[number][]) =>
+      licencesFor(licences.map((licence) => ({ licence })));
+    expect(from()).toEqual(TRAINING_LICENCES);
+    expect(from("cc-by-4.0")).toEqual(TRAINING_LICENCES);
+    expect(from("cc-by-4.0", "cc-by-sa-4.0")).toEqual(["cc-by-sa-4.0"]);
+  });
+  it("names each licence for the texts, and links to the terms of Creative Commons", () => {
+    expect(TRAINING_LICENCES.map(trainingLicenceKey)).toEqual(["cc_by", "cc_by_sa", "view_only"]);
+    expect(TRAINING_LICENCES.map(trainingLicenceUrl)).toEqual([
+      "https://creativecommons.org/licenses/by/4.0/",
+      "https://creativecommons.org/licenses/by-sa/4.0/",
+      null,
+    ]);
+  });
+  it("needs what the sharer confirms; that the pictures show nobody is asked by the service", () => {
+    const share = (change: object = {}) =>
+      ShareTrainingItemSchema.safeParse({
+        ifVersion: "0199a000-0000-7000-8000-000000000001",
+        reach: "clubs",
+        licence: "cc-by-4.0",
+        confirmRights: true,
+        confirmNoNames: true,
+        ...change,
+      }).success;
+    expect(share()).toBe(true);
+    expect(share({ confirmRights: false })).toBe(false);
+    expect(share({ confirmNoNames: undefined })).toBe(false);
+    expect(share({ confirmPicturesShowNobody: false })).toBe(false);
+    expect(share({ reach: "public", confirmPicturesShowNobody: true })).toBe(true);
+    expect(share({ reach: "group" })).toBe(false);
+  });
+  it("wants words with a report of something else, and a ground only to hide", () => {
+    const report = (value: object) => ReportSharedContentSchema.safeParse(value).success;
+    expect(report({ reason: "people" })).toBe(true);
+    expect(report({ reason: "other" })).toBe(false);
+    expect(report({ reason: "other", text: "  " })).toBe(false);
+    expect(report({ reason: "other", text: "Fel länk", email: "a@b.example" })).toBe(true);
+    const decide = (value: object) =>
+      DecideSharedContentReportSchema.safeParse({ reason: "Därför", ...value }).success;
+    expect(decide({ decision: "hide" })).toBe(false);
+    expect(decide({ decision: "hide", ground: "people" })).toBe(true);
+    expect(decide({ decision: "keep", ground: "people" })).toBe(false);
+    expect(decide({ decision: "keep", reason: " " })).toBe(false);
   });
 });

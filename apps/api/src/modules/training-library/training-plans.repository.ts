@@ -5,19 +5,31 @@
 import { sql, type Tx } from "@laganda/db";
 import type { TrainingItemKind } from "@laganda/shared";
 
+import { NEWER } from "./training-library.repository.ts";
+
 export interface PlanChoice {
   versionId: string;
   note: string | null;
 }
 export interface PlanRow {
   versionId: string | null;
+  gone: boolean;
   note: string | null;
   /** The item's latest version, when it is another one and still offered. */
   newerVersionId: string | null;
 }
 
-const NEWER = sql`CASE WHEN i.status <> 'archived' AND i.current_version_id <> v.id
-  THEN i.current_version_id END AS "newerVersionId"`;
+/**
+ * The version of the plan `p`, the club's own or a shared one; `gone`: a
+ * shared one that can no longer be read.
+ */
+const VERSION = sql`coalesce(p.version_id, p.shared_version_id) AS "versionId",
+  p.shared_version_id IS NOT NULL AND sv.id IS NULL AS gone`;
+const VERSION_JOINS = sql`
+  LEFT JOIN public.training_item_versions v ON v.id = p.version_id
+  LEFT JOIN public.training_items i ON i.id = v.item_id
+  LEFT JOIN public.shared_training_versions sv ON sv.id = p.shared_version_id
+  LEFT JOIN public.shared_training_items si ON si.id = sv.item_id`;
 
 /** The activity's own rows and those its series has for the day, in order. */
 export async function activityPlans(
@@ -28,20 +40,18 @@ export async function activityPlans(
   const { rows } = await tx.execute<
     PlanRow & { source: "activity" | "series" } & Record<string, unknown>
   >(sql`
-    SELECT p.source, p.version_id AS "versionId", p.note, ${NEWER}
+    SELECT p.source, ${VERSION}, p.note, ${NEWER}
     FROM (
-      SELECT 'activity' AS source, sort_order, version_id, note
+      SELECT 'activity' AS source, sort_order, version_id, shared_version_id, note
       FROM public.activity_training_plans WHERE activity_id = ${activityId}
       UNION ALL
-      SELECT 'series', sort_order, version_id, note
+      SELECT 'series', sort_order, version_id, shared_version_id, note
       FROM public.series_training_plans
       WHERE series_id = ${session?.seriesId ?? null}::uuid AND from_date = (
         SELECT max(from_date) FROM public.series_training_plans
         WHERE series_id = ${session?.seriesId ?? null}::uuid
           AND from_date <= ${session?.occurrenceOn ?? null}::date)
-    ) p
-    LEFT JOIN public.training_item_versions v ON v.id = p.version_id
-    LEFT JOIN public.training_items i ON i.id = v.item_id
+    ) p ${VERSION_JOINS}
     ORDER BY p.source, p.sort_order`);
   return rows;
 }
@@ -49,6 +59,7 @@ export async function activityPlans(
 export type SeriesPlanRow = { fromDate: string } & (
   | {
       versionId: string;
+      gone: boolean;
       note: string | null;
       newerVersionId: string | null;
       itemId: string;
@@ -62,12 +73,11 @@ export type SeriesPlanRow = { fromDate: string } & (
 /** The series' plan on the day and every later one, by date and order. */
 export async function seriesPlans(tx: Tx, seriesId: string, day: string): Promise<SeriesPlanRow[]> {
   const { rows } = await tx.execute<SeriesPlanRow>(sql`
-    SELECT p.from_date::text AS "fromDate", p.version_id AS "versionId", p.note, ${NEWER},
-      v.item_id AS "itemId", i.kind, v.content ->> 'title' AS title,
-      (v.content ->> 'minutes')::int AS minutes
-    FROM public.series_training_plans p
-    LEFT JOIN public.training_item_versions v ON v.id = p.version_id
-    LEFT JOIN public.training_items i ON i.id = v.item_id
+    SELECT p.from_date::text AS "fromDate", ${VERSION}, p.note, ${NEWER},
+      coalesce(v.item_id, sv.item_id) AS "itemId", coalesce(i.kind, si.kind) AS kind,
+      coalesce(v.content, sv.content) ->> 'title' AS title,
+      (coalesce(v.content, sv.content) ->> 'minutes')::int AS minutes
+    FROM public.series_training_plans p ${VERSION_JOINS}
     WHERE p.series_id = ${seriesId} AND p.from_date >= coalesce(
       (SELECT max(from_date) FROM public.series_training_plans
        WHERE series_id = ${seriesId} AND from_date <= ${day}::date), ${day}::date)
@@ -83,6 +93,12 @@ const numbered = (items: readonly PlanChoice[]) =>
     })),
   );
 
+/** Order, version and note of each: the club's own version, otherwise a shared one. */
+const chosen = (items: readonly PlanChoice[]) => sql`
+  p.ord, o.id, CASE WHEN o.id IS NULL THEN p."versionId" END, p.note
+  FROM jsonb_to_recordset(${numbered(items)}::jsonb) AS p(ord smallint, "versionId" uuid, note text)
+  LEFT JOIN public.training_item_versions o ON o.id = p."versionId"`;
+
 /** Replaces the activity's own plan; `null`: it has none of its own. */
 export async function setActivityPlans(
   tx: Tx,
@@ -94,9 +110,9 @@ export async function setActivityPlans(
     DELETE FROM public.activity_training_plans WHERE activity_id = ${activityId}`);
   if (!items) return;
   await tx.execute(sql`
-    INSERT INTO public.activity_training_plans (club_id, activity_id, sort_order, version_id, note)
-    SELECT ${clubId}, ${activityId}, p.ord, p."versionId", p.note
-    FROM jsonb_to_recordset(${numbered(items)}::jsonb) AS p(ord smallint, "versionId" uuid, note text)`);
+    INSERT INTO public.activity_training_plans
+      (club_id, activity_id, sort_order, version_id, shared_version_id, note)
+    SELECT ${clubId}, ${activityId}, ${chosen(items)}`);
 }
 
 /** Replaces the series' plan from the date; `null`: no change of plan at the date. */
@@ -111,9 +127,9 @@ export async function setSeriesPlans(
     DELETE FROM public.series_training_plans WHERE series_id = ${seriesId} AND from_date = ${fromDate}`);
   if (!items) return;
   await tx.execute(sql`
-    INSERT INTO public.series_training_plans (club_id, series_id, from_date, sort_order, version_id, note)
-    SELECT ${clubId}, ${seriesId}, ${fromDate}, p.ord, p."versionId", p.note
-    FROM jsonb_to_recordset(${numbered(items)}::jsonb) AS p(ord smallint, "versionId" uuid, note text)`);
+    INSERT INTO public.series_training_plans
+      (club_id, series_id, from_date, sort_order, version_id, shared_version_id, note)
+    SELECT ${clubId}, ${seriesId}, ${fromDate}, ${chosen(items)}`);
 }
 
 /**
@@ -127,8 +143,9 @@ export async function splitSeriesPlans(
   onDate: string,
 ): Promise<void> {
   await tx.execute(sql`
-    INSERT INTO public.series_training_plans (club_id, series_id, from_date, sort_order, version_id, note)
-    SELECT club_id, ${toSeriesId}, ${onDate}, sort_order, version_id, note
+    INSERT INTO public.series_training_plans
+      (club_id, series_id, from_date, sort_order, version_id, shared_version_id, note)
+    SELECT club_id, ${toSeriesId}, ${onDate}, sort_order, version_id, shared_version_id, note
     FROM public.series_training_plans
     WHERE series_id = ${fromSeriesId} AND from_date = (
       SELECT max(from_date) FROM public.series_training_plans

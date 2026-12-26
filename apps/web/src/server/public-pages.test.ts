@@ -77,6 +77,19 @@ describe("the proxy and the public pages", () => {
     }
   });
 
+  it("shared training content is read without cookies too, and only a report is posted", () => {
+    for (const path of ["/training", "/training/pass-0a1b2c3d", "/training/pass-0a1b2c3d/report"]) {
+      const { request, response } = forwarded(path, session);
+      expect(request.has("cookie"), path).toBe(false);
+      expect(request.get(PUBLIC_PAGE_HEADER), path).toBe("1");
+      expect(response.headers.get("set-cookie"), path).toBeNull();
+      const csp = response.headers.get("content-security-policy")!;
+      expect(csp, path).toContain("img-src 'self'");
+      expect(csp, path).toContain("form-action 'self'");
+    }
+    expect(forwarded("/training-other", session).request.has("cookie")).toBe(true);
+  });
+
   it("runs for prefetches of public pages too", () => {
     expect(config.matcher[0]).toEqual({ source: "/c/:path*" });
     expect(isPublicPagePath("/clubs")).toBe(false);

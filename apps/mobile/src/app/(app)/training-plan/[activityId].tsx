@@ -8,7 +8,12 @@ import { useActivity } from "../../../api/queries.ts";
 import { usePlanPictures, useTrainingPlans } from "../../../api/training.ts";
 import { ErrorView } from "../../../components/error-view.tsx";
 import { useIdParam } from "../../../components/route-id.ts";
-import { PlanItem, plansOffered, usePlanTexts } from "../../../components/training-plan.tsx";
+import {
+  PlanGone,
+  PlanItem,
+  plansOffered,
+  usePlanTexts,
+} from "../../../components/training-plan.tsx";
 import { Button, Heading, Loading, Muted, Screen } from "../../../components/ui.tsx";
 import NotFound from "../../+not-found.tsx";
 
@@ -34,10 +39,10 @@ function Plan({ activityId }: { activityId: string }) {
     ) : (
       <Loading label={t("common.loading")} />
     );
-  const { items } = plans.data;
+  const { items, gone = 0 } = plans.data;
   const lines = [
     texts.length(plans.data, activity.data),
-    texts.source(plans.data) ?? (items.length === 0 ? t("training.plan.none") : null),
+    texts.source(plans.data) ?? (items.length === 0 && gone === 0 ? t("training.plan.none") : null),
     t("training.plan.leadersOnly"),
   ].filter((line) => line !== null);
   return (
@@ -50,6 +55,7 @@ function Plan({ activityId }: { activityId: string }) {
       {lines.map((line) => (
         <Muted key={line}>{line}</Muted>
       ))}
+      <PlanGone count={gone} />
       {items.map((item, i) => (
         <PlanItem key={`${item.version.id}.${i}`} item={item} kept={kept} />
       ))}

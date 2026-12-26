@@ -292,6 +292,10 @@ import {
   SeriesSchema,
   SeriesTrainingPlansSchema,
   SessionListSchema,
+  SharedContentReportListSchema,
+  SharedContentReportSchema,
+  SharedTrainingItemListSchema,
+  SharedTrainingItemSchema,
   SizesListSchema,
   StorageSchema,
   SubscriptionResponseSchema,
@@ -2372,6 +2376,22 @@ export const getClubBadges = cache((clubId: string) =>
 /** The training library (P3.13); `query` is the filters and cursor. */
 export const getTrainingItems = cache((clubId: string, query: string) =>
   required(`/api/v1/clubs/${requireId(clubId)}/training-items?${query}`, TrainingItemListSchema),
+);
+/** What clubs share with each other (P3.13 part C). */
+export const getSharedTrainingItems = cache((query: string) =>
+  required(`/api/v1/shared-training-items?${query}`, SharedTrainingItemListSchema),
+);
+export const getSharedTrainingItem = cache((sharedItemId: string) =>
+  required(`/api/v1/shared-training-items/${requireId(sharedItemId)}`, SharedTrainingItemSchema),
+);
+/** Reports of what clubs share (P3.13 part D): the operators' queue; null for everyone else. */
+export const getSharedContentReports = cache((query: string) =>
+  apiGet(`/api/v1/ops/shared-content-reports?${query}`, SharedContentReportListSchema, {
+    nullOn: [403, 404],
+  }),
+);
+export const getSharedContentReport = cache((reportId: string) =>
+  required(`/api/v1/ops/shared-content-reports/${requireId(reportId)}`, SharedContentReportSchema),
 );
 /** An activity's training plan, whole; null: not for the viewer. */
 export const getActivityTrainingPlans = cache((activityId: string) =>

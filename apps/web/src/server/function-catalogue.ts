@@ -96,6 +96,10 @@ export const FUNCTIONS = {
     href: "/clubs/[clubId]/training/new",
     any: ["club.training_library.contribute"],
   },
+  clubTrainingShared: {
+    href: "/clubs/[clubId]/training/shared",
+    any: ["club.training_library.read"],
+  },
   clubEventNew: { href: "/clubs/[clubId]/events/new", any: ["club.events.create"] },
   clubAnnouncements: { href: "/clubs/[clubId]/announcements", any: ["club.announcements.send"] },
   clubAnnouncementNew: {
@@ -463,6 +467,7 @@ export const FUNCTIONS = {
   opsHosting: { href: "/ops/hosting", operator: true },
   opsPlugins: { href: "/ops/plugins", operator: true },
   opsApplets: { href: "/ops/applet-reviews", operator: true },
+  opsSharedContent: { href: "/ops/shared-content-reports", operator: true },
   opsSources: { href: "/ops/watch-sources", operator: true },
   opsNetworks: { href: "/ops/suspicious-networks", operator: true },
   opsBilling: { href: "/ops/billing", operator: true, feature: "billing" },
@@ -502,6 +507,10 @@ export const NOT_FUNCTIONS: Readonly<Record<string, string>> = {
   "/clubs/[clubId]/safeguarding/[reportId]": "one case",
   "/clubs/[clubId]/training/[itemId]": "one exercise",
   "/clubs/[clubId]/training/[itemId]/edit": "one exercise",
+  "/clubs/[clubId]/training/[itemId]/share": "one exercise",
+  "/clubs/[clubId]/training/shared/[sharedItemId]": "one exercise that another club shares",
+  "/shared-training/[sharedItemId]": "one exercise that a club shares, from a credit",
+  "/shared-training/[sharedItemId]/report": "from the exercise that is reported",
   "/clubs/find/[clubId]": "one club, from the search for clubs",
   "/groups/[groupId]/activities": "a group's tab: its pages are listed",
   "/groups/[groupId]/members": "a group's tab: its pages are listed",
@@ -525,4 +534,5 @@ export const NOT_FUNCTIONS: Readonly<Record<string, string>> = {
   "/ops/billing/clubs/[clubId]": "one club",
   "/ops/clubs/[clubId]": "one club",
   "/ops/club-types/[clubTypeId]": "one club type",
+  "/ops/shared-content-reports/[reportId]": "one report",
 };

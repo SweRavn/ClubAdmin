@@ -16,6 +16,7 @@ import { getOpsOverview } from "../../../server/data.ts";
 const ISSUE_PAGES: Record<OpsIssue, string> = {
   creation_requests: "/ops/creation-requests",
   applet_reviews: "/ops/applet-reviews",
+  shared_content_reports: "/ops/shared-content-reports",
   clubs_without_manager: "/ops/clubs?noManager=1",
   operator_invitations: "/ops/clubs?invited=1",
   jobs_failed: "/ops/jobs",

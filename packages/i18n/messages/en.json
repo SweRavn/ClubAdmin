@@ -719,6 +719,10 @@
     "test": {
       "subject": "Test email from {product}",
       "body": "This is a test email from {product} at {url}. The server can send email."
+    },
+    "contentReport": {
+      "subject": "Answer to your report about “{title}”",
+      "body": "You reported “{title}” on {product}.\n\n{decision, select, hide {We have hidden the content.} other {We have left the content as it is.}}\n\nWhy:\n{reason}\n\n{hasContact, select, yes {Do you think this is wrong? Write to {contact}.\n\n} other {}}We have now deleted your email address."
     }
   },
   "profileForm": {
@@ -1410,6 +1414,17 @@
     "training_picture_unknown": "One of the pictures cannot be used. Remove it and upload it again.",
     "training_plan_unknown": "The exercise or session can no longer be chosen. Reload the page and try again.",
     "training_plans_off": "Training plans are turned off for the group.",
+    "licence_forbids_copy": "It may be shown but not copied.",
+    "licence_requires_share_alike": "It builds on something whose changes are shared alike. It can only be shared on the same terms.",
+    "training_share_alt_missing": "A picture has no description. Describe all pictures, also in the session's exercises, and try again.",
+    "training_share_picture_not_ready": "A picture is not ready yet or could not be used. Wait a moment or remove it, and try again.",
+    "training_share_part_not_allowed": "One of the exercises may not be copied or is no longer shared. Replace it before you share the session.",
+    "training_share_hidden": "Whoever runs the service has hidden it. It cannot be shared again.",
+    "training_share_limit": "The club has shared as much as it can in a day. Try again tomorrow.",
+    "training_share_pictures_unconfirmed": "There are pictures. Tick that they show nobody who can be recognised, or remove them.",
+    "training_share_part_not_public": "One of the exercises comes from a club that only shares it on {product}. Copy it and use the copy, or share the session with clubs only.",
+    "shared_report_decided": "It has already been decided. Reload the page.",
+    "shared_report_text_needed": "Write what is wrong.",
     "budget_paper_kind_required": "Choose at least one paper.",
     "payout_nothing_chosen": "Choose at least one claim to pay out.",
     "claim_receipt_needed": "Add a receipt, or say why there is none.",
@@ -2967,6 +2982,16 @@
         "title": "You or your child are shown on a website",
         "body": "See where, and take it away if you like. {club}"
       }
+    },
+    "training": {
+      "hidden": {
+        "title": "“{title}” has been hidden",
+        "body": "Whoever runs {product} has hidden it from everyone outside the club. Open it to see why and what you can do. {club}"
+      },
+      "restored": {
+        "title": "“{title}” is shown again",
+        "body": "Whoever runs {product} has reconsidered. It is shared as it was before. {club}"
+      }
     }
   },
   "notifyCategories": {
@@ -3899,7 +3924,8 @@
       "reopened": "reopened",
       "imported": "imported",
       "refused": "refused",
-      "subscribed": "started watching"
+      "subscribed": "started watching",
+      "kept": "kept"
     },
     "actions": {
       "members_exported": "{actor} exported the member register",
@@ -4020,6 +4046,8 @@
       "training_item_shown": "{actor} showed an exercise or a session to the club's leaders",
       "training_item_archived": "{actor} archived an exercise or a session",
       "training_item_deleted": "{actor} deleted a draft of an exercise or a session",
+      "training_item_shared": "{actor} shared an exercise or a session with other clubs",
+      "training_item_withdrawn": "{actor} stopped sharing an exercise or a session with other clubs",
       "match_rule_note_changed": "{actor} changed the club's notes on some rules",
       "group_match_formats_changed": "{actor} chose how the group plays",
       "budget_created": "{actor} created a budget",
@@ -4096,6 +4124,9 @@
       "public_picture_reported": "A visitor reported a picture on the website",
       "public_picture_removed": "{actor} removed a picture from a post",
       "expense_claim_accounting_changed": "{actor} changed what a claim is booked on",
+      "shared_content_hidden": "{actor} hid something that a club shares",
+      "shared_content_kept": "{actor} left something that a club shares as it was",
+      "shared_content_restored": "{actor} showed something that a club shares again",
       "club_manager_invited": "{actor} invited a club manager at the board’s request",
       "invitation_resent": "{actor} sent an invitation again",
       "account_sessions_ended": "{actor} logged a person out everywhere",
@@ -5262,6 +5293,11 @@
         "name": "Manage the training library",
         "description": "Can change and archive every exercise and training session in the club's library, also other people's.",
         "example": "For example, someone with the role can correct an exercise that a former leader wrote."
+      },
+      "club_training_library_share": {
+        "name": "Share the training library with other clubs",
+        "description": "Can share the club's exercises and training sessions with all clubs, choose what others may do with them, and stop sharing.",
+        "example": "For example, the head coach can let other clubs copy a good training session."
       },
       "club_public_posts_publish": {
         "name": "Publish on the club’s website",
@@ -9527,6 +9563,85 @@
     "credits": "Based on",
     "creditLine": "{title} by {credit}, {licence}",
     "creditChanged": "changed",
+    "source": "Source",
+    "openLicence": "Read the terms",
+    "licences": {
+      "cc_by": "Free to use and change, name the source",
+      "cc_by_sa": "Free to use and change, share changes alike",
+      "view_only": "May be shown, not copied"
+    },
+    "licenceShort": {
+      "cc_by": "CC BY 4.0",
+      "cc_by_sa": "CC BY-SA 4.0",
+      "view_only": "may not be copied"
+    },
+    "licenceMeaning": {
+      "cc_by": "Others may copy it, change it and share it on. They must say who made it. The terms cannot be taken back.",
+      "cc_by_sa": "Others may copy it, change it and share it on. They must say who made it, and share what they make of it on the same terms. The terms cannot be taken back.",
+      "view_only": "Others can read it and put it in a training plan, but not copy or change it."
+    },
+    "gonePart": "The exercise is no longer there",
+    "goneHint": "It is no longer shared with other clubs. Remove the part or choose another exercise.",
+    "tabs": {
+      "label": "Whose exercises and sessions",
+      "own": "The club's",
+      "shared": "From other clubs"
+    },
+    "lookAtOthers": "Look at what other clubs share",
+    "shared": {
+      "title": "From other clubs",
+      "intro": "Exercises and training sessions that clubs on {product} have shared. Copy what you want to change, or choose it directly in a training plan.",
+      "by": "Shared by {club}",
+      "empty": "No club has shared anything yet.",
+      "searchOn": "Nothing matches among the most recently shared. Search older ones.",
+      "older": "Search older ones",
+      "back": "Back to what others share",
+      "copy": "Copy to a draft of your own",
+      "copyHint": "The copy is yours. It says whom it builds on.",
+      "noCopy": "{club} has chosen that it may be shown but not copied. You can put it in a training plan or a training session.",
+      "open": "Open the exercise",
+      "updated": "Shared {date}",
+      "report": "Report"
+    },
+    "share": {
+      "title": "Share with others",
+      "open": "Share with others",
+      "whoTitle": "Who sees it?",
+      "who": "It is visible as soon as you have shared it.",
+      "credit": "{club} is named as the source. Your name is not shown.",
+      "later": "Others do not see what you change afterwards until you share again.",
+      "parts": "The club's own exercises in the session are shared too, each on its own.",
+      "licenceTitle": "What may others do?",
+      "alikeOnly": "It builds on something whose changes are shared alike. That is why there is only one choice.",
+      "confirmTitle": "Check and share",
+      "previewHint": "This is how others see it.",
+      "rights": "The club has the right to share the text and the pictures.",
+      "submit": "Share",
+      "done": "Shared.",
+      "status": "Shared with other clubs since {date}: {licence}.",
+      "withdrawnStatus": "No longer shared with others.",
+      "hiddenStatus": "Whoever runs {product} has hidden it. Nobody outside the club sees it, and it cannot be shared again.",
+      "changedSince": "You have changed it since then. Others see the earlier version.",
+      "again": "Share again or change the terms",
+      "withdraw": "Stop sharing",
+      "withdrawHint": "Copies that others have made stay.",
+      "withdrawSession": "Copies that others have made stay. The session's exercises are still shared until you stop sharing each of them.",
+      "reaches": {
+        "clubs": "Clubs on {product}",
+        "public": "Everyone on the internet"
+      },
+      "reachMeaning": {
+        "clubs": "Leaders and members of all clubs that use {product}.",
+        "public": "It gets a page of its own that can be read without an account and found with a search engine. Clubs on {product} see it too."
+      },
+      "noNames": "There are no children's names.",
+      "picturesShowNobody": "The pictures show nobody who can be recognised.",
+      "statusPublic": "Shared with everyone since {date}: {licence}.",
+      "publicPage": "See the page that everyone sees",
+      "hiddenWhy": "Why: {ground}. Hidden {date}.",
+      "hiddenObject": "Do you think this is wrong? Write to whoever runs {product} and say why. If it is wrong, it is shown again.",
+      "hiddenContact": "Write to {email}"
+    },
     "noInstructions": "No description yet.",
     "note": "Note",
     "plan": {
@@ -9576,8 +9691,76 @@
       "photoRemove": "Remove the picture",
       "photoFailed": "The exercise is saved, but the picture could not be uploaded. Add it on the web.",
       "saveExercise": "Save and add",
+      "gone": "{count, plural, one {A part of the plan is} other {# parts of the plan are}} no longer shared with other clubs and cannot be shown.",
+      "source": "Show",
+      "searchOlder": "Search older ones",
       "allSports": "Show all exercises and sessions",
       "onlySport": "Showing what is for {name}."
+    },
+    "public": {
+      "title": "Exercises and training sessions",
+      "intro": "Clubs on {product} share them with everyone. Each one says what you may do with it.",
+      "all": "All exercises and sessions",
+      "empty": "No club has shared anything with everyone yet.",
+      "about": "This page uses no cookies and counts no visitors.",
+      "login": "Log in",
+      "copyHint": "Does your club use {product}? Log in to copy it or put it in a training plan."
+    },
+    "report": {
+      "title": "Report content",
+      "about": "You are reporting “{title}” from {club}.",
+      "what": "What is wrong?",
+      "reasons": {
+        "people": "It shows or names someone",
+        "copyright": "The text or the pictures belong to someone else",
+        "offensive": "It is offensive or unsuitable",
+        "dangerous": "The exercise is dangerous",
+        "other": "Something else"
+      },
+      "text": "Tell us more (needed if you choose “Something else”)",
+      "noNames": "Do not write the names of children.",
+      "email": "Email, if you want an answer",
+      "emailHint": "We use the address only for the answer and then delete it.",
+      "who": "Whoever runs {product} reads the report and decides. The club is not told who reported it.",
+      "submit": "Send",
+      "done": "Thank you. The report has been sent."
+    },
+    "review": {
+      "title": "Reported content",
+      "intro": "Exercises and training sessions that someone has reported, the oldest first. Nothing is hidden by itself.",
+      "open": "Waiting",
+      "decided": "Decided",
+      "queues": "Which reports",
+      "emptyOpen": "Nothing is waiting.",
+      "emptyDecided": "Nothing has been decided yet.",
+      "saved": "The decision is saved.",
+      "reported": "Reported {date}: {reason}",
+      "wantsAnswer": "Whoever reported it gets an answer by email when you have decided.",
+      "openReports": "{count, plural, one {One report is} other {# reports are}} waiting about this. Your decision settles them all.",
+      "states": {
+        "listed": "Shared now",
+        "withdrawn": "The club has stopped sharing it",
+        "hidden": "Hidden"
+      },
+      "reaches": {
+        "clubs": "Visible to clubs on {product}",
+        "public": "Visible to everyone on the internet"
+      },
+      "content": "The content",
+      "decision": "Decision",
+      "decisions": {
+        "hide": "Hide",
+        "keep": "Leave it",
+        "restore": "Show again"
+      },
+      "decidedAs": "{decision, select, hide {Hidden} keep {Left as it was} other {Shown again}} {date}: {reason}",
+      "which": "What is the decision about?",
+      "whole": "All of it: {title}",
+      "ground": "Why is it hidden?",
+      "reason": "Reason",
+      "reasonHint": "The club that shared it and whoever reported it read this. Do not write names.",
+      "submit": "Save the decision",
+      "effect": "What is hidden disappears everywhere at once, also from other clubs' training plans. Copies that clubs have made stay."
     }
   },
   "matchRules": {
@@ -10403,7 +10586,10 @@
       "library": "Search the exercises and training sessions that the club's leaders have written. Open one to read, copy or print it.",
       "write": "Write and save. Only you see the draft until you choose “Show to the club's leaders”.",
       "item": "This is how other leaders see it. Copy it if you want to make a version of your own.",
-      "plan": "Only the leaders see the plan. Choose exercises and sessions from the training library. A change on an activity is for that activity only, not the whole series."
+      "plan": "Only the leaders see the plan. Choose exercises and sessions from the training library. A change on an activity is for that activity only, not the whole series.",
+      "share": "Choose who may see the exercise or session and what others may do with it, check it and share. They see it as it is now.",
+      "shared": "Read what other clubs have shared. Copy what you want to change.",
+      "report": "Say what is wrong. Those who run {product} read it and decide. The club is not told who you are."
     },
     "payouts": {
       "club": "This is where the club pays out approved claims, several at a time.",
@@ -11068,6 +11254,10 @@
         "title": "Write a new exercise or session",
         "words": "drill create"
       },
+      "clubTrainingShared": {
+        "title": "Find exercises and sessions from other clubs",
+        "words": "shared copy training library"
+      },
       "clubEventNew": {
         "title": "Create an event",
         "words": "cup camp competition annual meeting party new"
@@ -11512,6 +11702,10 @@
         "title": "Review shared automations",
         "words": "operator applet"
       },
+      "opsSharedContent": {
+        "title": "Review reports of shared exercises",
+        "words": "operator hide complaint"
+      },
       "opsSources": {
         "title": "News sources for all clubs",
         "words": "operator watch"
@@ -11696,6 +11890,7 @@
         "billing": "Billing",
         "maintenance": "Maintenance",
         "automations": "Automations and sources",
+        "content": "Shared content",
         "operators": "Operators"
       },
       "links": {
@@ -11712,6 +11907,7 @@
         "applets": "How they do",
         "reviews": "To review",
         "sources": "Watched sources",
+        "sharedContent": "Reported content",
         "operators": "Who may do what",
         "log": "What has been done",
         "overview": "Right now",
@@ -11733,6 +11929,7 @@
     "issues": {
       "creation_requests": "{count, plural, one {# new club} other {# new clubs}} to approve",
       "applet_reviews": "{count, plural, one {# automation} other {# automations}} to review",
+      "shared_content_reports": "{count, plural, one {# report} other {# reports}} about shared content",
       "clubs_without_manager": "{count, plural, one {# club} other {# clubs}} without a club manager",
       "operator_invitations": "{count, plural, one {# club} other {# clubs}} with an unanswered invitation from the operators",
       "jobs_failed": "{count, plural, one {# job has} other {# jobs have}} failed",
@@ -11749,6 +11946,7 @@
     "fine": {
       "creation_requests": "new clubs",
       "applet_reviews": "automations to review",
+      "shared_content_reports": "reports about shared content",
       "clubs_without_manager": "club managers",
       "operator_invitations": "the operators’ invitations",
       "jobs_failed": "jobs",

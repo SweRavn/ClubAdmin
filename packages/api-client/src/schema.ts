@@ -8701,6 +8701,50 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/clubs/{clubId}/training-items/{itemId}/publication": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Share the item outside the club as it is now, under a licence
+     * @description Requires permission `club.training_library.share` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["TrainingSharing_share"];
+    /**
+     * Stop sharing the item outside the club; copies that others have made stay
+     * @description Requires permission `club.training_library.share` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    delete: operations["TrainingSharing_withdraw"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/training-items/from-shared": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Copy a shared item to a draft of the caller's; its licence must allow it
+     * @description Requires permission `club.training_library.contribute` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["TrainingSharing_copy"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/clubs/{clubId}/training-pictures": {
     parameters: {
       query?: never;
@@ -12980,6 +13024,66 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/ops/shared-content-reports": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Reports of shared content: open ones the oldest first, or decided ones (operators)
+     * @description Requires permission `ops.shared_content.review` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["SharedContent_reports"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/ops/shared-content-reports/{reportId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * A report with the content it is about, also when that is hidden (operators)
+     * @description Requires permission `ops.shared_content.review` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["SharedContent_getReport"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/ops/shared-content-reports/{reportId}/decision": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Hide the content, keep it or show it again, with a reason (operators)
+     * @description Requires permission `ops.shared_content.review` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["SharedContent_decide"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/ops/suspicious-networks": {
     parameters: {
       query?: never;
@@ -13867,6 +13971,74 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/public/training-items": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Exercises and session plans that clubs share with everyone, the newest first */
+    get: operations["SharedContent_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/public/training-items/{slug}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** An exercise or session plan shared with everyone, as it was shared last */
+    get: operations["SharedContent_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/public/training-items/{slug}/pictures/{pictureId}/{size}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** A picture the item's page shows now (the bytes; asked for again each time) */
+    get: operations["SharedContent_picture"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/public/training-items/{slug}/reports": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Tell the operators that something shared with everyone is wrong */
+    post: operations["SharedContent_reportPublic"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/realtime/tickets": {
     parameters: {
       query?: never;
@@ -13878,6 +14050,57 @@ export interface paths {
     put?: never;
     /** A single-use ticket to open the real-time connection (chat, P2.1) */
     post: operations["Realtime_ticket"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/shared-training-items": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Exercises and session plans that clubs have shared, the newest first */
+    get: operations["TrainingSharing_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/shared-training-items/{sharedItemId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** A shared exercise or session plan as it was shared last */
+    get: operations["TrainingSharing_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/shared-training-items/{sharedItemId}/reports": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Tell the operators that something a club shares is wrong; who does is not recorded */
+    post: operations["SharedContent_report"];
     delete?: never;
     options?: never;
     head?: never;
@@ -15082,6 +15305,7 @@ export interface components {
       source: "activity" | "series" | null;
       seriesHasPlan: boolean;
       items: components["schemas"]["ActivityTrainingPlan"][];
+      gone?: number;
     };
     ActivityTrainingPlan: {
       version: components["schemas"]["TrainingVersion"];
@@ -15103,6 +15327,7 @@ export interface components {
       pictures: components["schemas"]["TrainingPicture"][];
       blocks: components["schemas"]["TrainingBlock"][];
       credits: components["schemas"]["TrainingCredit"][];
+      shared?: components["schemas"]["SharedTrainingSource"];
     };
     TrainingContent: {
       title: string;
@@ -15162,6 +15387,8 @@ export interface components {
       minutes: number;
       text: string | null;
       exercise: components["schemas"]["TrainingBlockExercise"];
+      /** Format: uuid */
+      goneVersionId?: string;
     };
     TrainingBlockExercise: {
       /** Format: uuid */
@@ -15173,6 +15400,7 @@ export interface components {
       credits: components["schemas"]["TrainingCredit"][];
       /** Format: uuid */
       newerVersionId: string | null;
+      shared?: components["schemas"]["SharedTrainingSource"];
     } | null;
     TrainingCredit: {
       /** Format: uuid */
@@ -15184,6 +15412,13 @@ export interface components {
       /** Format: uri */
       url: string | null;
       changed: boolean;
+    };
+    SharedTrainingSource: {
+      /** Format: uuid */
+      itemId: string;
+      publisher: string;
+      /** @enum {string} */
+      licence: "cc-by-4.0" | "cc-by-sa-4.0" | "view-only";
     };
     PutActivityTrainingPlans: {
       items:
@@ -15394,6 +15629,7 @@ export interface components {
         /** Format: date */
         fromDate: string;
         items: components["schemas"]["SeriesTrainingPlan"][];
+        gone?: number;
       }[];
     };
     SeriesTrainingPlan: {
@@ -23410,6 +23646,30 @@ export interface components {
         id: string;
         title: string;
       }[];
+      canShare?: boolean;
+      publication?: components["schemas"]["TrainingPublication"];
+    };
+    TrainingPublication: {
+      /** Format: uuid */
+      sharedItemId: string;
+      /** @enum {string} */
+      status: "listed" | "withdrawn" | "hidden";
+      /** @enum {string} */
+      reach: "clubs" | "public";
+      /** @enum {string} */
+      licence: "cc-by-4.0" | "cc-by-sa-4.0" | "view-only";
+      /** Format: uuid */
+      versionId: string;
+      /** Format: date-time */
+      sharedAt: string;
+      slug?: string | null;
+      hidden?: {
+        /** @enum {string} */
+        ground: "people" | "copyright" | "offensive" | "dangerous" | "other";
+        reason: string;
+        /** Format: date-time */
+        at: string;
+      } | null;
     };
     CreateTrainingItem: {
       /** @enum {string} */
@@ -23522,6 +23782,25 @@ export interface components {
       }[];
     };
     CopyTrainingItem: {
+      title?: string;
+    };
+    ShareTrainingItem: {
+      /** Format: uuid */
+      ifVersion: string;
+      /** @enum {string} */
+      reach: "clubs" | "public";
+      /** @enum {string} */
+      licence: "cc-by-4.0" | "cc-by-sa-4.0" | "view-only";
+      /** @enum {boolean} */
+      confirmRights: true;
+      /** @enum {boolean} */
+      confirmNoNames: true;
+      /** @enum {boolean} */
+      confirmPicturesShowNobody?: true;
+    };
+    CopySharedTrainingItem: {
+      /** Format: uuid */
+      sharedVersionId: string;
       title?: string;
     };
     PictureUploadStarted: {
@@ -25166,6 +25445,7 @@ export interface components {
           | "club.automations.manage"
           | "group.automations.manage"
           | "ops.applets.review"
+          | "ops.shared_content.review"
           | "club.watches.read"
           | "club.watches.manage"
           | "ops.sources.manage"
@@ -25210,6 +25490,7 @@ export interface components {
           | "club.training_library.read"
           | "club.training_library.contribute"
           | "club.training_library.manage"
+          | "club.training_library.share"
           | "activity.training_plans.manage"
           | "ops.overview.read"
           | "ops.clubs.read"
@@ -26851,6 +27132,7 @@ export interface components {
         issue:
           | "creation_requests"
           | "applet_reviews"
+          | "shared_content_reports"
           | "clubs_without_manager"
           | "operator_invitations"
           | "jobs_failed"
@@ -26870,6 +27152,7 @@ export interface components {
       fine: (
         | "creation_requests"
         | "applet_reviews"
+        | "shared_content_reports"
         | "clubs_without_manager"
         | "operator_invitations"
         | "jobs_failed"
@@ -26896,6 +27179,78 @@ export interface components {
     OpsEndSessions: {
       email: string;
       reason: string;
+    };
+    SharedContentReportList: {
+      items: components["schemas"]["SharedContentReportSummary"][];
+      /** Format: uuid */
+      nextCursor: string | null;
+    };
+    SharedContentReportSummary: {
+      /** Format: uuid */
+      id: string;
+      /** @enum {string} */
+      reason: "people" | "copyright" | "offensive" | "dangerous" | "other";
+      text: string | null;
+      wantsAnswer: boolean;
+      /** @enum {string} */
+      status: "open" | "decided";
+      /** @enum {string|null} */
+      decision: "hide" | "keep" | "restore" | null;
+      decisionReason: string | null;
+      /** Format: date-time */
+      decidedAt: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      item: components["schemas"]["ReportedItem"];
+    };
+    ReportedItem: components["schemas"]["SharedTrainingItemSummary"] & {
+      /** @enum {string} */
+      status: "listed" | "withdrawn" | "hidden";
+      /** @enum {string} */
+      reach: "clubs" | "public";
+      slug: string | null;
+      hidden?: {
+        /** @enum {string} */
+        ground: "people" | "copyright" | "offensive" | "dangerous" | "other";
+        reason: string;
+        /** Format: date-time */
+        at: string;
+      } | null;
+    };
+    SharedTrainingItemSummary: {
+      /** Format: uuid */
+      id: string;
+      /** @enum {string} */
+      kind: "exercise" | "session";
+      /** Format: uuid */
+      versionId: string;
+      publisher: string;
+      /** @enum {string} */
+      licence: "cc-by-4.0" | "cc-by-sa-4.0" | "view-only";
+      title: string;
+      language: string;
+      profileKey: string | null;
+      ageFrom: number | null;
+      ageTo: number | null;
+      playersFrom: number | null;
+      playersTo: number | null;
+      minutes: number | null;
+      tags: string[];
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    SharedContentReport: components["schemas"]["SharedContentReportSummary"] & {
+      openReports: number;
+      version: components["schemas"]["TrainingVersion"];
+      parts: components["schemas"]["ReportedItem"][];
+    };
+    DecideSharedContentReport: {
+      /** @enum {string} */
+      decision: "hide" | "keep" | "restore";
+      /** @enum {string} */
+      ground?: "people" | "copyright" | "offensive" | "dangerous" | "other";
+      reason: string;
+      itemIds?: string[];
     };
     SuspiciousNetworkPage: {
       items: components["schemas"]["SuspiciousNetwork"][];
@@ -27398,11 +27753,39 @@ export interface components {
       /** @default null */
       message: string | null;
     };
+    PublicTrainingItemList: {
+      items: components["schemas"]["PublicTrainingItemSummary"][];
+      /** Format: uuid */
+      nextCursor: string | null;
+    };
+    PublicTrainingItemSummary: components["schemas"]["SharedTrainingItemSummary"] & {
+      slug: string;
+    };
+    PublicTrainingItem: components["schemas"]["PublicTrainingItemSummary"] & {
+      version: components["schemas"]["TrainingVersion"];
+    };
+    ReportSharedContent: {
+      /** @enum {string} */
+      reason: "people" | "copyright" | "offensive" | "dangerous" | "other";
+      text?: string;
+      /** Format: email */
+      email?: string;
+      /** @enum {string} */
+      locale?: "sv" | "en" | "nb";
+    };
     RealtimeTicket: {
       ticket: string;
       url: string;
       /** Format: date-time */
       expiresAt: string;
+    };
+    SharedTrainingItemList: {
+      items: components["schemas"]["SharedTrainingItemSummary"][];
+      /** Format: uuid */
+      nextCursor: string | null;
+    };
+    SharedTrainingItem: components["schemas"]["SharedTrainingItemSummary"] & {
+      version: components["schemas"]["TrainingVersion"];
     };
     HealthResponse: {
       /** @enum {string} */
@@ -69915,6 +70298,242 @@ export interface operations {
       };
     };
   };
+  TrainingSharing_share: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        itemId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ShareTrainingItem"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TrainingItem"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  TrainingSharing_withdraw: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        itemId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Done */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  TrainingSharing_copy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CopySharedTrainingItem"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TrainingItem"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   TrainingLibrary_startPicture: {
     parameters: {
       query?: never;
@@ -89500,6 +90119,238 @@ export interface operations {
       };
     };
   };
+  SharedContent_reports: {
+    parameters: {
+      query?: {
+        cursor?: string;
+        limit?: number;
+        status?: "open" | "decided";
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SharedContentReportList"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  SharedContent_getReport: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        reportId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SharedContentReport"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  SharedContent_decide: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        reportId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DecideSharedContentReport"];
+      };
+    };
+    responses: {
+      /** @description Done */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   AntiAbuse_list: {
     parameters: {
       query?: {
@@ -93171,6 +94022,216 @@ export interface operations {
       };
     };
   };
+  SharedContent_list: {
+    parameters: {
+      query?: {
+        cursor?: string;
+        limit?: number;
+        kind?: "exercise" | "session";
+        q?: string;
+        language?: string;
+        profileKey?: string;
+        tag?: "warm_up" | "technique" | "game" | "strength" | "cool_down";
+        ageFrom?: number | null;
+        ageTo?: number | null;
+        players?: number;
+        maxMinutes?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PublicTrainingItemList"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  SharedContent_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PublicTrainingItem"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  SharedContent_picture: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: string;
+        pictureId: string;
+        size: "small" | "large";
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "image/webp": string;
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  SharedContent_reportPublic: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReportSharedContent"];
+      };
+    };
+    responses: {
+      /** @description Done */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   Realtime_ticket: {
     parameters: {
       query?: never;
@@ -93187,6 +94248,219 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["RealtimeTicket"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  TrainingSharing_list: {
+    parameters: {
+      query?: {
+        cursor?: string;
+        limit?: number;
+        kind?: "exercise" | "session";
+        q?: string;
+        language?: string;
+        profileKey?: string;
+        tag?: "warm_up" | "technique" | "game" | "strength" | "cool_down";
+        ageFrom?: number | null;
+        ageTo?: number | null;
+        players?: number;
+        maxMinutes?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SharedTrainingItemList"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  TrainingSharing_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        sharedItemId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SharedTrainingItem"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  SharedContent_report: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        sharedItemId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReportSharedContent"];
+      };
+    };
+    responses: {
+      /** @description Done */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
         };
       };
       /** @description Not logged in */

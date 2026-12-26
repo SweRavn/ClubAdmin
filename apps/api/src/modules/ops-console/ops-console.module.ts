@@ -13,6 +13,7 @@ import { InvitationsService, JoiningModule } from "../joining/index.ts";
 import { NotificationsModule, NotificationsService } from "../notifications/index.ts";
 import { OnboardingModule, OnboardingService } from "../onboarding/index.ts";
 import { RolesModule, RolesService } from "../roles/index.ts";
+import { SharedContentService, TrainingLibraryModule } from "../training-library/index.ts";
 import { OpsConsoleController } from "./ops-console.controller.ts";
 import { OpsConsoleService } from "./ops-console.service.ts";
 
@@ -27,6 +28,7 @@ import { OpsConsoleService } from "./ops-console.service.ts";
     NotificationsModule,
     OnboardingModule,
     RolesModule,
+    TrainingLibraryModule,
   ],
   controllers: [OpsConsoleController],
   providers: [
@@ -44,6 +46,7 @@ import { OpsConsoleService } from "./ops-console.service.ts";
         OnboardingService,
         RolesService,
         SessionsService,
+        SharedContentService,
       ],
       useFactory: (
         db: OptionalDatabase,
@@ -57,6 +60,7 @@ import { OpsConsoleService } from "./ops-console.service.ts";
         onboarding: OnboardingService,
         roles: RolesService,
         sessions: SessionsService,
+        sharedContent: SharedContentService,
       ) =>
         new OpsConsoleService(requireDatabase(db), {
           accounts,
@@ -68,6 +72,7 @@ import { OpsConsoleService } from "./ops-console.service.ts";
           onboarding,
           roles,
           sessions,
+          sharedContent,
           version: config.APP_VERSION,
           billingEnabled: config.BILLING_ENABLED,
         }),

@@ -188,6 +188,10 @@ export const NOTIFICATION_TYPES = {
   "booking.cancelled": { category: "leader" },
   "rental.answered": { category: "account", mandatoryEmail: true, immediate: true },
   "rental.cancelled": { category: "account", mandatoryEmail: true, immediate: true },
+  // Shared training content (P3.13, ADR 0078): an operator hid what the club
+  // shares, or shows it again; to those who share. Its title, never a name.
+  "training.hidden": { category: "club_admin", immediate: true },
+  "training.restored": { category: "club_admin", immediate: true },
   // Paying claims (P3.9): a claim was paid (to the claimant); a payout
   // account was added or changed (to its owner, always by e-mail: a changed
   // account is the classic fraud). Fixed texts, never a number or an amount.

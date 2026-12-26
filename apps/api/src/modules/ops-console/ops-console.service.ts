@@ -45,6 +45,7 @@ import type { InvitationsService } from "../joining/index.ts";
 import type { NotificationsService } from "../notifications/index.ts";
 import type { OnboardingService } from "../onboarding/index.ts";
 import type { RolesService } from "../roles/index.ts";
+import type { SharedContentService } from "../training-library/index.ts";
 import * as repo from "./ops-console.repository.ts";
 
 export interface OpsConsoleDependencies {
@@ -57,6 +58,7 @@ export interface OpsConsoleDependencies {
   onboarding: OnboardingService;
   roles: RolesService;
   sessions: SessionsService;
+  sharedContent: SharedContentService;
   version: string;
   billingEnabled: boolean;
 }
@@ -108,16 +110,19 @@ export class OpsConsoleService {
     };
 
     const updatedAt = await this.db.withActor(operator, async (tx) => {
-      const { versionStartedAt, invitedClubs } = await repo.overviewNumbers(tx, this.deps.version);
+      const { versionStartedAt, invitedClubs, status } = await repo.overviewNumbers(
+        tx,
+        this.deps.version,
+      );
       if (may("clubs")) {
         say("creation_requests", "decision", await this.deps.onboarding.pendingRequestsInTx(tx));
         say("operator_invitations", "problem", invitedClubs);
       }
       if (may("maintenance")) {
         say("applet_reviews", "decision", await this.deps.automations.submittedCountInTx(tx));
+        say("shared_content_reports", "decision", await this.deps.sharedContent.waitingInTx(tx));
       }
       if (may("clubs") || may("billing") || may("maintenance")) {
-        const status = await repo.systemStatus(tx);
         const old = !status || now.getTime() - status.measuredAt.getTime() > STATUS_MAX_AGE_MS;
         if (may("maintenance")) say("status_old", "problem", old);
         if (status && may("clubs")) {

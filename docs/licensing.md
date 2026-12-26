@@ -186,6 +186,25 @@ our own code. Third-party code keeps its own licence. Therefore:
   and cached, not redistributed in the repository (tests use recorded
   responses, never the network).
 
+## What the clubs share (P3.13, ADR 0078)
+
+Exercises and session plans that a club shares with others are the club's own
+works. They are data in the service, not part of the program: the allow list
+above and the AGPL do not apply to them. The club chooses the terms each time
+it shares:
+
+- **CC BY 4.0** ("Fri att använda och ändra, ange upphovet", the default) and
+  **CC BY-SA 4.0** ("ändringar delas lika"). Both let others copy, change and
+  pass on with the credit kept, and neither can be taken back for what has
+  been shared. What builds on CC BY-SA is shared as CC BY-SA.
+- **View only** ("Får visas, inte kopieras"): all rights reserved. Others may
+  read it in the service and put it in a plan, not copy it.
+
+The credit is the club's name, with the title, the licence, a link and whether
+it was changed. The server keeps the chain of credits and refuses what a
+licence does not allow. Whoever shares confirms that the club has the right to
+the text and pictures. The demo content is written for the seed.
+
 ## Contributor terms
 
 **Decision: Developer Certificate of Origin (DCO).** There are no plans to

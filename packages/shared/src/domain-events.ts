@@ -434,6 +434,26 @@ export const DOMAIN_EVENTS = {
    * the worker; some were deleted, and their stored images go.
    */
   "training.picture.uploaded": z.object({ clubId: id, pictureId: id }),
+  /**
+   * Pictures were copied to or from a shared snapshot (P3.13 part C): the
+   * worker copies their images from one's keys to the other's.
+   */
+  "training.pictures.copied": z.object({
+    clubId: id,
+    to: z.enum(["shared", "club"]),
+    pictures: z
+      .array(z.object({ from: id, id }))
+      .min(1)
+      .max(300),
+  }),
+  /**
+   * An operator hid a shared item or shows it again (P3.13 part D): to those
+   * who share in the club. The grounds are on the item.
+   */
+  "shared_content.hidden": z.object({ clubId: id, sharedItemId: id }),
+  "shared_content.restored": z.object({ clubId: id, sharedItemId: id }),
+  /** A report whose reporter wants an answer is decided: it goes by email, and the address with it. */
+  "shared_content_report.decided": z.object({ reportId: id }),
   "training.pictures.deleted": z.object({ pictureIds: z.array(id).min(1).max(1000) }),
   /** The hosting organisation's logo was uploaded: checked and drawn again by the worker; removed images go. */
   "hosting.logo.uploaded": z.object({ logoId: id }),
