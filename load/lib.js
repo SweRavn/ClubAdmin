@@ -49,6 +49,8 @@ export const ROUTES = {
   "PUT /events/{id}/registrations/{personId}": "write",
   "GET /me/payments": "read",
   "POST /clubs/{id}/payment-requests/{id}/payments": "write",
+  "GET /public/clubs/{slug}/posts/{slug}": "fast",
+  "GET /public/clubs/{slug}/site": "fast",
   "GET /clubs/{id}/members": "read",
   "GET /clubs/{id}/members/facets": "read",
   "GET /events/{id}/registrations.csv": "export",
@@ -122,6 +124,15 @@ export function call(person, method, route, path, body, { mfa = false, expect = 
   };
   const payload = body === undefined ? null : JSON.stringify(body);
   return http.request(method, `${BASE_URL}/api/v1${path}`, payload, params);
+}
+
+/** One request by somebody who has not logged in: each visitor is a client of their own. */
+export function visit(route, path) {
+  if (!(route in ROUTES)) throw new Error(`unknown route ${route}`);
+  return http.get(`${BASE_URL}/api/v1${path}`, {
+    headers: { "x-load-client": uuid() },
+    tags: { name: route, budget: ROUTES[route] },
+  });
 }
 
 /** A request outside the measurements (setup and checks): not tagged with a route. */

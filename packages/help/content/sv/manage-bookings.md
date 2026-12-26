@@ -7,7 +7,7 @@ permissions: club.bookings.decide, club.facilities.manage
 screens: /clubs/[clubId]/facilities/requests, /clubs/[clubId]/facilities/[locationId]/settings, /booking-requests/[requestId]
 keywords: hall, plan, vaktmästare, godkänna, avslå, spärra, öppettider, uthyrning
 related: book-facility
-updated: 2026-12-24
+updated: 2026-12-26
 ---
 
 Föreningen väljer själv vilka platser som ska gå att boka. Alla andra platser fungerar som förut.
@@ -36,7 +36,7 @@ Vill ni hyra ut till medlemmar? Kryssa i ”Vuxna medlemmar får be om att hyra 
 
 Du behöver behörigheten ”Besluta om bokningar”. Du får ett meddelande när någon ber om en tid.
 
-1. Öppna ”Lokaler” och sedan ”Förfrågningar”.
+1. Öppna ”Kalender”, fliken ”Lokaler” och sedan ”Förfrågningar”.
 2. Öppna förfrågan. Vid varje tid står det om något är i vägen.
 3. Välj ”Godkänn” eller ”Godkänn alla tider”. Är några tider upptagna kan du godkänna bara de lediga. Då får resten nej.
 4. Vill du säga nej? Skriv varför och välj ”Avslå”.

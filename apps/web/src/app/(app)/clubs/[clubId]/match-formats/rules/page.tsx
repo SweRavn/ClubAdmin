@@ -31,11 +31,6 @@ export default async function ClubRulesPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6" data-testid="club-rules">
       <div>
-        <p className="text-sm">
-          <a className="text-accent underline" href={base}>
-            {t("matches.admin.title")}
-          </a>
-        </p>
         <PageHeading helpTopic="matches.rules">{t("matchRules.title")}</PageHeading>
       </div>
       <FormError code={query.error} />

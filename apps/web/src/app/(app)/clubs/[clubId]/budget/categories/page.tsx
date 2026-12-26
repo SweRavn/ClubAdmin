@@ -5,6 +5,7 @@
 // readers see them. They come from the country pack with the first budget.
 import { enumKey } from "@laganda/i18n";
 import { BUDGET_SOURCE_KINDS, BUDGET_SOURCES } from "@laganda/shared";
+import { openerClass } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -14,7 +15,7 @@ import {
   inputClass,
   secondaryButtonClass,
 } from "../../../../../../components/action-form.tsx";
-import { budgetAccess, budgetName, BudgetTabs } from "../../../../../../components/budgets.tsx";
+import { budgetAccess, budgetName } from "../../../../../../components/budgets.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { getBudgetCategories } from "../../../../../../server/data.ts";
@@ -63,7 +64,6 @@ export default async function BudgetCategoriesPage({ params, searchParams }: Pro
         <PageHeading helpTopic="budgets.categories">{t("budgets.categories.title")}</PageHeading>
         <p className="max-w-prose text-sm text-muted">{t("budgets.categories.intro")}</p>
       </div>
-      <BudgetTabs clubId={clubId} current="categories" />
       <FormError code={query.error} />
       {query.saved || query.added ? <Notice>{t("budgets.saved")}</Notice> : null}
       {items.length === 0 ? <p className="text-muted">{t("budgets.categories.empty")}</p> : null}
@@ -106,9 +106,7 @@ export default async function BudgetCategoriesPage({ params, searchParams }: Pro
                         </button>
                       </ActionForm>
                       <details className="text-sm">
-                        <summary className="cursor-pointer py-1 text-accent underline">
-                          {t("cashDesks.categories.edit")}
-                        </summary>
+                        <summary className={openerClass}>{t("cashDesks.categories.edit")}</summary>
                         <ActionForm
                           action="budget-category-update"
                           className="mt-2 grid gap-2 sm:grid-cols-3"

@@ -12,6 +12,9 @@ export interface ClientTexts {
   /** Contains "{id}". */
   errorReference: string;
   retry: string;
+  /** The copy button at the error code. */
+  copyErrorId: string;
+  copied: string;
 }
 
 const Context = createContext<ClientTexts | null>(null);

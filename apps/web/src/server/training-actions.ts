@@ -15,9 +15,12 @@ import {
   TRAINING_LANGUAGES,
   TRAINING_LICENCES,
   TRAINING_MINUTES_MAX,
+  TRAINING_PICTURES_MAX,
   TRAINING_TAGS,
+  TRAINING_TEXTS,
   TRAINING_VIDEOS_MAX,
   type TrainingItem,
+  trainingTextPictures,
 } from "@laganda/shared";
 
 import type { FormAction } from "./form-action.ts";
@@ -107,7 +110,7 @@ export function trainingItemOf(
         variations: text(form, "variations") || null,
         coachingPoints: text(form, "coachingPoints") || null,
         videos: videosOf(form, wrong),
-        pictures: picturesOf(form),
+        pictures: picturesOf(form, wrong),
       };
   return Object.keys(wrong).length > 0 ? { fields: wrong } : { body: { ...content, ...parts } };
 }
@@ -125,12 +128,27 @@ function videosOf(form: FormData, wrong: Record<string, string>) {
   return videos;
 }
 
-function picturesOf(form: FormData) {
+/**
+ * The pictures of the list, and then those in the texts (ADR 0088), which the
+ * list does not have: a picture taken out of the texts is gone, and one taken
+ * out of the list stays if a text has it.
+ */
+function picturesOf(form: FormData, wrong: Record<string, string>) {
   const removed = id(form, "removePicture");
-  return form
+  const listed = form
     .getAll("picture")
     .filter((v): v is string => typeof v === "string" && isUuid(v) && v !== removed)
     .map((picture) => ({ id: picture, alt: text(form, `alt.${picture}`) || null }));
+  const texts = Object.fromEntries(TRAINING_TEXTS.map((name) => [name, text(form, name)]));
+  const inTexts = trainingTextPictures(texts)
+    .filter((p) => !listed.some((l) => l.id === p.id))
+    .map((p) => ({ id: p.id, alt: p.alt.slice(0, 300) || null }));
+  const all = [...listed, ...inTexts];
+  const last = TRAINING_TEXTS.findLast(
+    (name) => trainingTextPictures({ [name]: texts[name] }).length > 0,
+  );
+  if (all.length > TRAINING_PICTURES_MAX && last) wrong[last] = "pictures_full";
+  return all;
 }
 
 /** One row moved or taken out, by the button that was used or a drop. */

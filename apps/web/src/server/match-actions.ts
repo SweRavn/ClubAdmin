@@ -208,7 +208,8 @@ const formatReferences = (value: string): MatchFormatReference[] | null => {
 };
 
 export const MATCH_ACTIONS: Record<string, FormAction> = {
-  // The team's forms with one more, one less, or another first (P3.24).
+  // The team's forms with one more, one less, or another first (P3.24), all of
+  // them as the button says.
   "group-match-formats": {
     call: (form) => {
       const groupId = id(form, "groupId");
@@ -220,21 +221,7 @@ export const MATCH_ACTIONS: Record<string, FormAction> = {
         body: { formats },
       };
     },
-    done: (form) => saved(form, `/groups/${text(form, "groupId")}/rules`),
-  },
-  "group-match-formats-add": {
-    call: (form) => {
-      const groupId = id(form, "groupId");
-      const formats = formatReferences(text(form, "formats"));
-      const added = formatReference(text(form, "format"));
-      if (!groupId || !formats || !added) return null;
-      return {
-        path: `/api/v1/groups/${groupId}/match-formats`,
-        method: "PUT",
-        body: { formats: [...formats, added] },
-      };
-    },
-    done: (form) => saved(form, `/groups/${text(form, "groupId")}/rules`),
+    done: (form) => saved(form, `/groups/${text(form, "groupId")}/profile`),
   },
   "match-rule-note": {
     call: (form) => {

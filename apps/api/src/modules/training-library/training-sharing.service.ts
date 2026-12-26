@@ -17,6 +17,7 @@ import {
   type CopySharedTrainingItemInput,
   CopySharedTrainingItemSchema,
   licencesFor,
+  remapTrainingPictures,
   type SharedTrainingItem,
   type SharedTrainingItemList,
   type SharedTrainingItemsQuery,
@@ -101,7 +102,13 @@ export class TrainingSharingService {
         context.tenant,
         source.kind,
         {
-          content: { ...source.content, ...(title ? { title } : {}) },
+          content: {
+            ...remapTrainingPictures(
+              source.content,
+              new Map(pictures.map(({ from, id }) => [from, id])),
+            ),
+            ...(title ? { title } : {}),
+          },
           pictures: pictures.map(({ id, alt }) => ({ id, alt })),
           blocks: blocks.flatMap((b) => {
             // An exercise that is gone leaves its note, if there is one.
@@ -213,6 +220,10 @@ export class TrainingSharingService {
         };
         snapshots.push({
           ...content,
+          content: remapTrainingPictures(
+            v.content,
+            new Map(pictures.map(({ from, id }) => [from, id])),
+          ),
           sharedItemId,
           first: !had && !sibling,
           // An earlier version in a session does not replace a later one.

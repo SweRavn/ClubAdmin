@@ -4,6 +4,7 @@
 // for the sessions already held stays.
 import { localDate } from "@laganda/shared";
 import { formatDateTime } from "@laganda/ui";
+import { LinkButton } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -16,7 +17,11 @@ import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { type Query, stringOf } from "../../../../../components/history-filters.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { PlanEditor, PlanGone } from "../../../../../components/training-plans.tsx";
-import { getSeries, getSeriesTrainingPlans } from "../../../../../server/data.ts";
+import {
+  getGroupIfAllowed,
+  getSeries,
+  getSeriesTrainingPlans,
+} from "../../../../../server/data.ts";
 
 type Props = { params: Promise<{ seriesId: string }>; searchParams: Promise<Query> };
 
@@ -36,6 +41,7 @@ export default async function SeriesTrainingPlanPage({ params, searchParams }: P
     getSeriesTrainingPlans(seriesId),
   ]);
   if (!plans) notFound();
+  const group = series.groups[0] ? await getGroupIfAllowed(series.groups[0].id) : null;
   const page = `/activity-series/${seriesId}/training-plan`;
   const today = localDate(new Date(), series.timeZone);
   const first = series.startsOn > today ? series.startsOn : today;
@@ -47,11 +53,6 @@ export default async function SeriesTrainingPlanPage({ params, searchParams }: P
   const current = plans.periods.filter((p) => p.fromDate <= from).at(-1);
   return (
     <div className="max-w-3xl space-y-6" data-testid="series-training-plan-page">
-      <p className="text-sm">
-        <a href={`/activity-series/${seriesId}`} className="text-accent underline">
-          {t("training.plan.backToSeries")}
-        </a>
-      </p>
       <div className="space-y-1">
         <PageHeading helpTopic="training.plan">{t("training.plan.title")}</PageHeading>
         <p>{series.title}</p>
@@ -85,13 +86,12 @@ export default async function SeriesTrainingPlanPage({ params, searchParams }: P
                 </span>
                 {now ? null : (
                   <>
-                    <a
+                    <LinkButton
                       href={`${page}?from=${period.fromDate}`}
-                      className="text-sm text-accent underline"
                       aria-label={t("training.plan.changeFrom", { date })}
                     >
                       {t("training.edit")}
-                    </a>
+                    </LinkButton>
                     <ActionForm action="training-plan-save">
                       <input type="hidden" name="seriesId" value={seriesId} />
                       <input type="hidden" name="fromDate" value={period.fromDate} />
@@ -128,6 +128,7 @@ export default async function SeriesTrainingPlanPage({ params, searchParams }: P
             fields={{ seriesId, fromDate: from }}
             keep={{ from }}
             query={query}
+            group={group}
           />
         </section>
       ) : null}

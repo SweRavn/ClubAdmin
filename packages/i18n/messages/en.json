@@ -57,27 +57,29 @@
     "carpools": "My car pools",
     "expenses": "Expenses",
     "breadcrumbs": "Breadcrumbs",
-    "facilities": "Facilities"
+    "facilities": "Facilities",
+    "overview": "Overview",
+    "more": "More",
+    "club": "The club",
+    "sizes": "Sizes",
+    "ops": "Operations"
   },
   "clubSwitcher": {
     "label": "Club: {club}",
-    "choose": "Choose club",
-    "none": "No club",
     "prefix": "Club:",
     "all": "All clubs"
   },
   "userMenu": {
     "label": "Account menu",
     "profile": "My profile",
-    "account": "My account",
     "language": "Language and time zone",
     "sessions": "Where I am logged in",
     "logout": "Log out",
     "notifications": "Notifications",
-    "privacy": "Privacy",
+    "privacy": "Privacy and protection",
     "calendar": "Calendar subscriptions",
-    "protection": "Privacy and protection",
-    "help": "Help"
+    "help": "Help",
+    "about": "About"
   },
   "viewingAs": {
     "label": "Viewing as",
@@ -92,7 +94,27 @@
     "version": "Version {version}",
     "licence": "Free software under AGPL-3.0",
     "privacy": "Privacy",
-    "help": "Help"
+    "help": "Help",
+    "philosophy": "{product} is to become the Wikipedia of non-profit clubs: a shared tool that everyone may use, inspect and improve.",
+    "about": "About {product}"
+  },
+  "aboutPage": {
+    "title": "About {product}",
+    "version": "Version",
+    "versionText": "{version} ({commit})",
+    "sourceText": "The source code of exactly this version is open.",
+    "source": "Get the source code",
+    "licence": "Licence",
+    "licenceText": "{product} is free software under the GNU Affero General Public License version 3 (AGPL-3.0). You may use, inspect, change and share it. Whoever runs a changed version must show the changes to those who use it.",
+    "licenceLink": "Read the licence",
+    "thirdParty": "Software by others",
+    "thirdPartyText": "{product} builds on open source by many others. The list shows the packages in the web app, the server and the background jobs, with their licences. The licence texts come with each package.",
+    "thirdPartyLink": "Show all {count} packages",
+    "package": "Package",
+    "hosting": "Who runs the service",
+    "manifesto": "The manifesto",
+    "more": "More",
+    "back": "Back to About {product}"
   },
   "devBanner": "Development login: logged in as {name}",
   "login": {
@@ -115,13 +137,19 @@
     "otherAccount": "Log in with another account"
   },
   "account": {
-    "title": "My account",
     "loggedInAs": "Logged in as {name}",
     "mfa": {
       "on": "You logged in with two-factor authentication.",
       "off": "You logged in without a second factor."
     },
-    "backgroundChecks": "Background checks"
+    "backgroundChecks": "Background checks",
+    "groups": {
+      "me": "About me and my family",
+      "settings": "Settings",
+      "security": "Privacy and security"
+    },
+    "pages": "More about me",
+    "details": "Name, picture and contact"
   },
   "secondFactor": {
     "title": "Two-step verification",
@@ -235,7 +263,47 @@
     "capacity": "Places",
     "subgroups": "Groups in {group}",
     "addGuest": "Add a guest",
-    "guestHint": "A guest from another group trains here: takes part and answers, but takes no place in the group."
+    "guestHint": "A guest from another group trains here: takes part and answers, but takes no place in the group.",
+    "tabs": {
+      "activities": "Activities",
+      "match": "Match",
+      "money": "Money",
+      "settings": "Settings"
+    },
+    "next": "Upcoming activities",
+    "rows": {
+      "attendance": "Who took part, and statistics",
+      "duties": "Kiosk, match host and other shifts to fill",
+      "bookings": "Times in the club's facilities",
+      "programmes": "Camps, cups and other days with several items",
+      "carpools": "Who has driven and ridden along",
+      "collection": "The groups that belong here",
+      "manage": "Add, remove and give roles",
+      "parts": "Smaller parts of the group",
+      "memberDetails": "A position or a voice, for example",
+      "waitlist": "Those waiting for a place",
+      "sizes": "Clothes and shirt numbers",
+      "dietary": "Allergies and special diets",
+      "consents": "What parents and members have agreed to",
+      "reached": "Everyone in the groups below",
+      "rules": "The match rules for the group's level",
+      "playingTime": "Who has played how much",
+      "matchFormats": "Line-ups to choose from",
+      "works": "Pieces and sheet music",
+      "badges": "Badges the group can give",
+      "moneySummary": "The groups below, together",
+      "cashDesk": "Balance, purchases and collections",
+      "budget": "This year's budget and outcome",
+      "fees": "What the group's members pay",
+      "edit": "Name, birth years, places and who can join",
+      "profile": "What the group does",
+      "automations": "What happens by itself in the group",
+      "publicPage": "What everyone sees on the club's website",
+      "publicPosts": "Write about a match or a trip",
+      "subgroup": "A group below this one",
+      "move": "To another place among the groups",
+      "archive": "When the group has ended"
+    }
   },
   "protected": {
     "label": "Protected identity",
@@ -643,6 +711,11 @@
         "body": "Here is credit note {number} for {club}: {amount}. It corrects invoice {credited}.\n\nThe credit note is attached as a PDF.{hasLink, select, yes {\n\nThe club's billing page (login required):\n{url}} other {}}"
       },
       "footer": "This email was sent by {seller} to the invoice address of {club} in {product}."
+    },
+    "inEnglish": "In English",
+    "test": {
+      "subject": "Test email from {product}",
+      "body": "This is a test email from {product} at {url}. The server can send email."
     }
   },
   "profileForm": {
@@ -651,7 +724,14 @@
     "givenName": "First name",
     "familyName": "Last name",
     "birthDate": "Birth date",
-    "save": "Save"
+    "save": "Save",
+    "nameTitle": "Name",
+    "nameHelp": "How you are shown in your clubs. The clubs' history shows that the name changed, but not what it was before.",
+    "wardNameHelp": "How the child is shown in their clubs. The clubs' history shows that the name changed, but not what it was before.",
+    "saveName": "Save the name",
+    "nameSaved": "The name is changed.",
+    "askTitle": "What is your name?",
+    "askText": "The account has a temporary name. Enter your own, so that others see who you are."
   },
   "pending": {
     "title": "In progress",
@@ -693,11 +773,12 @@
     "joinPolicy": "How people join",
     "create": "Create the club",
     "request": "Send the request",
-    "secondAdministrator": "Second administrator (email)",
-    "secondAdministratorHint": "A club needs at least two administrators to take members. The person gets an invitation when the club is created; you can also invite later.",
     "clubType": "Club type",
     "clubTypeHint": "The club gets the type's roles. You can change them afterwards.",
-    "clubTypeRoles": "Roles: {roles}"
+    "clubTypeRoles": "Roles: {roles}",
+    "administrators": "More administrators (email)",
+    "administratorsHint": "Write one or more email addresses, at most {max}, with a comma or a new line between them. Each gets an invitation when the club is created. A club needs at least two administrators before it can take in members; you can also invite later.",
+    "notAddresses": "{count, plural, one {This is not an email address: {addresses}} other {These are not email addresses: {addresses}}}"
   },
   "joinPolicies": {
     "open": "Anyone joins at once",
@@ -1088,7 +1169,7 @@
     "event_session": "The call-up of an event session is changed on the event.",
     "not_callable": "That person cannot be called up here.",
     "jersey_number_taken": "Someone else in the team already has that number.",
-    "pictures_storage_unavailable": "Pictures cannot be uploaded right now. Please try again later.",
+    "pictures_storage_unavailable": "Pictures cannot be uploaded right now.",
     "picture_type_not_allowed": "Upload a JPEG, PNG or WebP image.",
     "picture_too_large": "The picture is too large (at most 10 MB).",
     "picture_child_needs_guardian": "A guardian sets and removes a child's picture.",
@@ -1164,6 +1245,11 @@
     "fee_plan_targets_invalid": "One of the groups is not in the club.",
     "fee_plan_inactive": "The fee is not active.",
     "fee_period_unknown": "No fiscal year or season contains the date.",
+    "fee_runs_open": "There are already several fee runs waiting. Send or remove one of them first.",
+    "fee_run_state": "The run has changed in the meantime. Reload the page to see where it stands.",
+    "fee_run_empty": "The run has no invoices to send.",
+    "fee_run_changed": "Members or fees changed after you saw the preview, so nothing was sent. Look through the new preview and send again.",
+    "fee_run_error": "Something went wrong. What has already been sent stays and is not sent again.",
     "fee_payer_invalid": "The payer must be a guardian who may act for the child.",
     "fee_exemption_exists": "The person is already exempted from this fee for that period.",
     "invoice_credited": "The invoice has already been credited.",
@@ -1217,6 +1303,7 @@
     "match_not_a_match": "Only matches can be documented.",
     "match_started": "The match has started, so the sport and formation cannot be changed here.",
     "match_format_unknown": "The sport or formation is no longer available. Choose another.",
+    "match_format_other_sport": "The game form belongs to another sport than the group's. Change the sport first, or choose another form.",
     "match_formation_size": "A formation needs one position for each player on the pitch.",
     "match_format_in_use": "The number of players cannot be changed while the sport has formations. Remove them first.",
     "match_formats_full": "The club has as many sports or formations as it can have. Remove one first.",
@@ -1317,7 +1404,31 @@
     "training_share_limit": "The club has shared as much as it can in a day. Try again tomorrow.",
     "budget_paper_kind_required": "Choose at least one paper.",
     "payout_nothing_chosen": "Choose at least one claim to pay out.",
-    "claim_receipt_needed": "Add a receipt, or say why there is none."
+    "claim_receipt_needed": "Add a receipt, or say why there is none.",
+    "automation_group_scope": "This automation cannot be added for a group: it would reach others than those in the group.",
+    "applet_unreviewed": "The applet came from a file. Someone has to read and approve it first.",
+    "applet_foreign_ids": "The file points at groups or roles of another club. Ask for a version where they are chosen when it is added.",
+    "applet_file_invalid": "The file cannot be read as an applet.",
+    "own_post_approval": "Somebody else needs to read what you have written yourself.",
+    "public_post_adult_needed": "An adult in the team or the club needs to approve it.",
+    "public_post_club_approves": "The club approves every post itself.",
+    "public_post_not_waiting": "The post is no longer waiting. Reload the page.",
+    "public_post_not_draft": "The post has been taken away. Write a new one.",
+    "public_post_limit": "You have written many posts today. Try again tomorrow.",
+    "public_pictures_full": "A post can have at most ten pictures. Remove one first.",
+    "match_report_exists": "The match already has a report on the website.",
+    "match_report_match": "Choose a match that the team plays.",
+    "picture_answer_required": "Say who can be recognised in the picture. Choose at least one person if it is somebody in the team.",
+    "alt_text_required": "Describe the picture in a few words, for those who cannot see it.",
+    "public_post_changed": "The post has changed since you opened it. Read it again.",
+    "hosting_logo_too_large": "The image is too large (at most 2 MB).",
+    "hosting_url_invalid": "Enter an address that begins with https://",
+    "emails_invalid": "Not all email addresses could be read. Correct those named under the field and try again; nothing else you wrote is lost.",
+    "emails_too_many": "That is too many email addresses at once. Remove some; you can invite the others afterwards.",
+    "account_kind_unknown": "The number does not say what type of account it is. Choose the type.",
+    "project_invalid": "Choose one of the club’s active projects.",
+    "cost_centre_invalid": "Choose one of the club’s active cost centres.",
+    "claim_booked": "The claim is already in the books. Register a voucher that moves the cost instead."
   },
   "memberExport": {
     "columns": {
@@ -1717,7 +1828,8 @@
     "earlier": "← Earlier",
     "later": "Later →",
     "now": "Now",
-    "moreWeeks": "Show more weeks"
+    "moreWeeks": "Show more weeks",
+    "showAll": "Show all {count} activities"
   },
   "activities": {
     "calendar": "Calendar",
@@ -2801,6 +2913,36 @@
         "title": "Cancelled: {place}",
         "body": "{when}{count, plural, one {} other {, # times in all}}. {club}"
       }
+    },
+    "public_post": {
+      "waiting": {
+        "title": "Something for the website is waiting for you",
+        "body": "Read it before everyone can see it. {club}"
+      },
+      "reported": {
+        "title": "Somebody has reported something on the website",
+        "body": "Look at it and decide whether it should stay. {club}"
+      },
+      "published": {
+        "title": "Your post is published",
+        "body": "Everyone can now read it on the website. {club}"
+      },
+      "returned": {
+        "title": "Your post needs a change",
+        "body": "You have an answer. Change it and send it again. {club}"
+      }
+    },
+    "public_picture": {
+      "held": {
+        "title": "A picture in your post is not shown",
+        "body": "Open the post to see what you can do. {club}"
+      }
+    },
+    "public_page": {
+      "shown": {
+        "title": "You or your child are shown on a website",
+        "body": "See where, and take it away if you like. {club}"
+      }
     }
   },
   "notifyCategories": {
@@ -2818,7 +2960,8 @@
     "announcements": "Announcements",
     "carpool": "Car pooling",
     "duties": "Duties",
-    "club": "From the club"
+    "club": "From the club",
+    "website": "The website"
   },
   "notifications": {
     "title": "Notifications",
@@ -2864,7 +3007,10 @@
       "removeDevice": "Stop push",
       "deviceRemoved": "The phone no longer gets push notifications.",
       "pushPermission": "Allow notifications to hear about cancelled trainings and changes at once.",
-      "pushDenied": "Notifications are turned off for this app in the phone's settings."
+      "pushDenied": "Notifications are turned off for this app in the phone's settings.",
+      "fromClubs": "Messages from the club",
+      "fromClubsHint": "The club sends you or your children these automatically. The category From the club above decides how you get them.",
+      "fromClubsGroup": "{name} ({group})"
     },
     "unsubscribe": {
       "title": "Unsubscribe",
@@ -3044,7 +3190,7 @@
       },
       "deletion": {
         "title": "Delete your account",
-        "body": "In the app: Settings, then Delete my account. On the web: My account, Privacy, then Delete my account. The data is normally erased after 14 days, and you can change your mind until then. The club keeps only what the law requires, such as its bookkeeping, without your name. If you cannot log in, write to the address below."
+        "body": "In the app: Settings, then Delete my account. On the web: My profile, Privacy and protection, then Delete my account. The data is normally erased after 14 days, and you can change your mind until then. The club keeps only what the law requires, such as its bookkeeping, without your name. If you cannot log in, write to the address below."
       },
       "children": {
         "title": "Children",
@@ -3059,8 +3205,8 @@
     "open": "Go to Delete my account"
   },
   "privacy": {
-    "title": "Privacy",
-    "intro": "Choose what your clubs may do with your and your children's data, read their privacy policies, and leave a club.",
+    "title": "Privacy and protection",
+    "intro": "Choose what your clubs may do with your and your children's data, protect your identity, see who has opened your profile, download your data or leave a club.",
     "consents": "Consents",
     "noClubs": "You are not a member of any club.",
     "noneAsked": "This club asks for no consents.",
@@ -3210,7 +3356,8 @@
     },
     "waitingForPerson": "The guardian said yes. The child needs to say yes too, with their own login.",
     "waitingForGuardian": "The child said yes. A guardian needs to say yes too.",
-    "confirm": "I say yes too"
+    "confirm": "I say yes too",
+    "onThisPage": "On this page"
   },
   "dataExport": {
     "title": "Data about {name}",
@@ -3292,7 +3439,9 @@
       "dutyBuyouts": "Duties bought out",
       "expensePayouts": "Payouts of claims",
       "payoutAccount": "Account for payouts",
-      "trainingItems": "Exercises and training sessions"
+      "trainingItems": "Exercises and training sessions",
+      "publicPosts": "Posts on the website",
+      "publicAppearances": "Where the person is shown on the website"
     },
     "fields": {
       "givenName": "Given name",
@@ -3779,6 +3928,12 @@
       "payment_settled": "{actor} settled a payment the payment service had not answered about",
       "fee_exemption_granted": "{actor} exempted a person from a fee",
       "invoice_run_sent": "{actor} sent invoices",
+      "fee_run_queued": "{actor} started a fee run",
+      "fee_run_previewed": "A preview of a fee run was ready",
+      "fee_run_confirmed": "{actor} confirmed a fee run",
+      "fee_run_failed": "A fee run stopped",
+      "fee_run_cancelled": "{actor} removed a fee run that had not been sent",
+      "fee_exported": "{actor} exported fees to a CSV file",
       "invoice_issued": "{actor} issued an invoice",
       "invoice_paid": "An invoice was paid",
       "invoice_payment_registered": "{actor} registered a payment of an invoice",
@@ -3898,7 +4053,24 @@
       "fee_credit_used": "A credit was used for an invoice",
       "fee_credit_refunded": "{actor} refunded a credit",
       "activity_training_plans_changed": "{actor} changed an activity's training plan",
-      "activity_series_training_plans_changed": "{actor} changed an activity series' training plan"
+      "activity_series_training_plans_changed": "{actor} changed an activity series' training plan",
+      "applet_imported": "{actor} read in an applet from a file",
+      "applet_import_reviewed": "{actor} approved an imported applet",
+      "public_post_submitted": "{actor} sent in a post for the website",
+      "public_post_published": "A post was published on the website",
+      "public_post_approved": "{actor} approved a post for the website",
+      "public_post_returned": "{actor} sent a post back to its writer",
+      "public_post_withdrawn": "{actor} took a post away from the website",
+      "public_post_reported": "A visitor reported a post on the website",
+      "public_post_reports_handled": "{actor} dealt with a report about a post",
+      "public_post_mention_removed": "{actor} took a name out of a post",
+      "public_picture_added": "{actor} added a picture to a post",
+      "public_picture_held": "A picture in a post was held back",
+      "public_picture_reviewed": "{actor} approved a picture in a post",
+      "public_picture_face_hidden": "{actor} hid a face in a picture",
+      "public_picture_reported": "A visitor reported a picture on the website",
+      "public_picture_removed": "{actor} removed a picture from a post",
+      "expense_claim_accounting_changed": "{actor} changed what a claim is booked on"
     }
   },
   "groupAdmin": {
@@ -4095,7 +4267,6 @@
       "created": "The subscription is ready. Copy the link now: it is shown only once.",
       "warning": "Anyone with this link sees these activities and can answer for your children. Do not share it.",
       "protectedWarning": "{names} has protected identity: the link reveals where and when. In the calendar they are shown by initials only.",
-      "copy": "Copy",
       "openInCalendar": "Open in calendar",
       "webcal": "Apple Calendar and Outlook",
       "https": "Google Calendar and others",
@@ -4118,7 +4289,6 @@
       "removed": "The subscription was removed. Its link no longer works.",
       "updated": "Saved.",
       "max": "At most {max} subscriptions.",
-      "copied": "Copied",
       "list": "My subscriptions",
       "everyoneShort": "Me and all my children",
       "manageOnWeb": "Manage on the web"
@@ -4145,7 +4315,6 @@
     }
   },
   "protection": {
-    "title": "Privacy and protection",
     "name": "Protected identity",
     "stateOn": "Protected identity is on.",
     "stateOff": "Protected identity is off.",
@@ -4230,7 +4399,8 @@
     "viewsLogged": "Views of profiles are logged: the person can see who opened their profile.",
     "help": "What does this mean?",
     "openOnWeb": "Open on the web",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "accessLogOpen": "See who has opened your profile"
   },
   "billing": {
     "pdf": {
@@ -4368,8 +4538,6 @@
     "payTo": "Pay {amount} by {due} to bankgiro with the OCR reference:",
     "bankgiro": "Bankgiro",
     "ocr": "OCR reference",
-    "copy": "Copy",
-    "copied": "Copied",
     "showMore": "Show more",
     "saved": {
       "plan": "Your choice is saved.",
@@ -5061,6 +5229,16 @@
         "name": "Share the training library with other clubs",
         "description": "Can share the club's exercises and training sessions with all clubs, choose what others may do with them, and stop sharing.",
         "example": "For example, the head coach can let other clubs copy a good training session."
+      },
+      "club_public_posts_publish": {
+        "name": "Publish on the club’s website",
+        "description": "Can write news, and read and approve what the teams want to show everyone on the internet.",
+        "example": "For example, whoever looks after the club’s information can write news about the annual meeting."
+      },
+      "group_public_posts_publish": {
+        "name": "Publish for the team on the website",
+        "description": "Can write match reports and posts that everyone on the internet can read, and approve what others in the team have written.",
+        "example": "For example, a coach can publish a short report with a picture after the match."
       }
     }
   },
@@ -5501,7 +5679,10 @@
       "name": "Name (optional, otherwise the file's name)",
       "notify": "Send a notification to those who see the file",
       "help": "At most {mb} MB. PDF, Office and OpenDocument files, text, CSV and images.",
-      "submit": "Upload"
+      "submit": "Upload",
+      "folder": "Folder",
+      "open": "Upload a file",
+      "newFolder": "The file goes into a new folder that is shown to the group. You can change that in the folder afterwards."
     },
     "notice": {
       "title": "Documents",
@@ -5526,7 +5707,8 @@
     },
     "folders": "Folders",
     "files": "Files",
-    "openFailed": "The file could not be opened. Please try again."
+    "openFailed": "The file could not be opened. Please try again.",
+    "groupTitle": "Files"
   },
   "announcements": {
     "title": "Announcements",
@@ -5955,6 +6137,23 @@
       "addLine": "Add a line",
       "removeLine": "Remove the line",
       "accountOnWeb": "You give the account the club pays to on the web, under My expenses."
+    },
+    "project": {
+      "label": "Project",
+      "hint": "Optional. Choose one only if it belongs to something in particular, such as a cup or a camp.",
+      "none": "No project",
+      "is": "Project: {name}",
+      "all": "All projects",
+      "show": "Show"
+    },
+    "booking": {
+      "change": "Change cost centre and project",
+      "costCentre": "Cost centre",
+      "groupOwn": "The group’s own ({group})",
+      "none": "No cost centre",
+      "costCentreIs": "Cost centre: {name}",
+      "save": "Save",
+      "saved": "The claim is booked on what you chose."
     }
   },
   "duties": {
@@ -6164,6 +6363,16 @@
       "rejected": "Rejected"
     }
   },
+  "forms": {
+    "saved": "Saved",
+    "done": "Done",
+    "copyWhat": "Copy {what}",
+    "copied": "Copied",
+    "link": "the link",
+    "address": "the address",
+    "invitation": "the invitation",
+    "errorId": "the error code"
+  },
   "unsaved": {
     "question": "You have unsaved changes. Leave the page?",
     "draftKept": "What you have typed is kept as a draft on this device.",
@@ -6196,7 +6405,12 @@
     "booking_units": "Choose at least one part for each space.",
     "booking_space_name": "The spaces need different names.",
     "booking_hours": "Closing must be after opening.",
-    "booking_end": "The end must be after the start."
+    "booking_end": "The end must be after the start.",
+    "emails_invalid": "Something here is not an email address",
+    "pictures_full": "Too many pictures. An exercise can have at most eight.",
+    "emails_too_many": "Too many addresses",
+    "accounting_code": "Write a code: A–Z, digits, hyphens and underscores, at most 20 characters.",
+    "account_number": "Write digits only, at most ten."
   },
   "administration": {
     "nav": "Administration",
@@ -6242,7 +6456,13 @@
     "matchFormats": "Match formations",
     "publicSite": "Website",
     "facilities": "Facilities",
-    "budget": "Budget"
+    "budget": "Budget",
+    "publicPosts": "News and posts",
+    "setup": "Guide for new clubs",
+    "activity": "Sport and activities",
+    "activities": "Activities and places",
+    "money": "Money",
+    "tools": "Tools"
   },
   "roleMatrix": {
     "title": "Role overview",
@@ -6266,7 +6486,7 @@
   },
   "contact": {
     "title": "Contact details",
-    "intro": "Your phone number and address. The clubs' registrars see them; what other members and leaders see is your choice under Privacy.",
+    "intro": "Your phone number and address. The clubs' registrars see them; what other members and leaders see is your choice under Privacy and protection.",
     "phone": "Phone",
     "address": "Address",
     "street": "Street address",
@@ -6659,7 +6879,19 @@
   "accounting": {
     "title": "Bookkeeping",
     "intro": "The club's books: vouchers, reports, closing and adopting the year.",
-    "off": "The club does not keep its books here.",
+    "off": {
+      "title": "Bookkeeping is not turned on",
+      "gives": "Once it is on, the club can keep its books here: vouchers with receipts, reports, closing the year and SIE files for the auditor or another bookkeeping program.",
+      "who": "It is turned on here on this page, by choosing a chart of accounts and the first fiscal year. That is done by someone with the permission “{permission}”. You do not have that permission.",
+      "holders": "These people can turn it on:",
+      "nobody": "Nobody in the club has the permission yet.",
+      "roles": "The permission is part of: {roles}.",
+      "noRole": "No role has the permission. Add it to a role first.",
+      "self": "You can give such a role to someone else or to yourself. If you give it to yourself, the other administrators are told. Both that and turning on bookkeeping need two-step verification.",
+      "give": "Give someone the role",
+      "openRoles": "Open the roles",
+      "ask": "The club's administrators give it to whoever is to keep the books."
+    },
     "enabledNotice": "Bookkeeping is on.",
     "updatedNotice": "Saved.",
     "yearCreatedNotice": "The fiscal year was created.",
@@ -6673,7 +6905,9 @@
     "tabs": {
       "overview": "Overview",
       "vouchers": "Vouchers",
-      "reports": "Reports"
+      "reports": "Reports",
+      "accounts": "Chart of accounts",
+      "objects": "Cost centres and projects"
     },
     "yearStatuses": {
       "open": "Open",
@@ -6759,7 +6993,11 @@
       "addLine": "Add a line",
       "removeLine": "Remove the line",
       "balanceHint": "Debit and credit must be equal before the voucher can be posted.",
-      "saveDraft": "Save as draft"
+      "saveDraft": "Save as draft",
+      "noObjects": "Do you want to follow costs per team or per event? Add cost centres and projects, and you can choose them on every line.",
+      "missing": "Is something missing from the lists?",
+      "toAccounts": "Chart of accounts",
+      "toObjects": "Cost centres and projects"
     },
     "voucher": {
       "title": "Voucher",
@@ -6822,7 +7060,10 @@
       "vatCode": "VAT code",
       "vatBase": "Base",
       "vat": "VAT",
-      "vatNet": "To pay (negative: to get back): {amount}"
+      "vatNet": "To pay (negative: to get back): {amount}",
+      "filteredCostCentre": "Cost centre: {name}",
+      "filteredProject": "Project: {name}",
+      "manageObjects": "Cost centres and projects"
     },
     "yearPage": {
       "title": "Fiscal year",
@@ -6930,6 +7171,128 @@
       "exportTitle": "SIE file",
       "exportIntro": "The year as a SIE 4 file for the auditor or another program (needs a second factor).",
       "export": "Download the SIE file"
+    },
+    "accountKinds": {
+      "asset": "Asset",
+      "liability": "Liability",
+      "equity": "Equity",
+      "income": "Income",
+      "expense": "Cost"
+    },
+    "postingRoles": {
+      "cash": "cash",
+      "bank": "payments to and from the bank",
+      "receivables": "invoiced fees not yet paid",
+      "payables": "owed to suppliers",
+      "member_payables": "expense claims to repay",
+      "prepaid_income": "fees paid in advance",
+      "output_vat_25": "VAT on sales, 25 %",
+      "output_vat_15": "VAT on sales, 15 %",
+      "output_vat_12": "VAT on sales, 12 %",
+      "output_vat_6": "VAT on sales, 6 %",
+      "input_vat": "VAT on purchases",
+      "vat_settlement": "VAT to settle",
+      "retained_result": "result of earlier years",
+      "year_result": "result for the year",
+      "result_transfer": "the year-end closing",
+      "membership_fees": "membership fees",
+      "training_fees": "training fees",
+      "event_fees": "sign-up fees for events",
+      "other_income": "other income",
+      "exchange_gain": "exchange gains",
+      "exchange_loss": "exchange losses",
+      "bank_charges": "bank charges",
+      "mileage": "mileage",
+      "other_costs": "other costs",
+      "cash_desk_income": "the team cash desks' income",
+      "cash_desk_contributions": "team contributions",
+      "cash_desk_costs": "the team cash desks' costs, and claims without an account of their own",
+      "duty_buyouts": "duties bought out",
+      "payer_credits": "payers' credits"
+    },
+    "dimensions": {
+      "title": "Account, cost centre and project: what is the difference?",
+      "account": "The account says what the money went to: hall rent, referees, balls. Every line of a voucher has an account.",
+      "costCentre": "The cost centre says who it is for: a team, a section or the office. It stays year after year.",
+      "project": "The project says which particular undertaking it is for: a cup, a camp, a renovation. It has a beginning and an end.",
+      "together": "A line can have all three at once: referees (account) for F2017 (cost centre) at the autumn cup (project). The cost centre and the project are optional."
+    },
+    "chart": {
+      "title": "Chart of accounts",
+      "intro": "The club's accounts in number order. Add your own, rename them and make those you do not use inactive.",
+      "search": "Search by number or name",
+      "searchSubmit": "Search",
+      "clear": "Show all",
+      "none": "No accounts found.",
+      "add": "Add an account",
+      "number": "Account number",
+      "name": "Name",
+      "kind": "Type",
+      "kindFromNumber": "Suggest from the number",
+      "kindHint": {
+        "SE": "The first digit decides: 1 assets, 2 liabilities and equity, 3 income, 4–7 costs, 8 interest and year-end closing.",
+        "NO": "The first digit decides: 1 assets, 2 liabilities and equity, 3 income, 4–7 costs, 8 financial items."
+      },
+      "vatCode": "VAT code",
+      "noVatCode": "None",
+      "addSubmit": "Add the account",
+      "edit": "Edit",
+      "editName": "Edit {number}",
+      "save": "Save",
+      "deactivate": "Make inactive",
+      "activate": "Make active",
+      "inactive": "Inactive",
+      "delete": "Delete the account",
+      "deleteHint": "The account has never been used and can be deleted.",
+      "usedHint": "The account has been used and is therefore kept. Make it inactive if it should no longer be offered.",
+      "roleHint": "The account is needed: {product} posts to it by itself. You can rename it, but not make it inactive or delete it.",
+      "roles": "Posted automatically: {roles}",
+      "vatTag": "VAT: {name}",
+      "currencyTag": "Kept in {currency}",
+      "ledger": "Ledger",
+      "notices": {
+        "added": "The account was added.",
+        "saved": "The account was saved.",
+        "deleted": "The account was deleted."
+      }
+    },
+    "objects": {
+      "title": "Cost centres and projects",
+      "intro": "Follow income and costs per team, section or event. Choose them on the lines when you register a voucher, then filter the reports.",
+      "costCentres": "Cost centres",
+      "noCostCentres": "There are no cost centres yet.",
+      "projects": "Projects",
+      "noProjects": "There are no projects yet.",
+      "forGroups": "Cost centres for groups",
+      "forGroupsIntro": "These groups have no cost centre. Teams are placed under their section. Otherwise each is created the first time something is posted for the group.",
+      "forGroupsSubmit": "Create cost centres",
+      "addCostCentre": "Add a cost centre",
+      "addCostCentreSubmit": "Add the cost centre",
+      "addProject": "Add a project",
+      "addProjectSubmit": "Add the project",
+      "name": "Name",
+      "code": "Code",
+      "codeHint": "A short code for reports and SIE files. Leave it empty to make it from the name.",
+      "codeRule": "A–Z, digits, hyphens and underscores.",
+      "group": "Group",
+      "noGroup": "No group",
+      "event": "Event",
+      "noEvent": "No event",
+      "groupTag": "Group",
+      "eventTag": "Event",
+      "inactive": "Inactive",
+      "edit": "Edit",
+      "editName": "Edit {name}",
+      "save": "Save",
+      "activate": "Make active",
+      "deactivate": "Make inactive",
+      "report": "Income and costs",
+      "notices": {
+        "cost_centre": "The cost centre was added.",
+        "project": "The project was added.",
+        "saved": "Saved.",
+        "created": "{count, plural, =0 {The groups already have cost centres.} one {# cost centre was created.} other {# cost centres were created.}}"
+      }
     }
   },
   "payments": {
@@ -7286,16 +7649,11 @@
     "runPlans": "Fees",
     "runOnDate": "Periods that include the day",
     "grouping": "Invoices",
-    "runPreview": "Preview",
-    "runPreviewTitle": "Preview",
-    "runCounts": "{invoices, plural, one {# invoice} other {# invoices}} with {lines, plural, one {# line} other {# lines}}, {total} in total.",
     "runAlready": "{count, plural, one {# line is} other {# lines are}} invoiced already.",
     "runExempted": "{count, plural, one {# person is} other {# people are}} exempt.",
-    "runWithoutPayer": "{count, plural, one {# person has} other {# people have}} nobody to pay (a child without a guardian who acts for them):",
-    "runTruncated": "More invoices are sent than shown here.",
     "runSend": "Send {count, plural, one {# invoice} other {# invoices}}",
     "runNothing": "There is nothing new to invoice.",
-    "runSent": "The invoices are created and being sent.",
+    "runToInvoices": "Show the invoices",
     "runsSent": "Runs",
     "runsEmpty": "No runs yet.",
     "runSummary": "{invoices, plural, one {# invoice} other {# invoices}}, {total}",
@@ -7350,7 +7708,39 @@
       "refundLater": "Pay the rest back",
       "save": "Keep as a credit",
       "saveHint": "What is already paid is taken off the next invoice instead of being paid back."
-    }
+    },
+    "runStart": "Prepare a proposal",
+    "runStartHint": "Nothing is sent now. The server works out the invoices and you see them before they are sent.",
+    "runsOpen": "Under way or waiting for you",
+    "runStatus": {
+      "previewing": "Being worked out",
+      "previewed": "Waiting to be sent",
+      "confirming": "Being sent",
+      "confirmed": "Sent",
+      "failed": "Stopped"
+    },
+    "runWorking": "The invoices are being worked out. You can leave the page; the work goes on.",
+    "runProgress": "{done} of {total} invoices have been made. You can leave the page; the work goes on.",
+    "runProgressLabel": "Invoices made",
+    "runDone": "All invoices have been made and are being sent.",
+    "runResume": "Go on where it stopped",
+    "runResumeHint": "{done} of {total} invoices were made. They are not sent again.",
+    "runCancel": "Remove the proposal",
+    "runCancelled": "The proposal has been removed. Nothing was sent.",
+    "runWithoutPayerTitle": "Nobody can pay for",
+    "runWithoutPayerHint": "The children have no guardian acting for them here, so they get no invoice.",
+    "runMore": "Show more",
+    "runHiddenPerson": "Someone you may not see",
+    "exportTitle": "Export CSV",
+    "exportHint": "A file for spreadsheets. People are listed by ID, not by name. The log shows that the file was fetched.",
+    "exportFrom": "From",
+    "exportTo": "To",
+    "exportKind": "Contents",
+    "exportKinds": {
+      "invoices": "Invoices",
+      "payments": "Payments"
+    },
+    "exportSubmit": "Fetch the file"
   },
   "automations": {
     "title": "Automations",
@@ -7505,7 +7895,8 @@
       "item_title": "The news item's title",
       "item_summary": "The news item's summary",
       "item_link": "Link to the news item",
-      "source_name": "The source's name"
+      "source_name": "The source's name",
+      "grant_name": "Name of the grant"
     },
     "examples": {
       "person_givenName": "Alva",
@@ -7521,7 +7912,8 @@
       "item_title": "New grant rules",
       "item_summary": "From next year, the rules for activity grants change.",
       "item_link": "https://www.example.org/news/1",
-      "source_name": "Swedish Sports Confederation (RF)"
+      "source_name": "Swedish Sports Confederation (RF)",
+      "grant_name": "Activity grant"
     },
     "catalogue": {
       "title": "Catalogue",
@@ -7551,8 +7943,19 @@
       "notices": {
         "saved": "The applet is saved.",
         "submitted": "The applet is offered and waits for review.",
-        "withdrawn": "The applet is withdrawn from the catalogue."
-      }
+        "withdrawn": "The applet is withdrawn from the catalogue.",
+        "imported": "The applet has been read in. Go through it before it is used.",
+        "approved": "The applet is approved and can be added."
+      },
+      "importTitle": "Read from a file",
+      "importHelp": "An applet another club has downloaded. It becomes a draft: nothing happens until someone has read and approved it.",
+      "importFile": "File (.json)",
+      "importButton": "Read in",
+      "download": "Download as a file",
+      "needsReview": "Waiting for someone to read it",
+      "reviewTitle": "Read it before it is used",
+      "reviewHelp": "This came from a file and was written outside the club. Read what it does, who gets messages and what they say, the links too. Approve it only if it is something the club wants to send.",
+      "approve": "I have read it: approve"
     },
     "editor": {
       "newTitle": "Build an automation",
@@ -7680,7 +8083,10 @@
       "schedule_monthly": "Every month",
       "watch_item": "A watched source has a new item",
       "cash_desk_contribution_paid": "A team contribution is paid",
-      "cash_desk_contribution_due": "Days before or after a team contribution's due date"
+      "cash_desk_contribution_due": "Days before or after a team contribution's due date",
+      "group_leader_added_without_check": "A new leader has no valid background check",
+      "background_check_missing_before_season": "Days before the season: a leader has no valid background check",
+      "grant_deadline": "Days before the last day to apply for a grant"
     },
     "sentenceTriggers": {
       "member_joined": "a new member joins",
@@ -7703,9 +8109,20 @@
       "schedule_monthly": "it is time each month",
       "watch_item": "a watched source has a new item",
       "cash_desk_contribution_paid": "a team contribution is paid",
-      "cash_desk_contribution_due": "a team contribution is unpaid around its due date"
+      "cash_desk_contribution_due": "a team contribution is unpaid around its due date",
+      "group_leader_added_without_check": "a new leader has no valid background check",
+      "background_check_missing_before_season": "the season is about to start and a leader has no valid background check",
+      "grant_deadline": "a grant is soon due"
     },
-    "noWatches": "The club does not watch any sources yet."
+    "noWatches": "The club does not watch any sources yet.",
+    "forGroup": "Only for {group}",
+    "group": {
+      "intro": "Something that happens in the group can send a message to the person it is about, a notice to those in charge of the group, or prepare an announcement. An automation for the group reaches only those who belong to it.",
+      "empty": "The group has no automations yet.",
+      "add": "Add for the group",
+      "nothing": "There is nothing you can add for this group right now.",
+      "runAsYou": "It sends in your name and stops if you are no longer in charge of the group. The club sees it and can turn it off."
+    }
   },
   "watches": {
     "forward": {
@@ -8096,6 +8513,28 @@
     "removeShort": "Remove",
     "until": "Until {date}",
     "more": "Show more"
+  },
+  "hostingOrganization": {
+    "title": "Who runs the service",
+    "intro": "Shown at the bottom of every page, also to those who are not logged in. Write nothing about individual people. Leave a field empty not to show it.",
+    "name": "Name of the organisation",
+    "url": "Web address",
+    "urlHelp": "Must begin with https://",
+    "texts": "Short text",
+    "textsHelp": "For example what the service covers or who is responsible. At most {max} characters per language. If a language is missing, one of the others is shown.",
+    "save": "Save",
+    "saved": "Saved. It shows on every page within a minute.",
+    "logo": "Logo",
+    "logoAlt": "The logo shown now",
+    "logoNone": "No logo.",
+    "logoHelp": "PNG, JPEG or WebP, at most {mb} MB. A PNG with a transparent background works best.",
+    "choose": "Choose an image",
+    "upload": "Upload",
+    "processing": "The image is being checked. It will show in a moment.",
+    "failed": "The image could not be used. Try another PNG, JPEG or WebP image.",
+    "remove": "Remove the logo",
+    "removed": "The logo is removed.",
+    "hostedBy": "Run by"
   },
   "matches": {
     "title": "Match documentation",
@@ -8642,11 +9081,10 @@
       "leaders": "Leaders only"
     },
     "admin": {
-      "title": "Activity profiles",
+      "title": "Sport and activities",
       "intro": "A profile says what a group does: what its members are called, which kinds of activities it has and which tools it can use. Choose one for the club, and another one for the groups that do something else.",
       "clubDefault": "The club's profile",
       "clubDefaultHint": "It applies to every group that has not chosen its own, and has no section above it that has.",
-      "useForClub": "Use for the club",
       "own": "The club's own profiles",
       "noOwn": "The club has no profiles of its own yet. Copy one of the built-in ones and change it, or start from nothing.",
       "shipped": "Built-in profiles",
@@ -8692,7 +9130,14 @@
       "memberNoText": "There is no free text about a person.",
       "addField": "Add a detail",
       "remove": "Remove",
-      "save": "Save profile"
+      "save": "Save profile",
+      "choose": "What does the club do?",
+      "notChosen": "Nothing is chosen yet. Tap what most people in the club do.",
+      "brings": "What the groups get with {name}",
+      "several": "Do you have several sports, or something else besides? Make a section for each and choose what it does on the section's page.",
+      "all": "All profiles and their tools",
+      "none": "Not chosen yet",
+      "pick": "Choose"
     },
     "group": {
       "title": "Activity profile",
@@ -8700,16 +9145,37 @@
       "above": "from {group}",
       "club": "the club's",
       "choose": "What does {group} do?",
-      "chooseHint": "It applies to the groups below it too, unless they choose their own.",
+      "chooseHint": "Choose, and the right words, rules, forms of play and exercises follow. It also applies to the groups below it, unless they choose their own.",
       "now": "Now: {name}",
       "inherit": "Same as the group above it or the club",
-      "missing": "Is your activity not here?",
-      "missingManager": "Make a profile for it",
+      "missing": "Is what you do not here?",
+      "missingManager": "Make a profile of your own",
       "missingOther": "Ask the club's managers to add one.",
       "details": "Details about the group",
       "activityDetails": "More about the activity",
       "notGiven": "Not given",
-      "leadersOnly": "Only the leaders see this."
+      "leadersOnly": "Only the leaders see this.",
+      "otherSport": "Another sport? Write its name",
+      "otherSportAdd": "Choose it",
+      "otherSportHint": "For example judo or orienteering. The name is used in the grant reports.",
+      "sportMissing": "The sport has no name, so it is missing in the grant reports. Write its name below.",
+      "sportMissingOther": "The sport has no name, so it is missing in the grant reports.",
+      "forms": "Form of play",
+      "formsHint": "Tap what you play. If you choose several, the first is suggested at a match.",
+      "formsAbove": "What {group} has chosen applies now: {forms}. What you choose here applies instead.",
+      "formsOnly": "There is one form of play, {form}, so you do not have to choose.",
+      "formsOwn": "The club's own",
+      "formsReplaced": "If you change sport, the team's forms of play go: {forms}. Matches that are already there do not change.",
+      "has": "What the group has now",
+      "hasKinds": "Kinds of activities",
+      "hasWords": "Words",
+      "hasTraining": "Exercises and sessions for {name}",
+      "offer": "Choose what the group does",
+      "offerHint": "and the right words, rules and exercises follow.",
+      "inheritFrom": "The same as {group}: {name}",
+      "inheritClub": "The same as the group above it, otherwise the club's: {name}",
+      "selectOther": "Other",
+      "new": "What does the group do?"
     },
     "parts": {
       "title": "Parts of the group",
@@ -8810,6 +9276,40 @@
     "manageOnWeb": "Add and change the club's badges on the web.",
     "everyoneIn": "Everyone in {name}"
   },
+  "editor": {
+    "toolbar": "Formatting: {field}",
+    "heading": "Heading",
+    "subheading": "Subheading",
+    "strong": "Bold",
+    "strongSign": "B",
+    "em": "Italic",
+    "emSign": "I",
+    "bullets": "Bulleted list",
+    "numbers": "Numbered list",
+    "undo": "Undo",
+    "redo": "Redo",
+    "link": "Link",
+    "linkAddress": "Web address or email address",
+    "linkText": "Text to show",
+    "linkWrong": "Enter a web address, for example https://example.org, or an email address.",
+    "linkRemove": "Remove the link",
+    "picture": "Picture",
+    "pictureChoose": "Choose a picture",
+    "pictureHelp": "JPEG, PNG or WebP, at most {mb} MB. You can also drag or paste a picture into the text.",
+    "pictureKnown": "Or use one that is already here",
+    "pictureNumber": "Picture {number}",
+    "pictureNone": "Choose a picture first.",
+    "pictureRemove": "Remove the picture from the text",
+    "picturesFull": "There is room for at most {max} pictures here. Remove one first.",
+    "alt": "Describe the picture for those who cannot see it",
+    "altMissing": "Picture without a description",
+    "insert": "Insert",
+    "uploading": "Uploading …",
+    "done": "Done",
+    "cancel": "Cancel",
+    "tooLong": "The text does not fit. The field holds at most {max} characters.",
+    "hint": "Write **bold** with two asterisks and *italic* with one. Start lines with - or 1. for a list. A line that starts with ![ is a picture; leave it as it is."
+  },
   "training": {
     "title": "Training library",
     "intro": "Exercises and training sessions written by the club's leaders. Copy what you want to use and make it your own.",
@@ -8889,7 +9389,6 @@
       "area": "Area",
       "tags": "Part of training"
     },
-    "markdownHint": "Write **bold** with two asterisks. Start lines with - or 1. for a list.",
     "noNames": "Do not write the names of children.",
     "years": {
       "range": "{from, number}–{to, number} years",
@@ -8909,6 +9408,9 @@
     "pictureUpload": "Add the picture",
     "pictureChoose": "Choose a drawing or a photo",
     "pictureHelp": "JPEG, PNG or WebP, at most {mb} MB. Do not show anyone who can be recognised.",
+    "pictureRule": "Do not show anyone who can be recognised.",
+    "picturesBeside": "Pictures before the text",
+    "picturesBesideHint": "These pictures are shown at the top of the exercise. A picture that belongs at a certain place is added in the text.",
     "pictureProcessing": "The picture is being checked. It appears in a moment.",
     "pictureFailed": "The picture could not be used. Remove it and try another.",
     "pictureRemove": "Remove picture {number, number}",
@@ -8942,7 +9444,7 @@
     "newMinutes": "Minutes",
     "blocksFull": "A session can have at most {max, number} parts.",
     "create": "Save draft",
-    "createHint": "You can add pictures when the exercise is saved.",
+    "createHint": "You add pictures directly in the text.",
     "createSessionHint": "You add the exercises in the next step.",
     "save": "Save",
     "saved": "Saved.",
@@ -9080,7 +9582,9 @@
       "saveExercise": "Save and add",
       "gone": "{count, plural, one {A part of the plan is} other {# parts of the plan are}} no longer shared with other clubs and cannot be shown.",
       "source": "Show",
-      "searchOlder": "Search older ones"
+      "searchOlder": "Search older ones",
+      "allSports": "Show all exercises and sessions",
+      "onlySport": "Showing what is for {name}."
     }
   },
   "matchRules": {
@@ -9110,8 +9614,6 @@
     "noForms": "The team has not chosen how it plays yet.",
     "teamForms": "How the team plays",
     "teamFormsHelp": "The first is suggested at a match. Everyone in the group sees the rules.",
-    "savedForms": "Saved.",
-    "addForm": "Add",
     "removeForm": "Remove {form}",
     "firstForm": "Make {form} the first",
     "suggested": "Suggested at a match",
@@ -9284,14 +9786,16 @@
       "events": "Events",
       "documents": "Documents",
       "contact": "Contact",
-      "privacy": "How we handle personal data"
+      "privacy": "How we handle personal data",
+      "news": "News"
     },
     "blocks": {
       "groups": "Teams and groups",
       "open_places": "Join us",
       "events": "Coming events",
       "documents": "Documents",
-      "contacts": "Contact"
+      "contacts": "Contact",
+      "news": "News"
     },
     "parts": {
       "leaders": "Leaders",
@@ -9299,7 +9803,8 @@
       "upcoming": "Coming matches",
       "trainingTimes": "Training times",
       "events": "Events",
-      "contacts": "Contact"
+      "contacts": "Contact",
+      "posts": "Latest"
     },
     "places": {
       "open": "There is room",
@@ -9318,7 +9823,45 @@
     "welcome": "Welcome to {club}. More about us is coming soon.",
     "nothingYet": "There is nothing to show here right now.",
     "privacyIntro": "{club} is responsible for what is on this page. Anyone named here, or the child's guardian, can have the name removed at any time: log in and withdraw the consent, or contact the club. The page uses no cookies and counts no visitors.",
-    "noPolicy": "The club has not published a longer text about personal data."
+    "noPolicy": "The club has not published a longer text about personal data.",
+    "post": {
+      "someone": "a player"
+    },
+    "kinds": {
+      "match_report": "Match report",
+      "blog": "Post",
+      "news": "News"
+    },
+    "older": "Show older",
+    "by": "By {name}",
+    "sets": "in sets",
+    "report": {
+      "link": "Report content",
+      "title": "Report content",
+      "intro": "Is there something that should not be shown here? Tell the club. You do not have to say who you are, and we keep nothing about you.",
+      "pictureHidden": "A picture that is reported is hidden at once, until somebody in the club has looked at it.",
+      "choose": "Which post is it about?",
+      "other": "Is it about something else on the page? Write to the club, the address is under Contact.",
+      "about": "What is it about?",
+      "wholePost": "The text",
+      "picture": "The picture: {alt}",
+      "reason": "Why?",
+      "reasons": {
+        "me_or_my_child": "It is about me or my child",
+        "offensive": "It is offensive",
+        "wrong": "It is wrong",
+        "other": "Something else"
+      },
+      "message": "Would you like to tell more? (Not needed)",
+      "messageHint": "Do not write anything sensitive.",
+      "send": "Send",
+      "sentHidden": "Thank you. The picture is hidden, and somebody in the club will look at it.",
+      "sent": "Thank you. Somebody in the club will read what you wrote.",
+      "gone": "What you reported is no longer on the page.",
+      "tooMany": "Too many reports came from here. Try again in a while, or write to the club.",
+      "failed": "It could not be sent. Try again in a while.",
+      "back": "Back to the post"
+    }
   },
   "publicSiteAdmin": {
     "title": "Website",
@@ -9413,6 +9956,14 @@
       "training_times": {
         "name": "Training times",
         "hint": "The week's times and places."
+      },
+      "match_reports": {
+        "name": "Match reports",
+        "hint": "Texts and pictures from matches. Names and pictures are shown only with a yes."
+      },
+      "blog": {
+        "name": "Posts",
+        "hint": "What the team itself tells. What young people write is always read by an adult first."
       }
     },
     "teams": {
@@ -9487,7 +10038,24 @@
       "toConsents": "See consents",
       "introduction": "About the team",
       "introductionHint": "Do not write any children's names here.",
-      "saveIntroduction": "Save the text"
+      "saveIntroduction": "Save the text",
+      "posts": {
+        "title": "Match reports and posts",
+        "link": "Write or read posts",
+        "members": "May the players and members of the team write?",
+        "membersHint": "A leader always reads what they write before it is published.",
+        "yes": "Yes",
+        "no": "No"
+      }
+    },
+    "posts": {
+      "title": "News and posts",
+      "text": "Write news, and read what waits to be published.",
+      "open": "Open news and posts",
+      "approval": "Who reads the teams' posts first?",
+      "approvalText": "The team's leaders can publish directly, or the club reads everything first. What young people write is always read by an adult, whatever you choose.",
+      "team": "The team's leaders",
+      "club": "The club"
     }
   },
   "facilities": {
@@ -9750,6 +10318,9 @@
       "mine": "Here are all the chats you are in, from all your groups and clubs.",
       "room": "Everyone in the chat sees what you write. If children are in it, their parents can see who is there and join themselves."
     },
+    "groups": {
+      "profile": "Choose what the group does, for example volleyball 4 against 4 level 6. Rules, exercises and words follow."
+    },
     "protection": {
       "badge": "The crossed-out camera shows who has protected identity. Do not photograph the person, and do not tell others where they are.",
       "members": "These members have protected identity. Other members do not see them, and nobody may spread where they are.",
@@ -9757,7 +10328,8 @@
     },
     "public-site": {
       "club": "Here you decide what everyone on the internet may see about the club. Only those who have said yes are shown by name.",
-      "team": "Choose what the team shows to everyone on the internet, among what the club allows. A children's team shows names or times, never both."
+      "team": "Choose what the team shows to everyone on the internet, among what the club allows. A children's team shows names or times, never both.",
+      "posts": "Everyone on the internet can read what you publish. Names and pictures are shown only for those who have said yes, and what young people write is always read by an adult first."
     },
     "roles": {
       "club": "A role is a set of permissions with a name. Give the role to a person, and they may do what the role allows.",
@@ -9791,10 +10363,25 @@
       "attest": "Check claims and receipts, and approve or reject them. Your own have to be decided by someone else."
     },
     "fees": {
-      "credits": "When someone pays too much, the money is kept here and taken off the next invoice."
+      "credits": "When someone pays too much, the money is kept here and taken off the next invoice.",
+      "runs": "The invoices are worked out first. They are sent when you have gone through them."
     },
     "duties": {
       "plan": "Here you plan the group’s shifts and how many each player does. You also decide whether they can be bought out, and at what price."
+    },
+    "automations": {
+      "files": "A file from another club becomes a draft. Nothing happens until someone has read and approved it.",
+      "group": "Automations here are for this group alone and send in your name."
+    },
+    "search": {
+      "functions": "Write what you want to do and go straight there. Press / or Ctrl+K to start searching."
+    },
+    "club": {
+      "setup": "Eight short steps for a new club. Skip what you do not need and go on later: the guide remembers what is done."
+    },
+    "accounting": {
+      "accounts": "The chart of accounts is the list of the club's accounts. An account says what the money went to, such as hall rent or referees.",
+      "objects": "A cost centre shows who a cost is for, such as a team. A project shows which undertaking it belongs to, such as a cup."
     }
   },
   "budgets": {
@@ -9859,8 +10446,15 @@
     "unlock": "Unlock for the team",
     "unlockHelp": "The lines are accepted. Unlock them if the team needs to change something.",
     "lockedHelp": "The lines are accepted and cannot be changed here. Ask whoever keeps the budget to unlock them if something is wrong.",
-    "linesHelp": "Enter the amounts for the whole period, costs too without a minus sign. Empty a field to remove the line.",
-    "newRow": "Add a line …",
+    "linesHelp": "Enter the amounts for the whole period, costs too without a minus sign. Add and remove lines as you like.",
+    "newRow": "Choose an account …",
+    "addRow": {
+      "income": "Add an income line",
+      "cost": "Add a cost line"
+    },
+    "removeRow": "Remove the line",
+    "rowRemoved": "{item} is removed when you save.",
+    "undoRemove": "Undo",
     "monthsOpen": "Split by month",
     "monthsSet": "Split by month (set)",
     "monthsHelp": "Empty months mean the amount is spread evenly over the period. If you only change the amount, the months keep their shares.",
@@ -10066,5 +10660,923 @@
     "backToBatch": "Back to the payout",
     "to": "To",
     "message": "Message"
+  },
+  "publicPosts": {
+    "title": "Posts on the website",
+    "groupIntro": "Match reports and posts from {group}. Everyone on the internet can read what is published.",
+    "clubIntro": "The club's news and what the teams write. Everyone on the internet can read what is published.",
+    "new": {
+      "match_report": "Write a match report",
+      "blog": "Write a post",
+      "news": "Write news"
+    },
+    "notAllowed": "You can read the posts here, but not write new ones.",
+    "nothingOn": "The club or the team has not turned posts on.",
+    "chooseMatch": "Which match?",
+    "noMatches": "The team has not played a match in the last 30 days.",
+    "waiting": "Waiting for somebody to read",
+    "waitingNone": "Nothing is waiting right now.",
+    "all": "All posts",
+    "mine": "Your posts",
+    "none": "There are no posts here yet.",
+    "older": "Show older",
+    "reportedCount": "{count, plural, one {# report} other {# reports}}",
+    "statuses": {
+      "draft": "Draft",
+      "submitted": "Sent, published shortly",
+      "waiting": "Waiting",
+      "published": "Published",
+      "returned": "Sent back",
+      "withdrawn": "Removed"
+    },
+    "reasons": {
+      "needs_approval": "A leader needs to read it first.",
+      "minor_author": "An adult leader always reads what young people write before it is published.",
+      "name_in_text": "The text has a name or contact details that perhaps may not be shown. Somebody else who may publish needs to read it.",
+      "match_not_over": "It is published when the match is over.",
+      "club_approves": "The club reads everything before it is published."
+    },
+    "returned": "Sent back: {message}",
+    "pending": "You see a change that is not published yet. The website still has the earlier text.",
+    "seeOnSite": "See it on the website",
+    "by": "Written by {name}",
+    "heading": "Title",
+    "headingHint": "Do not write children's names in the title.",
+    "text": "Text",
+    "textHint": "Write @ before the name of somebody in the team. The name is shown only if the person has said yes, otherwise it says “a player”. **Two stars** make the text bold, and a dash first on the line makes a list.",
+    "textHintClub": "Do not write children's names. **Two stars** make the text bold, and a dash first on the line makes a list.",
+    "mention": "Mention somebody",
+    "removedPerson": "somebody",
+    "save": "Save",
+    "saveAndGoOn": "Save and go on",
+    "saved": "Saved.",
+    "publish": "Publish",
+    "sendIn": "Send for approval",
+    "publishHint": "What you have written is saved, and everyone on the internet sees the post within a minute or so.",
+    "sendInHint": "What you have written is saved, and a leader reads the post before it is published.",
+    "pictures": {
+      "title": "Pictures",
+      "none": "No pictures.",
+      "add": "Add a picture",
+      "choose": "Choose a picture (JPEG, PNG or WebP, at most {mb} MB)",
+      "who": "Who can be recognised?",
+      "nobody": "Nobody",
+      "picked": "These in the team:",
+      "others": "Others, for example opponents or spectators",
+      "whoHint": "The picture is shown only when everyone who can be recognised has said yes.",
+      "alt": "Describe the picture for those who cannot see it",
+      "altHint": "Do not write names.",
+      "upload": "Upload",
+      "change": "Change who is shown and the description",
+      "save": "Save",
+      "remove": "Remove the picture",
+      "checking": "The picture is being checked. It usually takes a few seconds.",
+      "failed": "The picture could not be used. Remove it and try another.",
+      "shown": "The picture is shown when the post is published.",
+      "hidden": "The picture is hidden, because a visitor has reported it.",
+      "held": {
+        "not_ready": "The picture is being checked. It usually takes a few seconds.",
+        "cannot_be_shown": "The picture cannot be shown as it is. Hide faces or choose another picture.",
+        "not_available_in_country": "Pictures where children can be recognised cannot be shown in your country yet. Hide faces or choose another picture.",
+        "others_recognisable": "Somebody who may publish needs to look at the picture first.",
+        "needs_approval": "The picture is shown when somebody has read the post."
+      },
+      "hide": "Hide a face",
+      "hideHint": "Add a box and drag it over the face. With the keyboard, the arrows move the box, and Shift with the arrows changes its size. When you save, the face is removed from the picture for good.",
+      "addBox": "Add a box",
+      "box": "Box {n}",
+      "removeBox": "Remove box {n}",
+      "saveBoxes": "Hide what is under the boxes"
+    },
+    "review": {
+      "title": "Read and decide",
+      "text": "Read the text and look at the pictures before you publish. A name with @ is shown only if the person has said yes. Otherwise it says “a player”.",
+      "confirm": "I know that the others in the picture have said yes, or that they cannot be recognised: {alt}",
+      "message": "What needs to change?",
+      "sendBack": "Send back",
+      "show": "Show the picture"
+    },
+    "reports": {
+      "title": "Reported by visitors",
+      "picture": "The picture was hidden at once. Show it again or remove it above.",
+      "keep": "The post is fine",
+      "someoneElse": "Somebody else who may publish decides whether it stays, since you wrote it."
+    },
+    "withdraw": {
+      "title": "Remove the post",
+      "text": "The post and its pictures disappear at once, and it cannot be undone. Search engines and others may still have copies.",
+      "button": "Remove"
+    },
+    "fromAnnouncement": "Also show on the website",
+    "fromAnnouncementHint": "You can rewrite the text before it is published.",
+    "appearances": {
+      "title": "Where you are shown",
+      "intro": "What everyone on the internet can see about you, and about children you are the guardian of. What you remove disappears at once.",
+      "none": "Neither you nor your children are shown on a website here.",
+      "kinds": {
+        "mention": "The name in a text",
+        "picture": "In a picture",
+        "author": "Wrote the post"
+      },
+      "squad": "The name in the team's squad. Withdraw your yes to showing names above, and it disappears.",
+      "notShown": "Not shown to anyone right now",
+      "remove": {
+        "mention": "Remove the name",
+        "picture": "Remove the picture",
+        "author": "Remove the post"
+      },
+      "removed": "Removed.",
+      "more": "Show more"
+    }
+  },
+  "functionSearch": {
+    "label": "Search functions",
+    "placeholder": "What do you want to do?",
+    "submit": "Search",
+    "title": "Search functions and help",
+    "intro": "Write what you want to do, for example “invite”, “pay” or “attendance F2015”. You see only what you may do in the club you have chosen.",
+    "functions": "Functions",
+    "help": "Help",
+    "loading": "Loading …",
+    "failed": "The search could not be loaded. Press Enter to search on a page of its own.",
+    "none": "Nothing was found. Try another word.",
+    "count": "{count, plural, =0 {No results} one {# result} other {# results}}",
+    "mine": "For you",
+    "chooseGroup": "Choose a group",
+    "chooseClub": "Choose a club",
+    "chooseTitle": "{name}: where?",
+    "operator": "Operation",
+    "all": "Everything you can do here",
+    "items": {
+      "home": {
+        "title": "My schedule and the start page",
+        "words": "home calendar week training matches answer coming call-up"
+      },
+      "myAccount": {
+        "title": "My page: everything about me",
+        "words": "account my account settings user"
+      },
+      "myProfile": {
+        "title": "Change my details",
+        "words": "profile name rename phone mobile number address contact personal details move"
+      },
+      "myName": {
+        "title": "Change my name",
+        "words": "rename first name last name surname"
+      },
+      "myPicture": {
+        "title": "Change my profile picture",
+        "words": "photo portrait upload image"
+      },
+      "myEmail": {
+        "title": "Change my email address",
+        "words": "e-mail login"
+      },
+      "myLanguage": {
+        "title": "Change language and time zone",
+        "words": "swedish english norwegian settings dark light theme"
+      },
+      "myInbox": {
+        "title": "Read my notifications",
+        "words": "alerts messages bell news"
+      },
+      "myNotificationSettings": {
+        "title": "Choose which notifications I get",
+        "words": "alerts email push turn off mute digest"
+      },
+      "myCalendar": {
+        "title": "Subscribe to my calendar",
+        "words": "ical ics google outlook apple phone sync link"
+      },
+      "myPrivacy": {
+        "title": "Privacy: my data and consents",
+        "words": "gdpr personal data consent photo protection"
+      },
+      "myExport": {
+        "title": "Download my data",
+        "words": "gdpr export copy access request"
+      },
+      "myDeletion": {
+        "title": "Delete my account",
+        "words": "remove close erase gdpr"
+      },
+      "myProtection": {
+        "title": "Protected identity and who has seen my profile",
+        "words": "secrecy hidden hide secret"
+      },
+      "mySessions": {
+        "title": "See where I am logged in",
+        "words": "sessions devices log out everywhere security"
+      },
+      "mySecondFactor": {
+        "title": "Safer login in two steps",
+        "words": "two-factor 2fa mfa code password passkey authenticator"
+      },
+      "myRoles": {
+        "title": "My roles and what I may do",
+        "words": "permissions rights access"
+      },
+      "myFamily": {
+        "title": "My children and family",
+        "words": "child parent guardian add"
+      },
+      "myAdult": {
+        "title": "Let someone follow me as an adult",
+        "words": "family parent of age 18 share"
+      },
+      "myChats": {
+        "title": "Chat",
+        "words": "my channels message write talk"
+      },
+      "myAnnouncements": {
+        "title": "Read the noticeboard",
+        "words": "announcements news information"
+      },
+      "myTasks": {
+        "title": "My tasks and duties",
+        "words": "to do shifts kiosk cleaning volunteering"
+      },
+      "myCarpools": {
+        "title": "My car pools",
+        "words": "lift ride seat drive"
+      },
+      "myExpenses": {
+        "title": "Claim expenses and mileage",
+        "words": "receipt purchase reimbursement travel refund"
+      },
+      "myPayoutAccount": {
+        "title": "Set the account for my payouts",
+        "words": "bank account number"
+      },
+      "myDocuments": {
+        "title": "My documents",
+        "words": "files latest"
+      },
+      "myPayments": {
+        "title": "Pay fees and see my invoices",
+        "words": "payment membership fee training fee invoice card debt"
+      },
+      "myBookings": {
+        "title": "My bookings of facilities",
+        "words": "hall pitch rent cancel"
+      },
+      "mySizes": {
+        "title": "Enter clothing sizes",
+        "words": "clothes shirt shoes kit"
+      },
+      "myDietary": {
+        "title": "Enter food allergies and diet",
+        "words": "allergy dietary vegetarian food"
+      },
+      "myBackgroundChecks": {
+        "title": "Show my background check",
+        "words": "police record criminal"
+      },
+      "myWaitlists": {
+        "title": "My applications and places in the queue",
+        "words": "waiting list"
+      },
+      "myLeave": {
+        "title": "Leave the club",
+        "words": "quit stop end membership resign"
+      },
+      "about": {
+        "title": "About {product}",
+        "words": "version licence licenses source code manifesto who runs"
+      },
+      "findClub": {
+        "title": "Find a club to join",
+        "words": "search become member apply sign up"
+      },
+      "joinCode": {
+        "title": "Join with an invitation code",
+        "words": "invite link"
+      },
+      "createClub": {
+        "title": "Create a new club",
+        "words": "start register association"
+      },
+      "clubHome": {
+        "title": "The club’s home page and contact details",
+        "words": "about contact phone address board"
+      },
+      "clubGroups": {
+        "title": "See the club’s groups and teams",
+        "words": "list sections squads connect team to sport form of play level"
+      },
+      "clubEvents": {
+        "title": "See and sign up for events",
+        "words": "cup camp annual meeting registration"
+      },
+      "clubDocuments": {
+        "title": "The club’s documents",
+        "words": "files folders upload archive"
+      },
+      "clubGoverning": {
+        "title": "Statutes, minutes and other governing documents",
+        "words": "bylaws policy annual board meeting plan organisation"
+      },
+      "clubFacilities": {
+        "title": "Book a hall or a pitch",
+        "words": "facility rent booking free time court"
+      },
+      "clubPrivacy": {
+        "title": "How the club handles personal data",
+        "words": "privacy policy notice gdpr"
+      },
+      "clubCalendar": {
+        "title": "The whole club’s calendar",
+        "words": "schedule all groups activities overview"
+      },
+      "clubProgrammes": {
+        "title": "Programmes and templates for camps and cups",
+        "words": "schedule competition running order"
+      },
+      "clubTraining": {
+        "title": "Find exercises in the training library",
+        "words": "drills sessions bank"
+      },
+      "clubTrainingNew": {
+        "title": "Write a new exercise or session",
+        "words": "drill create"
+      },
+      "clubTrainingShared": {
+        "title": "Find exercises and sessions from other clubs",
+        "words": "shared copy training library"
+      },
+      "clubEventNew": {
+        "title": "Create an event",
+        "words": "cup camp competition annual meeting party new"
+      },
+      "clubAnnouncements": {
+        "title": "The club’s announcements and drafts",
+        "words": "newsletter sent archive"
+      },
+      "clubAnnouncementNew": {
+        "title": "Write an announcement to the whole club",
+        "words": "send information email news message all members"
+      },
+      "clubChannelNew": {
+        "title": "Create a chat channel in the club",
+        "words": "new"
+      },
+      "clubGroupNew": {
+        "title": "Create a group or a team",
+        "words": "new squad section add"
+      },
+      "clubMatchFormats": {
+        "title": "Match formats and line-ups",
+        "words": "formation rules sport"
+      },
+      "clubMembers": {
+        "title": "Search the member register",
+        "words": "members find person list"
+      },
+      "clubMemberNew": {
+        "title": "Add a member",
+        "words": "new register enrol person"
+      },
+      "clubMemberImport": {
+        "title": "Import members from a file",
+        "words": "excel csv move register load"
+      },
+      "clubMemberExport": {
+        "title": "Export the member register",
+        "words": "excel csv download list"
+      },
+      "clubInvitations": {
+        "title": "Invite members and leaders",
+        "words": "invitation link code email send recruit"
+      },
+      "clubJoinRequests": {
+        "title": "Answer membership applications",
+        "words": "approve decline new members"
+      },
+      "clubWaitlists": {
+        "title": "The club’s waiting lists",
+        "words": "queue offer place"
+      },
+      "clubDuplicates": {
+        "title": "Merge duplicate people",
+        "words": "same person twice combine"
+      },
+      "clubSizes": {
+        "title": "List of clothing sizes",
+        "words": "clothes order shirts kit"
+      },
+      "clubRoleMatrix": {
+        "title": "Give someone a role in the club",
+        "words": "permission role matrix board treasurer secretary chair assign rights"
+      },
+      "clubRoles": {
+        "title": "Roles and what they may do",
+        "words": "permissions rights create role change organisation"
+      },
+      "clubRoleHolders": {
+        "title": "See who may do what",
+        "words": "permission rights"
+      },
+      "administrators": {
+        "title": "The club’s administrators",
+        "words": "admin responsible at least two"
+      },
+      "clubManagers": {
+        "title": "Add or change a club manager",
+        "words": "hand over transfer admin administrator"
+      },
+      "administration": {
+        "title": "Administration: everything in one place",
+        "words": "admin settings run the club"
+      },
+      "clubSetup": {
+        "title": "Get the club started: the guide",
+        "words": "new club setup steps begin basics"
+      },
+      "clubSettings": {
+        "title": "The club’s settings",
+        "words": "name language time zone address phone email organisation number country"
+      },
+      "clubProfiles": {
+        "title": "Choose the club’s sport or activity",
+        "words": "activity activities sport volleyball football floorball handball hockey basketball choir orchestra scouts profile package tools"
+      },
+      "clubProfileNew": {
+        "title": "Create an activity profile of your own",
+        "words": "own words fields"
+      },
+      "clubBadges": {
+        "title": "The club’s badges",
+        "words": "scout award"
+      },
+      "clubLocations": {
+        "title": "Add and change places",
+        "words": "location venue hall pitch address map"
+      },
+      "clubBookingRequests": {
+        "title": "Answer booking requests",
+        "words": "facility rent approve"
+      },
+      "clubDuties": {
+        "title": "Duties and volunteering",
+        "words": "kiosk shifts staffing"
+      },
+      "clubPlugins": {
+        "title": "Add-ons and country packs",
+        "words": "plugin integration connect country"
+      },
+      "clubAutomations": {
+        "title": "Automatic messages and events",
+        "words": "automation welcome letter reminder rule"
+      },
+      "clubAutomationCatalogue": {
+        "title": "Choose a ready-made automation",
+        "words": "template catalogue"
+      },
+      "clubApplets": {
+        "title": "The club’s own automations",
+        "words": "applet"
+      },
+      "clubAppletNew": {
+        "title": "Build an automation",
+        "words": "applet create rule"
+      },
+      "clubWatches": {
+        "title": "News from the federations",
+        "words": "watch grants foundations rss"
+      },
+      "clubWatchSources": {
+        "title": "Choose which news sources are watched",
+        "words": "federation rss source"
+      },
+      "clubPublicSite": {
+        "title": "The club’s website, logo and colours",
+        "words": "public page crest theme look"
+      },
+      "clubPublicPosts": {
+        "title": "News on the website",
+        "words": "publish article review"
+      },
+      "clubPublicPostNew": {
+        "title": "Write a news item on the website",
+        "words": "publish article"
+      },
+      "clubStorage": {
+        "title": "The club’s storage space",
+        "words": "files room full"
+      },
+      "clubAccounting": {
+        "title": "Bookkeeping",
+        "words": "accounting closing chart of accounts financial year vat start turn on"
+      },
+      "clubVouchers": {
+        "title": "Vouchers",
+        "words": "bookkeeping entries"
+      },
+      "clubVoucherNew": {
+        "title": "Enter a voucher",
+        "words": "bookkeeping new receipt post"
+      },
+      "clubAccountingReports": {
+        "title": "Income statement, balance sheet and ledger",
+        "words": "financial report vat"
+      },
+      "clubBudget": {
+        "title": "The club’s budget",
+        "words": "finance plan forecast"
+      },
+      "clubBudgetCompare": {
+        "title": "Compare budgets",
+        "words": "finance difference year"
+      },
+      "clubBudgetCategories": {
+        "title": "The budget’s categories",
+        "words": "lines accounts"
+      },
+      "clubFees": {
+        "title": "Membership and training fees",
+        "words": "unpaid overview"
+      },
+      "clubFeePlans": {
+        "title": "Set the amounts of the fees",
+        "words": "price fee plan membership family discount"
+      },
+      "clubFeeRuns": {
+        "title": "Send invoices to the members",
+        "words": "bill invoicing fees"
+      },
+      "clubInvoices": {
+        "title": "The members’ invoices",
+        "words": "unpaid paid register payment credit"
+      },
+      "clubFeeReminders": {
+        "title": "Remind about unpaid fees",
+        "words": "reminder overdue"
+      },
+      "clubFeeCredits": {
+        "title": "The members’ credits",
+        "words": "balance"
+      },
+      "clubFeeSettings": {
+        "title": "Settings for invoices and fees",
+        "words": "terms bank giro due date"
+      },
+      "clubPayments": {
+        "title": "Payments to the club",
+        "words": "refund card"
+      },
+      "clubExpenses": {
+        "title": "Approve expense claims",
+        "words": "attest receipt mileage"
+      },
+      "clubPayouts": {
+        "title": "Payouts",
+        "words": "expenses pay out bank file"
+      },
+      "clubPayoutNew": {
+        "title": "Pay out approved expenses",
+        "words": "payout bank file new"
+      },
+      "clubCashDesks": {
+        "title": "Team cash desks",
+        "words": "team money fund"
+      },
+      "clubCashDeskCategories": {
+        "title": "The categories of the cash desks",
+        "words": "account"
+      },
+      "clubGrants": {
+        "title": "Report activity grants",
+        "words": "subsidy funding attendance municipality"
+      },
+      "clubBilling": {
+        "title": "The club’s subscription to {product}",
+        "words": "pay licence plan upgrade price"
+      },
+      "clubAudit": {
+        "title": "Log of who did what",
+        "words": "audit events security"
+      },
+      "clubHistory": {
+        "title": "All changes in the club",
+        "words": "history change log undo earlier"
+      },
+      "clubProtected": {
+        "title": "Members with protected identity",
+        "words": "secrecy hidden"
+      },
+      "clubProfileViews": {
+        "title": "See who opened members’ profiles",
+        "words": "views access log"
+      },
+      "clubSafeguarding": {
+        "title": "Safeguarding cases",
+        "words": "report abuse bullying child protection"
+      },
+      "clubBackgroundChecks": {
+        "title": "Follow up background checks",
+        "words": "police record leaders"
+      },
+      "groupHome": {
+        "title": "Open a group or a team",
+        "words": "go to page"
+      },
+      "groupActivityNew": {
+        "title": "Add a new training or match",
+        "words": "activity create call up competition meeting"
+      },
+      "groupSeriesNew": {
+        "title": "Add recurring training",
+        "words": "series every week repeat schedule term"
+      },
+      "groupAttendance": {
+        "title": "See the group’s attendance",
+        "words": "absence list statistics"
+      },
+      "groupMembers": {
+        "title": "Add and remove members of a group",
+        "words": "players leaders coach team squad"
+      },
+      "groupGuest": {
+        "title": "Add a guest to a group",
+        "words": "guest player borrow trial"
+      },
+      "groupEdit": {
+        "title": "Change a group’s details",
+        "words": "name age places edit team"
+      },
+      "groupAutomations": {
+        "title": "Automatic messages in a group",
+        "words": "automation reminder team contribution welcome"
+      },
+      "groupMove": {
+        "title": "Move a group to another section",
+        "words": "organisation"
+      },
+      "groupArchive": {
+        "title": "Archive a group",
+        "words": "remove delete close team"
+      },
+      "groupProfile": {
+        "title": "Connect a team or group to a sport, form of play and level",
+        "words": "sport connect team form of play level volleyball activity profile"
+      },
+      "groupParts": {
+        "title": "Divide the group into parts",
+        "words": "patrols voices lines"
+      },
+      "groupMemberDetails": {
+        "title": "Details about the members of a group",
+        "words": "position field"
+      },
+      "groupWaitlist": {
+        "title": "A group’s waiting list",
+        "words": "queue offer place"
+      },
+      "groupAnnouncements": {
+        "title": "Write an announcement to a group",
+        "words": "send information team email parents message"
+      },
+      "groupChannelNew": {
+        "title": "Create a chat channel for a group",
+        "words": "team new"
+      },
+      "groupDocuments": {
+        "title": "A group’s documents",
+        "words": "files folders upload team"
+      },
+      "groupBookings": {
+        "title": "Book a hall for a group",
+        "words": "facility pitch booking"
+      },
+      "groupCarpools": {
+        "title": "A group’s car pools",
+        "words": "lift ride statistics"
+      },
+      "groupDuties": {
+        "title": "Share out duties in a group",
+        "words": "kiosk shifts parents volunteering"
+      },
+      "groupProgrammes": {
+        "title": "A group’s programmes",
+        "words": "camp cup running order"
+      },
+      "groupSizes": {
+        "title": "Clothing sizes and shirt numbers in a group",
+        "words": "clothes kit jersey"
+      },
+      "groupDietary": {
+        "title": "Food allergies in a group",
+        "words": "diet food camp"
+      },
+      "groupConsents": {
+        "title": "See who may be in photos",
+        "words": "consent picture gdpr"
+      },
+      "groupFees": {
+        "title": "See who in the group has paid",
+        "words": "fees unpaid"
+      },
+      "groupCashDesk": {
+        "title": "A group’s cash desk",
+        "words": "team money income costs"
+      },
+      "groupBudget": {
+        "title": "A group’s budget",
+        "words": "team finance"
+      },
+      "groupMoney": {
+        "title": "The section’s money",
+        "words": "finance desks sum"
+      },
+      "groupReached": {
+        "title": "All members of a section",
+        "words": "reached people collection"
+      },
+      "groupCollection": {
+        "title": "Choose the groups in a collection",
+        "words": "grouping"
+      },
+      "groupPlayingTime": {
+        "title": "Playing time this season",
+        "words": "match substitutions minutes statistics"
+      },
+      "groupRules": {
+        "title": "Match rules for the team",
+        "words": "format rule card referee"
+      },
+      "groupWorks": {
+        "title": "Repertoire and sheet music",
+        "words": "choir orchestra piece"
+      },
+      "groupBadges": {
+        "title": "Award badges",
+        "words": "scout"
+      },
+      "groupPublicPage": {
+        "title": "The team’s page on the website",
+        "words": "public show squad"
+      },
+      "groupPublicPosts": {
+        "title": "The team’s posts on the website",
+        "words": "match report blog"
+      },
+      "groupPublicPostNew": {
+        "title": "Write a post or a match report",
+        "words": "blog website publish"
+      },
+      "groupHistory": {
+        "title": "Changes in a group",
+        "words": "history log earlier"
+      },
+      "opsClubTypes": {
+        "title": "Operator console: club types",
+        "words": "installation"
+      },
+      "opsHosting": {
+        "title": "Who runs the service: logo and text in the footer",
+        "words": "operator host organisation"
+      },
+      "opsPlugins": {
+        "title": "Installed add-ons",
+        "words": "operator plugin"
+      },
+      "opsApplets": {
+        "title": "Review shared automations",
+        "words": "operator applet"
+      },
+      "opsSources": {
+        "title": "News sources for all clubs",
+        "words": "operator watch"
+      },
+      "opsNetworks": {
+        "title": "Suspicious networks",
+        "words": "operator security block"
+      },
+      "opsBilling": {
+        "title": "The clubs’ subscriptions",
+        "words": "operator billing"
+      },
+      "clubAccounts": {
+        "title": "Chart of accounts: add and change accounts",
+        "words": "account new account number ledger bookkeeping"
+      },
+      "clubAccountingObjects": {
+        "title": "Cost centres and projects in the books",
+        "words": "cost centre project profit centre dimension object cup team bookkeeping"
+      }
+    }
+  },
+  "mailDelivery": {
+    "withheld": "This is a test server, and it does not send email to {email}. Copy the link and pass it on yourself.",
+    "off": "This server is not set up to send email, so {email} gets none. Copy the link and pass it on yourself.",
+    "withheldNoLink": "This is a test server, and it does not send email to {email}. Ask whoever runs the server to add the address.",
+    "offNoLink": "This server is not set up to send email, so {email} gets none.",
+    "onlyThatAddress": "The link only works for someone who logs in with that address.",
+    "link": "The invitation's link",
+    "testServer": "This is a test server: it sends email to a few addresses only. If the email is not sent, you get a link to pass on yourself.",
+    "createdNotSent": "The invitation is ready, but the server does not send email to that address. The link is in the list below.",
+    "testServerImport": "This is a test server: it sends email to a few addresses only. The other invitations are made but do not arrive."
+  },
+  "clubSetup": {
+    "title": "Get the club started",
+    "intro": "Eight short steps through what a new club usually decides. All of them can be skipped, and what you choose can be changed later. Only the country and the web address are fixed.",
+    "shared": "The guide is shared: everyone who may change the club's settings sees how far you have come and can go on.",
+    "progress": "{done} of {total} steps done",
+    "step": "Step {step} of {total}",
+    "start": "Start",
+    "continue": "Continue",
+    "next": "Done, next step",
+    "finish": "Done, finish the guide",
+    "skip": "Skip",
+    "all": "All steps",
+    "done": "Done",
+    "banner": "Go through what matters most for a new club, step by step.",
+    "dismiss": "Do not show the guide again",
+    "dismissHint": "The guide is still there under Administration.",
+    "closed": "The guide is closed. You can open it again whenever you like, under Administration.",
+    "saved": "Saved.",
+    "permission": "This is done by whoever has the permission: {permission}.",
+    "giveRole": "Give someone the role",
+    "steps": {
+      "language": {
+        "title": "Country and language",
+        "short": "The language of invitations and messages",
+        "intro": "The club's language is used in invitations, on the public page and for anyone who has not chosen one. Everyone can still read in their own language.",
+        "country": "The country is {country}. It decides, among other things, age limits, the chart of accounts and templates, and cannot be changed afterwards. If the country is wrong, the club has to be created again.",
+        "timeZone": "The time zone is {timeZone}. You change it together with the address and phone numbers under Settings."
+      },
+      "activity": {
+        "title": "Activity",
+        "short": "Which sport, or something else",
+        "intro": "Choose what most people in the club do. It decides the words, the kinds of activity and which tools the groups get. If it is a sport, choose it here.",
+        "several": "Do you have several sports, or something else besides? Make a section for each in a later step and give it a profile of its own.",
+        "more": "See what the profiles contain, or make your own"
+      },
+      "year": {
+        "title": "Year and season",
+        "short": "Needed only when you count places or keep books",
+        "intro": "A season is used when you count places in the teams and share out volunteer shifts. It can follow the calendar year or the playing year. You need none to begin.",
+        "accounting": "If you will keep the books in {product}, you choose the fiscal year when you turn bookkeeping on. Follow what your statutes say.",
+        "seasons": "Seasons"
+      },
+      "groups": {
+        "title": "Sections and groups",
+        "short": "The teams, the board and what is there from the start",
+        "intro": "Begin with a few: a couple of teams and the board are enough. Sections are needed only if you have several sports or large parts that run themselves.",
+        "name": "Name",
+        "kind": "What it is",
+        "add": "Add",
+        "none": "No groups yet.",
+        "existing": "The club's groups"
+      },
+      "organisation": {
+        "title": "Governing documents and roles",
+        "short": "Statutes, minutes, the board and who does what",
+        "documents": "Statutes, policies and minutes",
+        "documentsIntro": "Here you collect what governs the club. Once a document is adopted, all members see it, with its date and earlier versions. Drafts are seen only by those who look after the documents.",
+        "create": "Make a place for:",
+        "boardMinutes": "The board's minutes go to the group {group}, so that only it reads them.",
+        "boardFirst": "Should only the board read its minutes? Add the board as a group in the step before, and you can make a place for them here.",
+        "open": "Open the governing documents",
+        "upload": "Upload files, for example a PDF",
+        "roles": "Who does what",
+        "rolesIntro": "A role says what someone may do, for example treasurer or secretary. Give the roles to those who have the tasks, once they are in the club. You can change the roles and make your own.",
+        "rolesLink": "See the roles and what they may do",
+        "giveRoles": "Give someone a role"
+      },
+      "tools": {
+        "title": "Tools",
+        "short": "What the club wants to use",
+        "intro": "Turn on what you need now. The rest is still there, and nothing disappears when you turn something off.",
+        "more": "More to use when you like",
+        "publicSite": "A page of your own for everyone, with news and teams",
+        "duties": "The kiosk, cleaning and other things members share",
+        "fees": "Membership fees and reminders",
+        "facilities": "Book pitches, halls and rooms",
+        "automations": "Things that happen by themselves, for example a greeting to new members",
+        "plugins": "Connections to other services and reports"
+      },
+      "invite": {
+        "title": "Invite others",
+        "short": "Administrators, leaders and members",
+        "intro": "Begin with those who will run the club with you. At least two administrators are needed before the club can take in members.",
+        "byInvitation": "Invite by email, link or code",
+        "byInvitationHint": "Each makes their own login and gets the role and the groups you choose.",
+        "import": "Take in members from a file",
+        "importHint": "If you already have a register, read it in as a spreadsheet or CSV file. Nothing is saved before you have seen it.",
+        "add": "Add a member by hand",
+        "addHint": "For example from a paper form, also for children without a login of their own."
+      },
+      "help": {
+        "title": "Help and settings",
+        "short": "Where you find answers and change things",
+        "intro": "This is good to know as you get going.",
+        "question": "The question mark beside a heading explains that very page.",
+        "help": "All help, with a search and guides",
+        "settings": "The club's settings: language, address, phone numbers and how groups are run",
+        "administration": "Administration: members, roles, money and everything else in one place",
+        "own": "Your own details, your language and your notifications are in the menu with your name."
+      }
+    }
   }
 }

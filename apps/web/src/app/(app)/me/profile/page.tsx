@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// "Min profil": completing the profile after sign-up (P1.1: name and birth
-// date), and since P2.7d (ADR 0057) one's own phone, address and login
+// "Min profil", with what was "Mitt konto" until 2026-12-26: who is logged in
+// and with what, links to everything else about oneself (as in the user
+// menu), what is in progress (P1.6b), joining with a code, logging out.
+// Then one's own details: completing the profile after sign-up (P1.1: name and birth
+// date), one's own name, and since P2.7d (ADR 0057) one's own phone, address and login
 // email. A new email waits for the code sent to it; until then the old one
 // logs in and the page says the change is waiting. Children's contact
 // details are changed on their profiles (a guardian acting for them).
-import { PersonName } from "@laganda/ui";
+import { personLabel, PersonName } from "@laganda/ui";
+import { foldClass, quietButtonClass, RowLink, TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {
@@ -13,13 +17,19 @@ import {
   inputClass,
   secondaryButtonClass,
 } from "../../../../components/action-form.tsx";
+import { LOGOUT_FORM } from "../../../../components/app-frame.tsx";
 import { CarpoolDefaults } from "../../../../components/carpool-defaults.tsx";
 import { ContactForm } from "../../../../components/contact-form.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
+import { InProgress } from "../../../../components/joining-panels.tsx";
+import { MY_PAGES } from "../../../../components/my-pages.ts";
+import { NameFields, NameForm } from "../../../../components/name-form.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
 import { PictureEditor } from "../../../../components/picture-editor.tsx";
+import { EmailNotSent } from "../../../../components/undelivered-emails.tsx";
 import { resolveTimeZone } from "../../../../server/context.ts";
 import {
+  getMe,
   getMyCarpoolSettings,
   getMyClubs,
   getMyProfile,
@@ -34,11 +44,12 @@ export async function generateMetadata() {
 }
 
 export default async function ProfilePage({ searchParams }: Props) {
-  const [t, locale, profile, params] = await Promise.all([
+  const [t, locale, profile, params, me] = await Promise.all([
     getTranslations(),
     getLocale(),
     getMyProfile(),
     searchParams,
+    getMe(),
   ]);
   const next = safeReturnTo(typeof params.next === "string" ? params.next : null);
   const saved = typeof params.saved === "string" ? params.saved : null;
@@ -58,11 +69,31 @@ export default async function ProfilePage({ searchParams }: Props) {
         <PageHeading helpTopic="account.profile">{t("profileForm.title")}</PageHeading>
         <FormError code={params.error} />
         {saved === "contact" ? <Notice>{t("contact.saved")}</Notice> : null}
+        {saved === "name" ? <Notice>{t("profileForm.nameSaved")}</Notice> : null}
         {saved === "email" ? <Notice>{t("contact.emailSaved")}</Notice> : null}
         {saved === "carpool" ? <Notice>{t("carpool.defaults.saved")}</Notice> : null}
         {params.picture === "processing" ? <Notice>{t("pictures.uploaded")}</Notice> : null}
         {params.picture === "removed" ? <Notice>{t("pictures.removed")}</Notice> : null}
+        <p className="text-sm text-muted">
+          <span data-testid="me-name">
+            {t("account.loggedInAs", { name: personLabel(me.person) })}
+          </span>
+          {". "}
+          <span data-testid="me-mfa">{me.mfa ? t("account.mfa.on") : t("account.mfa.off")}</span>
+        </p>
+        <button
+          type="submit"
+          form={LOGOUT_FORM}
+          data-testid="logout"
+          className={secondaryButtonClass}
+        >
+          {t("userMenu.logout")}
+        </button>
       </div>
+
+      {/* Whoever has just signed up fills in their name first. */}
+      {profile.complete ? <MyPages /> : null}
+      {profile.complete ? <InProgress /> : null}
 
       <section className="space-y-3">
         <p className="text-lg">
@@ -75,6 +106,7 @@ export default async function ProfilePage({ searchParams }: Props) {
           className="space-y-4"
           testId="profile-form"
         >
+          {profile.complete ? null : <NameFields person={profile.person} own />}
           <label className="block space-y-1">
             <span className="font-medium">{t("profileForm.birthDate")}</span>
             <input
@@ -96,15 +128,20 @@ export default async function ProfilePage({ searchParams }: Props) {
       </section>
 
       {profile.complete ? (
+        <section className="space-y-3" data-testid="own-name">
+          <h2 className="text-lg font-semibold">{t("profileForm.nameTitle")}</h2>
+          <NameForm person={profile.person} />
+        </section>
+      ) : null}
+
+      {profile.complete ? (
         <section className="space-y-3" data-testid="own-picture">
           <h2 className="text-lg font-semibold">{t("pictures.title")}</h2>
           <p className="text-sm text-muted">{t("pictures.intro")}</p>
           <PictureEditor person={profile.person} />
           {memberClubs.length > 0 ? (
             <details className="space-y-3" data-testid="club-pictures">
-              <summary className="cursor-pointer text-sm font-medium">
-                {t("pictures.clubPictures")}
-              </summary>
+              <summary className={foldClass}>{t("pictures.clubPictures")}</summary>
               <p className="text-sm text-muted">{t("pictures.clubIntro")}</p>
               {memberClubs.map((club) => (
                 <div key={club.id} className="space-y-2">
@@ -158,6 +195,11 @@ export default async function ProfilePage({ searchParams }: Props) {
                   }).format(new Date(profile.pendingEmail.expiresAt)),
                 })}
               </p>
+              <EmailNotSent
+                email={profile.pendingEmail.email}
+                delivery={profile.pendingEmail.delivery}
+                url={null}
+              />
               <ActionForm action="confirm-email-change" className="flex flex-wrap items-end gap-2">
                 <label className="space-y-1">
                   <span className="block text-sm font-medium">{t("contact.code")}</span>
@@ -176,7 +218,7 @@ export default async function ProfilePage({ searchParams }: Props) {
                 </button>
               </ActionForm>
               <ActionForm action="cancel-email-change">
-                <button type="submit" className="text-sm underline" data-testid="email-cancel">
+                <button type="submit" className={quietButtonClass} data-testid="email-cancel">
                   {t("contact.cancelChange")}
                 </button>
               </ActionForm>
@@ -213,18 +255,69 @@ export default async function ProfilePage({ searchParams }: Props) {
           <ul className="space-y-1">
             {wards.map((w) => (
               <li key={w.person.id}>
-                <a href={`/people/${w.person.id}`} className="underline">
+                <TextLink href={`/people/${w.person.id}`}>
                   <PersonName
                     avatar="xs"
                     person={w.person}
                     protectedLabel={t("protected.tooltip")}
                   />
-                </a>
+                </TextLink>
               </li>
             ))}
           </ul>
         </section>
       ) : null}
+
+      {profile.complete ? null : <MyPages />}
+      {profile.complete ? null : <InProgress />}
+      <section className="space-y-2">
+        <h2 className="text-lg font-semibold">{t("joinCode.title")}</h2>
+        <form method="get" action="/join" className="flex flex-wrap items-end gap-2">
+          <label className="block space-y-1">
+            <span className="text-sm">{t("onboarding.code")}</span>
+            <input
+              name="code"
+              required
+              autoComplete="off"
+              autoCapitalize="characters"
+              className={inputClass}
+              data-testid="me-join-code"
+            />
+          </label>
+          <button type="submit" className={secondaryButtonClass}>
+            {t("joinCode.lookUp")}
+          </button>
+        </form>
+      </section>
     </div>
+  );
+}
+
+/** The rest about oneself: the same as in the user menu, which needs JavaScript. */
+async function MyPages() {
+  const t = await getTranslations();
+  return (
+    <nav
+      aria-label={t("account.pages")}
+      className="grid gap-4 rounded-lg border border-border bg-raised p-4 sm:grid-cols-2"
+      data-testid="my-pages"
+    >
+      {MY_PAGES.map((group) => (
+        <section key={group.title}>
+          <h2 className="mb-1 font-semibold">{t(group.title)}</h2>
+          <ul>
+            {group.pages
+              .filter(([key]) => key !== "profile")
+              .map(([key, path, label]) => (
+                <li key={key}>
+                  <RowLink href={`/me/${path}`} data-testid={`me-${key}`}>
+                    {t(label)}
+                  </RowLink>
+                </li>
+              ))}
+          </ul>
+        </section>
+      ))}
+    </nav>
   );
 }

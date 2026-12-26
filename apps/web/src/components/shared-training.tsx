@@ -11,6 +11,7 @@ import {
   trainingLicenceUrl,
 } from "@laganda/shared";
 import { formatDateTime } from "@laganda/ui";
+import { BackLink, TextLink } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, secondaryButtonClass } from "./action-form.tsx";
@@ -30,9 +31,9 @@ export async function LicenceText({ licence }: { licence: TrainingLicence }) {
       {terms ? (
         <>
           {" ("}
-          <a href={terms} target="_blank" rel="noopener noreferrer" className="underline">
+          <TextLink href={terms} target="_blank" rel="noopener noreferrer">
             {licenceShort(t, licence)}
-          </a>
+          </TextLink>
           {")"}
         </>
       ) : null}
@@ -58,9 +59,7 @@ export async function SharedTrainingView({
     <article className="space-y-6" data-testid="shared-training-page">
       {clubId ? (
         <p className="text-sm print:hidden">
-          <a href={`/clubs/${clubId}/training/shared`} className="text-accent underline">
-            {t("training.shared.back")}
-          </a>
+          <BackLink href={`/clubs/${clubId}/training/shared`}>{t("training.shared.back")}</BackLink>
         </p>
       ) : null}
       <div className="space-y-1">

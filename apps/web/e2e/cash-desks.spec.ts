@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 import { expect, type Page, test } from "@playwright/test";
 
-import { CLUBS, GROUPS, loginAs, PERSONAS } from "./personas.ts";
+import { CLUBS, GROUPS, loginAs, openInGroup, PERSONAS } from "./personas.ts";
 
 test.describe.configure({ mode: "serial" });
 
@@ -73,12 +73,14 @@ test("the keeper records a cost with a receipt and asks for a contribution", asy
     .getByTestId("entry-category")
     .selectOption({ label: await costCategory(page, "cost.material") });
   await page.getByTestId("entry-text").fill("Koner och västar");
+  await page.getByTestId("project-choice").selectOption({ label: "Cup i Odense" });
   await page.getByTestId("entry-receipt").setInputFiles(RECEIPT);
   await page.getByTestId("entry-submit").click();
   await page.waitForURL(/[?&]saved=1/);
   const entry = page.getByTestId("cash-entry").filter({ hasText: "Koner och västar" });
   await expect(entry).toHaveAttribute("data-receipt", "attached");
   await expect(entry.getByTestId("cash-entry-amount")).toContainText("350,00");
+  await expect(entry.getByTestId("cash-entry-project")).toContainText("Cup i Odense");
   await expect(page.getByTestId("cash-desk-balance")).toContainText("3 800,00");
 
   // "Be om lagbidrag": preview, then send.
@@ -129,12 +131,12 @@ async function costCategory(page: Page, packKey: string): Promise<string> {
 
 test("another leader reads the desk and a family sees the summary", async ({ page }) => {
   await loginAs(page, PERSONAS.erik, { returnTo: `/groups/${GROUPS.svkF2017}` });
-  await page.getByTestId("group-cash-desk-link").click();
+  await openInGroup(page, "money", "cash-desk");
   await expect(page.getByTestId("cash-desk-balance")).toBeVisible();
   await expect(page.getByTestId("cash-entry").first()).toBeVisible();
   await expect(page.getByTestId("cash-entry-form")).toHaveCount(0);
 
   await loginAs(page, PERSONAS.maja, { returnTo: `/groups/${GROUPS.svkF2017}` });
-  await expect(page.getByTestId("group-cash-desk-link")).toHaveCount(0);
+  await expect(page.getByTestId("group-tab-money")).toHaveCount(0);
   await expect(page.getByTestId("cash-desk-summary-balance")).toBeVisible();
 });

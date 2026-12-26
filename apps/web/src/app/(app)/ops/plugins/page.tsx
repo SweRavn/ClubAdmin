@@ -21,45 +21,47 @@ export default async function OpsPluginsPage() {
       <h1 className="text-2xl font-semibold">{t("plugins.opsTitle")}</h1>
       <p>{t("plugins.opsIntro", { version: plugins.pluginApi })}</p>
       {plugins.items.length === 0 ? <p>{t("plugins.none")}</p> : null}
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b border-border text-left">
-            <th className="py-1 pr-3">{t("plugins.id")}</th>
-            <th className="py-1 pr-3">{t("plugins.version")}</th>
-            <th className="py-1 pr-3">{t("plugins.regions")}</th>
-            <th className="py-1 pr-3">{t("plugins.capabilitiesTitle")}</th>
-            <th className="py-1">{t("plugins.dataTitle")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {plugins.items.map((p) => (
-            <tr key={p.id} className="border-b border-border align-top" data-testid="ops-plugin">
-              <td className="py-1 pr-3">
-                {p.id}
-                <div className="text-muted">
-                  {p.publisher} · {p.licence}
-                </div>
-              </td>
-              <td className="py-1 pr-3">
-                {p.version}
-                <div className="text-muted">{t("plugins.contract", { range: p.pluginApi })}</div>
-              </td>
-              <td className="py-1 pr-3">{p.regions.join(", ")}</td>
-              <td className="py-1 pr-3">
-                {p.capabilities.map((c) => t(enumKey("plugins.capabilities", c))).join(", ")}
-              </td>
-              <td className="py-1">
-                {p.data.map((d) => t(enumKey("plugins.dataFields", d))).join(", ")}
-                {p.network.length > 0 ? (
-                  <div className="text-muted">
-                    {t("plugins.network", { hosts: p.network.join(", ") })}
-                  </div>
-                ) : null}
-              </td>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-border text-left">
+              <th className="py-1 pr-3">{t("plugins.id")}</th>
+              <th className="py-1 pr-3">{t("plugins.version")}</th>
+              <th className="py-1 pr-3">{t("plugins.regions")}</th>
+              <th className="py-1 pr-3">{t("plugins.capabilitiesTitle")}</th>
+              <th className="py-1">{t("plugins.dataTitle")}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {plugins.items.map((p) => (
+              <tr key={p.id} className="border-b border-border align-top" data-testid="ops-plugin">
+                <td className="py-1 pr-3">
+                  {p.id}
+                  <div className="text-muted">
+                    {p.publisher} · {p.licence}
+                  </div>
+                </td>
+                <td className="py-1 pr-3">
+                  {p.version}
+                  <div className="text-muted">{t("plugins.contract", { range: p.pluginApi })}</div>
+                </td>
+                <td className="py-1 pr-3">{p.regions.join(", ")}</td>
+                <td className="py-1 pr-3">
+                  {p.capabilities.map((c) => t(enumKey("plugins.capabilities", c))).join(", ")}
+                </td>
+                <td className="py-1">
+                  {p.data.map((d) => t(enumKey("plugins.dataFields", d))).join(", ")}
+                  {p.network.length > 0 ? (
+                    <div className="text-muted">
+                      {t("plugins.network", { hosts: p.network.join(", ") })}
+                    </div>
+                  ) : null}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

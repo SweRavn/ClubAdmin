@@ -8,6 +8,7 @@
 import { type Exactly, personLabel, type PersonSummary } from "@laganda/shared";
 import type { ReactNode } from "react";
 
+import { TextLink } from "./links.tsx";
 import { PersonAvatar, type PersonAvatarSize } from "./person-avatar.tsx";
 import { ProtectedBadge } from "./protected-badge.tsx";
 
@@ -36,9 +37,9 @@ export function PersonName<P extends PersonSummary>({
     <span className="inline-flex items-center gap-1.5" data-person-id={person.id}>
       {avatar ? <PersonAvatar person={person} size={avatar} /> : null}
       {href ? (
-        <a href={href} className="font-medium text-accent underline-offset-2 hover:underline">
+        <TextLink href={href} className="font-medium">
           {name}
-        </a>
+        </TextLink>
       ) : (
         <span className="font-medium">{name}</span>
       )}

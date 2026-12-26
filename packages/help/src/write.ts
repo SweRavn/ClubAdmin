@@ -7,29 +7,32 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 
 import { buildHelp, helpProblems, readHelp } from "./build.ts";
+import { readManifesto } from "./manifesto.ts";
 
-const OUTPUT = new URL("../dist/help.json", import.meta.url);
+const DIST = new URL("../dist/", import.meta.url);
 
-const current = (): string | null => {
+/** Only when something changed, and never half a file: a server may be reading it. */
+function write(name: string, value: unknown): void {
+  const file = new URL(name, DIST);
+  const json = JSON.stringify(value);
   try {
-    return readFileSync(OUTPUT, "utf8");
+    if (readFileSync(file, "utf8") === json) return;
   } catch {
-    return null;
+    // Not written yet.
   }
-};
+  mkdirSync(DIST, { recursive: true });
+  const partial = new URL(`${name}.${process.pid}`, DIST);
+  writeFileSync(partial, json);
+  renameSync(partial, file);
+}
 
-/** Returns the problems found; nothing is written then, except by `force`. */
+/** Returns the problems found; no help is written then, except by `force`. */
 export function writeHelp({ force = false }: { force?: boolean } = {}): string[] {
+  // The About page's manifesto.
+  write("manifesto.json", readManifesto());
   const sources = readHelp();
   const problems = helpProblems(sources);
   if (problems.length > 0 && !force) return problems;
-  const json = JSON.stringify(buildHelp(sources));
-  // Only when something changed, and never half a file: a server may be reading it.
-  if (json !== current()) {
-    mkdirSync(new URL(".", OUTPUT), { recursive: true });
-    const partial = new URL(`help.json.${process.pid}`, OUTPUT);
-    writeFileSync(partial, json);
-    renameSync(partial, OUTPUT);
-  }
+  write("help.json", buildHelp(sources));
   return problems;
 }

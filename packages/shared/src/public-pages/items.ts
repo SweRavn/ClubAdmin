@@ -49,7 +49,7 @@ export interface PublicItem {
   children: PublicShows | null;
   /** Search engines may never index the item for a children's group (decision 22). */
   neverIndexedForChildren: boolean;
-  /** Built in a later part: kept out of the settings until then. */
+  /** False while an item is being built: kept out of the settings. */
   available: boolean;
 }
 
@@ -67,8 +67,7 @@ const group = (item: Partial<PublicItem> = {}): PublicItem => ({ ...club(item), 
 
 export const PUBLIC_ITEMS: Readonly<Record<PublicItemKey, PublicItem>> = {
   about: club({ default: true }),
-  // Part B.
-  news: club({ neverIndexedForChildren: true, available: false }),
+  news: club({ neverIndexedForChildren: true }),
   events: club({ marks: "opt_in", markPermission: "group.public_page.manage" }),
   groups: club({
     default: true,
@@ -81,9 +80,8 @@ export const PUBLIC_ITEMS: Readonly<Record<PublicItemKey, PublicItem>> = {
   leaders: group(),
   squad: group({ children: "names", neverIndexedForChildren: true }),
   results: group({ marks: "opt_out", markPermission: "group.public_page.manage" }),
-  // Part B.
-  match_reports: group({ children: "names", neverIndexedForChildren: true, available: false }),
-  blog: group({ children: "names", neverIndexedForChildren: true, available: false }),
+  match_reports: group({ children: "names", neverIndexedForChildren: true }),
+  blog: group({ children: "names", neverIndexedForChildren: true }),
   upcoming: group(),
   training_times: group({ children: "times" }),
 };
@@ -157,7 +155,7 @@ export function groupItemBlock(
   if (item === "squad") {
     if (rules.squads === "none" || (rules.squads === "adults" && rules.childrens)) return "squads";
   }
-  // Reports and blog posts of a team that shows times are shown without names (part B).
+  // Reports and blog posts of a team that shows times are shown without names.
   if (rules.childrens && (item === "squad" || item === "training_times")) {
     if (PUBLIC_ITEMS[item].children !== rules.shows) return "names_or_times";
   }

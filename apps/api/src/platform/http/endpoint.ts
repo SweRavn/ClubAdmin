@@ -38,7 +38,8 @@ export type EndpointResource =
   | "payment"
   | "invoice"
   | "cash_desk"
-  | "booking_request";
+  | "booking_request"
+  | "public_post";
 
 /**
  * Who may call the endpoint: `public` needs no login, `authenticated` any
@@ -101,6 +102,8 @@ export interface EndpointOptions {
    * the restriction itself.
    */
   clubAccess?: "export" | "exempt";
+  /** Replaced by another endpoint; still works (ADR 0029). Marked in the OpenAPI document. */
+  deprecated?: true;
   /** Leave out of the OpenAPI document. */
   hidden?: boolean;
 }

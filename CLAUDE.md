@@ -134,6 +134,7 @@ pnpm --filter @laganda/mobile android / ios / start    # mobile development buil
                                          # emulator on Windows/WSL and the CI build (artifact): docs/android-emulator.md
 pnpm --filter @laganda/mobile bundle:check             # production bundle: no development code, size budget (ADR 0028)
 pnpm --filter @laganda/mobile licenses:generate        # after changing mobile dependencies (About screen; CI checks)
+pnpm --filter @laganda/web licenses:generate           # after changing dependencies of web, api or worker (/about; CI checks)
 pnpm dev:trust-ca --android | --ios                      # prepare the emulator / simulator for the local HTTPS services
 ```
 
@@ -205,7 +206,8 @@ only run if listed in `onlyBuiltDependencies`.
   (no page reload; scroll, focus and open sections kept); a single choice
   is saved with one tap, never with a separate "Save"; only actions that
   lead to another resource navigate. Use the shared `ActionForm`; forms
-  still work without JavaScript.
+  still work without JavaScript. Links, codes and numbers that people hand
+  on have the copy button beside them (`Copy`; `Copyable` in the app).
 - Help (P3.14): a new or changed web page comes with its help topic
   (`<PageHeading helpTopic="...">`), the topic's short text and, when it is new,
   its help page in sv, en and nb (`docs/development.md`, "Help texts"); a page

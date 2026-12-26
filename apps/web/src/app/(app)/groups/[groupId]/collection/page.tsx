@@ -6,9 +6,10 @@
 // managers change it: the form (a GET form, works without JavaScript)
 // shows a preview of the groups the picks or rule would give (nothing is
 // stored), and saving it is one more tap.
-import { enumKey } from "@laganda/i18n";
-import { GENDER_CATEGORIES } from "@laganda/shared";
+import { enumKey, profileName } from "@laganda/i18n";
+import { GENDER_CATEGORIES, sportKeyOf } from "@laganda/shared";
 import { RoleBadge } from "@laganda/ui";
+import { RowLink } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -22,6 +23,7 @@ import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { collectionInputOf, RULE_KINDS } from "../../../../../server/collection-form.ts";
 import {
+  getActivityProfiles,
   getClubGroups,
   getCollection,
   getCollectionPreview,
@@ -43,9 +45,10 @@ export default async function CollectionPage({ params, searchParams }: Props) {
   const [{ groupId }, query] = await Promise.all([params, searchParams]);
   const [t, group] = await Promise.all([getTranslations(), getGroup(groupId)]);
   if (group.kind !== "collection") notFound();
-  const [current, groups] = await Promise.all([
+  const [current, groups, profiles] = await Promise.all([
     getCollection(group.id),
     group.canManage ? getClubGroups(group.clubId) : null,
+    group.canManage ? getActivityProfiles(group.clubId, false) : null,
   ]);
   const previewing = group.canManage && many(query.preview)[0] === "1";
   const input = previewing ? collectionInputOf((name) => many(query[name])) : null;
@@ -66,15 +69,20 @@ export default async function CollectionPage({ params, searchParams }: Props) {
   const picked = new Set(previewing ? many(query.pick) : (current.groupIds ?? []));
   const pickable = (groups ?? []).filter((g) => !g.archived && g.kind !== "collection");
   const shown = preview?.ok ? preview.value : current;
+  // The sports of the club's profiles; a rule with another one keeps it.
+  const sports = (profiles?.items ?? []).flatMap((p) =>
+    p.content.sport
+      ? [p.key ? profileName(t, { key: p.key, name: p.content.sport }) : p.content.sport]
+      : [],
+  );
+  const wanted = previewing ? (many(query.sport)[0] ?? "") : (rule?.sport ?? "");
+  const same = (a: string, b: string) =>
+    (sportKeyOf(a) ?? a.trim().toLowerCase()) === (sportKeyOf(b) ?? b.trim().toLowerCase());
+  const sport = wanted && (sports.find((s) => same(s, wanted)) ?? wanted);
 
   return (
     <div className="space-y-6" data-testid="collection-page">
       <div className="space-y-2">
-        <p className="text-sm text-muted">
-          <a href={`/groups/${group.id}`} className="underline">
-            {group.name}
-          </a>
-        </p>
         <PageHeading helpTopic="groups.sections">
           {t("sections.collectionHeading", { group: group.name })}
         </PageHeading>
@@ -110,12 +118,7 @@ export default async function CollectionPage({ params, searchParams }: Props) {
           >
             {shown.groups.map((g) => (
               <li key={g.id} className="flex flex-wrap items-center gap-2">
-                <a
-                  href={`/groups/${g.id}`}
-                  className="text-accent underline-offset-2 hover:underline"
-                >
-                  {g.name}
-                </a>
+                <RowLink href={`/groups/${g.id}`}>{g.name}</RowLink>
                 <RoleBadge label={t(enumKey("kinds", g.kind))} />
               </li>
             ))}
@@ -208,13 +211,19 @@ export default async function CollectionPage({ params, searchParams }: Props) {
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block space-y-1">
                 <span className="text-sm">{t("group.sport")}</span>
-                <input
+                <select
                   name="sport"
-                  maxLength={50}
-                  defaultValue={value("sport", rule?.sport)}
+                  defaultValue={sport}
                   className={inputClass}
                   data-testid="rule-sport"
-                />
+                >
+                  <option value="">{t("groupForm.notSet")}</option>
+                  {[...new Set([...sports, ...(sport ? [sport] : [])])].map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
               </label>
               <label className="block space-y-1">
                 <span className="text-sm">{t("groupForm.genderCategory")}</span>

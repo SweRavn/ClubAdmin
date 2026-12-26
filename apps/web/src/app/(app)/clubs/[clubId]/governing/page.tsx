@@ -4,6 +4,7 @@
 // governing documents create series and drafts.
 import { enumKey } from "@laganda/i18n";
 import { SERIES_KINDS } from "@laganda/shared";
+import { openerClass, RowLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../../components/action-form.tsx";
@@ -53,9 +54,7 @@ export default async function GoverningPage({ params, searchParams }: Props) {
               <ul className="divide-y divide-border" data-testid="governing-documents">
                 {content.documents.map((d) => (
                   <li key={d.id} className="flex flex-wrap items-center gap-2 py-2">
-                    <a href={`/clubs/${clubId}/governing/${d.id}`} className="underline">
-                      {d.name}
-                    </a>
+                    <RowLink href={`/clubs/${clubId}/governing/${d.id}`}>{d.name}</RowLink>
                     <span className="rounded border border-border px-1.5 py-0.5 text-xs">
                       {t(enumKey("governing.statuses", d.governingStatus ?? "draft"))}
                     </span>
@@ -65,9 +64,7 @@ export default async function GoverningPage({ params, searchParams }: Props) {
             )}
             {series.canManage ? (
               <details>
-                <summary className="cursor-pointer text-sm underline">
-                  {t("governing.newDocument")}
-                </summary>
+                <summary className={openerClass}>{t("governing.newDocument")}</summary>
                 <ActionForm
                   action="governing-create"
                   className="mt-2 space-y-2"

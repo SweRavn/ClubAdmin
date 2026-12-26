@@ -4,6 +4,7 @@
 // The reader's own come first when the browser knows what they may do.
 import { helpAddress, type HelpIndex, ownGuidesFirst } from "@laganda/help";
 import type { Locale } from "@laganda/i18n";
+import { RowLink } from "@laganda/ui/links";
 
 import { useReader } from "./reader.ts";
 
@@ -37,12 +38,7 @@ export function HelpGuides({
           <ol className="list-decimal pl-6">
             {guide.pages.map((page) => (
               <li key={page}>
-                <a
-                  href={helpAddress(locale, page)}
-                  className="inline-flex min-h-11 items-center text-accent underline"
-                >
-                  {titles[page]}
-                </a>
+                <RowLink href={helpAddress(locale, page)}>{titles[page]}</RowLink>
               </li>
             ))}
           </ol>

@@ -59,6 +59,7 @@ import { ProgrammesService } from "./modules/programmes/index.ts";
 import {
   PublicPagesCache,
   PublicPagesService,
+  PublicPostsService,
   PublicReader,
   PublicSiteSettingsService,
 } from "./modules/public-pages/index.ts";
@@ -142,6 +143,7 @@ export interface CoreServices {
   clubPrivacy: ClubPrivacyService;
   publicPages: PublicPagesService;
   publicSite: PublicSiteSettingsService;
+  publicPosts: PublicPostsService;
   leaving: LeavingService;
   dataExports: DataExportsService;
   erasure: ErasureService;
@@ -320,6 +322,7 @@ export function createCoreServices(
     fees,
     cashDesks,
     dutyBuyouts,
+    publicPosts: new PublicPostsService(db, { documents, storage: options.storage ?? null }),
     duties,
     activityProfiles,
     groupParts,

@@ -5,12 +5,13 @@
 // which to send. Nothing is sent until "Skicka påminnelser". For
 // club.fees.manage. People only as the API presented them (ADR 0022).
 import { PersonName } from "@laganda/ui";
+import { GoLink } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass } from "../../../../../../components/action-form.tsx";
 import { money } from "../../../../../../components/billing.tsx";
-import { date, feeAccess, FeesNav } from "../../../../../../components/fees.tsx";
+import { date, feeAccess } from "../../../../../../components/fees.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { getFeeSettings, getReminderPreview } from "../../../../../../server/data.ts";
@@ -46,7 +47,6 @@ export default async function FeeRemindersPage({ params, searchParams }: Props) 
           {t("fees.remindersIntro", { days: settings.reminderSteps.join(", ") })}
         </p>
       </div>
-      <FeesNav clubId={club.id} current="reminders" manage />
       <FormError code={query.error ?? (preview.ok ? undefined : preview.code)} />
       {query.sent ? <Notice>{t("fees.remindersSent")}</Notice> : null}
       {preview.ok && preview.value.items.length === 0 ? (
@@ -87,12 +87,9 @@ export default async function FeeRemindersPage({ params, searchParams }: Props) 
                       />
                     </td>
                     <td className="p-2">
-                      <a
-                        href={`/clubs/${club.id}/fees/invoices/${i.invoiceId}`}
-                        className="underline"
-                      >
+                      <GoLink href={`/clubs/${club.id}/fees/invoices/${i.invoiceId}`}>
                         {t("fees.invoiceTitle", { number: i.number })}
-                      </a>
+                      </GoLink>
                     </td>
                     <td className="p-2">
                       <PersonName person={i.payer} protectedLabel={protectedLabel} />

@@ -91,6 +91,7 @@ const year = z.number().int().min(1900).max(2200);
 export const CollectionRuleSchema = z
   .object({
     kinds: z.array(z.enum(ruleKinds)).min(1).max(10).optional(),
+    /** The sport of a profile, in any of its languages and spellings. */
     sport: z.string().trim().min(1).max(50).optional(),
     genderCategory: z.enum(GENDER_CATEGORIES).optional(),
     birthYearFrom: year.optional(),

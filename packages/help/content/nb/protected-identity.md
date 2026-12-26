@@ -3,7 +3,7 @@ id: protected-identity
 title: Beskyttet identitet
 summary: Hva det overstrøkne kameraet betyr, og hva du kan og ikke kan gjøre.
 guides: member 70, leader 70, safeguarding 20
-screens: /me/protection, /clubs/[clubId]/protected
+screens: /me/privacy, /clubs/[clubId]/protected
 keywords: kamera, trussel, foto, adressesperre
 updated: 2026-12-24
 ---

@@ -341,7 +341,7 @@ schedule (Ola left two years ago).
   Erik has written six exercises for SVK and the session "Volleyboll 9 år —
   hösttermin" of them (80 of 90 minutes, with a break), shown to the club's
   leaders, and "Hoppserve steg för steg", still his draft. "Fingerslag i
-  trianglar" has a film link and a drawing made for the demo
+  trianglar" has a film link and, inside its instructions, a drawing made for the demo
   (`docs/demodata/training/`, written only when the seed has object storage).
   Open `/clubs/<svk>/training` as Erik, or as Johan, who does not see the
   draft. The session is the plan of F2017's weekly series from today, with the
@@ -430,7 +430,7 @@ schedule (Ola left two years ago).
   enabled the LOK-stöd plugin (`se.rf.lok`) for SVK a month ago, so SVK's
   attendance views show the LOK hints and its youth sessions this half-year
   make up a draft LOK report; Lars enabled samordnet rapportering
-  (`no.nif.samordnet`) for FIL. No report is locked yet. Try
+  (`no.nif.samordnet`) for FIL and Göran LOK-stöd for IKN (P3.10). No report is locked yet. Try
   `/clubs/<svk>/grants` as Anna, Johan (registrars) or Sara (treasurer) to
   lock and download, and `/clubs/<svk>/plugins` as Anna with a second
   factor.
@@ -573,8 +573,9 @@ schedule (Ola left two years ago).
   meeting ("Årsmöte", its decision linked, discharge granted); this year has
   about thirty posted vouchers (fees, grants, hall rent, a DKK cup fee at
   the manual rate 1.55, a wrong voucher and its reversal), cost centres for
-  F2017, Minivolley and Herr, periods locked through the end of the month
-  before last and two drafts. Sara (treasurer) has asked to **reopen** last
+  F2017, Minivolley and Herr, two projects (the autumn cup, linked to its
+  event, and the cup in Odense) with posted income and costs, periods locked
+  through the end of the month before last and two drafts. Sara (treasurer) has asked to **reopen** last
   year with Anna and Mikael (auditor) as signers; Anna has approved, so the
   request waits for Mikael. FIL keeps its books in NOK with the Norwegian
   chart (`no.sports_club`, accrual), with a SEK voucher at the rate 0.98,
@@ -614,7 +615,7 @@ schedule (Ola left two years ago).
   `/clubs/<ikn>/activity-profiles` as Göran, and the group's profile and
   parts from P2012's page as Göran or Ahmed.
 - **Volleyball's forms** (P3.24, `apps/api/src/seed/steps/matches.ts`):
-  Minivolley plays Kidsvolley level 2, F2017 4 v 4 levels 5 and 4, Herr
+  Minivolley plays Kidsvolley level 2, F2017 4 v 4 levels 5 and 6, Herr
   senior six a side and beach. F2017 has played Kustens VK at level 5 (25–17,
   21–25), with six players who rotated: `/activities/<match>/match` as Erik.
   They meet Norrby VK today, with nothing documented yet, and Anna has added the club's words to level 5's card. Try
@@ -645,6 +646,15 @@ schedule (Ola left two years ago).
   preview in Norwegian in `classic`. Try the settings as Anna
   (`/clubs/<svk>/public-site`) and the team's as Erik
   (`/groups/<svk-f2017>/public-page`).
+  Posts (part B): Erik's match report about F2017's match against Kustens VK
+  with a drawing, naming Elsa and Maja and calling Alva "en spelare"; Anna's
+  news "Prova på volleyboll i höst"; and Johan's post in Herr senior, whose
+  members may write, waiting for somebody who may publish (Anna or Sara). In
+  IK Norrbacka Oskar's post waits for Ahmed, who sees that its picture cannot
+  be shown (Oskar has said yes, no guardian has), and a visitor has reported
+  the picture of Ahmed's match report, so it is hidden until Karin has looked.
+  Read them as a visitor at `/c/strandvikens-vk/news`, and decide on
+  `/clubs/<club>/public-site` or the team's page.
 - **Facility booking** (P3.15 part A, `apps/api/src/seed/steps/bookings.ts`):
   Strandvikens sporthall can be booked as the whole hall, two halves and
   three courts (six units), open 07–22. Groups book directly except on
@@ -766,7 +776,10 @@ schedule (Ola left two years ago).
   latest joiners. Göran installed "Ny styrelseledamot" in IKN for
   Styrelsen with the registrar's role doing the task: Peter's addition to
   the board left Karin the task "Uppdatera firmatecknare och
-  bankbehörigheter" and Peter a welcome with the code of conduct. SVK's
+  bankbehörigheter" and Peter a welcome with the code of conduct. Sara, who
+  keeps F2017's cash desk, installed "Påminnelse om lagbidrag" for that team
+  alone, and Göran "Påminnelse om bidragsansökan" for IKN's treasurer (P3.10).
+  SVK's
   own applet "Påminnelse om medlemsavgift" is offered to the catalogue
   and waits in the operator's review queue. The seed's earlier events are
   marked as handled by the automations handler, so starting the worker
@@ -816,7 +829,8 @@ club manager), `--size` sets the number of clubs, plus **Storklubben**: one
 club of 10,000 members in 40 teams (half with photo consent, every 50th
 membership paused, a few protected; member 1 is its club manager and
 registrar, member 2 its treasurer) for the member register's budgets
-(P1.2). Activities (P1.4): 32 trainings per team, eight weeks back and
+(P1.2). It has a membership fee and a training fee for its 40 teams, so that a
+fee run for all of them can be measured (P3.10). Activities (P1.4): 32 trainings per team, eight weeks back and
 eight ahead (256,000 activities with their calendar entries). Responses and
 attendance (P1.5): marks for each team's six latest past sessions (members
 and leaders, about 0.8 million) and answers from half of the children to the

@@ -6,6 +6,7 @@
 import { enumKey } from "@laganda/i18n";
 import { PersonName } from "@laganda/ui";
 import { EmptyState } from "@laganda/ui";
+import { LinkButton, TextLink } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -48,13 +49,13 @@ export default async function ClubDuplicatesPage({ params, searchParams }: Props
               className="flex flex-wrap items-center gap-3 py-3"
               data-testid="club-duplicate"
             >
-              <a href={`/people/${item.person.id}?clubId=${club.id}`} className="underline">
+              <TextLink href={`/people/${item.person.id}?clubId=${club.id}`}>
                 <PersonName person={item.person} protectedLabel={protectedLabel} />
-              </a>
+              </TextLink>
               <span aria-hidden="true">·</span>
-              <a href={`/people/${item.duplicate.id}?clubId=${club.id}`} className="underline">
+              <TextLink href={`/people/${item.duplicate.id}?clubId=${club.id}`}>
                 <PersonName person={item.duplicate} protectedLabel={protectedLabel} />
-              </a>
+              </TextLink>
               <span className="text-sm text-muted">
                 {t(enumKey("duplicateReasons", item.reason))}
               </span>
@@ -73,12 +74,9 @@ export default async function ClubDuplicatesPage({ params, searchParams }: Props
         </ul>
       )}
       {page.nextCursor ? (
-        <a
-          href={`/clubs/${club.id}/duplicates?cursor=${page.nextCursor}`}
-          className="text-accent underline"
-        >
+        <LinkButton href={`/clubs/${club.id}/duplicates?cursor=${page.nextCursor}`}>
           {t("common.loadMore")}
-        </a>
+        </LinkButton>
       ) : null}
     </div>
   );

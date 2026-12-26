@@ -6,6 +6,7 @@
 import { enumKey } from "@laganda/i18n";
 import { MEMBER_EXPORT_COLUMNS } from "@laganda/shared";
 import { EmptyState, personLabel } from "@laganda/ui";
+import { LinkButton } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -43,11 +44,6 @@ export default async function MemberExportsPage({ params, searchParams }: Props)
 
   return (
     <div className="space-y-6">
-      <p className="text-sm text-muted">
-        <a href={`/clubs/${club.id}/members`} className="underline">
-          {t("nav.members")}
-        </a>
-      </p>
       <PageHeading helpTopic="members.export">{t("memberExports.title")}</PageHeading>
       <p>{t("memberExports.intro")}</p>
       {search.requested ? <Notice>{t("memberExports.requested")}</Notice> : null}
@@ -120,13 +116,12 @@ export default async function MemberExportsPage({ params, searchParams }: Props)
                       {t(enumKey("memberExports.status", e.status))}
                     </span>
                     {e.mine && e.status === "ready" ? (
-                      <a
+                      <LinkButton
                         href={`/clubs/${club.id}/members/exports/${e.id}/download`}
-                        className="text-accent underline"
                         data-testid="export-download"
                       >
                         {t("memberExports.download")}
-                      </a>
+                      </LinkButton>
                     ) : null}
                   </li>
                 ))}

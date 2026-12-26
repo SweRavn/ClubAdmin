@@ -2,11 +2,13 @@
 // Login page: the real login (Zitadel) and, with DEV_AUTH, the persona
 // picker grouped by club with the personas' descriptions and tags from
 // docs/demodata (GET /api/v1/dev/personas).
-import { enumKey } from "@laganda/i18n";
+import { enumKey, localeOf } from "@laganda/i18n";
 import { type PersonaList, PersonaListSchema } from "@laganda/shared";
 import { personLabel, RoleBadge } from "@laganda/ui";
+import { LinkButton, secondaryButtonClass, TextLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
+import { WithEnglish } from "../../components/in-club-language.tsx";
 import { apiFetch } from "../../server/api.ts";
 import { oidcConfigured, webConfig } from "../../server/config.ts";
 import { safeReturnTo } from "../../server/return-to.ts";
@@ -42,11 +44,15 @@ export default async function LoginPage({
   const returnTo = safeReturnTo(one(params.returnTo));
   const invitation = one(params.invitation);
   const error = one(params.error);
+  // From an invitation (JoinActions, the email of a first login): its club's
+  // language, with English on the buttons.
+  const lang = localeOf(one(params.lang));
   const config = webConfig();
   const t = await getTranslations();
   const start = `/auth/login/start?${new URLSearchParams({
     returnTo,
     ...(invitation ? { invitation } : {}),
+    ...(lang ? { lang } : {}),
     ...(one(params.reauthenticate) === "1" ? { reauthenticate: "1" } : {}),
   })}`;
 
@@ -65,23 +71,15 @@ export default async function LoginPage({
       ) : null}
       {oidcConfigured(config) ? (
         <p className="flex flex-wrap gap-3">
-          <a
-            href={start}
-            data-testid="real-login"
-            className="rounded-md bg-accent px-4 py-2 text-accent-fg"
-          >
-            {t("login.email")}
-          </a>
-          <a href={`${start}&signup=1`} className="rounded-md border border-border px-4 py-2">
-            {t("login.signUp")}
-          </a>
-          <a
-            href={`${start}&account=other`}
-            className="px-1 py-2 text-sm underline"
-            data-testid="other-account"
-          >
+          <LinkButton href={start} data-testid="real-login" look="primary">
+            {lang ? <WithEnglish text={(tr) => tr("login.email")} /> : t("login.email")}
+          </LinkButton>
+          <LinkButton href={`${start}&signup=1`}>
+            {lang ? <WithEnglish text={(tr) => tr("login.signUp")} /> : t("login.signUp")}
+          </LinkButton>
+          <TextLink href={`${start}&account=other`} className="text-sm" data-testid="other-account">
             {t("login.otherAccount")}
-          </a>
+          </TextLink>
         </p>
       ) : (
         <p>{t("login.notConfigured")}</p>
@@ -97,9 +95,9 @@ export default async function LoginPage({
           <p className="text-muted">{t("login.dev.hint")}</p>
           <p className="text-sm" data-testid="dev-mail-hint">
             {t("login.dev.mail")}{" "}
-            <a href={MAILPIT_URL} className="underline" target="_blank" rel="noreferrer">
+            <TextLink href={MAILPIT_URL} target="_blank" rel="noreferrer">
               {MAILPIT_URL}
-            </a>
+            </TextLink>
           </p>
           <DevPicker
             personas={await personas()}
@@ -170,7 +168,7 @@ async function DevPicker({
                   type="submit"
                   name="personId"
                   value={persona.person.id}
-                  className="font-medium text-accent underline-offset-2 hover:underline"
+                  className={secondaryButtonClass}
                 >
                   {t("login.dev.loginAs", { name: personLabel(persona.person) })}
                 </button>

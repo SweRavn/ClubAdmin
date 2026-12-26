@@ -575,7 +575,6 @@ class CoreSeeder {
           name: this.groupName(g),
           kind: g.kind,
           parentGroupId: g.parent ? this.id(g.parent) : null,
-          sport: g.sport,
           birthYearFrom: year,
           birthYearTo: year,
           genderCategory: g.genderCategory,

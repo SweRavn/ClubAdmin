@@ -3,6 +3,7 @@
 // list" and "Closes …" badges, then the others by start.
 import type { Event } from "@laganda/shared";
 import { EmptyState } from "@laganda/ui";
+import { RowLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { ClubTime } from "./club-time.tsx";
@@ -24,9 +25,7 @@ export async function EventList({ events, testId }: { events: readonly Event[]; 
         const full = e.counts.placesLeft === 0;
         return (
           <li key={e.id} className="space-y-1 px-3 py-2" data-testid="event-item">
-            <a href={`/events/${e.id}`} className="font-medium underline">
-              {e.title}
-            </a>
+            <RowLink href={`/events/${e.id}`}>{e.title}</RowLink>
             <p className="text-sm text-muted">
               <ClubTime value={e.startsAt} timeZone={e.timeZone} dateStyle="medium" />
               {e.groups.length > 0 ? ` · ${e.groups.map((g) => g.name).join(", ")}` : ""}

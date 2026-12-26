@@ -3,7 +3,8 @@
 // time zone, default language, email, postal address, organisation number
 // and phone numbers (rows; the order field sorts them).
 import { enumKey } from "@laganda/i18n";
-import { CLUB_PHONE_NUMBERS_MAX, MATCH_NOTE_RETENTION_DAYS, UI_LOCALES } from "@laganda/shared";
+import { CLUB_PHONE_NUMBERS_MAX, UI_LOCALES } from "@laganda/shared";
+import { LinkButton } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -13,6 +14,10 @@ import {
   inputClass,
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
+import {
+  ClubMatchSettings,
+  ClubPictureSettings,
+} from "../../../../../components/club-switches.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { RowList } from "../../../../../components/row-list.tsx";
@@ -72,11 +77,6 @@ export default async function ClubSettingsPage({ params, searchParams }: Props) 
   return (
     <div className="max-w-2xl space-y-8">
       <div className="space-y-2">
-        <p className="text-sm text-muted">
-          <a href={`/clubs/${club.id}`} className="underline">
-            {club.name}
-          </a>
-        </p>
         <PageHeading helpTopic="club.settings">{t("clubSettings.title")}</PageHeading>
         {query.updated ? <Notice>{t("clubSettings.saved")}</Notice> : null}
         <FormError code={query.error} />
@@ -217,95 +217,20 @@ export default async function ClubSettingsPage({ params, searchParams }: Props) 
       </section>
 
       <p>
-        <a
+        <LinkButton
           href={`/clubs/${club.id}/activity-profiles`}
-          className="underline"
           data-testid="activity-profiles-link"
         >
           {t("profiles.admin.settingsLink")}
-        </a>
+        </LinkButton>
         {" · "}
-        <a href={`/clubs/${club.id}/badges`} className="underline" data-testid="club-badges-link">
+        <LinkButton href={`/clubs/${club.id}/badges`} data-testid="club-badges-link">
           {t("badges.title")}
-        </a>
+        </LinkButton>
       </p>
 
-      {/* P3.22 (ADR 0072): the match tools, on and off with one tap. */}
-      {club.matchSettings ? (
-        <section className="space-y-3" data-testid="club-match-settings">
-          <h2 className="text-lg font-semibold">{t("matches.admin.settingTitle")}</h2>
-          {(
-            [
-              ["matchPlayingTime", "match-playing-time", null, t("matches.admin.settingIntro")],
-              [
-                "matchScore",
-                "match-score",
-                t("matches.score.title"),
-                t("matches.admin.scoreIntro"),
-              ],
-              [
-                "matchNotes",
-                "match-notes",
-                t("matches.admin.notesTitle"),
-                t("matches.admin.notesIntro", { days: MATCH_NOTE_RETENTION_DAYS }),
-              ],
-            ] as const
-          ).map(([name, testId, title, intro]) => (
-            <div key={name} className="space-y-2">
-              {title ? <h3 className="font-medium">{title}</h3> : null}
-              <p className="max-w-prose text-sm text-muted">{intro}</p>
-              <ActionForm action="update-club-match-settings" className="flex flex-wrap gap-2">
-                <input type="hidden" name="clubId" value={club.id} />
-                <input type="hidden" name="back" value={`/clubs/${club.id}/settings`} />
-                {([true, false] as const).map((value) => {
-                  const on = club.matchSettings?.[name] === value;
-                  return (
-                    <button
-                      key={String(value)}
-                      type="submit"
-                      name={name}
-                      value={String(value)}
-                      aria-pressed={on}
-                      className={on ? buttonClass : secondaryButtonClass}
-                      data-testid={`${testId}-${value ? "on" : "off"}`}
-                    >
-                      {t(value ? "matches.admin.settingOn" : "matches.admin.settingOff")}
-                    </button>
-                  );
-                })}
-              </ActionForm>
-            </div>
-          ))}
-        </section>
-      ) : null}
-
-      {/* P3.3 (ADR 0061): who sees children's profile pictures; one tap saves it. */}
-      {club.pictureSettings ? (
-        <section className="space-y-3" data-testid="club-picture-settings">
-          <h2 className="text-lg font-semibold">{t("pictures.settings.title")}</h2>
-          <p className="text-sm text-muted">{t("pictures.settings.intro")}</p>
-          <ActionForm action="update-club-picture-settings" className="flex flex-wrap gap-2">
-            <input type="hidden" name="clubId" value={club.id} />
-            <input type="hidden" name="back" value={`/clubs/${club.id}/settings`} />
-            {([false, true] as const).map((hide) => {
-              const on = club.pictureSettings?.hideMinorPictures === hide;
-              return (
-                <button
-                  key={String(hide)}
-                  type="submit"
-                  name="hideMinorPictures"
-                  value={String(hide)}
-                  aria-pressed={on}
-                  className={on ? buttonClass : secondaryButtonClass}
-                  data-testid={`minor-pictures-${hide ? "hidden" : "shown"}`}
-                >
-                  {hide ? t("pictures.settings.hide") : t("pictures.settings.show")}
-                </button>
-              );
-            })}
-          </ActionForm>
-        </section>
-      ) : null}
+      <ClubMatchSettings club={club} back={`/clubs/${club.id}/settings`} />
+      <ClubPictureSettings club={club} back={`/clubs/${club.id}/settings`} />
     </div>
   );
 }

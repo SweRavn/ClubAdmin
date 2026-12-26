@@ -7,6 +7,7 @@
 // says so, and a treasurer can end it by hand. People only as the API presented them (ADR 0022).
 import { enumKey } from "@laganda/i18n";
 import { formatDateTime, PersonName } from "@laganda/ui";
+import { LinkButton, TextLink } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../../../components/action-form.tsx";
@@ -46,9 +47,6 @@ export default async function ClubPaymentPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6" data-testid="club-payment-page">
       <div className="space-y-1">
-        <a href={`/clubs/${club.id}/payments`} className="text-sm underline">
-          {t("payments.backToClub")}
-        </a>
         <PageHeading helpTopic="payments.club">{p.description}</PageHeading>
       </div>
       {query.refunded ? <Notice>{t("payments.refunded")}</Notice> : null}
@@ -88,13 +86,12 @@ export default async function ClubPaymentPage({ params, searchParams }: Props) {
             <dt className="text-muted">{t("payments.receipt")}</dt>
             <dd>
               {p.receiptNumber} ·{" "}
-              <a
+              <LinkButton
                 href={`/clubs/${club.id}/payments/${p.id}/receipt`}
-                className="underline"
                 data-testid="receipt-pdf"
               >
                 {t("payments.receiptPdf")}
-              </a>
+              </LinkButton>
             </dd>
           </>
         ) : null}
@@ -102,13 +99,12 @@ export default async function ClubPaymentPage({ params, searchParams }: Props) {
           <>
             <dt className="text-muted">{t("payments.voucher")}</dt>
             <dd>
-              <a
+              <TextLink
                 href={`/clubs/${club.id}/accounting/vouchers/${p.voucherId}`}
-                className="underline"
                 data-testid="club-payment-voucher"
               >
                 {t("payments.openVoucher")}
-              </a>
+              </TextLink>
             </dd>
           </>
         ) : null}
@@ -131,12 +127,9 @@ export default async function ClubPaymentPage({ params, searchParams }: Props) {
                 {r.status === "refunded" ? (
                   <>
                     {" · "}
-                    <a
-                      href={`/clubs/${club.id}/payments/${p.id}/receipt?refund=${r.id}`}
-                      className="underline"
-                    >
+                    <LinkButton href={`/clubs/${club.id}/payments/${p.id}/receipt?refund=${r.id}`}>
                       {t("payments.refundReceiptPdf")}
-                    </a>
+                    </LinkButton>
                   </>
                 ) : null}
                 <span className="block text-muted">

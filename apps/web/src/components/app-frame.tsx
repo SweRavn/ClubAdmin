@@ -5,11 +5,18 @@
 // parallel.
 
 import { helpHome } from "@laganda/help";
-import { ClubSwitcher, formatDateTime, Menu, type MenuItem, personLabel } from "@laganda/ui";
+import {
+  BrandMark,
+  ClubSwitcher,
+  formatDateTime,
+  Menu,
+  type MenuItem,
+  personLabel,
+} from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
-import { getCurrentClub } from "../server/context.ts";
+import { getMenuClub } from "../server/context.ts";
 import {
   currentPath,
   getMe,
@@ -20,14 +27,21 @@ import {
 } from "../server/data.ts";
 import { ActionForm } from "./action-form.tsx";
 import { ADMINISTRATION_PERMISSIONS } from "./administration.ts";
+import { FunctionSearch } from "./function-search/box.tsx";
+import { MY_PAGES, myPageOf } from "./my-pages.ts";
+import { entryOf, MENU_SECTIONS, partsFor, sectionOf } from "./sections.ts";
 import { wardEntries } from "./ward-labels.ts";
 
 export const LOGOUT_FORM = "logout-form";
 export const VIEWING_AS_FORM = "viewing-as-form";
+const ALL_CLUBS_FORM = "all-clubs-form";
 
-/** The club pages that belong to "Administration" (the tab is current there). */
-const ADMINISTRATION_PATH =
-  /^\/(administration|administrators|audit|billing|duplicates|grants|history|invitations|locations|plugins|privacy|profile-views|protected|roles|settings|storage|waitlists)(\/|$)/;
+interface NavItem {
+  key: string;
+  href: string;
+  label: string;
+  current: boolean;
+}
 
 export async function AppFrame({ children }: { children: ReactNode }) {
   const session = await requireSession();
@@ -38,19 +52,23 @@ export async function AppFrame({ children }: { children: ReactNode }) {
     getMe(),
     getMyClubs(),
     getMyWards(),
-    getCurrentClub(),
+    getMenuClub(),
     currentPath(),
     getUnreadCount(),
   ]);
   const csrf = session.record.csrf;
   const pathname = new URL(path, "https://internal.invalid").pathname;
-  // Pages about the person across clubs (P2.7b): the selector shows "all clubs", not the last one.
-  const personalPage = pathname === "/" || /^\/(schedule|me)(\/|$)/.test(pathname);
+  // My clubs, and my children's that I am not in myself.
+  const choices = [
+    ...clubs.clubs.map((c) => c.club),
+    ...wards.wards.flatMap((w) => w.clubs ?? []),
+  ].filter((c, i, every) => every.findIndex((other) => other.id === c.id) === i);
   const actingFor = wards.wards.filter((w) => w.rights.includes("act_on_behalf"));
   const viewingAs = actingFor.find((w) => w.person.id === session.record.viewingAs) ?? null;
   const myName = personLabel(me.person);
 
-  const nav: { key: string; href: string; label: string; current: boolean }[] = [
+  // Two rows (ADR 0055, rule 12): what is one's own, and below it the chosen club.
+  const mine: NavItem[] = [
     // Home is "Mitt schema" too (P2.7d): an activity's page belongs to it.
     {
       key: "home",
@@ -96,156 +114,78 @@ export async function AppFrame({ children }: { children: ReactNode }) {
       current: pathname.startsWith("/me/documents"),
     },
   ];
-  // "Alla föreningar" (P2.7c): the personal pages cover every club, so the
-  // navigation shows only them; the club's pages come with a chosen club.
-  if (club && !personalPage) {
-    nav.push({
-      key: "groups",
-      href: `/clubs/${club.id}/groups`,
-      label: t("nav.groups"),
-      current: pathname.startsWith(`/clubs/${club.id}/groups`) || pathname.startsWith("/groups/"),
+  // The chosen club's pages, on every page (context.ts): no page may take
+  // them away. Only "Alla föreningar" in the switcher does. What belongs
+  // together has one entry and tabs on its pages (sections.ts).
+  const ofClub: NavItem[] = [];
+  if (club) {
+    const base = `/clubs/${club.id}`;
+    const permissions = club.mine?.permissions ?? [];
+    const path = pathname.startsWith(`${base}/`) ? pathname.slice(base.length) : null;
+    const here = path ? sectionOf(path, MENU_SECTIONS) : null;
+    const sections = MENU_SECTIONS.flatMap((section) => {
+      const parts = partsFor(section, permissions);
+      return parts.length > 0 ? [{ section, parts }] : [];
     });
-    if (club.mine?.permissions.includes("club.events.read")) {
-      nav.push({
-        key: "events",
-        href: `/clubs/${club.id}/events`,
-        label: t("nav.events"),
-        current: pathname.startsWith(`/clubs/${club.id}/events`) || pathname.startsWith("/events/"),
-      });
-    }
-    if (club.mine?.permissions.includes("club.announcements.send")) {
-      nav.push({
-        key: "club-announcements",
-        href: `/clubs/${club.id}/announcements`,
-        label: t("nav.clubAnnouncements"),
+    const inMenu = sections.some((s) => s.section === here?.section);
+    ofClub.push(
+      { key: "club", href: base, label: t("nav.club"), current: pathname === base },
+      {
+        key: "groups",
+        href: `${base}/groups`,
+        label: t("nav.groups"),
+        current: pathname.startsWith(`${base}/groups`) || pathname.startsWith("/groups/"),
+      },
+      ...sections.map(({ section, parts }) => ({
+        key: section.key,
+        href: `${base}${entryOf(section, parts).path}`,
+        label: t(entryOf(section, parts).label),
         current:
-          pathname === `/clubs/${club.id}/announcements` ||
-          pathname.startsWith(`/clubs/${club.id}/announcements/new`),
-      });
-    }
-    if (club.mine?.permissions.includes("club.documents.read")) {
-      nav.push({
-        key: "club-documents",
-        href: `/clubs/${club.id}/documents`,
-        label: t("nav.clubDocuments"),
-        current:
-          pathname.startsWith(`/clubs/${club.id}/documents`) ||
-          pathname.startsWith(`/clubs/${club.id}/folders`) ||
-          pathname.startsWith(`/clubs/${club.id}/storage`),
-      });
-    }
-    // Governing documents (P2.4): the club's series, read by its members.
-    if (club.mine?.permissions.includes("club.documents.read")) {
-      nav.push({
-        key: "governing",
-        href: `/clubs/${club.id}/governing`,
-        label: t("nav.governing"),
-        current: pathname.startsWith(`/clubs/${club.id}/governing`),
-      });
-    }
-    // The club's places that are booked (P3.15): when they are taken, and asking for a time.
-    if (club.mine?.permissions.includes("club.bookings.rent")) {
-      nav.push({
-        key: "facilities",
-        href: `/clubs/${club.id}/facilities`,
-        label: t("nav.facilities"),
-        current:
-          pathname.startsWith(`/clubs/${club.id}/facilities`) ||
-          pathname.startsWith("/booking-requests/"),
-      });
-    }
-    // The training library (P3.13): those who plan a group's activities.
-    if (club.mine?.permissions.includes("club.training_library.read")) {
-      nav.push({
-        key: "training",
-        href: `/clubs/${club.id}/training`,
-        label: t("training.title"),
-        current: pathname.startsWith(`/clubs/${club.id}/training`),
-      });
-    }
-    // Expense claims to attest (P2.5): the club's and groups' attesters.
-    if (club.mine?.permissions.includes("club.expenses.read")) {
-      nav.push({
-        key: "expenses",
-        href: `/clubs/${club.id}/expenses`,
-        label: t("nav.expenses"),
-        current:
-          pathname.startsWith(`/clubs/${club.id}/expenses`) ||
-          pathname.startsWith(`/clubs/${club.id}/payouts`),
-      });
-    }
-    if (club.mine?.permissions.includes("club.join_requests.manage")) {
-      nav.push({
-        key: "join-requests",
-        href: `/clubs/${club.id}/join-requests`,
-        label: t("nav.joinRequests"),
-        current: pathname.startsWith(`/clubs/${club.id}/join-requests`),
-      });
-    }
-    // Safeguarding cases (P2.1 part B): the club's safeguarding officers;
-    // background checks (P2.8): those who follow them up or tick them off.
-    const handles = club.mine?.permissions.includes("club.safeguarding.handle") === true;
-    const checks = (
-      ["club.background_checks.manage", "club.background_checks.verify"] as const
-    ).some((p) => club.mine?.permissions.includes(p));
-    if (handles || checks) {
-      nav.push({
-        key: "safeguarding",
-        href: handles
-          ? `/clubs/${club.id}/safeguarding`
-          : `/clubs/${club.id}/safeguarding/background-checks`,
-        label: t("safeguarding.nav"),
-        current: pathname.startsWith(`/clubs/${club.id}/safeguarding`),
-      });
-    }
-    if (club.mine?.permissions.includes("club.activities.read")) {
-      nav.push({
-        key: "calendar",
-        href: `/clubs/${club.id}/calendar`,
-        label: t("nav.calendar"),
-        current: pathname.startsWith(`/clubs/${club.id}/calendar`),
-      });
-    }
-    if (club.mine?.permissions.includes("club.members.read")) {
-      nav.push({
-        key: "members",
-        href: `/clubs/${club.id}/members`,
-        label: t("nav.members"),
-        current: pathname.startsWith(`/clubs/${club.id}/members`),
-      });
-    }
-    // The club's administration in one place (P2.7c): waiting lists,
-    // invitations, places, roles, settings, logs and the rest are there.
-    if (club.mine?.permissions.some((p) => ADMINISTRATION_PERMISSIONS.has(p))) {
-      nav.push({
+          // An announcement opened from the board belongs to the board.
+          (here?.section === section && !mine[2]!.current) ||
+          (section.key === "calendar" && /^\/(events|booking-requests)\//.test(pathname)),
+      })),
+    );
+    // The club's administration in one place (P2.7c): places, roles,
+    // settings, money, logs and the rest are there.
+    if (permissions.some((p) => ADMINISTRATION_PERMISSIONS.has(p))) {
+      ofClub.push({
         key: "administration",
-        href: `/clubs/${club.id}/administration`,
+        href: `${base}/administration`,
         label: t("administration.nav"),
-        current: ADMINISTRATION_PATH.test(pathname.replace(`/clubs/${club.id}`, "")),
+        current:
+          path !== null &&
+          !inMenu &&
+          !ofClub.some((item) => item.current) &&
+          !/^\/(chats|announcements)(\/|$)/.test(path),
       });
     }
   }
 
+  // What is about oneself is a submenu of its own; the same list as on /me/profile.
+  const myPage = myPageOf(pathname);
   const userMenu: MenuItem[] = [
-    { kind: "link", key: "profile", label: t("userMenu.profile"), href: "/me/profile" },
-    { kind: "link", key: "account", label: t("userMenu.account"), href: "/me" },
-    { kind: "link", key: "language", label: t("userMenu.language"), href: "/me/preferences" },
     {
-      kind: "link",
-      key: "notifications",
-      label: t("userMenu.notifications"),
-      href: "/me/notifications/settings",
+      kind: "sub",
+      key: "me",
+      label: t("userMenu.profile"),
+      current: myPage !== undefined,
+      items: MY_PAGES.map((group) =>
+        group.pages.map(([key, path, label]) => ({
+          label: t(label),
+          href: `/me/${path}`,
+          ...(key === myPage ? { current: true } : {}),
+        })),
+      ),
     },
-    { kind: "link", key: "calendar", label: t("userMenu.calendar"), href: "/me/calendar" },
-    { kind: "link", key: "privacy", label: t("userMenu.privacy"), href: "/me/privacy" },
-    {
-      kind: "link",
-      key: "protection",
-      label: t("userMenu.protection"),
-      href: "/me/protection",
-    },
-    { kind: "link", key: "sessions", label: t("userMenu.sessions"), href: "/me/sessions" },
     { kind: "link", key: "help", label: t("userMenu.help"), href: helpHome(locale) },
+    {
+      kind: "link",
+      key: "about",
+      label: t("userMenu.about"),
+      href: "/about",
+      ...(pathname === "/about" ? { current: true } : {}),
+    },
     { kind: "separator", key: "sep" },
     { kind: "submit", key: "logout", label: t("userMenu.logout"), form: LOGOUT_FORM },
   ];
@@ -254,41 +194,55 @@ export async function AppFrame({ children }: { children: ReactNode }) {
     <>
       <header className="border-b border-border bg-surface print:hidden">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-3 px-4 py-2">
-          <a href="/" className="font-semibold">
+          <a href="/" className="inline-flex items-center gap-2 font-semibold">
+            <BrandMark />
             {t("common.appName")}
           </a>
-          {clubs.clubs.length > 0 ? (
+          {choices.length > 0 ? (
             <ClubSwitcher
-              clubs={clubs.clubs.map((c) => ({
-                id: c.club.id,
-                name: c.club.name,
-                href: `/clubs/${c.club.id}`,
-              }))}
-              currentId={personalPage ? null : club?.mine ? club.id : null}
-              label={t("clubSwitcher.label", {
-                club: personalPage ? t("clubSwitcher.all") : (club?.name ?? t("clubSwitcher.none")),
-              })}
-              placeholder={personalPage ? t("clubSwitcher.all") : t("clubSwitcher.choose")}
+              clubs={choices.map((c) => ({ id: c.id, name: c.name, href: `/clubs/${c.id}` }))}
+              currentId={club?.id ?? null}
+              label={t("clubSwitcher.label", { club: club?.name ?? t("clubSwitcher.all") })}
+              placeholder={club?.name ?? t("clubSwitcher.all")}
               prefix={t("clubSwitcher.prefix")}
-              all={{ label: t("clubSwitcher.all"), href: "/" }}
+              all={{ label: t("clubSwitcher.all"), form: ALL_CLUBS_FORM }}
             />
           ) : null}
-          {/* Its own row, wrapping when the items do not fit (P2.7b): never wider than the page. */}
+          <FunctionSearch
+            clubId={club?.id ?? null}
+            locale={locale}
+            texts={{
+              label: t("functionSearch.label"),
+              placeholder: t("functionSearch.placeholder"),
+              functions: t("functionSearch.functions"),
+              help: t("functionSearch.help"),
+              loading: t("functionSearch.loading"),
+              failed: t("functionSearch.failed"),
+              none: t("functionSearch.none"),
+              count: [0, 1, 2].map((count) =>
+                t("functionSearch.count", { count }).replace("2", "#"),
+              ) as [string, string, string],
+            }}
+          />
+          {/* Two rows of their own; on a narrow screen each scrolls within itself, never the page. */}
           <nav aria-label={t("nav.label")} className="order-last w-full">
-            <ul className="flex flex-wrap gap-1">
-              {nav.map((item) => (
-                <li key={item.key}>
-                  <a
-                    href={item.href}
-                    aria-current={item.current ? "page" : undefined}
-                    data-testid={`nav-${item.key}`}
-                    className="block rounded-md px-3 py-1.5 text-sm hover:bg-accent-soft aria-[current=page]:bg-accent-soft aria-[current=page]:font-semibold"
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
+            {[mine, ofClub].map((items, i) =>
+              items.length > 0 ? (
+                <ul key={i} className="mainnav sidescroll">
+                  {items.map((item) => (
+                    <li key={item.key}>
+                      <a
+                        href={item.href}
+                        aria-current={item.current ? "page" : undefined}
+                        data-testid={`nav-${item.key}`}
+                      >
+                        {item.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : null,
+            )}
           </nav>
           {/* On a narrow screen the last of these goes to a row of its own. */}
           <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-2">
@@ -416,6 +370,9 @@ export async function AppFrame({ children }: { children: ReactNode }) {
         </div>
       ) : null}
       <form id={LOGOUT_FORM} method="post" action="/auth/logout" hidden>
+        <input type="hidden" name="csrf" value={csrf} />
+      </form>
+      <form id={ALL_CLUBS_FORM} method="post" action="/me/current-club" hidden>
         <input type="hidden" name="csrf" value={csrf} />
       </form>
       <form id={VIEWING_AS_FORM} method="post" action="/me/viewing-as" hidden>

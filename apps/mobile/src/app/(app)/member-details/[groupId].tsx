@@ -10,7 +10,13 @@ import { useTranslations } from "use-intl";
 import { usePutMemberFields } from "../../../api/profiles.ts";
 import { type RosterEntry, useGroup, useRoster } from "../../../api/queries.ts";
 import { ErrorView } from "../../../components/error-view.tsx";
-import { FormError, formErrorsOf, useOnline } from "../../../components/form.tsx";
+import {
+  FormError,
+  formErrorsOf,
+  SaveButton,
+  SavedMark,
+  useOnline,
+} from "../../../components/form.tsx";
 import { PersonName } from "../../../components/person-name.tsx";
 import {
   DetailInputs,
@@ -122,6 +128,7 @@ function OneMember({
     if ("patch" in typed) save.mutate({ membershipId, fields: typed.patch });
   };
   const numbers = fields.filter((f) => f.type === "number");
+  const kept = detailTexts(entry.fieldValues ?? {});
   return (
     <>
       <DetailInputs
@@ -137,11 +144,12 @@ function OneMember({
         }}
       />
       <FormError errors={formErrorsOf(save.error)} />
-      {save.isSuccess ? <Muted>{t("profiles.memberDetails.saved")}</Muted> : null}
+      {save.isSuccess && numbers.length === 0 ? <SavedMark /> : null}
       {numbers.length > 0 ? (
-        <Button
-          kind="secondary"
+        <SaveButton
           label={t("profiles.memberDetails.save")}
+          changed={numbers.some((f) => (texts[f.key] ?? "") !== (kept[f.key] ?? ""))}
+          saved={save.isSuccess}
           busy={save.isPending}
           disabled={!online}
           onPress={() => send(numbers, texts)}

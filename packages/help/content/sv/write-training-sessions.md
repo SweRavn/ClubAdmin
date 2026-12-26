@@ -7,7 +7,7 @@ permissions: group.activities.manage, club.training_library.manage
 screens: /clubs/[clubId]/training, /clubs/[clubId]/training/new, /clubs/[clubId]/training/[itemId], /clubs/[clubId]/training/[itemId]/edit
 keywords: träningsbank, träningsplan, övningsbank, uppvärmning, pass
 related: share-training-sessions, choose-training-plan, take-attendance
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 Träningsbanken finns på webben. I appen läser du [planen till varje träning](help:choose-training-plan) och kan skriva en enkel övning. Banken är för dig som planerar aktiviteter för någon grupp i föreningen. Välj föreningen och öppna ”Träningsbank”.
@@ -16,8 +16,18 @@ Träningsbanken finns på webben. I appen läser du [planen till varje träning]
 
 1. Välj ”Ny övning”.
 2. Ge den en titel och beskriv hur man gör. Resten är frivilligt, men ålder och antal deltagare gör övningen lättare att hitta.
-3. Välj ”Spara utkast”. Nu kan du också lägga till bilder.
+3. Välj ”Spara utkast”.
 4. Ändra det du vill och välj ”Spara”.
+
+Med knapparna ovanför texten gör du rubriker, **fetstil**, listor och länkar. Du kan också klistra in text från ett annat program. Teckensnitt och färger följer inte med.
+
+## Lägg in en bild i texten {#picture}
+
+1. Ställ markören där bilden ska stå och välj ”Bild”.
+2. Välj en bild, och beskriv den för den som inte ser den.
+3. Välj ”Lägg in”.
+
+Du kan också dra in eller klistra in en bild. En bild som redan finns i övningen kan du använda igen i en annan text. Klicka på bilden i texten och välj ”Bild” om du vill ändra beskrivningen eller ta bort den.
 
 En film lägger du till som en länk, under ”Länk till en film”. Filmen laddas inte upp.
 

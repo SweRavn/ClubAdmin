@@ -1,53 +1,54 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// A section's or collection's money (P3.20, ADR 0069 decision 7), read
-// only: the groups below it (or in it) with their cash desks' balances and,
-// for those who read the books, their own cost centres' income and costs in
-// the year that covers today; the totals are the groups' sums, each amount
-// once. Nothing is posted here: a section's own money is its own cash desk.
+// A group's money: a row for each of its pages (ADR 0055, rule 12), and
+// for those who read it a section's or collection's money (P3.20, ADR 0069
+// decision 7), read only: the groups below it (or in it) with their cash
+// desks' balances and, for those who read the books, their own cost centres'
+// income and costs in the year that covers today; the totals are the groups'
+// sums, each amount once. Nothing is posted here: a section's own money is its own cash desk.
 import { enumKey } from "@laganda/i18n";
+import type { GroupDetail } from "@laganda/shared";
 import { RoleBadge } from "@laganda/ui";
-import { forbidden } from "next/navigation";
+import { GoLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { money } from "../../../../../components/billing.tsx";
+import { GroupPart } from "../../../../../components/group-header.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getGroup, getMoneySummary } from "../../../../../server/data.ts";
 
 type Props = { params: Promise<{ groupId: string }> };
 
 export async function generateMetadata() {
-  return { title: (await getTranslations())("sections.moneyTitle") };
+  return { title: (await getTranslations())("group.tabs.money") };
 }
 
-export default async function MoneySummaryPage({ params }: Props) {
+export default async function GroupMoneyPage({ params }: Props) {
   const { groupId } = await params;
-  const [t, locale, group] = await Promise.all([getTranslations(), getLocale(), getGroup(groupId)]);
-  if (!group.canReadMoneySummary) forbidden();
-  const summary = await getMoneySummary(group.id);
+  const [t, group] = await Promise.all([getTranslations(), getGroup(groupId)]);
+  return (
+    <div className="space-y-8">
+      <GroupPart groupId={group.id} part="money">
+        <PageHeading helpTopic="groups.sections">{t("group.tabs.money")}</PageHeading>
+      </GroupPart>
+      {group.canReadMoneySummary ? <MoneySummary group={group} /> : null}
+    </div>
+  );
+}
+
+async function MoneySummary({ group }: { group: GroupDetail }) {
+  const [t, locale, summary] = await Promise.all([
+    getTranslations(),
+    getLocale(),
+    getMoneySummary(group.id),
+  ]);
   const books = summary.totals.books;
   const cell = "px-2 py-1.5 text-right tabular-nums";
   return (
-    <div className="space-y-6" data-testid="money-page">
+    <section aria-labelledby="money-summary" className="space-y-3" data-testid="money-page">
       <div className="space-y-2">
-        <p className="text-sm text-muted">
-          <a href={`/groups/${group.id}`} className="underline">
-            {group.name}
-          </a>
-        </p>
-        <PageHeading helpTopic="groups.sections">
-          {t("sections.moneyHeading", { group: group.name })}
-        </PageHeading>
-        {group.canReadBudget ? (
-          <p className="text-sm">
-            <a
-              href={`/groups/${group.id}/budget`}
-              className="text-accent underline"
-              data-testid="money-budget-link"
-            >
-              {t("budgets.title")}
-            </a>
-          </p>
-        ) : null}
+        <h2 id="money-summary" className="text-lg font-semibold">
+          {t("sections.moneyTitle")}
+        </h2>
         <p className="text-sm text-muted">
           {t(group.kind === "collection" ? "sections.moneyCollectionHint" : "sections.moneyHint")}
         </p>
@@ -78,9 +79,7 @@ export default async function MoneySummaryPage({ params }: Props) {
                 <tr key={g.group.id}>
                   <td className="px-2 py-1.5">
                     <span className="inline-flex flex-wrap items-center gap-2">
-                      <a href={`/groups/${g.group.id}`} className="text-accent underline">
-                        {g.group.name}
-                      </a>
+                      <GoLink href={`/groups/${g.group.id}`}>{g.group.name}</GoLink>
                       <RoleBadge label={t(enumKey("kinds", g.group.kind))} />
                     </span>
                   </td>
@@ -121,6 +120,6 @@ export default async function MoneySummaryPage({ params }: Props) {
           </table>
         </div>
       )}
-    </div>
+    </section>
   );
 }

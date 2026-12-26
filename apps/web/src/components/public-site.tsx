@@ -16,14 +16,14 @@ import { formatDateTime } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
+import type { PublicLinks } from "../server/public-path.ts";
 import { themeClass, themeHref } from "../server/public-theme.ts";
+import { HostingNotice } from "./hosting-notice.tsx";
 import { Markdown } from "./markdown.tsx";
+import { PublicPostCards } from "./public-posts.tsx";
 import { roleName } from "./roles.ts";
 
-/** An address within the club's pages ("teams/f2017"). */
-export type PublicLinks = (page?: string, query?: Record<string, string>) => string;
-
-const PAGES = ["teams", "events", "documents", "contact"] as const;
+const PAGES = ["news", "teams", "events", "documents", "contact"] as const;
 
 /** How the three themes differ: the header, the headings and the shapes; never the content. */
 const LOOK = {
@@ -170,6 +170,16 @@ export async function PublicFrame({
           <a href={links("privacy")} className="text-accent underline">
             {t("publicSite.pages.privacy")}
           </a>
+          {site.pages.includes("news") ? (
+            <a
+              href={links("report")}
+              rel="nofollow"
+              className="text-accent underline print:hidden"
+              data-testid="public-report"
+            >
+              {t("publicSite.report.link")}
+            </a>
+          ) : null}
           <a
             href={site.joinPath}
             rel="nofollow"
@@ -182,6 +192,12 @@ export async function PublicFrame({
           <a href="/api/v1/meta/source" rel="nofollow noopener" className="text-accent underline">
             {t("footer.source")}
           </a>
+          {/* Who runs the installation, as at the bottom of every other page. */}
+          {preview ? null : (
+            <div className="basis-full">
+              <HostingNotice />
+            </div>
+          )}
         </div>
       </Footer>
     </div>
@@ -394,6 +410,17 @@ export async function PublicGroupParts({
           </a>
         </p>
       ) : null}
+      {group.posts.length > 0
+        ? part(
+            "posts",
+            <PublicPostCards
+              posts={group.posts}
+              links={links}
+              site={site}
+              card={lookOf(site).card}
+            />,
+          )
+        : null}
       {group.leaders?.some((l) => l.people.length > 0)
         ? part(
             "leaders",
@@ -488,6 +515,20 @@ type PublicGroupMatch = NonNullable<PublicGroup["results"]>[number];
 
 // --- The home page ------------------------------------------------------------------
 
+type BlockKey = PublicSite["blocks"][number]["key"];
+/** What this web can show. A kind the API has got since is left out (ADR 0029). */
+const BLOCKS: Record<BlockKey, true> = {
+  about: true,
+  news: true,
+  groups: true,
+  open_places: true,
+  events: true,
+  documents: true,
+  contacts: true,
+};
+export const shownBlocks = (blocks: PublicSite["blocks"]): PublicSite["blocks"] =>
+  blocks.filter((block) => Object.hasOwn(BLOCKS, block.key));
+
 /** The home page's blocks in the club's order. */
 export async function PublicHome({ site, links }: { site: PublicSite; links: PublicLinks }) {
   const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
@@ -501,7 +542,7 @@ export async function PublicHome({ site, links }: { site: PublicSite; links: Pub
   return (
     <>
       <h1 className="sr-only">{site.name}</h1>
-      {site.blocks.map((block) => {
+      {shownBlocks(site.blocks).map((block) => {
         if (block.key === "about") {
           return (
             <div key="about" className="max-w-prose text-lg" data-testid="public-about">
@@ -519,7 +560,17 @@ export async function PublicHome({ site, links }: { site: PublicSite; links: Pub
             <PublicHeading site={site} id={`block-${block.key}`}>
               {t(`publicSite.blocks.${block.key}`)}
             </PublicHeading>
-            {block.key === "groups" ? (
+            {block.key === "news" ? (
+              <>
+                <PublicPostCards
+                  posts={block.posts}
+                  links={links}
+                  site={site}
+                  card={lookOf(site).card}
+                />
+                {more("news")}
+              </>
+            ) : block.key === "groups" ? (
               <PublicGroupCards site={site} groups={block.groups} links={links} />
             ) : block.key === "open_places" ? (
               <>

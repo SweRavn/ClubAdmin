@@ -165,6 +165,7 @@ export const GroupSchema = z
     parentGroupId: z.uuid().nullable(),
     kind: z.enum(GROUP_KINDS),
     name: z.string(),
+    /** The sport of the profile that applies: the group's, one above it, or the club's. */
     sport: z.string().nullable(),
     birthYearFrom: z.number().int().nullable(),
     birthYearTo: z.number().int().nullable(),
@@ -225,6 +226,8 @@ export const GroupDetailSchema = GroupSchema.extend({
   canManageCashDesk: z.boolean().optional(),
   /** The viewer follows up the group's budget (group.budget.read), and fills in its lines (P3.10). */
   canReadBudget: z.boolean().optional(),
+  /** May install automations for this group alone (P3.10). */
+  canManageAutomations: z.boolean().optional(),
   canManageBudget: z.boolean().optional(),
   /** The viewer documents the team's matches and sees playing time (group.playing_time.manage, P3.22). */
   canManagePlayingTime: z.boolean().optional(),

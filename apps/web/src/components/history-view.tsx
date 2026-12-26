@@ -4,6 +4,7 @@
 // the page's own query parameters stay in the URL ("Show older" is a link).
 
 import type { HelpTopicId } from "@laganda/help";
+import { BackLink, LinkButton } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { getHistory, getMyClubs } from "../server/data.ts";
@@ -29,7 +30,8 @@ export async function HistoryView({
 }: {
   helpTopic: HelpTopicId;
   title: string;
-  back: { href: string; label: string };
+  /** Where neither the breadcrumbs nor the header above lead back. */
+  back?: { href: string; label: string };
   /** The API resource, e.g. "groups/<id>" (IDs checked by the caller). */
   apiPath: string;
   /** This page, for "Show older". */
@@ -55,10 +57,8 @@ export async function HistoryView({
   return (
     <div className="space-y-6" data-testid="history-page">
       <div>
-        <a href={back.href} className="text-sm text-accent underline">
-          ← {back.label}
-        </a>
-        <PageHeading helpTopic={helpTopic} className="mt-2 text-2xl font-semibold">
+        {back ? <BackLink href={back.href}>{back.label}</BackLink> : null}
+        <PageHeading helpTopic={helpTopic} className="text-2xl font-semibold">
           {t("history.title")} · {title}
         </PageHeading>
       </div>
@@ -83,9 +83,9 @@ export async function HistoryLink({ clubId, href }: { clubId: string; href: stri
   const permissions = mine.clubs.find((c) => c.club.id === clubId)?.permissions ?? [];
   if (!readsHistory(permissions)) return null;
   return (
-    <a href={href} className="text-sm text-accent underline" data-testid="history-link">
+    <LinkButton href={href} data-testid="history-link">
       {t("history.show")}
-    </a>
+    </LinkButton>
   );
 }
 

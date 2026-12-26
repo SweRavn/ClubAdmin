@@ -7,7 +7,7 @@ permissions: group.activities.manage, club.training_library.manage
 screens: /clubs/[clubId]/training, /clubs/[clubId]/training/new, /clubs/[clubId]/training/[itemId], /clubs/[clubId]/training/[itemId]/edit
 keywords: treningsbank, treningsplan, øvelsesbank, oppvarming, økt
 related: share-training-sessions, choose-training-plan, take-attendance
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 Treningsbanken finnes på nettet. I appen leser du [planen til hver trening](help:choose-training-plan) og kan skrive en enkel øvelse. Banken er for deg som planlegger aktiviteter for en gruppe i klubben. Velg klubben og åpne «Treningsbank».
@@ -16,8 +16,18 @@ Treningsbanken finnes på nettet. I appen leser du [planen til hver trening](hel
 
 1. Velg «Ny øvelse».
 2. Gi den en tittel og beskriv hvordan den gjøres. Resten er valgfritt, men alder og antall deltakere gjør øvelsen lettere å finne.
-3. Velg «Lagre utkast». Nå kan du også legge til bilder.
+3. Velg «Lagre utkast».
 4. Endre det du vil, og velg «Lagre».
+
+Med knappene over teksten lager du overskrifter, **fet skrift**, lister og lenker. Du kan også lime inn tekst fra et annet program. Skrifttyper og farger følger ikke med.
+
+## Sett inn et bilde i teksten {#picture}
+
+1. Sett markøren der bildet skal stå, og velg «Bilde».
+2. Velg et bilde, og beskriv det for den som ikke ser det.
+3. Velg «Sett inn».
+
+Du kan også dra eller lime inn et bilde. Et bilde som allerede er i øvelsen, kan du bruke igjen i en annen tekst. Klikk på bildet i teksten og velg «Bilde» hvis du vil endre beskrivelsen eller fjerne det.
 
 En film legger du til som en lenke, under «Lenke til en film». Filmen lastes ikke opp.
 

@@ -1,6 +1,6 @@
 # The Laganda manifesto
 
-*[På svenska](MANIFESTO.sv.md) (the original)*
+*[På svenska](MANIFESTO.sv.md) (the original) · [På norsk](MANIFESTO.nb.md)*
 
 **Laganda is to become the Wikipedia of non-profit clubs:** a shared tool that
 everyone may use, inspect and improve, run as cheaply as possible. We call it

@@ -23,6 +23,7 @@ All run at the same time, at fixed arrival rates (times `--rate`):
 | Match day: chat | members | a team channel read and written; half in Storklubben's busy channel (250 members) | 5 per second |
 | Match day: listeners | busy-channel members | one WebSocket each for the whole run (`--listeners`, default 100), counting what they hear | – |
 | Sign-up rush | parents | 30 seconds in: rush events with 10 places at 150 kr and a waiting list with offers, opened to whole clubs; those with a place pay with the fake provider | 15 per second for 30 s |
+| A match report is shared (P3.11) | visitors without a login, each a client of their own | one published post of a club; one in five opens the club's page after it. Does nothing where `FEATURE_PUBLIC_PAGES` is off | 500 a minute |
 | Treasurer's run | Storklubben's registrar and treasurer | the 10,000-member register page by page, its facets, a cup's registrations as CSV, trial balance, income statement, SIE | one every 2 s |
 
 Thresholds: each route's p95 under its budget from `docs/performance.md`
@@ -55,7 +56,7 @@ pnpm dev:services
 pnpm db:reset --scenario load --size 10
 pnpm --filter @laganda/api build
 cd apps/api && (set -a; . ../../.env.local; set +a
-  NODE_ENV=production LOAD_TEST=true PUBLIC_WEB_URL=https://laganda.localhost PUBLIC_API_URL=http://127.0.0.1:4000 \
+  NODE_ENV=production LOAD_TEST=true FEATURE_PUBLIC_PAGES=true PUBLIC_WEB_URL=https://laganda.localhost PUBLIC_API_URL=http://127.0.0.1:4000 \
   node --import ./dist/instrumentation.js ./dist/main.js) &
 pnpm load:run --rate 0.25 --duration 1m
 ```
@@ -79,5 +80,5 @@ raw numbers in `summary.json`, the samples in `resources.tsv` and
 `load-test`): the production stack built from the commit, `load --size 10`,
 a quarter of the rates for three minutes, budgets doubled (GitHub's runner
 is not the reference machine; the numbers show regressions). The published
-numbers come from a run on the reference machine (4 vCPU / 8 GB at
-Hetzner), in `docs/performance.md`.
+numbers come from a run on the reference machine (4 vCPU / 8 GB,
+rented), in `docs/performance.md`.

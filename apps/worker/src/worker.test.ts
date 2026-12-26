@@ -60,6 +60,8 @@ describe("worker", () => {
       "pictures:cleanup",
       "public_pages:cleanup",
       "training:cleanup_pictures",
+      "public_posts:due",
+      "public_pages:retention",
       "matches:notes_retention",
       "documents:deletion_dates",
       "documents:unattached_receipts",
@@ -70,6 +72,7 @@ describe("worker", () => {
       "dietary:retention",
       "fees:daily",
       "fees:retention",
+      "fees:runs",
     ]);
     for (const item of items) expect(taskList[item.task]).toBeTypeOf("function");
   });

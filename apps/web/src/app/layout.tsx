@@ -2,6 +2,7 @@
 import "./globals.css";
 import "../i18n/types.ts";
 
+import { buttonClass } from "@laganda/ui/links";
 import { headers } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
@@ -48,6 +49,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     errorText: t("errors.generic.text"),
     errorReference: t.raw("errors.reference") as string,
     retry: t("common.retry"),
+    copyErrorId: t("forms.copyWhat", { what: t("forms.errorId") }),
+    copied: t("forms.copied"),
   };
   return (
     <html lang={locale} data-theme={dataTheme}>
@@ -56,7 +59,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         {publicPage ? null : <EarlySubmits nonce={nonce} />}
         <a
           href="#main"
-          className="sr-only rounded-md bg-accent px-3 py-2 text-accent-fg focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50"
+          className={`${buttonClass} sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50`}
         >
           {t("common.skipToContent")}
         </a>

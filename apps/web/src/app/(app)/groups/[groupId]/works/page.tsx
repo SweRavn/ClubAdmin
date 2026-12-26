@@ -2,6 +2,7 @@
 // A group's repertoire (P3.23 part B, ADR 0073): its works and those of the
 // groups above it, with their sheet music. Everyone who sees the group's
 // activities reads; those who plan them add works and change them.
+import { RowLink } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -43,12 +44,7 @@ export default async function GroupWorksPage({ params, searchParams }: Props) {
               <li key={work.id} className="space-y-1 px-3 py-2" data-testid="work">
                 <p>
                   {works.canManage && own ? (
-                    <a
-                      href={`/groups/${group.id}/works/${work.id}`}
-                      className="font-medium underline"
-                    >
-                      {work.title}
-                    </a>
+                    <RowLink href={`/groups/${group.id}/works/${work.id}`}>{work.title}</RowLink>
                   ) : (
                     <span className="font-medium">{work.title}</span>
                   )}

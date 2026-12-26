@@ -132,11 +132,6 @@ export default async function ClubDutiesPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-8">
       <div>
-        <p className="text-sm text-muted">
-          <a href={`/clubs/${club.id}`} className="underline">
-            {club.name}
-          </a>
-        </p>
         <PageHeading helpTopic="duties.plan">{t("duties.title")}</PageHeading>
         <p className="text-sm text-muted">{t("duties.clubIntro")}</p>
       </div>

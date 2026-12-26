@@ -368,6 +368,59 @@ and let children's teams show results and reports without squads.
 - _Not in part A:_ "Anmäl innehåll" in the footer and the check of names in
   free text (part B); the second yes in the app and "Här syns du" (part C).
 
+**Part B (2026-12-25, migrations 0117 and 0118).**
+
+- _Only the worker publishes._ The API stores what was sent in and says
+  `public_post.submitted`; `public_posts:check` reads the consents, judges
+  the text and every picture, and writes the result in one transaction.
+  Running it again changes nothing.
+- _Judged when read, not only when published._ `app.public_post_pictures`
+  asks at every request for the consent of everybody picked. The bytes are
+  behind the same question: `/c/<slug>/media/<id>/<size>` is 404 for a
+  picture that is held, hidden, removed or unknown, without a difference.
+- _Two codes are never told apart to a writer._ `protected` and
+  `consent_missing` both reach the web as "cannot be shown". Somebody
+  picked whom the writer may not see (protected since) stays picked when the
+  other answers change, so that changing them cannot bring the picture back.
+- _Who approves._ Whoever may publish approves by sending in; what a child
+  wrote always waits for somebody else, an adult. Approving marks the
+  pictures as reviewed, except those with _others_ in them, which are
+  confirmed one by one.
+- _Nobody approves what they have not read._ A post has a `revision` that the
+  database counts up with every change to its text, and each picture one for
+  its answers and hidden faces. Whoever approves, sends in somebody else's
+  post or shows a held picture sends back the revisions the page had; if one
+  differs, or a picture has come since, the answer is `public_post_changed`
+  and the page shows the new version. A picture that is still being made has
+  no revision and is never counted as looked at. They are counters and not
+  checksums, which could be used to guess who is picked.
+- _Hidden faces_ can be added, not taken away: the picture is made again
+  from the stored one, all three sizes, under a new version, and the
+  earlier files are deleted.
+- _The writer's name_ is not on the page. A blog post says "En spelare i
+  P2012"; naming the writer waits until somebody asks for it. "Här syns du"
+  lists one's own posts too, and taking oneself out of one withdraws it.
+- _Mentions_ belong to a team's posts. The club's news has none, since the
+  list to pick from would be the whole register.
+- _Announcements_ (decision 8): "Visa också på webbplatsen" opens a new post
+  with the text filled in. Nothing is published by itself.
+- _Reports_ hide a picture at once, at most five a day in a club, never one
+  that a leader has restored. A report of a post is a question to those who
+  publish and hides nothing. The form works without JavaScript; it is the
+  one page under `/c/` whose CSP allows a form. There is no proof of work
+  (decision 17), which would need a script: the rate limit and the daily
+  limit stand in for it.
+- _A post that was taken away does not come back._ The retention job deletes
+  it after 30 days. An address (`slug`) is made of the date and the team
+  for reports and posts by members, of the title only for the club's news.
+- _Children's teams' posts_ and posts with a child in them are `noindex`,
+  not in the site map, and their link preview has the club's name only.
+- _Norway:_ `childPictures: unavailable` in the country pack and
+  `app.child_pictures_shown` (a test compares them). A consent per picture
+  is a decision still to be made.
+- _Not in part B:_ writing from the match in the app, its outbox and "Här
+  syns du" in the app (part C).
+
 **Alternatives considered.**
 
 - _A public audience on everything_ (announcements, activities, groups): one

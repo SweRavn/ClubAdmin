@@ -3,13 +3,16 @@
 // page, one tap each, among what the club allows. A children's team shows
 // names or times, never both.
 import { PUBLIC_INTRODUCTION_MAX, PUBLIC_SHOWS } from "@laganda/shared";
+import { LinkButton, TextLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../../components/action-form.tsx";
+import { Copy } from "../../../../../components/copy.tsx";
 import { FormError } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { TapChoice } from "../../../../../components/tap-choice.tsx";
 import { getGroupPublicPage } from "../../../../../server/data.ts";
+import { siteUrl } from "../../../../../server/http.ts";
 import { isAvailableGroupItem } from "../../../../../server/public-items.ts";
 import { publicPath } from "../../../../../server/public-path.ts";
 
@@ -24,8 +27,9 @@ export async function generateMetadata() {
 
 export default async function GroupPublicPageSettings({ params, searchParams }: Props) {
   const [{ groupId }, query] = await Promise.all([params, searchParams]);
-  const [t, page] = await Promise.all([
+  const [t, tAll, page] = await Promise.all([
     getTranslations("publicSiteAdmin"),
+    getTranslations(),
     getGroupPublicPage(groupId),
   ]);
   const items = page.items.flatMap((i) =>
@@ -43,9 +47,12 @@ export default async function GroupPublicPageSettings({ params, searchParams }: 
         <FormError code={query.error} />
         <p data-testid="team-page-state">
           {visible ? (
-            <a href={address} className="break-all text-accent underline">
-              {address}
-            </a>
+            <>
+              <TextLink href={address} className="break-all">
+                {address}
+              </TextLink>{" "}
+              <Copy text={siteUrl(address)} what={tAll("forms.address")} />
+            </>
           ) : page.siteOn ? (
             t("team.hidden")
           ) : (
@@ -99,9 +106,9 @@ export default async function GroupPublicPageSettings({ params, searchParams }: 
                 {item.key === "squad" && page.squad && !item.blockedBy ? (
                   <p className="text-sm" data-testid="squad-count">
                     {t("team.squadCount", page.squad)}{" "}
-                    <a href={`/groups/${groupId}/consents`} className="text-accent underline">
+                    <LinkButton href={`/groups/${groupId}/consents`}>
                       {t("team.toConsents")}
-                    </a>
+                    </LinkButton>
                   </p>
                 ) : null}
               </div>
@@ -126,6 +133,33 @@ export default async function GroupPublicPageSettings({ params, searchParams }: 
           ))}
         </ul>
       </section>
+
+      {on.includes("match_reports") || on.includes("blog") ? (
+        <section aria-labelledby="team-posts" className="space-y-2" data-testid="team-posts">
+          <h2 id="team-posts" className="text-lg font-semibold">
+            {t("team.posts.title")}
+          </h2>
+          <p>
+            <LinkButton href={`/groups/${groupId}/public-posts`}>{t("team.posts.link")}</LinkButton>
+          </p>
+          <p>{t("team.posts.members")}</p>
+          <p className="text-sm text-muted">{t("team.posts.membersHint")}</p>
+          <ActionForm action="group-member-posts" className="flex flex-wrap gap-2">
+            {hidden}
+            {([true, false] as const).map((value) => (
+              <TapChoice
+                key={String(value)}
+                name="on"
+                value={String(value)}
+                chosen={page.memberPosts === value}
+                testId={`member-posts-${value}`}
+              >
+                {t(value ? "team.posts.yes" : "team.posts.no")}
+              </TapChoice>
+            ))}
+          </ActionForm>
+        </section>
+      ) : null}
 
       <ActionForm action="group-public-introduction" className="space-y-2">
         {hidden}

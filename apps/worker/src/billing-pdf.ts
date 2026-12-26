@@ -5,9 +5,9 @@
 // account's invoice language. No member's name is ever on it.
 
 import { type Locale } from "@laganda/i18n";
-import PDFDocument from "pdfkit";
 
 import { render } from "./mail.ts";
+import { PdfDocument } from "./pdf-text.ts";
 
 export interface InvoiceDocument {
   kind: "invoice" | "credit_note";
@@ -66,7 +66,7 @@ const lastDay = (end: Date) => new Date(end.getTime() - 1);
 
 /** Renders the PDF; resolves with its bytes. */
 export function renderInvoicePdf(doc: InvoiceDocument, locale: Locale): Promise<Buffer> {
-  const pdf = new PDFDocument({
+  const pdf = new PdfDocument({
     size: "A4",
     margin: 50,
     info: {

@@ -9,7 +9,9 @@ import {
   TRAINING_BLOCKS_MAX,
   TRAINING_MINUTES_MAX,
   TRAINING_PICTURES_MAX,
+  trainingPicturesBeside,
 } from "@laganda/shared";
+import { BackLink, LinkButton } from "@laganda/ui/links";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -30,6 +32,7 @@ import {
   TrainingPictureFields,
 } from "../../../../../../../components/training.tsx";
 import { TrainingPicker } from "../../../../../../../components/training-picker.tsx";
+import { TrainingTexts } from "../../../../../../../components/training-texts.tsx";
 import { getTrainingItem, requireSession } from "../../../../../../../server/data.ts";
 import { NEW_BLOCK_MINUTES } from "../../../../../../../server/training-actions.ts";
 
@@ -60,16 +63,16 @@ export default async function EditTrainingItemPage({ params, searchParams }: Pro
   return (
     <div className="max-w-3xl space-y-6" data-testid="training-editor">
       <p className="text-sm">
-        <a href={path} className="text-accent underline" data-testid="training-read">
+        <BackLink href={path} data-testid="training-read">
           {t("training.read")}
-        </a>
+        </BackLink>
       </p>
       <PageHeading helpTopic="training.write">{item.title}</PageHeading>
       <FormError code={query.error} />
       {changed ? (
-        <a href={`${path}/edit`} className="text-accent underline" data-testid="training-reload">
+        <LinkButton href={`${path}/edit`} data-testid="training-reload">
           {t("training.reload")}
-        </a>
+        </LinkButton>
       ) : null}
       {query.saved ? <Notice>{t("training.saved")}</Notice> : null}
       <ActionForm action="training-save" id={FORM} className="space-y-4" testId={FORM} guard>
@@ -80,9 +83,22 @@ export default async function EditTrainingItemPage({ params, searchParams }: Pro
         <button type="submit" className="sr-only" tabIndex={-1} aria-hidden="true">
           {t("training.save")}
         </button>
-        <TrainingFields kind={item.kind} content={version.content} />
+        <TrainingFields
+          kind={item.kind}
+          content={version.content}
+          texts={
+            <TrainingTexts
+              clubId={clubId}
+              kind={item.kind}
+              content={version.content}
+              pictures={version.pictures}
+            />
+          }
+        />
         {item.kind === "exercise" ? (
-          <TrainingPictureFields pictures={version.pictures} />
+          <TrainingPictureFields
+            pictures={trainingPicturesBeside(version.content, version.pictures)}
+          />
         ) : (
           <section className="space-y-3">
             <h2 className="flex flex-wrap items-baseline gap-2 text-lg font-semibold">
@@ -149,13 +165,15 @@ export default async function EditTrainingItemPage({ params, searchParams }: Pro
       ) : null}
       {item.kind === "exercise" ? (
         <section className="space-y-2">
-          <h2 className="text-lg font-semibold">{t("training.pictures")}</h2>
+          <h2 className="text-lg font-semibold">{t("training.picturesBeside")}</h2>
+          <p className="text-sm text-muted">{t("training.picturesBesideHint")}</p>
           {version.pictures.length < TRAINING_PICTURES_MAX ? (
             <EnhancedForm
               action={`${path}/pictures`}
               multipart
               className="space-y-2"
               testId="training-picture-form"
+              savedText={t("forms.done")}
             >
               <input type="hidden" name="csrf" value={session.record.csrf} />
               <input type="hidden" name="ifVersion" value={changed ? "" : item.versionId} />

@@ -136,12 +136,49 @@ export async function accountsOf(
   return Object.fromEntries(rows.map((r) => [r.number, r.sum]));
 }
 
+/** A project or a cost centre added to the club's books; its ID. */
+export async function addObject(
+  c: MoneyTest,
+  x: MoneyClub,
+  dimension: "project" | "cost_centre",
+  code: string,
+  name: string,
+): Promise<string> {
+  const res = await c.api(x.treasurer.id, "POST", `${x.url}/accounting/objects`, {
+    body: { dimension, code, name },
+    mfa: true,
+  });
+  expect(res.statusCode, res.body).toBe(201);
+  return res.json<{ id: string }>().id;
+}
+
+/** The vouchers' lines of these sources as "account amount cost centre project" (names). */
+export async function bookedOn(
+  t: TestDatabase,
+  clubId: string,
+  sources: readonly string[],
+): Promise<string[]> {
+  const { rows } = await t.query<{ line: string }>(
+    "admin",
+    `SELECT concat_ws(' ', a.number, l.amount_minor, coalesce(o.name, '-'), coalesce(p.name, '-')) AS line
+       FROM accounting_voucher_lines l
+       JOIN accounting_vouchers v ON v.id = l.voucher_id
+       JOIN accounting_accounts a ON a.id = l.account_id
+       LEFT JOIN accounting_objects o ON o.id = l.cost_centre_id
+       LEFT JOIN accounting_objects p ON p.id = l.project_id
+      WHERE v.club_id = $1 AND v.source = ANY ($2)
+      ORDER BY v.created_at, v.id, a.number, l.amount_minor`,
+    [clubId, sources],
+  );
+  return rows.map((r) => r.line);
+}
+
 /** A purchase claim with an explanation instead of a receipt; its ID. */
 export async function claimPurchase(
   c: MoneyTest,
   x: MoneyClub,
   personId: string,
-  options: { amountMinor?: number; group?: boolean } = {},
+  options: { amountMinor?: number; group?: boolean; projectId?: string } = {},
 ): Promise<string> {
   const claimable = await c.api(
     personId,
@@ -164,6 +201,7 @@ export async function claimPurchase(
         },
       ],
       explanation: "Kvittot försvann",
+      ...(options.projectId ? { projectId: options.projectId } : {}),
     },
   });
   expect(res.statusCode, res.body).toBe(201);

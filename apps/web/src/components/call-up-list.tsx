@@ -5,6 +5,7 @@
 // (`callUp`); the action sends those left out.
 import type { PersonSummary } from "@laganda/shared";
 import { PersonName } from "@laganda/ui";
+import { foldClass } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 export async function CallUpList({
@@ -21,7 +22,7 @@ export async function CallUpList({
   const t = await getTranslations();
   return (
     <details open className="space-y-2" data-testid="call-up-list">
-      <summary className="cursor-pointer font-medium">
+      <summary className={foldClass}>
         {legend ?? t("callUp.title")}{" "}
         <span className="text-sm font-normal text-muted">
           {t("callUp.count", { count: people.length })}

@@ -8,7 +8,7 @@
 // leader, reads F2017's. Peter opens IK Norrbacka's proposal.
 import { expect, type Page, test } from "@playwright/test";
 
-import { CLUBS, GROUPS, loginAs, PERSONAS } from "./personas.ts";
+import { CLUBS, GROUPS, loginAs, openInGroup, PERSONAS } from "./personas.ts";
 
 test.describe.configure({ mode: "serial" });
 
@@ -43,6 +43,28 @@ test("the treasurer fills in a team, accepts another's lines and proposes", asyn
   await page.getByTestId("budget-lines").getByRole("button", { name: "Spara" }).click();
   await expect(total).toContainText("82 000");
   await expect(row.getByText("Fördelat på månader")).toBeVisible();
+
+  // As many rows as wanted: two more, one of them taken out again unsaved.
+  const lines = page.getByTestId("budget-lines");
+  await expect(rows).toHaveCount(4);
+  await lines.getByTestId("budget-row-add").last().click();
+  await expect(rows).toHaveCount(5);
+  await expect(rows.last().getByRole("combobox")).toBeFocused();
+  await rows.last().getByTestId("budget-row-remove").click();
+  await expect(rows).toHaveCount(4);
+  // A saved line is taken out when saved, and can be kept after all.
+  await rows.last().getByRole("combobox").selectOption({ index: 1 });
+  await rows.last().getByRole("textbox").fill("700");
+  await lines.getByRole("button", { name: "Spara" }).click();
+  const saved = lines.getByTestId("budget-row");
+  await expect(saved).toHaveCount(2);
+  await saved.last().getByTestId("budget-row-remove").click();
+  await saved.last().getByTestId("budget-row-undo").click();
+  await expect(saved.last().getByRole("textbox").first()).toHaveValue("700,00");
+  await saved.last().getByTestId("budget-row-remove").click();
+  await lines.getByRole("button", { name: "Spara" }).click();
+  await expect(saved).toHaveCount(1);
+  await expect(total).toContainText("82 000");
 
   // One tap accepts F2017's lines; its own page then only shows them.
   await page
@@ -111,7 +133,7 @@ test("the auditor follows the budget to the ledger and compares versions", async
 
 test("a leader reads the team's budget from the group's page", async ({ page }) => {
   await loginAs(page, PERSONAS.erik, { returnTo: `/groups/${GROUPS.svkF2017}` });
-  await page.getByTestId("group-budget-link").click();
+  await openInGroup(page, "money", "budget");
   await expect(page.getByTestId("follow-up-total-income")).toContainText("76 000");
   await expect(page.getByTestId("group-budget-draft")).toHaveCount(0);
 });

@@ -4,7 +4,7 @@ title: How to get money back for an expense
 summary: Send in what you have bought or driven for the club, and follow it until the money is paid out.
 guides: member 62, leader 72
 screens: /me/expenses
-keywords: receipt, purchase, mileage, reimbursement, account, bank account
+keywords: project, receipt, purchase, mileage, reimbursement, account, bank account
 related: pay-out-claims
 updated: 2026-12-25
 ---
@@ -13,7 +13,7 @@ updated: 2026-12-25
 
 1. Open “My expenses” and start at “New claim”.
 2. Write what you bought, what it cost and when. More purchases at once go under “More lines”.
-3. Choose who it was for: the group or the club.
+3. Choose who it was for: the group or the club. If it belongs to something in particular, such as a cup, choose the project too. The choice is only there if the club has projects in its books.
 4. Add the receipt, as a photo or a PDF. If there is none, say why.
 5. Choose “Send for approval”.
 

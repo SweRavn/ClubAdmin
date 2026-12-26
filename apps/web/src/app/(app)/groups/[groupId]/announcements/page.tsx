@@ -2,10 +2,10 @@
 // A group's board (P2.3): its announcements the viewer reads, pinned on top;
 // for those who send to the group, its drafts and scheduled ones too, and
 // writing a new one.
+import { LinkButton } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
-import { buttonClass } from "../../../../../components/action-form.tsx";
 import {
   AnnouncementBoardView,
   AnnouncementRow,
@@ -43,23 +43,18 @@ export default async function GroupAnnouncementsPage({ params, searchParams }: P
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-sm text-muted">
-          <a href={`/groups/${group.id}`} className="underline">
-            {group.name}
-          </a>
-        </p>
         <PageHeading helpTopic="announcements.write">{t("announcements.title")}</PageHeading>
       </div>
       <FormError code={query.error} />
       {query.deleted ? <Notice>{t("announcements.deleted")}</Notice> : null}
       {sends ? (
-        <a
+        <LinkButton
           href={`/clubs/${group.clubId}/announcements/new?groupId=${group.id}`}
-          className={buttonClass}
+          look="primary"
           data-testid="new-group-announcement"
         >
           {t("announcements.new")}
-        </a>
+        </LinkButton>
       ) : null}
       {unsent.length > 0 ? (
         <section aria-labelledby="unsent" className="space-y-2">

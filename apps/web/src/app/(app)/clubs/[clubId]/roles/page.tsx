@@ -6,6 +6,7 @@
 // club.roles.manage (and a second factor).
 import { helpAddress } from "@laganda/help";
 import { PersonName } from "@laganda/ui";
+import { RowLink, TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {
@@ -72,9 +73,7 @@ export default async function RolesPage({ params, searchParams }: Props) {
       data-testid="role-card"
     >
       <div className="flex flex-wrap items-baseline gap-2">
-        <a href={`/clubs/${club.id}/roles/${r.id}`} className="font-semibold underline">
-          {roleName(t, locale, r)}
-        </a>
+        <RowLink href={`/clubs/${club.id}/roles/${r.id}`}>{roleName(t, locale, r)}</RowLink>
         {r.locked ? (
           <span className="rounded bg-accent-soft px-2 text-xs" title={t("rolesAdmin.lockedHint")}>
             {t("rolesAdmin.locked")}
@@ -101,19 +100,13 @@ export default async function RolesPage({ params, searchParams }: Props) {
       <div className="space-y-2">
         <PageHeading helpTopic="roles.club">{t("rolesAdmin.title")}</PageHeading>
         <p>{t("rolesAdmin.intro")}</p>
-        <a href={helpAddress(locale, "roles")} className="text-sm text-accent underline">
+        <TextLink href={helpAddress(locale, "roles")} className="text-sm">
           {t("rolesAdmin.helpLink")}
-        </a>
+        </TextLink>
       </div>
       <FormError code={query.error} />
       <AdministratorsBanner clubId={club.id} overview={administrators} />
-      <a
-        href={`/clubs/${club.id}/administrators`}
-        className="text-sm text-accent underline"
-        data-testid="administrators-link"
-      >
-        {t("administrators.title")}
-      </a>
+
       {query.deleted ? <Notice>{t("rolesAdmin.deleted")}</Notice> : null}
       {query.copied ? <Notice>{t("rolesAdmin.copied")}</Notice> : null}
       {query.role === "assigned" ? <Notice>{t("rolesAdmin.assigned")}</Notice> : null}

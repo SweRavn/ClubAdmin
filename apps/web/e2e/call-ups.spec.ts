@@ -56,6 +56,7 @@ test("the Tuesday series has its own call-up with an exception next week", async
 
 test("adding a guest to the team picks the guest role", async ({ page }) => {
   await loginAs(page, PERSONAS.erik, { returnTo: `/groups/${GROUPS.svkF2017}` });
+  await page.getByTestId("group-tab-members").click();
   await page.getByTestId("group-add-guest").click();
   await expect(page.getByTestId("member-role").locator("option:checked")).toHaveText("Gästspelare");
 });

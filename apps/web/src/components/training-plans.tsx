@@ -7,14 +7,17 @@ import { enumKey } from "@laganda/i18n";
 import {
   type ActivityDetail,
   type ActivityTrainingPlans,
+  type GroupDetail,
+  shippedKeyOf,
   TRAINING_PLANS_MAX,
   type TrainingItemKind,
   trainingVersionMinutes,
 } from "@laganda/shared";
+import { LinkButton, quietButtonClass } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { getActivityTrainingPlans } from "../server/data.ts";
-import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./action-form.tsx";
+import { ActionForm, buttonClass, inputClass } from "./action-form.tsx";
 import { DragRows } from "./drag-rows.tsx";
 import type { Query } from "./history-filters.tsx";
 import { RowButtons } from "./training.tsx";
@@ -93,13 +96,12 @@ export async function ActivityPlanSummary({ activity }: { activity: ActivityDeta
       <PlanGone count={plans.gone} />
       {source ? <p className="text-sm text-muted">{source}</p> : null}
       <p>
-        <a
+        <LinkButton
           href={plans.items.length > 0 ? page : `${page}?edit=1`}
-          className={secondaryButtonClass}
           data-testid="training-plan-open"
         >
           {t(plans.items.length > 0 ? "training.plan.open" : "training.plan.choose")}
-        </a>
+        </LinkButton>
       </p>
     </section>
   );
@@ -122,15 +124,19 @@ export async function PlanEditor({
   fields,
   keep,
   query,
+  group = null,
 }: {
   clubId: string;
   items: readonly PlanEditorItem[];
   fields: Record<string, string>;
   keep: Record<string, string>;
   query: Query;
+  /** Whose activity it is: the choices are those of what it does, unless `query.all`. */
+  group?: GroupDetail | null | undefined;
 }) {
   const full = items.length >= TRAINING_PLANS_MAX;
   const t = await getTranslations();
+  const sport = group?.profile ? shippedKeyOf(group.profile, group.sport) : null;
   const form = "training-plan-form";
   const hidden = Object.entries(fields).map(([name, value]) => (
     <input key={name} type="hidden" name={name} value={value} />
@@ -175,14 +181,15 @@ export async function PlanEditor({
             name="training-plan"
             query={query}
             keep={keep}
+            sport={sport}
             valueOf={(choice) => choice.versionId}
             labels={{ search: t("training.plan.search"), none: t("training.plan.nothingFound") }}
           />
           <p className="text-sm text-muted">{t("training.plan.addHint")}</p>
           <p className="text-sm">
-            <a href={`/clubs/${clubId}/training`} className="text-accent underline">
+            <LinkButton href={`/clubs/${clubId}/training${sport ? `?profile=${sport}` : ""}`}>
               {t("training.plan.library")}
-            </a>
+            </LinkButton>
           </p>
         </section>
       )}
@@ -238,7 +245,7 @@ function PlanRow({
               type="submit"
               name="useNewer"
               value={index}
-              className="text-accent underline"
+              className={quietButtonClass}
               data-testid="plan-use-newer"
             >
               {t("training.useNewer")}

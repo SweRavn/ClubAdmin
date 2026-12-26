@@ -457,16 +457,31 @@ describe("sharing training content between clubs", () => {
     await refused(409, "training_share_picture_not_ready", ...a.sharing(checked, "cc-by-4.0"));
     const session = await a.session([checked.versionId]);
     await refused(409, "training_share_picture_not_ready", ...a.sharing(session, "cc-by-4.0"));
-    const described = await a.save(checked, { pictures: [{ id: ready, alt: "En triangel" }] });
+    // The picture stands in the text too (ADR 0088): it follows with an ID of its own.
+    const inText = (id: string) => `Så här:\n\n![En triangel](picture:${id})`;
+    const described = await a.save(checked, {
+      purpose: "Bli **varma**",
+      instructions: inText(ready),
+      pictures: [{ id: ready, alt: "En triangel" }],
+    });
     const source = await sharedOf(await a.share(described), b.coach);
     expect(source.version.pictures).toMatchObject([
       { alt: "En triangel", status: "processing", width: 800, images: null },
     ]);
     const sharedPicture = source.version.pictures[0]!.id;
     expect(sharedPicture).not.toBe(ready);
+    expect(source.version.content.instructions).toBe(inText(sharedPicture));
+    // Searched by its words, not their signs.
+    const found = await ok<SharedTrainingItemList>(
+      b.coach,
+      "GET",
+      `/shared-training-items?q=${encodeURIComponent("bli varma")}`,
+    );
+    expect(found.items.map((i) => i.id)).toEqual([source.id]);
     const copy = await b.copy(source.versionId);
     const copied = copy.version.pictures[0]!;
     expect(copied).toMatchObject({ alt: "En triangel", status: "processing" });
+    expect(copy.version.content.instructions).toBe(inText(copied.id));
     const events = await t.query<{ payload: unknown }>(
       "admin",
       `SELECT payload FROM outbox.events WHERE type = 'training.pictures.copied'

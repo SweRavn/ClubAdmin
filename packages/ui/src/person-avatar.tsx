@@ -53,9 +53,12 @@ export function PersonAvatar<P extends PersonSummary>({
       <img
         src={src}
         srcSet={
-          px <= 40
-            ? `${picture.small} 1x, ${picture.medium} 2x`
-            : `${picture.medium} 1x, ${picture.large} 2x`
+          // Up to 32 px the 64 px image is sharp there too; its long address once is enough.
+          px <= 32
+            ? undefined
+            : px <= 40
+              ? `${picture.small} 1x, ${picture.medium} 2x`
+              : `${picture.medium} 1x, ${picture.large} 2x`
         }
         alt=""
         aria-hidden="true"

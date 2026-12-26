@@ -3,14 +3,10 @@
 // reads; those who manage the club's archive create folders and see the
 // storage. Opening the page marks the club's documents as seen.
 import { EmptyState } from "@laganda/ui";
+import { LinkButton, RowLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
-import {
-  ActionForm,
-  buttonClass,
-  inputClass,
-  secondaryButtonClass,
-} from "../../../../../components/action-form.tsx";
+import { ActionForm, buttonClass, inputClass } from "../../../../../components/action-form.tsx";
 import { AudienceFields } from "../../../../../components/documents.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
@@ -42,11 +38,6 @@ export default async function ClubDocumentsPage({ params, searchParams }: Props)
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-sm text-muted">
-          <a href={`/clubs/${club.id}`} className="underline">
-            {club.name}
-          </a>
-        </p>
         <PageHeading helpTopic="documents.manage">{t("documents.title")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("documents.intro")}</p>
       </div>
@@ -56,9 +47,7 @@ export default async function ClubDocumentsPage({ params, searchParams }: Props)
         <ul className="divide-y divide-border" data-testid="folders">
           {folders.items.map((f) => (
             <li key={f.id} className="py-2">
-              <a href={`/clubs/${club.id}/folders/${f.id}`} className="font-medium underline">
-                {f.name}
-              </a>
+              <RowLink href={`/clubs/${club.id}/folders/${f.id}`}>{f.name}</RowLink>
             </li>
           ))}
         </ul>
@@ -89,9 +78,7 @@ export default async function ClubDocumentsPage({ params, searchParams }: Props)
               </button>
             </ActionForm>
           </section>
-          <a href={`/clubs/${club.id}/storage`} className={secondaryButtonClass}>
-            {t("documents.storage.title")}
-          </a>
+          <LinkButton href={`/clubs/${club.id}/storage`}>{t("documents.storage.title")}</LinkButton>
         </>
       ) : null}
     </div>

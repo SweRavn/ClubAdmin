@@ -2,6 +2,7 @@
 // A member's club roles on their profile (P1.15 A2): what they hold, ended
 // by those who administer roles, and a role to give. Group roles are given
 // in the group's member list.
+import { TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { getClubRoles, getRoleAssignments } from "../server/data.ts";
@@ -42,9 +43,9 @@ export async function PersonClubRoles({
             const role = byId.get(a.roleId);
             return (
               <li key={a.id} className="flex flex-wrap items-center gap-2">
-                <a href={`/clubs/${clubId}/roles/${a.roleId}`} className="underline">
+                <TextLink href={`/clubs/${clubId}/roles/${a.roleId}`}>
                   {role ? roleName(t, locale, role) : ""}
-                </a>
+                </TextLink>
                 <span className="text-sm text-muted">
                   {date.format(new Date(a.validFrom))}
                   {a.self ? ` · ${t("rolesAdmin.selfMark")}` : ""}

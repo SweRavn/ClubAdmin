@@ -7,6 +7,11 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 import { noJsxLiteralStrings } from "./jsx-literal-strings.js";
+import {
+  NAVIGATION_LOOK_EXEMPT,
+  NAVIGATION_LOOK_UNCONVERTED,
+  navigationLook,
+} from "./navigation-look.js";
 import { personNamesInPresenters } from "./person-names.js";
 import { noProfileKeys } from "./profile-keys.js";
 import { noRoleNames } from "./role-names.js";
@@ -20,6 +25,7 @@ export const lagandaPlugin = {
     "no-jsx-literal-strings": noJsxLiteralStrings,
     "no-role-names": noRoleNames,
     "no-profile-keys": noProfileKeys,
+    "navigation-look": navigationLook,
   },
 };
 
@@ -113,6 +119,15 @@ export function createConfig({ tsconfigRootDir }) {
           { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
         ],
       },
+    },
+    {
+      // Links and buttons look what they are (ADR 0055, rule 12).
+      files: ["apps/web/src/**/*.tsx", "packages/ui/src/**/*.tsx"],
+      // The brackets of Next.js' folders are literal, not a character class.
+      ignores: [...NAVIGATION_LOOK_EXEMPT, ...NAVIGATION_LOOK_UNCONVERTED].map((file) =>
+        file.replace(/[[\]()]/g, "\\$&"),
+      ),
+      rules: { "laganda/navigation-look": "error" },
     },
     {
       // Plain JavaScript (config files, ESLint rules) is not type-checked.

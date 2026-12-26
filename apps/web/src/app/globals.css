@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 @import "tailwindcss";
 @import "@laganda/ui/tokens.css";
+@import "@laganda/ui/links.css";
 
 /* Class names used by the shared components. */
 @source "../../../../packages/ui/src";
@@ -16,6 +17,18 @@
     box-shadow: 0 0 0 1px var(--ca-protected);
     background-color: var(--ca-protected-soft);
   }
+
+  /* A narrow screen never scrolls sideways: long words in headings break, and
+     the browser's file field stays within the form. */
+  h1,
+  h2,
+  h3 {
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+  input[type="file"] {
+    max-width: 100%;
+  }
 }
 
 /* What does nothing without JavaScript (the help's search) is not shown then. */
@@ -24,9 +37,68 @@
     display: none;
   }
 }
+/* How to write a formatted text by hand: where there is no editor (ADR 0088). */
+@media (scripting: enabled) {
+  .without-script {
+    display: none;
+  }
+}
 
 /*
- * The "?" of the help (P3.14, help-button.tsx): the browser's own popover. A
+ * The text editor (ADR 0088): what ProseMirror needs, and the ring of the
+ * field around its toolbar and its text together.
+ */
+.ca-editor:has(.ca-text:focus) {
+  outline: 2px solid var(--ca-focus);
+  outline-offset: 2px;
+}
+.ca-editor:has(textarea[aria-invalid="true"]) {
+  border-color: var(--ca-protected);
+}
+.ca-text .ProseMirror-selectednode {
+  outline: 2px solid var(--ca-accent);
+  outline-offset: 2px;
+}
+.ca-text.ProseMirror-hideselection {
+  caret-color: transparent;
+}
+.ca-text.ProseMirror-hideselection *::selection {
+  background: transparent;
+}
+.ca-text img.ProseMirror-separator {
+  display: inline !important;
+  margin: 0 !important;
+  border: 0 !important;
+}
+
+/*
+ * A form saved in place (ADR 0055, rule 10). The save button of a form that
+ * changes something saved rests, as an outline of the same size, until
+ * something in the form is changed (enhanced-form.tsx); it can always be
+ * pressed. Buttons with a name do something else as well (publish, a choice).
+ */
+@media (scripting: enabled) {
+  form[data-edit="rest"] button[type="submit"].btn-primary:not([name]) {
+    border-color: var(--ca-border);
+    background-color: transparent;
+    color: var(--ca-fg);
+  }
+}
+.ca-saved {
+  display: inline-block;
+  align-self: center;
+  margin-inline-start: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ca-accent);
+}
+.ca-saved::before {
+  content: "\2713\00a0" / "";
+}
+
+/*
+ * The "?" of the help (P3.14, help-button.tsx) and the "Mer" menu
+ * (@laganda/ui/links): the browser's own popover. A
  * sheet at the bottom of a narrow screen; on a wide one below its button,
  * or in the middle where the browser cannot place it by the button. Without
  * popovers in the browser the text stands where it is written.
@@ -35,13 +107,18 @@
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
+}
+.ca-help,
+.more {
   anchor-scope: --ca-help;
 }
-.ca-help-button {
+.ca-help-button,
+.more > button {
   anchor-name: --ca-help;
 }
 @supports selector(:popover-open) {
-  .ca-help-text {
+  .ca-help-text,
+  .more-list {
     position: fixed;
     inset: auto 0 0;
     width: 100%;
@@ -50,18 +127,24 @@
     margin: 0;
     padding: 1.25rem;
     overflow: auto;
-    border-width: 1px 0 0;
+    border: 0 solid var(--ca-border);
+    border-top-width: 1px;
     border-radius: 0.75rem 0.75rem 0 0;
+    background: var(--ca-surface-raised);
+    color: var(--ca-fg);
     box-shadow: 0 0 1.5rem rgb(0 0 0 / 0.25);
   }
-  .ca-help-text:popover-open {
+  .ca-help-text:popover-open,
+  .more-list:popover-open {
     display: block;
   }
-  .ca-help-text::backdrop {
+  .ca-help-text::backdrop,
+  .more-list::backdrop {
     background: rgb(0 0 0 / 0.4);
   }
   @media (width >= 40rem) {
-    .ca-help-text {
+    .ca-help-text,
+    .more-list {
       inset: 0;
       width: 22rem;
       height: fit-content;
@@ -69,11 +152,18 @@
       border-width: 1px;
       border-radius: 0.5rem;
     }
-    .ca-help-text::backdrop {
+    .more-list {
+      width: max-content;
+      max-width: 22rem;
+      padding: 0.25rem;
+    }
+    .ca-help-text::backdrop,
+    .more-list::backdrop {
       background: transparent;
     }
     @supports (anchor-scope: --ca-help) {
-      .ca-help-text {
+      .ca-help-text,
+      .more-list {
         inset: auto;
         margin: 0.25rem 0;
         position-anchor: --ca-help;

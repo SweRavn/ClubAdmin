@@ -14,6 +14,36 @@ export const DOMAIN_EVENTS = {
   "member.joined": z.object({ clubId: id, personId: id, membershipId: id }),
   /** A person was added to a group (P3.18). */
   "group.member.added": z.object({ clubId: id, groupId: id, personId: id, membershipId: id }),
+  /**
+   * Automations (P3.10, #33): someone got a group role that needs a
+   * background check and has no valid one; the leaders without one that
+   * lasts to a season's start; a grant's last day to report. Published by
+   * the API's jobs, for clubs with an automation of it only.
+   */
+  "group.leader.added_without_check": z.object({
+    clubId: id,
+    groupId: id,
+    personId: id,
+    membershipId: id,
+  }),
+  "background_check.missing_before_season": z.object({
+    clubId: id,
+    seasonId: id,
+    startsOn: z.iso.date(),
+    days: z.number().int().min(0),
+    leaders: z
+      .array(z.object({ groupId: id, personId: id }))
+      .min(1)
+      .max(500),
+  }),
+  "grant.deadline.upcoming": z.object({
+    clubId: id,
+    pluginId: z.string().regex(/^[a-z]{2,}(\.[a-z0-9-]+)+$/),
+    scheme: z.string().regex(/^[a-z][a-z0-9_-]{0,39}$/),
+    period: z.string().regex(/^[a-z0-9][a-z0-9_-]{0,39}$/),
+    deadline: z.iso.date(),
+    days: z.number().int().min(0),
+  }),
   /** A club role was assigned to a person (P3.18). */
   "role.assigned": z.object({ clubId: id, personId: id, roleId: id, assignmentId: id }),
   /** Automations (P3.18, ADR 0066): messages to send as notices (the worker finds the recipients). */
@@ -412,6 +442,9 @@ export const DOMAIN_EVENTS = {
       .max(300),
   }),
   "training.pictures.deleted": z.object({ pictureIds: z.array(id).min(1).max(1000) }),
+  /** The hosting organisation's logo was uploaded: checked and drawn again by the worker; removed images go. */
+  "hosting.logo.uploaded": z.object({ logoId: id }),
+  "hosting.logo.deleted": z.object({ logoId: id }),
   /** A note's recording is uploaded (P3.22): the worker scans it before anyone can listen. */
   "match.note.uploaded": z.object({ clubId: id, noteId: id }),
   /** A note with a recording is gone, however (written by a trigger): the recording goes too. */
@@ -425,6 +458,24 @@ export const DOMAIN_EVENTS = {
   "club.public_site.changed": z.object({ clubId: id }),
   /** A logo was uploaded: the worker checks and resizes it. */
   "public_picture.uploaded": z.object({ clubId: id, pictureId: id }),
+  /**
+   * Posts on the public pages (P3.11 part B). Sent in, approved or changed:
+   * the worker checks the text and the pictures, and publishes or says why it
+   * waits. Running it again changes nothing.
+   */
+  "public_post.submitted": z.object({ clubId: id, postId: id }),
+  /** It waits for somebody who may publish: they are told (never the text or a name). */
+  "public_post.waiting": z.object({ clubId: id, postId: id }),
+  /** Everyone can read it: the writer is told. */
+  "public_post.published": z.object({ clubId: id, postId: id }),
+  /** People are shown in it who were not: they, or their guardians, are told once. */
+  "public_post.shown": z.object({ clubId: id, postId: id }),
+  /** Sent back with a message. */
+  "public_post.returned": z.object({ clubId: id, postId: id }),
+  /** A picture is not shown: its writer is told, never why in more than general words. */
+  "public_picture.held": z.object({ clubId: id, postId: id, pictureId: id }),
+  /** A visitor reported a post or a picture in it: those who publish are told. */
+  "public_post.reported": z.object({ clubId: id, postId: id, reportId: id }),
   /** Pictures of the public page are gone: their files go too. */
   "public_pictures.deleted": z.object({
     clubId: id,

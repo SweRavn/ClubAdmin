@@ -4,12 +4,13 @@
 // an erased person "former_member" (ADR 0047: the text stays, the author is
 // anonymised).
 
-import type {
-  ChatMember,
-  ChatMessage,
-  ChatPerson,
-  ChatSummary,
-  PersonSummary,
+import {
+  type ChatMember,
+  type ChatMessage,
+  type ChatPerson,
+  type ChatSummary,
+  clipText,
+  type PersonSummary,
 } from "@laganda/shared";
 
 import type { PersonPresenter, RequestAuthorization } from "../authorization/index.ts";
@@ -26,7 +27,7 @@ const EXCERPT = 140;
 const iso = (d: Date) => d.toISOString();
 const isoOrNull = (d: Date | null) => (d ? d.toISOString() : null);
 const excerpt = (m: MessageRow) =>
-  m.kind === "text" && !m.hiddenAt ? m.body.slice(0, EXCERPT) : "";
+  m.kind === "text" && !m.hiddenAt ? clipText(m.body, EXCERPT) : "";
 
 /** People of one club as the viewer may see them. */
 export class ChatPeople {

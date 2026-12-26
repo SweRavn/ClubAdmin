@@ -8,6 +8,7 @@ export const AUTOMATION_PERSON_REFERENCES: readonly PersonReference[] = [
   { table: "public.automation_runs", column: "confirmed_by_person_id", clubScoped: true },
   { table: "public.automation_messages", column: "about_person_id", clubScoped: true },
   { table: "public.applets", column: "created_by_person_id", clubScoped: false },
+  { table: "public.applets", column: "import_reviewed_by_person_id", clubScoped: false },
   { table: "public.applet_versions", column: "created_by_person_id", clubScoped: false },
   { table: "public.applet_versions", column: "reviewed_by_person_id", clubScoped: false },
 ];

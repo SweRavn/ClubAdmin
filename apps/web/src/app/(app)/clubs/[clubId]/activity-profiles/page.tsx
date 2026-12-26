@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The club's activity profiles (P3.23, ADR 0073): which one its groups have
-// when they choose none, the club's own, the built-in ones, and each one's
-// tools, on and off with one tap. Everyone in the club may read; club
-// managers change.
+// "Idrott och verksamhet" (P3.23, ADR 0073): first what the club does, chosen
+// with one tap, and what that gives its groups; then every activity profile,
+// the club's own and the built-in ones, and each one's tools, on and off with
+// one tap. Everyone in the club may read; club managers change.
 import { enumKey, profileName } from "@laganda/i18n";
-import { ACTIVITY_TOOL_KEYS, type ActivityProfile, GENERAL_PROFILE } from "@laganda/shared";
+import { ACTIVITY_TOOL_KEYS, type ActivityProfile } from "@laganda/shared";
 import { RoleBadge } from "@laganda/ui";
+import { LinkButton, TextLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import {
@@ -13,7 +14,12 @@ import {
   buttonClass,
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
-import { ProfileFacts, profileReferenceOf } from "../../../../../components/activity-profiles.tsx";
+import {
+  clubProfile,
+  ClubProfileChoice,
+  ProfileFacts,
+  profileReferenceOf,
+} from "../../../../../components/activity-profiles.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getActivityProfiles } from "../../../../../server/data.ts";
@@ -30,12 +36,9 @@ export async function generateMetadata() {
 export default async function ActivityProfilesPage({ params, searchParams }: Props) {
   const [{ clubId }, query, t] = await Promise.all([params, searchParams, getTranslations()]);
   const list = await getActivityProfiles(clubId, true);
-  const chosen = list.defaultProfile;
-  const reference = chosen
-    ? "id" in chosen
-      ? `id:${chosen.id}`
-      : `key:${chosen.key}`
-    : `key:${GENERAL_PROFILE}`;
+  const { reference, profile: current } = clubProfile(list);
+  const nameOf = (profile: ActivityProfile) =>
+    profileName(t, { key: profile.key, name: profile.content.name });
   const base = `/clubs/${clubId}/activity-profiles`;
 
   const tools = (profile: ActivityProfile) => {
@@ -86,7 +89,7 @@ export default async function ActivityProfilesPage({ params, searchParams }: Pro
   const item = (profile: ActivityProfile) => {
     const mine = profileReferenceOf(profile);
     const isDefault = mine === reference;
-    const name = profileName(t, { key: profile.key, name: profile.content.name });
+    const name = nameOf(profile);
     return (
       <li
         key={mine}
@@ -94,7 +97,7 @@ export default async function ActivityProfilesPage({ params, searchParams }: Pro
         data-testid="activity-profile"
         data-profile={profile.key ?? profile.id}
       >
-        <h3 className="flex flex-wrap items-center gap-2">
+        <h4 className="flex flex-wrap items-center gap-2">
           <span className={profile.archived ? "text-muted line-through" : "font-medium"}>
             {name}
           </span>
@@ -103,7 +106,7 @@ export default async function ActivityProfilesPage({ params, searchParams }: Pro
           </span>
           {isDefault ? <RoleBadge tone="accent" label={t("profiles.admin.clubDefault")} /> : null}
           {profile.archived ? <RoleBadge label={t("profiles.admin.archived")} /> : null}
-        </h3>
+        </h4>
         {profile.archived ? (
           <p className="text-sm text-muted">{t("profiles.admin.archivedHint")}</p>
         ) : null}
@@ -111,37 +114,21 @@ export default async function ActivityProfilesPage({ params, searchParams }: Pro
         {tools(profile)}
         {list.canManage ? (
           <div className="flex flex-wrap items-center gap-2">
-            {isDefault || profile.archived ? null : (
-              <ActionForm action="activity-profile-default">
-                <input type="hidden" name="clubId" value={clubId} />
-                <input type="hidden" name="profile" value={mine} />
-                <button
-                  type="submit"
-                  className={secondaryButtonClass}
-                  aria-label={`${t("profiles.admin.useForClub")}: ${name}`}
-                  data-testid="profile-use"
-                >
-                  {t("profiles.admin.useForClub")}
-                </button>
-              </ActionForm>
-            )}
             {profile.id && !profile.archived ? (
-              <a
-                className={secondaryButtonClass}
+              <LinkButton
                 href={`${base}/edit?profile=${encodeURIComponent(mine)}`}
                 aria-label={`${t("profiles.admin.edit")}: ${name}`}
               >
                 {t("profiles.admin.edit")}
-              </a>
+              </LinkButton>
             ) : null}
-            <a
-              className={secondaryButtonClass}
+            <LinkButton
               href={`${base}/edit?from=${encodeURIComponent(mine)}`}
               aria-label={`${t("profiles.admin.copy")}: ${name}`}
               data-testid="profile-copy"
             >
               {t("profiles.admin.copy")}
-            </a>
+            </LinkButton>
             {profile.id ? (
               <ActionForm action="activity-profile-archive">
                 <input type="hidden" name="clubId" value={clubId} />
@@ -166,28 +153,74 @@ export default async function ActivityProfilesPage({ params, searchParams }: Pro
   const listClass = "divide-y divide-border rounded-lg border border-border";
   return (
     <div className="space-y-6" data-testid="activity-profiles">
-      <div>
-        <PageHeading helpTopic="groups.profile">{t("profiles.admin.title")}</PageHeading>
-        <p className="mt-1 max-w-prose text-sm text-muted">{t("profiles.admin.intro")}</p>
-        <p className="mt-1 max-w-prose text-sm text-muted">{t("profiles.admin.clubDefaultHint")}</p>
-      </div>
+      <PageHeading helpTopic="groups.profile">{t("profiles.admin.title")}</PageHeading>
       <FormError code={query.error} />
       {query.saved ? <Notice>{t("profiles.admin.saved")}</Notice> : null}
+
+      <section className="space-y-3" aria-labelledby="club-activity" data-testid="club-activity">
+        <h2 id="club-activity" className="text-lg font-semibold">
+          {t("profiles.admin.choose")}
+        </h2>
+        {list.canManage ? (
+          <>
+            {list.defaultProfile ? null : <p>{t("profiles.admin.notChosen")}</p>}
+            <ClubProfileChoice clubId={clubId} list={list} testId="club-profile" />
+            <p className="max-w-prose text-sm text-muted">
+              {t("profiles.admin.clubDefaultHint")} {t("profiles.admin.several")}{" "}
+              <TextLink href={`/clubs/${clubId}/groups`}>{t("nav.groups")}</TextLink>
+            </p>
+            <p className="text-sm text-muted">
+              {t("profiles.group.missing")}{" "}
+              <TextLink href={`${base}/edit`} data-testid="club-activity-own">
+                {t("profiles.group.missingManager")}
+              </TextLink>
+            </p>
+          </>
+        ) : (
+          <p className="font-medium">
+            {list.defaultProfile && current ? nameOf(current) : t("profiles.admin.none")}
+          </p>
+        )}
+        {current ? (
+          <div
+            className="space-y-2 rounded-lg border border-border bg-raised p-4"
+            data-testid="club-activity-brings"
+          >
+            <h3 className="font-medium">{t("profiles.admin.brings", { name: nameOf(current) })}</h3>
+            <ProfileFacts content={current.content} />
+            {current.enabledTools.length > 0 ? (
+              <p className="text-sm">
+                <span className="text-muted">{t("profiles.admin.tools")}</span>{" "}
+                {ACTIVITY_TOOL_KEYS.filter((tool) => current.enabledTools.includes(tool))
+                  .map((tool) => t(enumKey("profiles.toolNames", tool)))
+                  .join(", ")}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+      </section>
+
+      <section className="space-y-1" aria-labelledby="all-profiles">
+        <h2 id="all-profiles" className="text-lg font-semibold">
+          {t("profiles.admin.all")}
+        </h2>
+        <p className="max-w-prose text-sm text-muted">{t("profiles.admin.intro")}</p>
+      </section>
       <section className="space-y-2" data-testid="activity-profiles-own">
-        <h2 className="text-lg font-semibold">{t("profiles.admin.own")}</h2>
+        <h3 className="font-semibold">{t("profiles.admin.own")}</h3>
         {own.length === 0 ? (
           <p className="max-w-prose text-sm text-muted">{t("profiles.admin.noOwn")}</p>
         ) : (
           <ul className={listClass}>{own.map(item)}</ul>
         )}
         {list.canManage ? (
-          <a className={secondaryButtonClass} href={`${base}/edit`} data-testid="profile-new">
+          <LinkButton href={`${base}/edit`} data-testid="profile-new">
             {t("profiles.admin.new")}
-          </a>
+          </LinkButton>
         ) : null}
       </section>
       <section className="space-y-2" data-testid="activity-profiles-shipped">
-        <h2 className="text-lg font-semibold">{t("profiles.admin.shipped")}</h2>
+        <h3 className="font-semibold">{t("profiles.admin.shipped")}</h3>
         <ul className={listClass}>{list.items.filter((p) => p.id === null).map(item)}</ul>
       </section>
     </div>

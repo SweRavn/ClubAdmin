@@ -8,6 +8,7 @@ import type { MatchFormatReference } from "@laganda/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useSession } from "../state/session.tsx";
+import { matchFormatsQuery } from "./matches.ts";
 import { data, type Scope, useScope } from "./queries.ts";
 
 export const teamFormsQuery = (api: ApiClient, scope: Scope, groupId: string) => ({
@@ -18,10 +19,20 @@ export const teamFormsQuery = (api: ApiClient, scope: Scope, groupId: string) =>
     ),
 });
 
-export function useTeamForms(groupId: string) {
+export function useTeamForms(groupId: string, enabled = true) {
   const { api } = useSession();
   const scope = useScope();
-  return useQuery(teamFormsQuery(api, scope, groupId));
+  return useQuery({ ...teamFormsQuery(api, scope, groupId), enabled });
+}
+
+/** The forms to choose from: the shipped ones and the club's own. */
+export function useFormsOfClub(clubId: string | undefined, enabled: boolean) {
+  const { api } = useSession();
+  const scope = useScope();
+  return useQuery({
+    ...matchFormatsQuery(api, scope, clubId ?? ""),
+    enabled: enabled && clubId !== undefined,
+  });
 }
 
 export function useSetTeamForms(groupId: string) {

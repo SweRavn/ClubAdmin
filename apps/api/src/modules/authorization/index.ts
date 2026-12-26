@@ -2,6 +2,7 @@
 // Public interface of the authorization module (ADR 0006, ADR 0022).
 export { AuthorizationModule } from "./authorization.module.ts";
 export {
+  canEditPublicPost,
   canJoinChat,
   canLeadGroupActivities,
   canManageAnnouncement,
@@ -23,10 +24,13 @@ export {
   canReadGroupActivities,
   canReadGroupMembers,
   canReadProgramme,
+  canReadPublicPost,
   canReadReachedMembers,
   canRespondInGroup,
   canSendAnnouncements,
+  canWritePublicPosts,
   clubPermissions,
+  groupPermissions,
   isBookingRenter,
   matchToolsOf,
   parentRefOf,
@@ -34,6 +38,7 @@ export {
   permits,
   type ProfileAccess,
   profileAccess,
+  publishesAs,
   registerAccess,
   seesClubContact,
   seesPrivateRenters,
@@ -56,6 +61,7 @@ export type {
   PersonResource,
   ProgrammeResource,
   ProgrammeTemplateResource,
+  PublicPostResource,
   ResourceKind,
 } from "./policy.ts";
 export {

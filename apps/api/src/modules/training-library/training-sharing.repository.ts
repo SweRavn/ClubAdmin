@@ -17,6 +17,7 @@ import type {
 import {
   type BlockRow,
   type PictureRow,
+  purposeWords,
   SHARED_PICTURES,
   SHARED_SOURCE,
   trainingFilters,
@@ -229,7 +230,7 @@ export interface NewSnapshot {
 const FILTER_COLUMNS = sql`title, language, profile_key, purpose, age_from, age_to, players_from,
   players_to, minutes, tags`;
 const FILTER_VALUES = sql`x.content ->> 'title', x.content ->> 'language', x.content ->> 'profileKey',
-  x.content ->> 'purpose', (x.content ->> 'ageFrom')::smallint, (x.content ->> 'ageTo')::smallint,
+  x.purpose, (x.content ->> 'ageFrom')::smallint, (x.content ->> 'ageTo')::smallint,
   (x.content ->> 'playersFrom')::smallint, (x.content ->> 'playersTo')::smallint,
   (x.content ->> 'minutes')::smallint,
   ARRAY(SELECT jsonb_array_elements_text(x.content -> 'tags'))`;
@@ -241,9 +242,11 @@ export async function insertSnapshots(
   snapshots: readonly NewSnapshot[],
 ): Promise<void> {
   if (snapshots.length === 0) return;
-  const rows = sql`jsonb_to_recordset(${JSON.stringify(snapshots)}::jsonb) AS x(
+  const rows = sql`jsonb_to_recordset(${JSON.stringify(
+    snapshots.map((s) => ({ ...s, purpose: purposeWords(s.content) })),
+  )}::jsonb) AS x(
     "sharedItemId" uuid, first boolean, current boolean, "sharedVersionId" uuid, number int,
-    "itemId" uuid, "versionId" uuid, kind text, licence text, content jsonb, blocks jsonb,
+    "itemId" uuid, "versionId" uuid, kind text, licence text, content jsonb, purpose text, blocks jsonb,
     credits jsonb, checksum text, pictures jsonb)`;
   // The item first: the version's policy reads it.
   await tx.execute(sql`

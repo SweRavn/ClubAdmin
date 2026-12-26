@@ -1,11 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Shared parts of the automation pages (P3.18, ADR 0066): a trigger's and an
-// action's name, an installed automation as a sentence ("När en ny medlem
-// går med → Välkommen till föreningen"), the run log, a manifest rendered
-// for reading (the catalogue, the editor's summary, the operators' review)
-// and the difference between two versions. People only as the API
-// presented them (ADR 0022); applet texts in the reader's language, else
-// the first written one.
+
 import { enumKey } from "@laganda/i18n";
 import type {
   AppletManifest,
@@ -20,7 +14,6 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { getMyClubs } from "../server/data.ts";
-import { secondaryButtonClass } from "./action-form.tsx";
 import type { Tr } from "./history-list.tsx";
 
 type Localized = { sv?: string | undefined; en?: string | undefined; nb?: string | undefined };
@@ -66,39 +59,6 @@ export const actionName = (t: Translate, action: string) =>
 
 export const reasonText = (t: Translate, reason: string) =>
   tr(t)(enumKey("automations.reasons", reason));
-
-/** The tabs of the club's automation pages. */
-export async function AutomationsNav({
-  clubId,
-  current,
-}: {
-  clubId: string;
-  current: "installed" | "catalogue" | "own";
-}) {
-  const t = await runtimeTranslations();
-  const tabs = [
-    ["installed", `/clubs/${clubId}/automations`],
-    ["catalogue", `/clubs/${clubId}/automations/catalogue`],
-    ["own", `/clubs/${clubId}/automations/applets`],
-  ] as const;
-  return (
-    <nav className="flex flex-wrap gap-2 border-b border-border pb-2 text-sm">
-      {tabs.map(([key, href]) => (
-        <a
-          key={key}
-          href={href}
-          aria-current={key === current ? "page" : undefined}
-          className={
-            key === current ? "rounded bg-accent-soft px-2 py-1 font-medium" : "px-2 py-1 underline"
-          }
-          data-testid={`automations-tab-${key}`}
-        >
-          {t(`automations.tabs.${key}`)}
-        </a>
-      ))}
-    </nav>
-  );
-}
 
 /** One installation's state: on, off or paused with the reason. */
 export async function AutomationState({ automation }: { automation: AutomationInstallation }) {
@@ -414,22 +374,5 @@ export async function ManifestDiff({ lines }: { lines: readonly DiffLine[] }) {
         ))}
       </tbody>
     </table>
-  );
-}
-
-/** A link styled as the secondary button. */
-export function LinkButton({
-  href,
-  children,
-  testId,
-}: {
-  href: string;
-  children: React.ReactNode;
-  testId?: string;
-}) {
-  return (
-    <a href={href} className={secondaryButtonClass} data-testid={testId}>
-      {children}
-    </a>
   );
 }

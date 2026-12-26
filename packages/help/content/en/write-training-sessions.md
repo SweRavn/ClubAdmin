@@ -7,7 +7,7 @@ permissions: group.activities.manage, club.training_library.manage
 screens: /clubs/[clubId]/training, /clubs/[clubId]/training/new, /clubs/[clubId]/training/[itemId], /clubs/[clubId]/training/[itemId]/edit
 keywords: training library, session plan, drill, warm-up, practice
 related: share-training-sessions, choose-training-plan, take-attendance
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 The training library is on the web. In the app you read [the plan for each training](help:choose-training-plan) and can write a simple exercise. The library is for you who plan activities for a group in the club. Choose the club and open “Training library”.
@@ -16,8 +16,18 @@ The training library is on the web. In the app you read [the plan for each train
 
 1. Choose “New exercise”.
 2. Give it a title and describe how it is done. The rest is optional, but age and number of participants make the exercise easier to find.
-3. Choose “Save draft”. Now you can add pictures too.
+3. Choose “Save draft”.
 4. Change what you want and choose “Save”.
+
+The buttons above the text make headings, **bold text**, lists and links. You can also paste text from another program. Fonts and colours are not kept.
+
+## Put a picture in the text {#picture}
+
+1. Place the cursor where the picture should be and choose “Picture”.
+2. Choose a picture, and describe it for those who cannot see it.
+3. Choose “Insert”.
+
+You can also drag or paste a picture. A picture that is already in the exercise can be used again in another text. Click the picture in the text and choose “Picture” to change its description or remove it.
 
 A film is added as a link, under “Link to a film”. The film is not uploaded.
 

@@ -13,6 +13,8 @@ import {
   SignUpPersonSchema,
   type UpdateContactInput,
   UpdateContactSchema,
+  type UpdateNameInput,
+  UpdateNameSchema,
   type UpdatePersonInput,
   UpdatePersonSchema,
   uuidv7,
@@ -547,6 +549,29 @@ export class PeopleService {
         });
       }
       return this.getPersonInTx(tx, personId);
+    });
+  }
+
+  /**
+   * Changes a person's name. The caller checked who may (the person or a
+   * guardian acting for them). A name is the person's, not a club's: every
+   * club shows the new one and has the change in its history. The audit
+   * event names the fields, never the values.
+   */
+  updateName(context: Context, personId: string, input: UpdateNameInput): Promise<void> {
+    return runAs(this.db, context, async (tx) => {
+      const data = parseInput(UpdateNameSchema, input);
+      const current = await repo.lockPerson(tx, personId);
+      if (!current) throw new DomainError("not_found");
+      const changed = (["givenName", "familyName"] as const).filter((k) => data[k] !== current[k]);
+      if (changed.length === 0) return;
+      await repo.updatePerson(tx, personId, data);
+      await audit.record(tx, {
+        action: "person.updated",
+        resourceType: "person",
+        resourceId: personId,
+        changedFields: changed,
+      });
     });
   }
 

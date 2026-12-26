@@ -7,7 +7,8 @@
 // (EnhancedForm) is there and sends it in place. If that code never comes,
 // the form is posted as without JavaScript. The script is only written into
 // the server's HTML: React in the browser never makes it (Trusted Types would
-// refuse that).
+// refuse that). It also brings the current tab into view in a row of tabs
+// that is wider than a phone (links.css).
 
 import { useServerInsertedHTML } from "next/navigation";
 import { useRef } from "react";
@@ -40,6 +41,11 @@ const SCRIPT = `(function () {
     held.set(form, event.submitter);
     setTimeout(post, ${HOLD_MS}, form);
   }, true);
+  addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".tabs [aria-current], .sidescroll [aria-current]").forEach(function (a) {
+      (a.offsetParent || a).scrollLeft = a.offsetLeft - 80;
+    });
+  });
   addEventListener("load", function () { setTimeout(giveUp, ${START_MS}); });
 })();`;
 

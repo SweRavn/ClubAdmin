@@ -7,19 +7,21 @@
 import { enumKey } from "@laganda/i18n";
 import { GROUP_FUNCTIONS } from "@laganda/shared";
 import { personLabel, PersonName } from "@laganda/ui";
+import { quietButtonClass } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {
   ActionForm,
-  buttonClass,
   inputClass,
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { GroupActivityLine } from "../../../../../components/group-activity.tsx";
 import { LiveSearch, SubmitWithoutScript } from "../../../../../components/live-search.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { roleName } from "../../../../../components/roles.ts";
+import { SeasonForm } from "../../../../../components/season-form.tsx";
 import {
   getAssignableRoles,
   getClubSeasons,
@@ -106,12 +108,8 @@ export default async function ManageGroupPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-8" data-testid="group-manage">
       <div className="space-y-2">
-        <p className="text-sm text-muted">
-          <a href={`/groups/${group.id}`} className="underline">
-            {group.name}
-          </a>
-        </p>
         <PageHeading helpTopic="groups.members">{t("groupAdmin.title")}</PageHeading>
+        <GroupActivityLine group={group} />
         <FormError code={query.error} />
         {query.owner === "added" ? <Notice>{t("groupAdmin.ownerAdded")}</Notice> : null}
         {query.owner === "removed" ? <Notice>{t("groupAdmin.ownerRemoved")}</Notice> : null}
@@ -236,7 +234,7 @@ export default async function ManageGroupPage({ params, searchParams }: Props) {
                           <input type="hidden" name="membershipId" value={ms.id} />
                           <button
                             type="submit"
-                            className="text-sm text-accent underline"
+                            className={quietButtonClass}
                             data-testid="end-membership"
                           >
                             {t("groupAdmin.end")}
@@ -390,30 +388,7 @@ export default async function ManageGroupPage({ params, searchParams }: Props) {
             </ul>
           )}
           <p className="text-sm text-muted">{t("groupAdmin.seasonCapacityHint")}</p>
-          {isManager ? (
-            <ActionForm
-              action="create-season"
-              className="flex flex-wrap items-end gap-3 rounded-lg border border-border p-3"
-            >
-              <input type="hidden" name="clubId" value={group.clubId} />
-              <span className="w-full font-medium">{t("groupAdmin.newSeason")}</span>
-              <label className="space-y-1 text-sm">
-                <span>{t("groupAdmin.seasonName")}</span>
-                <input name="name" required maxLength={50} className={inputClass} />
-              </label>
-              <label className="space-y-1 text-sm">
-                <span>{t("groupAdmin.seasonStart")}</span>
-                <input type="date" name="startsOn" required className={inputClass} />
-              </label>
-              <label className="space-y-1 text-sm">
-                <span>{t("groupAdmin.seasonEnd")}</span>
-                <input type="date" name="endsOn" required className={inputClass} />
-              </label>
-              <button type="submit" className={buttonClass}>
-                {t("groupAdmin.createSeason")}
-              </button>
-            </ActionForm>
-          ) : null}
+          {isManager ? <SeasonForm clubId={group.clubId} /> : null}
         </section>
       ) : null}
     </div>

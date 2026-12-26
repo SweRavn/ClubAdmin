@@ -8,6 +8,13 @@ export const PUBLIC_PAGE_HEADER = "x-laganda-public-page";
 export const isPublicPagePath = (pathname: string): boolean =>
   pathname === "/c" || pathname.startsWith("/c/");
 
+/** The page with the form "Anmäl innehåll": the only one that may post. */
+export const isPublicReportPath = (pathname: string): boolean =>
+  /^\/c\/[^/]+\/report$/.test(pathname);
+
 /** Where a club's page is on this site. The one place that knows (P3.11b gives clubs more). */
 export const publicPath = (slug: string, page = ""): string =>
   `/c/${encodeURIComponent(slug)}${page ? `/${page}` : ""}`;
+
+/** An address within the club's pages ("teams/f2017"). */
+export type PublicLinks = (page?: string, query?: Record<string, string>) => string;

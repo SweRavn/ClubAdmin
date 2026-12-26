@@ -9,12 +9,20 @@ import { ApiError } from "@laganda/api-client";
 import { enumKey } from "@laganda/i18n";
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { onlineManager } from "@tanstack/react-query";
-import { type ReactNode, useState, useSyncExternalStore } from "react";
-import { Platform, Pressable, Switch, Text, TextInput, View } from "react-native";
+import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
+import {
+  AccessibilityInfo,
+  Platform,
+  Pressable,
+  Switch,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { useTranslations } from "use-intl";
 
 import { useTheme } from "../theme.ts";
-import { Body, Muted } from "./ui.tsx";
+import { Body, Button, Muted } from "./ui.tsx";
 
 /** The form's and each field's error codes from a failed request. */
 export interface FormErrors {
@@ -361,5 +369,107 @@ export function useOnline(): boolean {
   return useSyncExternalStore(
     (listener) => onlineManager.subscribe(listener),
     () => onlineManager.isOnline(),
+  );
+}
+
+/** "✓ Sparat" beside what was saved, read out when it appears (ADR 0055, rule 10). */
+export function SavedMark({ testID }: { testID?: string }) {
+  const text = useTranslations("forms")("saved");
+  const theme = useTheme();
+  useEffect(() => {
+    AccessibilityInfo.announceForAccessibility(text);
+  }, [text]);
+  return (
+    <Text style={{ color: theme.colors.accent, fontWeight: "600" }} testID={testID}>
+      {`✓ ${text}`}
+    </Text>
+  );
+}
+
+/** A button with what it saved beside it. */
+function WithMark({
+  saved,
+  testID,
+  children,
+}: {
+  saved: boolean;
+  testID: string;
+  children: ReactNode;
+}) {
+  const theme = useTheme();
+  return (
+    <View
+      style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: theme.space(3) }}
+    >
+      {children}
+      {saved ? <SavedMark testID={`${testID}-saved`} /> : null}
+    </View>
+  );
+}
+
+/** The button that opens an editor; back in its place, with the mark, once that is saved. */
+export function EditButton({
+  label,
+  saved,
+  disabled = false,
+  onPress,
+  testID,
+}: {
+  label: string;
+  /** The editor was closed by a save that succeeded. */
+  saved: boolean;
+  disabled?: boolean;
+  onPress: () => void;
+  testID: string;
+}) {
+  return (
+    <WithMark saved={saved} testID={testID}>
+      <Button
+        kind="secondary"
+        label={label}
+        disabled={disabled}
+        onPress={onPress}
+        testID={testID}
+      />
+    </WithMark>
+  );
+}
+
+/**
+ * The save button of a form that is always there (ADR 0055, rule 10): it
+ * rests as an outline until something is changed, and again once that is
+ * saved, with the mark beside it. An editor opened with `EditButton` closes
+ * instead.
+ */
+export function SaveButton({
+  label,
+  changed,
+  saved,
+  busy,
+  disabled = false,
+  onPress,
+  testID,
+}: {
+  label: string;
+  /** Something in the form differs from what is saved. */
+  changed: boolean;
+  /** The last thing done here was a save that succeeded. */
+  saved: boolean;
+  busy: boolean;
+  disabled?: boolean;
+  onPress: () => void;
+  testID: string;
+}) {
+  return (
+    <WithMark saved={saved && !changed && !busy} testID={testID}>
+      <Button
+        label={label}
+        kind={changed ? "primary" : "secondary"}
+        disabled={disabled}
+        busy={busy}
+        onPress={onPress}
+        testID={testID}
+      />
+    </WithMark>
   );
 }

@@ -21,7 +21,7 @@ import {
   type TestDatabase,
 } from "@laganda/db/testing";
 import { createKeyring, generateKeyBase64, parseMasterKeys } from "@laganda/server-kit/crypto";
-import { publicSiteVersionKey, uuidv7 } from "@laganda/shared";
+import { mentionToken, publicSiteVersionKey, uuidv7 } from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { Redis } from "ioredis";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -34,6 +34,7 @@ import { DEMO_BOOKING_IDS } from "./seed/steps/bookings.ts";
 import { DEMO_CARPOOL_IDS } from "./seed/steps/carpools.ts";
 import { DEMO_DUTY_IDS } from "./seed/steps/duties.ts";
 import { DEMO_MATCH_IDS } from "./seed/steps/matches.ts";
+import { DEMO_POST_IDS } from "./seed/steps/public-pages.ts";
 import { DEMO_CONCERT_ID } from "./seed/steps/repertoire.ts";
 import { SeedClock } from "./seed/time.ts";
 import { devToken, TEST_DEV_AUTH_KEY } from "./testing/oidc.ts";
@@ -106,6 +107,9 @@ let ids: {
   /** SVK's welcome letter and Peter's welcome to IKN's board (P3.18). */
   welcomeAutomation: string;
   peterMessage: string;
+  /** F2017's own reminder, and a fee run waiting to be sent (P3.10). */
+  teamAutomation: string;
+  previewedRun: string;
 };
 
 interface Case {
@@ -116,10 +120,13 @@ interface Case {
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   url: () => string;
   body?: () => Record<string, unknown>;
+  headers?: () => Record<string, string>;
   /** At most this many SQL statements (transaction control and context settings not counted). */
   statements: number;
   /** At most this many 8 KB pages read (shared buffers hit or read) on the larger data. */
   pages: number;
+  /** Pages more than 2.5 times plus 20 that do not grow further (the reason beside it). */
+  settled?: number;
   /** The token carries a second factor (club managers' audit log, P1.9). */
   mfa?: boolean;
   /**
@@ -235,6 +242,94 @@ async function resetPublicPage(): Promise<void> {
   await valkey.quit();
 }
 
+/** One of Erik's published posts, with a picture of Elsa (P3.11 part B). */
+const POST_SLUG = "budget-1";
+const publicPost = { id: "", picture: "" };
+let edits = 0;
+
+/**
+ * Erik's posts of F2017 (P3.11 part B), published in the past hours
+ * `from`..`to`, each about Elsa and Maja and with a picture of Elsa.
+ */
+async function addPublicPosts(from: number, to: number): Promise<void> {
+  // Their history is left out: the budget of the club's own history follows the demo.
+  const history = async (on: boolean) => {
+    for (const table of [
+      "public_posts",
+      "public_post_mentions",
+      "public_pictures",
+      "public_picture_people",
+    ]) {
+      await t.query(
+        "admin",
+        `ALTER TABLE ${table} ${on ? "ENABLE" : "DISABLE"} TRIGGER record_history_insert`,
+      );
+    }
+  };
+  await history(false);
+  const [club, team] = [key("svk"), key("svk-f2017")];
+  await t.query(
+    "admin",
+    `WITH p AS (
+       INSERT INTO public_posts (id, club_id, group_id, kind, title, body, author_person_id,
+         status, submitted_as, submitted_at, published_at, slug)
+       SELECT uuidv7(), $1, $2, 'blog', 'Budget ' || n, $3, $4, 'published', 'group', now(),
+         now() - interval '5 days' - n * interval '1 hour', 'budget-' || n
+       FROM generate_series($7::int, $8::int) n RETURNING id),
+     m AS (
+       INSERT INTO public_post_mentions (club_id, post_id, token, person_id)
+       SELECT $1, p.id, who, who FROM p, unnest(ARRAY[$5, $6]::uuid[]) who),
+     i AS (
+       INSERT INTO public_pictures (id, club_id, purpose, post_id, content_type, size, status,
+         width, height, visibility, recognisable, alt)
+       SELECT uuidv7(), $1, 'post', p.id, 'image/jpeg', 1000, 'ready', 1600, 900, 'shown',
+         'picked', 'Budget' FROM p RETURNING id)
+     INSERT INTO public_picture_people (club_id, picture_id, person_id) SELECT $1, i.id, $5 FROM i`,
+    [
+      club,
+      team,
+      `${mentionToken(key("elsa"))} och ${mentionToken(key("maja"))}`,
+      key("erik"),
+      key("elsa"),
+      key("maja"),
+      from,
+      to,
+    ],
+  );
+  await history(true);
+}
+
+/** Johan's post in Herr senior as he, or whoever reads it, finds it. */
+const resetWaitingPost = (status: "draft" | "waiting") => async () => {
+  await t.query(
+    "admin",
+    `UPDATE public_posts SET status = $2, approved_at = NULL, approved_by_person_id = NULL,
+       waiting_reason = CASE WHEN $2 = 'waiting' THEN 'needs_approval' END WHERE id = $1`,
+    [DEMO_POST_IDS.waitingSenior, status],
+  );
+};
+/** The post and its picture as visitors see them, after the writes below. */
+const resetShownPost = async () => {
+  await t.query(
+    "admin",
+    "UPDATE public_posts SET status = 'published', pending = NULL, waiting_reason = NULL WHERE id = $1",
+    [publicPost.id],
+  );
+  await t.query(
+    "admin",
+    `UPDATE public_pictures SET status = 'ready', visibility = 'shown', held_reason = NULL,
+       held_at = NULL, version = 1, width = 1600, height = 900 WHERE id = $1`,
+    [publicPost.picture],
+  );
+  await resetPublicPage();
+};
+const resetPostPicture = (status: "uploading" | "ready") => async () => {
+  await t.query("admin", "UPDATE public_pictures SET status = $2 WHERE id = $1", [
+    publicPost.picture,
+    status,
+  ]);
+};
+
 const CASES: Case[] = [
   // Grant reports (P2.7): SVK's LOK report for this half-year, evaluated
   // again (a draft): the club's held sessions by its date index, who was
@@ -291,6 +386,57 @@ const CASES: Case[] = [
     // the year's lines by its index: 3 statements, 12→12 pages.
     statements: 3,
     pages: 40,
+  },
+  // The chart, cost centres and projects (2026-12-26): the club's rows by its
+  // indexes; writes repeat after a reset.
+  {
+    route: "GET /api/v1/clubs/{clubId}/accounting/accounts",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/accounting/accounts?limit=100&q=4`,
+    // 10→11 pages.
+    statements: 2,
+    pages: 20,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/accounting/objects",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/accounting/objects`,
+    // 2→2 pages.
+    statements: 2,
+    pages: 10,
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/accounting/accounts",
+    persona: "sara",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("svk")}/accounting/accounts`,
+    body: () => ({ number: "4999", name: "Budget" }),
+    // 56→52 pages.
+    statements: 6,
+    pages: 85,
+    reset: async () => {
+      await t.query(
+        "admin",
+        "DELETE FROM accounting_accounts WHERE number = '4999' AND name = 'Budget'",
+      );
+    },
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/accounting/group-cost-centres",
+    persona: "kari",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("fil")}/accounting/group-cost-centres`,
+    body: () => ({ groupIds: [key("fil-veteran"), key("fil-j2014")] }),
+    // Two groups at once: 64→68 pages.
+    statements: 6,
+    pages: 100,
+    reset: async () => {
+      await t.query("admin", "DELETE FROM accounting_objects WHERE group_id = $1", [
+        key("fil-veteran"),
+      ]);
+    },
   },
   {
     route: "GET /api/v1/clubs/{clubId}/accounting/fiscal-years/{fiscalYearId}/reopenings",
@@ -466,8 +612,9 @@ const CASES: Case[] = [
     url: () => `/api/v1/clubs/${key("ikn")}/expense-claims?status=submitted&limit=50`,
     // Anna's claim waiting for attest with its lines. P3.9: receipts and the
     // desks a claim may be charged to: 4 statements, 19→38 pages.
-    statements: 4,
-    pages: 60,
+    // The projects and cost centres to choose from: 5 statements, 41 pages.
+    statements: 5,
+    pages: 65,
   },
   // Car pools (P2.5): Saturday's away match of IK Norrbacka P2012 with two
   // cars there and back; Ahmed drives one and his son has seats in Anna's.
@@ -706,6 +853,15 @@ const CASES: Case[] = [
     // Measured 86→137 pages; with the team's profile (P3.23) 111→173.
     statements: 8,
     pages: 200,
+  },
+  // The guide for new clubs (ADR 0087), read by the club page of its administrators.
+  {
+    route: "GET /api/v1/clubs/{clubId}/setup",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/setup`,
+    statements: 1,
+    pages: 10,
   },
   // Activity profiles (P3.23, ADR 0073).
   {
@@ -1134,13 +1290,13 @@ const CASES: Case[] = [
   // Public pages (P3.11), read by visitors who are not signed in. Measured as built, not
   // from the cache: the reset makes the cached answers old.
   {
-    // Measured 307→411 pages.
+    // Measured 236→497 pages (with the latest posts, part B).
     route: "GET /api/v1/public/clubs/{slug}/site",
     persona: null,
     method: "GET",
     url: () => "/api/v1/public/clubs/strandvikens-vk/site",
     statements: 2,
-    pages: 560,
+    pages: 670,
     reset: resetPublicPage,
   },
   {
@@ -1154,13 +1310,13 @@ const CASES: Case[] = [
     reset: resetPublicPage,
   },
   {
-    // Measured 483→917 pages.
+    // Measured 248→570 pages.
     route: "GET /api/v1/public/clubs/{slug}/groups/{groupSlug}",
     persona: null,
     method: "GET",
     url: () => "/api/v1/public/clubs/strandvikens-vk/groups/herr-senior",
     statements: 2,
-    pages: 1240,
+    pages: 760,
     reset: resetPublicPage,
   },
   {
@@ -1204,6 +1360,138 @@ const CASES: Case[] = [
     pages: 45,
     reset: resetPublicPage,
   },
+  // Posts and pictures (part B): a club with twenty and then 600 of them.
+  {
+    // Measured 113→284 pages.
+    route: "GET /api/v1/public/clubs/{slug}/posts",
+    persona: null,
+    method: "GET",
+    url: () => "/api/v1/public/clubs/strandvikens-vk/posts",
+    reset: resetShownPost,
+    statements: 2,
+    pages: 390,
+  },
+  {
+    // Measured 58→194 pages.
+    route: "GET /api/v1/public/clubs/{slug}/posts/{postSlug}",
+    persona: null,
+    method: "GET",
+    url: () => `/api/v1/public/clubs/strandvikens-vk/posts/${POST_SLUG}`,
+    reset: resetShownPost,
+    statements: 2,
+    pages: 260,
+    // Reading the names: 14→25 pages, and 14→48 to plan it, from the larger
+    // tables' statistics, which do not grow with a post or a club.
+    settled: 40,
+  },
+  {
+    // Measured 44→114 pages.
+    route: "GET /api/v1/public/clubs/{slug}/media/{pictureId}/{size}",
+    persona: null,
+    method: "GET",
+    url: () => `/api/v1/public/clubs/strandvikens-vk/media/${publicPost.picture}/480`,
+    // A browser that has it: the bytes come from the storage, not from the database.
+    headers: () => ({ "if-none-match": `"${publicPost.picture}-1-480"` }),
+    reset: resetShownPost,
+    statements: 2,
+    pages: 155,
+  },
+  {
+    // Measured 128→195 pages.
+    route: "GET /api/v1/groups/{groupId}/public-posts",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/public-posts`,
+    statements: 7,
+    pages: 260,
+  },
+  {
+    // Measured 43→38 pages.
+    route: "GET /api/v1/clubs/{clubId}/public-posts",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/public-posts?status=waiting`,
+    mfa: true,
+    statements: 6,
+    pages: 70,
+  },
+  {
+    // Measured 112→138 pages.
+    route: "GET /api/v1/public-posts/{postId}",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/public-posts/${publicPost.id}`,
+    statements: 8,
+    pages: 190,
+  },
+  {
+    // Measured 216→222 pages.
+    route: "PUT /api/v1/groups/{groupId}/public-posts/{postId}",
+    persona: "erik",
+    method: "PUT",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/public-posts/${publicPost.id}`,
+    body: () => ({ kind: "blog", title: "Budget", body: `Budget ${edits++}` }),
+    statements: 13,
+    pages: 300,
+  },
+  {
+    // Measured 199→245 pages.
+    route: "POST /api/v1/public-posts/{postId}/submit",
+    persona: "johan",
+    method: "POST",
+    url: () => `/api/v1/public-posts/${DEMO_POST_IDS.waitingSenior}/submit`,
+    reset: resetWaitingPost("draft"),
+    statements: 13,
+    pages: 330,
+  },
+  {
+    // Measured 275→310 pages.
+    route: "POST /api/v1/public-posts/{postId}/approve",
+    persona: "anna",
+    method: "POST",
+    url: () => `/api/v1/public-posts/${DEMO_POST_IDS.waitingSenior}/approve`,
+    body: () => ({ revision: 1 }),
+    mfa: true,
+    reset: resetWaitingPost("waiting"),
+    statements: 15,
+    pages: 420,
+  },
+  {
+    // Measured 290→325 pages.
+    route: "PUT /api/v1/public-posts/{postId}/pictures/{pictureId}",
+    persona: "erik",
+    method: "PUT",
+    url: () => `/api/v1/public-posts/${publicPost.id}/pictures/${publicPost.picture}`,
+    body: () => ({
+      alt: `Budget ${edits++}`,
+      recognisable: "picked",
+      personIds: [key("elsa")],
+    }),
+    reset: resetPostPicture("ready"),
+    statements: 19,
+    pages: 430,
+  },
+  {
+    // Measured 187→226 pages.
+    route: "POST /api/v1/public-posts/{postId}/pictures/{pictureId}/uploaded",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/public-posts/${publicPost.id}/pictures/${publicPost.picture}/uploaded`,
+    reset: resetPostPicture("uploading"),
+    statements: 14,
+    pages: 300,
+  },
+  {
+    // Measured 294→846 pages: a page of 20 is read through one more index level,
+    // and planned from larger statistics; 4,407 before it went from club to club.
+    route: "GET /api/v1/me/public-appearances",
+    persona: "anna",
+    method: "GET",
+    url: () => "/api/v1/me/public-appearances",
+    statements: 2,
+    pages: 1050,
+    settled: 120,
+  },
   {
     // Measured 60→104 pages.
     route: "GET /api/v1/clubs/{clubId}/public-site",
@@ -1226,14 +1514,14 @@ const CASES: Case[] = [
     pages: 150,
   },
   {
-    // Measured 303→637 pages.
+    // Measured 383→838 pages.
     route: "GET /api/v1/clubs/{clubId}/public-site/preview",
     persona: "anna",
     method: "GET",
     url: () => `/api/v1/clubs/${key("svk")}/public-site/preview`,
     mfa: true,
     statements: 2,
-    pages: 860,
+    pages: 1100,
   },
   {
     // Measured 9→10 pages.
@@ -1828,6 +2116,16 @@ const CASES: Case[] = [
     statements: 1,
     pages: 260,
   },
+  // What the caller may do per group (the function search, once when its box
+  // is first used): the club's groups by name, their profiles, their scopes.
+  {
+    route: "GET /api/v1/me/group-permissions",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/me/group-permissions?clubId=${key("svk")}&limit=200`,
+    statements: 3,
+    pages: 400,
+  },
   {
     route: "GET /api/v1/club-types",
     persona: "anna",
@@ -1929,9 +2227,10 @@ const CASES: Case[] = [
     persona: "emma",
     method: "GET",
     url: () => "/api/v1/invitations/lookup?code=KNB7DEMA",
-    // The invitation by its code's hash, its club, groups and roles: measured
-    // 3 statements, 4 pages.
-    statements: 3,
+    // The invitation by its code's hash, its club, groups and roles, and the
+    // club's language (one row by key; the text is written in it): measured
+    // 4 statements, 11→6 pages.
+    statements: 4,
     pages: 20,
   },
   {
@@ -2053,14 +2352,17 @@ const CASES: Case[] = [
     statements: 4,
     // P3.15: 110→143 (the hall's bookings are among the latest rows).
     // P3.9: 135→181 (so are the seed's claims, batch and buy-outs).
-    pages: 220,
+    // P3.11 part B: 157→243 (and the posts written while measuring).
+    pages: 320,
     mfa: true,
   },
   {
     route: "GET /api/v1/clubs/{clubId}/audit-events",
     persona: "sara",
     method: "GET",
-    url: () => `/api/v1/clubs/${key("svk")}/audit-events`,
+    // A page long enough to have events with something to name, whatever the
+    // seed and the other cases wrote last (the names are one statement more).
+    url: () => `/api/v1/clubs/${key("svk")}/audit-events?limit=100`,
     statements: 4,
     pages: 60,
     mfa: true,
@@ -2155,6 +2457,15 @@ const CASES: Case[] = [
     url: () => "/api/v1/me/notification-settings",
     statements: 1,
     pages: 10,
+  },
+  {
+    // The memberships of the reader and their children, then each of those clubs' automations.
+    route: "GET /api/v1/me/message-automations",
+    persona: "anna",
+    method: "GET",
+    url: () => "/api/v1/me/message-automations",
+    statements: 1,
+    pages: 60,
   },
   {
     route: "GET /api/v1/clubs/{clubId}",
@@ -2269,6 +2580,45 @@ const CASES: Case[] = [
     url: () => "/api/v1/meta/source",
     statements: 0,
     pages: 0,
+  },
+  // The hosting organisation: every web page's footer. Kept in memory for
+  // half a minute, so at most one read of its single row. The operators'
+  // page reads and saves the same row. Changing a name: the person's row.
+  {
+    route: "GET /api/v1/meta/hosting",
+    persona: "anna",
+    method: "GET",
+    url: () => "/api/v1/meta/hosting",
+    statements: 1,
+    pages: 5,
+  },
+  {
+    route: "GET /api/v1/ops/hosting",
+    persona: "operator",
+    method: "GET",
+    url: () => "/api/v1/ops/hosting",
+    mfa: true,
+    statements: 1,
+    pages: 10,
+  },
+  {
+    route: "PUT /api/v1/ops/hosting",
+    persona: "operator",
+    method: "PUT",
+    url: () => "/api/v1/ops/hosting",
+    body: () => ({ name: "Hosting", url: null, texts: { sv: "Text", en: null, nb: null } }),
+    mfa: true,
+    statements: 5,
+    pages: 40,
+  },
+  {
+    route: "PATCH /api/v1/people/{personId}/name",
+    persona: "anna",
+    method: "PATCH",
+    url: () => `/api/v1/people/${key("anna")}/name`,
+    body: () => ({ givenName: "Anna", familyName: "Berg" }),
+    statements: 5,
+    pages: 60,
   },
   {
     route: "PUT /api/v1/activities/{activityId}/responses/{personId}",
@@ -2695,6 +3045,78 @@ const CASES: Case[] = [
     statements: 7,
     pages: 180,
   },
+  // Fee runs in a job and the export (P3.10): the runs waiting (partial
+  // index), one run, its invoices a page at a time, and the file of a year,
+  // which starts from the club's invoices by issue date.
+  {
+    route: "GET /api/v1/clubs/{clubId}/invoice-runs",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/invoice-runs?state=open`,
+    statements: 2,
+    pages: 15,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/invoice-runs/{runId}",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/invoice-runs/${ids.previewedRun}`,
+    statements: 2,
+    pages: 15,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/invoice-runs/{runId}/drafts",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/invoice-runs/${ids.previewedRun}/drafts?limit=50`,
+    statements: 4,
+    pages: 110,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/fees/export",
+    persona: "sara",
+    method: "GET",
+    url: () => {
+      const year = new Date().getFullYear();
+      return `/api/v1/clubs/${key("svk")}/fees/export?from=${year}-01-01&to=${year}-12-31&kind=invoices`;
+    },
+    statements: 2,
+    pages: 50,
+  },
+  // One group's automations (P3.10): what its leader can add, those added
+  // and one with its runs.
+  {
+    route: "GET /api/v1/groups/{groupId}/applets",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/applets`,
+    statements: 3,
+    pages: 110,
+  },
+  {
+    route: "GET /api/v1/groups/{groupId}/automations",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/automations`,
+    statements: 3,
+    pages: 90,
+  },
+  {
+    route: "GET /api/v1/groups/{groupId}/automations/{automationId}",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/automations/${ids.teamAutomation}`,
+    statements: 3,
+    pages: 90,
+  },
+  {
+    route: "GET /api/v1/groups/{groupId}/automations/{automationId}/runs",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/automations/${ids.teamAutomation}/runs`,
+    statements: 3,
+    pages: 90,
+  },
   // Automations (P3.18): the catalogue, the club's applets and its
   // installed automations with one's runs (the run log), switching one on
   // with one tap, a member's message from an automation and the operator's
@@ -2967,7 +3389,8 @@ const CASES: Case[] = [
       text: "Till föreningen",
     }),
     // Three for the books' monthly sums at the commit (P3.10): two locks and the sums.
-    statements: 35,
+    // A voucher just written is not read back before it gets its number.
+    statements: 32,
     pages: 500,
   },
   {
@@ -3027,7 +3450,8 @@ const CASES: Case[] = [
     persona: "ahmed",
     method: "GET",
     url: () => `/api/v1/clubs/${key("ikn")}/groups/${key("ikn-p2012")}/cash-desk`,
-    statements: 8,
+    // And the club's projects: 9 statements, 38 pages.
+    statements: 9,
     pages: 50,
   },
   {
@@ -3124,7 +3548,8 @@ const CASES: Case[] = [
       payee: "Vårcupen",
     }),
     // Three for the books' monthly sums at the commit (P3.10): two locks and the sums.
-    statements: 39,
+    // A voucher just written is not read back before it gets its number.
+    statements: 36,
     pages: 480,
   },
   {
@@ -3255,7 +3680,8 @@ const CASES: Case[] = [
     method: "GET",
     url: () => `/api/v1/me/expense-claims/claimable?clubId=${key("ikn")}`,
     // 40→72 pages.
-    statements: 5,
+    // And the club's projects: 6 statements, 72 pages.
+    statements: 6,
     pages: 100,
   },
   {
@@ -3281,6 +3707,21 @@ const CASES: Case[] = [
     // 126→150 pages.
     statements: 8,
     pages: 220,
+  },
+  {
+    route: "PATCH /api/v1/clubs/{clubId}/expense-claims/{claimId}/accounting",
+    persona: "sara",
+    method: "PATCH",
+    url: () => `/api/v1/clubs/${key("svk")}/expense-claims/${payouts.svkClaim}/accounting`,
+    body: () => ({ projectId: payouts.hostcup }),
+    reset: async () => {
+      await t.query("admin", "UPDATE expense_claims SET project_id = NULL WHERE id = $1", [
+        payouts.svkClaim,
+      ]);
+    },
+    // The claim locked, the objects by club, one update, audit: 71→91 pages.
+    statements: 9,
+    pages: 130,
   },
   {
     route: "GET /api/v1/me/payout-accounts/{clubId}",
@@ -3700,10 +4141,11 @@ async function measure(c: Case): Promise<StatementCost> {
       .inject({
         method: c.method,
         url: c.url(),
-        headers,
+        headers: { ...headers, ...c.headers?.() },
         ...(c.body ? { payload: c.body() } : {}),
       } satisfies InjectOptions);
-    expect(res.statusCode, `${c.route}: ${res.body.slice(0, 200)}`).toBeLessThan(300);
+    const refused = res.statusCode >= 300 && res.statusCode !== 304;
+    expect(refused, `${c.route}: ${res.statusCode} ${res.body.slice(0, 200)}`).toBe(false);
   };
   // Warm: the connection's catalogue cache, the relationship set and the protected sets.
   // The public pages read through PL/pgSQL functions, whose statements PostgreSQL plans
@@ -4133,6 +4575,8 @@ async function addClubBudgets(): Promise<void> {
 
 /** Paying claims (P3.9): IKN's sent batch and P2012's season with a quota. */
 const payouts = {
+  svkClaim: "",
+  hostcup: "",
   batch: "",
   season: "",
   player: "",
@@ -4207,6 +4651,27 @@ async function addPayouts(): Promise<void> {
     { kind: "bankgiro", number: "5805-6201", holder: "Anna Testsson" },
     true,
   );
+  // Erik's claim in SVK, which keeps its books here: what it is booked on.
+  const { projects, categories } = await asPersona<{
+    projects: { id: string; name: string }[];
+    categories: { id: string }[];
+  }>("erik", "GET", `/api/v1/me/expense-claims/claimable?clubId=${key("svk")}`);
+  payouts.hostcup = projects[0]!.id;
+  const svkClaim = await asPersona<{ id: string }>("erik", "POST", "/api/v1/me/expense-claims", {
+    kind: "purchase",
+    clubId: key("svk"),
+    groupId: key("svk-f2017"),
+    lines: [
+      {
+        spentOn: budgetDay(-1),
+        description: "Koner",
+        amountMinor: 12_000,
+        categoryId: categories[0]!.id,
+      },
+    ],
+    explanation: "Kvittot försvann",
+  });
+  payouts.svkClaim = svkClaim.id;
   const claims: string[] = [];
   for (let n = 1; n <= 3; n++) {
     const { id } = await asPersona<{ id: string }>("anna", "POST", "/api/v1/me/expense-claims", {
@@ -4449,6 +4914,7 @@ beforeAll(async () => {
     erikInvoice: string;
     welcomeAutomation: string;
     peterMessage: string;
+    teamAutomation: string;
   }>(
     "admin",
     `SELECT
@@ -4492,7 +4958,8 @@ beforeAll(async () => {
         JOIN applet_versions v ON v.id = i.applet_version_id JOIN applets a ON a.id = v.applet_id
         WHERE i.club_id = $3 AND a.key = 'laganda.welcome-club') AS "welcomeAutomation",
        (SELECT id FROM automation_messages WHERE about_person_id = $7 AND kind = 'subject'
-        LIMIT 1) AS "peterMessage"`,
+        LIMIT 1) AS "peterMessage",
+       (SELECT id FROM automation_installations WHERE group_id = $1 LIMIT 1) AS "teamAutomation"`,
     [
       key("svk-f2017"),
       key("ikn-f2015"),
@@ -4502,6 +4969,31 @@ beforeAll(async () => {
       key("erik"),
       key("peter"),
     ],
+  );
+  // A fee run as its job leaves it, with 60 invoices to look through (P3.10).
+  const run = await t.query<{ id: string }>(
+    "admin",
+    `WITH run AS (
+       INSERT INTO fee_invoice_runs (club_id, name, plan_ids, on_date, issue_date, grouping, currency,
+         invoice_count, total_minor, status, by_person_id)
+       SELECT club_id, 'Budget', ARRAY[id], now()::date, now()::date, 'per_payer', 'SEK', 60, 600000,
+              'previewed', $2
+       FROM fee_plans WHERE club_id = $1 ORDER BY id LIMIT 1
+       RETURNING id, club_id, plan_ids[1] AS plan_id),
+     drafts AS (
+       INSERT INTO fee_run_drafts (club_id, run_id, position, batch, payer_person_id, due_date,
+         total_minor, lines)
+       SELECT run.club_id, run.id, m.n, 0, m.person_id, now()::date + 30, 10000,
+         jsonb_build_array(jsonb_build_object('personId', m.person_id, 'planId', run.plan_id,
+           'groupId', NULL, 'description', 'Avgift', 'periodStart', now()::date,
+           'periodEnd', now()::date, 'amountMinor', 10000, 'discountMinor', 0,
+           'discounts', '[]'::jsonb, 'vatCode', 'se.exempt'))
+       FROM run CROSS JOIN LATERAL (
+         SELECT person_id, row_number() OVER (ORDER BY person_id)::int AS n
+         FROM club_memberships WHERE club_id = run.club_id AND status = 'active' LIMIT 60) m
+       RETURNING run_id)
+     SELECT id FROM run WHERE (SELECT count(*) FROM drafts) > 0`,
+    [key("svk"), key("sara")],
   );
   // Peter's notice of his welcome (the worker makes it; the seed runs no worker).
   await t.query(
@@ -4564,6 +5056,7 @@ beforeAll(async () => {
   );
   ids = {
     ...rows[0]!,
+    previewedRun: run.rows[0]!.id,
     ...sheets.rows[0]!,
     ...training.rows[0]!,
     badge: badge.rows[0]!.id,
@@ -4613,6 +5106,14 @@ beforeAll(async () => {
   await addCollection();
   await addBookings(1, 60);
   await addPayouts();
+  await addPublicPosts(1, 20);
+  const { rows: postRows } = await t.query<{ id: string; picture: string }>(
+    "admin",
+    `SELECT p.id, i.id AS picture FROM public_posts p JOIN public_pictures i ON i.post_id = p.id
+     WHERE p.slug = $1`,
+    [POST_SLUG],
+  );
+  Object.assign(publicPost, postRows[0]);
   measuringSince = new Date().toISOString();
   await t.query("admin", "VACUUM (ANALYZE)");
   for (const c of MEASURED) before.set(c.route, await measure(c));
@@ -4622,6 +5123,7 @@ beforeAll(async () => {
   await addCashDeskData(600, 30, 600);
   await addBookings(61, 1800);
   await addPayoutData(100);
+  await addPublicPosts(21, 600);
   // Badges (P3.23 part C): the load clubs' members have twenty each. Not the demo
   // clubs', whose history they would fill.
   await t.query(
@@ -4690,7 +5192,9 @@ describe("request budgets", () => {
       expect(large.pages, summary).toBeLessThanOrEqual(c.pages);
       // About 30 times the data may add index levels and a few pages (up to
       // about twice as many for these small numbers), never pages in proportion to it.
-      expect(large.pages, summary).toBeLessThanOrEqual(Math.ceil(small.pages * 2.5) + 20);
+      expect(large.pages, summary).toBeLessThanOrEqual(
+        Math.ceil(small.pages * 2.5) + 20 + (c.settled ?? 0),
+      );
     },
   );
 });

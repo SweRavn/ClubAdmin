@@ -21,6 +21,8 @@ jest.mock("expo-secure-store", () => {
   };
 });
 
+jest.mock("expo-clipboard", () => ({ setStringAsync: jest.fn(() => Promise.resolve(true)) }));
+
 jest.mock("expo-screen-capture", () => ({
   preventScreenCaptureAsync: jest.fn(() => Promise.resolve()),
   allowScreenCaptureAsync: jest.fn(() => Promise.resolve()),

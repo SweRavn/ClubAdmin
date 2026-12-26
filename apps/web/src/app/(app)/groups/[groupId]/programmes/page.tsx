@@ -39,11 +39,6 @@ export default async function GroupProgrammesPage({ params, searchParams }: Prop
   return (
     <div className="space-y-6" data-testid="group-programmes-page">
       <div className="space-y-1">
-        <p className="text-sm text-muted">
-          <a href={`/groups/${group.id}`} className="underline">
-            {group.name}
-          </a>
-        </p>
         <PageHeading helpTopic="programmes.plan">{t("programmes.title")}</PageHeading>
       </div>
       <FormError code={query.error} />

@@ -1,0 +1,17 @@
+# Hides the on-screen keyboard and makes sure that it is gone: hideKeyboard can
+# come while the keyboard is still opening and then does nothing, and the next
+# tap lands on a key. "Delete" is a key of both the letters and the digits (the
+# app itself is in Swedish).
+appId: ${APP_ID}
+---
+- hideKeyboard
+- waitForAnimationToEnd:
+    timeout: 2000
+- runFlow:
+    when:
+      visible: "Delete"
+    commands:
+      - hideKeyboard
+- extendedWaitUntil:
+    notVisible: "Delete"
+    timeout: 5000

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Change a group (P1.6b): all its fields; archive or restore it; delete it
 // while it was never used (the confirmation names the group).
+import { LinkButton } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -11,6 +12,7 @@ import {
 } from "../../../../../components/action-form.tsx";
 import { DetailFields } from "../../../../../components/activity-profiles.tsx";
 import { FormError } from "../../../../../components/form-error.tsx";
+import { GroupActivityLine } from "../../../../../components/group-activity.tsx";
 import { GroupFields } from "../../../../../components/group-fields.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { formDraft, getClubGroups, getGroup, getMyClubs } from "../../../../../server/data.ts";
@@ -41,12 +43,8 @@ export default async function EditGroupPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-8">
       <div className="space-y-2">
-        <p className="text-sm text-muted">
-          <a href={`/groups/${group.id}`} className="underline">
-            {group.name}
-          </a>
-        </p>
         <PageHeading helpTopic="groups.edit">{t("groupForm.editTitle")}</PageHeading>
+        <GroupActivityLine group={group} />
         <FormError code={query.error} />
       </div>
       {group.archived ? (
@@ -83,13 +81,9 @@ export default async function EditGroupPage({ params, searchParams }: Props) {
           <p className="text-sm text-muted">{t("groupAdmin.archiveRestoreNote")}</p>
         ) : null}
         {!group.archived ? (
-          <a
-            href={`/groups/${group.id}/archive`}
-            className={secondaryButtonClass}
-            data-testid="group-archive"
-          >
+          <LinkButton href={`/groups/${group.id}/archive`} data-testid="group-archive">
             {t("groupAdmin.archiveLink")}
-          </a>
+          </LinkButton>
         ) : isManager ? (
           <ActionForm action="archive-group">
             <input type="hidden" name="groupId" value={group.id} />

@@ -60,9 +60,29 @@ test("signed-in pages run without CSP or Trusted Types violations", async ({ pag
   await page.getByTestId("user-menu").click();
   await expect(page.getByRole("menu")).toBeVisible();
   await page.keyboard.press("Escape");
-  await page.goto(`/groups/${GROUPS.iknF2015}`);
+  await page.goto(`/groups/${GROUPS.iknF2015}/members`);
   await page.getByTestId("protected-badge").first().hover();
   await expect(page.getByRole("tooltip").first()).toBeVisible();
+  expect(blocked).toEqual([]);
+});
+
+test("the text editor is fetched when used, and reads what is pasted, under the strict CSP", async ({
+  page,
+}) => {
+  const blocked = violations(page);
+  await signIn(page, PERSONAS.erik.id);
+  await page.goto(`/clubs/${CLUBS.svk}/training/new`);
+  const field = page.getByTestId("editor-instructions");
+  await expect(field).toHaveAttribute("data-editor", "on");
+  // Nothing is saved: the page is left as it was.
+  await field.getByRole("textbox").evaluate((el) => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData("text/html", '<p style="color:red">Hej <b onclick="x()">alla</b></p>');
+    el.dispatchEvent(
+      new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }),
+    );
+  });
+  await expect(field.locator("textarea")).toHaveValue("Hej **alla**");
   expect(blocked).toEqual([]);
 });
 
@@ -87,7 +107,7 @@ test("interactions paint within 200 ms (INP) on a slowed-down CPU", async ({ pag
   // Like Lighthouse's mobile profile: 4× CPU slowdown.
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
-  await page.goto(`/groups/${GROUPS.iknF2015}`);
+  await page.goto(`/groups/${GROUPS.iknF2015}/members`);
   await page.evaluate(() => {
     const w = window as unknown as { inp: number; interactions: Set<number> };
     w.inp = 0;

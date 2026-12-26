@@ -129,7 +129,7 @@ export function renderTexts(
  * The values a run's variables are filled from, stored with its messages:
  * names of the club, a group, a role (in the club's language), an event,
  * an activity or a document, a date, an amount, a link and a watched
- * source's item. Never a person's name.
+ * source's item or a grant. Never a person's name.
  */
 export interface AutomationVars {
   club?: string;
@@ -149,6 +149,8 @@ export interface AutomationVars {
   itemSummary?: string;
   itemLink?: string;
   source?: string;
+  /** A grant's name in each language of its plugin (P3.10). */
+  grant?: LocalizedText;
 }
 
 /** The variables' text in a locale (dates and amounts formatted for it). */
@@ -171,5 +173,6 @@ export function variableValues(
     "item.summary": vars.itemSummary ?? "",
     "item.link": vars.itemLink ?? "",
     "source.name": vars.source ?? "",
+    "grant.name": vars.grant?.[locale] ?? vars.grant?.en ?? "",
   };
 }

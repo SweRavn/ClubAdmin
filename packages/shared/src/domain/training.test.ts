@@ -9,6 +9,8 @@ import {
   TrainingItemsQuerySchema,
   trainingLicenceKey,
   trainingLicenceUrl,
+  trainingPicturesBeside,
+  trainingTextPictures,
   videoHost,
 } from "./training.ts";
 
@@ -46,6 +48,16 @@ describe("a training item", () => {
     expect(valid({ playersFrom: 3, playersTo: 3 })).toBe(true);
     expect(valid({ profileKey: "volleyball" })).toBe(true);
     expect(valid({ profileKey: "own_boule" })).toBe(false);
+  });
+  it("has only its own pictures in its texts", () => {
+    const [A, B] = ["a", "b"].map((x) => `0199a000-0000-7000-8000-0000000000${x}${x}`);
+    const text = (id = "") => `Så här:\n![Tre spelare](picture:${id})`;
+    expect(valid({ instructions: text(A), pictures: [{ id: A }] })).toBe(true);
+    expect(valid({ instructions: text(A), pictures: [{ id: B }] })).toBe(false);
+    expect(valid({ kind: "session", purpose: text(A) })).toBe(false);
+    const texts = { purpose: `![](picture:${A})`, instructions: text(A) };
+    expect(trainingTextPictures(texts)).toEqual([{ id: A, alt: "Tre spelare" }]);
+    expect(trainingPicturesBeside(texts, [{ id: A! }, { id: B! }])).toEqual([{ id: B }]);
   });
   it("reads filters from an address", () => {
     expect(TrainingItemsQuerySchema.parse({ players: "12", tag: "game" })).toMatchObject({

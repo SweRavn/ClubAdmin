@@ -351,3 +351,68 @@ export async function bookingRequestFacts(
       }
     : null;
 }
+
+/**
+ * Those who may publish a post of the public page (P3.11 part B): in the team
+ * by a role or as its owner or an owner above it, or in the club, where the
+ * team has nobody or the club approves everything. Never the writer.
+ */
+export async function publicPostApprovers(
+  tx: Tx,
+  clubId: string,
+  postId: string,
+): Promise<string[]> {
+  const { rows } = await tx.execute<{ person_id: string }>(sql`
+    WITH RECURSIVE post AS MATERIALIZED (
+      SELECT p.group_id, p.author_person_id, c.public_post_approval = 'club' AS club_approves
+      FROM public.public_posts p JOIN public.clubs c ON c.id = p.club_id
+      WHERE p.id = ${postId}::uuid AND p.club_id = ${clubId}::uuid
+        AND p.status NOT IN ('withdrawn', 'draft')),
+    line AS (
+      SELECT g.id, g.parent_group_id FROM public.groups g JOIN post ON g.id = post.group_id
+      WHERE NOT post.club_approves
+      UNION SELECT g.id, g.parent_group_id FROM public.groups g JOIN line l ON g.id = l.parent_group_id),
+    team AS (
+      SELECT gm.person_id FROM public.group_memberships gm
+      JOIN public.role_permissions rp ON rp.club_id = gm.club_id AND rp.role_id = gm.role_id
+      WHERE gm.group_id IN (SELECT id FROM line) AND gm.valid_to IS NULL
+        AND rp.permission = 'group.public_posts.publish'
+      UNION SELECT o.person_id FROM public.group_owners o
+      WHERE o.group_id IN (SELECT id FROM line) AND o.valid_to IS NULL),
+    others AS (
+      SELECT t.person_id FROM team t, post
+      WHERE t.person_id IS DISTINCT FROM post.author_person_id)
+    SELECT person_id FROM others
+    UNION
+    SELECT h.person_id FROM (${clubHolders(clubId, "club.public_posts.publish")}) h, post
+    WHERE h.person_id IS DISTINCT FROM post.author_person_id
+      AND NOT EXISTS (SELECT 1 FROM others)`);
+  return rows.map((r) => r.person_id);
+}
+
+/** Who is shown in a post now, with the guardians of those below the publication age. */
+export async function publicPostPeople(tx: Tx, clubId: string, postId: string): Promise<string[]> {
+  const { rows } = await tx.execute<{ person_id: string }>(sql`
+    WITH named AS (
+      SELECT m.person_id FROM public.public_post_mentions m
+      JOIN public.public_posts p ON p.id = m.post_id AND p.status = 'published'
+        AND p.body LIKE '%' || m.token || '%'
+      WHERE m.post_id = ${postId}::uuid AND m.club_id = ${clubId}::uuid),
+    shown AS (
+      SELECT a.person_id FROM app.publishable_people(${clubId}::uuid, 'name_publication',
+        ARRAY(SELECT person_id FROM named)) a
+      UNION
+      SELECT x.person_id FROM app.public_post_pictures(${clubId}::uuid, ARRAY[${postId}::uuid]) k
+      JOIN public.public_picture_people x ON x.picture_id = k.picture_id)
+    SELECT person_id FROM shown
+    UNION
+    SELECT g.guardian_person_id FROM shown s
+    JOIN public.people p ON p.id = s.person_id
+    JOIN public.clubs c ON c.id = ${clubId}::uuid
+    CROSS JOIN LATERAL app.publication_ages(c.country) ages
+    JOIN public.guardianships g ON g.ward_person_id = s.person_id AND g.status = 'active'
+      AND g.valid_to IS NULL AND g.kind IN ('parent', 'legal_guardian')
+    WHERE coalesce(p.birth_date > (now() AT TIME ZONE c.time_zone)::date
+      - make_interval(years => ages.publication_age), true)`);
+  return rows.map((r) => r.person_id);
+}

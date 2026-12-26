@@ -55,7 +55,10 @@ test("an exercise with a picture is written as a draft", async ({ page }) => {
   await expect(page.getByTestId("training-no-names")).toHaveText("Skriv inga namn på barn.");
   const form = page.getByTestId("training-create-form");
   await form.locator('[name="title"]').fill(EXERCISE);
-  await form.locator('[name="instructions"]').fill("Passa **två och två**.");
+  // The editor takes the field's place (text-editor.spec.ts tests it).
+  await expect(page.getByTestId("editor-instructions")).toHaveAttribute("data-editor", "on");
+  await form.getByRole("textbox", { name: "Så här gör ni" }).click();
+  await page.keyboard.type("Passa **två och två**.");
   await form.locator('[name="minutes"]').fill("15");
   await page.getByTestId("training-create").click();
   await page.waitForURL(/\/edit\?saved=1/);

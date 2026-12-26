@@ -15,9 +15,14 @@ import {
   outbox,
   type Tx,
 } from "@laganda/db";
-import { accountInvitationToken, emailChangeCode } from "@laganda/server-kit/invitations";
+import {
+  accountInvitationToken,
+  accountInvitationUrl,
+  emailChangeCode,
+} from "@laganda/server-kit/invitations";
 import {
   EmailSchema,
+  type MailDelivery,
   type Preferences,
   type SignUpPersonInput,
   THEMES,
@@ -75,6 +80,15 @@ export interface NewAccount {
   locale?: string | null;
 }
 
+/** `url`: the link, when its email is not sent (ADR 0075); it works only with the invited address. */
+export interface OwnLoginInvitation {
+  invitationId: string;
+  token: string;
+  expiresAt: Date;
+  delivery: MailDelivery;
+  url: string | null;
+}
+
 const clearedPending = () => ({
   pendingEmail: null,
   pendingEmailId: null,
@@ -89,6 +103,9 @@ export class AccountsService {
   private readonly clubs: ClubsService;
   private readonly defaultCountry: string;
   private readonly tokenKey: string | undefined;
+  private readonly webUrl: string | undefined;
+  /** Whether the worker sends email to an address (ADR 0075). */
+  readonly mailDelivery: (address: string) => MailDelivery;
 
   constructor(
     db: Database,
@@ -99,6 +116,9 @@ export class AccountsService {
       defaultCountry: string;
       /** INVITATION_TOKEN_KEY: own-login invitations are emailed with a derived link (P1.3). */
       invitationTokenKey?: string | undefined;
+      /** With mailDelivery: the link of an invitation whose email is not sent. */
+      webUrl?: string | undefined;
+      mailDelivery?: ((address: string) => MailDelivery) | undefined;
       /** Zitadel, when configured: a confirmed new email is set there first (P2.7d). */
       identityProvider?: IdentityProviderEmails | undefined;
     },
@@ -109,6 +129,8 @@ export class AccountsService {
     this.clubs = deps.clubs;
     this.defaultCountry = deps.defaultCountry;
     this.tokenKey = deps.invitationTokenKey;
+    this.webUrl = deps.webUrl;
+    this.mailDelivery = deps.mailDelivery ?? (() => "sent");
     this.identityProvider = deps.identityProvider;
   }
 
@@ -452,7 +474,7 @@ export class AccountsService {
     context: Context,
     personId: string,
     email: string,
-  ): Promise<{ invitationId: string; token: string; expiresAt: Date }> {
+  ): Promise<OwnLoginInvitation> {
     const key = this.tokenKey;
     if (!key) throw new DomainError("invitation_email_unavailable");
     return runAs(this.db, context, (tx) =>
@@ -466,7 +488,7 @@ export class AccountsService {
     context: Context,
     personId: string,
     email: string,
-  ): Promise<{ invitationId: string; token: string; expiresAt: Date }> {
+  ): Promise<OwnLoginInvitation> {
     const key = this.tokenKey;
     if (!key) throw new DomainError("invitation_email_unavailable");
     const actor = actorPersonId(context);
@@ -503,7 +525,21 @@ export class AccountsService {
       resourceId: invitation.id,
     });
     await outbox.publish(tx, "account.invited", { invitationId: invitation.id, personId });
-    return { invitationId: invitation.id, token, expiresAt };
+    const delivery = this.mailDelivery(invitation.email);
+    return {
+      invitationId: invitation.id,
+      token,
+      expiresAt,
+      delivery,
+      url:
+        delivery !== "sent" && this.webUrl
+          ? accountInvitationUrl(
+              this.webUrl,
+              token,
+              await this.memberships.clubLocaleInTx(tx, personId),
+            )
+          : null,
+    };
   }
 
   /**

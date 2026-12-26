@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { format, SUPPORTED_LOCALES } from "./index.ts";
 import {
   activityKindName,
+  activityName,
   copiedProfile,
   fieldValueText,
   profileName,
@@ -73,4 +74,25 @@ it("a detail as text", () => {
   expect(text("yes_no", true)).toBe("Yes");
   expect(text("date", "2027-01-02")).toBe("d2027-01-02");
   expect(text("number", 7)).toBe("7");
+});
+
+describe("what a group does, in one line", () => {
+  const t = say("sv");
+  const volleyball = { key: "volleyball", name: "Volleyball" };
+  const level6 = { key: "volleyball_4v4_6", name: "Volleyball", series: "volleyball_4v4" };
+  const six = { key: "volleyball", name: "Volleyball", series: "volleyball_6v6" };
+
+  it("is the sport and its forms, without saying the sport twice", () => {
+    expect(activityName(t, volleyball, [])).toBe("Volleyboll");
+    expect(activityName(t, volleyball, [level6])).toBe("Volleyboll, 4 mot 4 nivå 6");
+    expect(activityName(t, volleyball, [six])).toBe("Volleyboll 6 mot 6");
+    const football = { key: "football", name: "Football" };
+    expect(activityName(t, football, [{ key: "football_7", name: "7" }])).toBe("Fotboll 7 mot 7");
+  });
+
+  it("has a club's own as written", () => {
+    expect(activityName(t, { key: null, name: "Judo" }, [{ key: null, name: "Lag" }])).toBe(
+      "Judo, Lag",
+    );
+  });
 });

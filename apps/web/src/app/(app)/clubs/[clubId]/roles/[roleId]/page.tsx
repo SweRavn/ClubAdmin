@@ -7,6 +7,7 @@
 import { helpAddress } from "@laganda/help";
 import { enumKey } from "@laganda/i18n";
 import { personLabel } from "@laganda/ui";
+import { LinkButton, TextLink } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -17,6 +18,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
+import { GuardedForm } from "../../../../../../components/guarded-form.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { RoleNameFields } from "../../../../../../components/role-name-fields.tsx";
 import {
@@ -28,7 +30,6 @@ import {
   permissionsByArea,
   roleName,
 } from "../../../../../../components/roles.ts";
-import { GuardedForm } from "../../../../../../components/unsaved-guard.tsx";
 import {
   getClub,
   getClubRoles,
@@ -85,20 +86,15 @@ export default async function RolePage({ params, searchParams }: Props) {
   return (
     <div className="space-y-8" data-testid="role-page">
       <div className="space-y-2">
-        <p className="text-sm text-muted">
-          <a href={`/clubs/${club.id}/roles`} className="underline">
-            {t("rolesAdmin.title")}
-          </a>
-        </p>
         <PageHeading helpTopic="roles.edit">{t("rolesAdmin.editTitle", { name })}</PageHeading>
         <p className="text-sm text-muted">
           {role.scope === "club" ? t("rolesAdmin.clubRolesHint") : t("rolesAdmin.groupRolesHint")}{" "}
           {t("rolesAdmin.holders", { count: role.holderCount })}
           {role.locked ? ` · ${t("rolesAdmin.lockedHint")}` : ""}
         </p>
-        <a href={helpAddress(locale, "roles")} className="text-sm text-accent underline">
+        <TextLink href={helpAddress(locale, "roles")} className="text-sm">
           {t("rolesAdmin.helpLink")}
-        </a>
+        </TextLink>
       </div>
       <FormError code={query.error} />
       {query.saved ? <Notice>{t("rolesAdmin.saved")}</Notice> : null}
@@ -158,9 +154,7 @@ export default async function RolePage({ params, searchParams }: Props) {
                 <button type="submit" className={buttonClass}>
                   {t("rolesAdmin.save")}
                 </button>
-                <a href={back} className={secondaryButtonClass}>
-                  {t("rolesAdmin.back")}
-                </a>
+                <LinkButton href={back}>{t("rolesAdmin.back")}</LinkButton>
               </ActionForm>
             </>
           )}

@@ -280,7 +280,14 @@ export function SetupChooser({
   const [format, setFormat] = useState<MatchFormatEntry | null>(null);
   const [way, setWay] = useState<string | null>(null);
   const offered = formats.filter((f) => f.formations.length > 0 && offeredOn(f.format, date));
-  const lastFormat = previous && offered.find((f) => isRef(f.format, previous.format));
+  // What was played last leads only while it is one of the team's forms.
+  const lastFormat =
+    previous &&
+    offered.find(
+      (f) =>
+        isRef(f.format, previous.format) &&
+        (team.length === 0 || team.some((ref) => isRef(f.format, ref))),
+    );
   const lastFormation =
     previous && lastFormat?.formations.find((f) => isRef(f, previous.formation));
   const lastWay = lastFormat?.format.ways?.find((w) => w.key === previous?.way);

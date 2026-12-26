@@ -3,6 +3,7 @@
 // library's own filters. A search looks through a bounded number at a time:
 // an empty page can have more behind it.
 import { enumKey } from "@laganda/i18n";
+import { LinkButton, RowLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { type Query, stringOf } from "../../../../../../components/history-filters.tsx";
@@ -46,9 +47,7 @@ export default async function SharedTrainingPage({ params, searchParams }: Props
           <ul className="divide-y divide-border rounded-lg border border-border bg-raised">
             {items.map((item) => (
               <li key={item.id} className="px-3 py-2" data-testid="shared-training-item">
-                <a href={`${path}/${item.id}`} className="font-medium underline">
-                  {item.title}
-                </a>
+                <RowLink href={`${path}/${item.id}`}>{item.title}</RowLink>
                 <span className="text-sm text-muted">
                   {` · ${t(enumKey("training.kinds", item.kind))}`}
                 </span>
@@ -72,9 +71,9 @@ export default async function SharedTrainingPage({ params, searchParams }: Props
         )}
       </div>
       {nextCursor ? (
-        <a href={`${path}?${more.toString()}`} className="text-accent underline">
+        <LinkButton href={`${path}?${more.toString()}`}>
           {t(items.length > 0 ? "training.more" : "training.shared.older")}
-        </a>
+        </LinkButton>
       ) : null}
     </div>
   );

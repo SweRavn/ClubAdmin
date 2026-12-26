@@ -3,9 +3,9 @@
 // leaders, with filters that update in place. Those who plan some group's
 // activities in the club see it; the API decides.
 import { enumKey } from "@laganda/i18n";
+import { LinkButton, RowLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
-import { buttonClass, secondaryButtonClass } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { type Query, stringOf } from "../../../../../components/history-filters.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
@@ -41,20 +41,16 @@ export default async function TrainingLibraryPage({ params, searchParams }: Prop
       <FormError code={query.error} />
       {query.removed ? <Notice>{t("training.removed")}</Notice> : null}
       <p className="flex flex-wrap gap-2">
-        <a
+        <LinkButton
           href={`${path}/new?kind=exercise`}
-          className={buttonClass}
+          look="primary"
           data-testid="new-training-exercise"
         >
           {t("training.new_exercise")}
-        </a>
-        <a
-          href={`${path}/new?kind=session`}
-          className={secondaryButtonClass}
-          data-testid="new-training-session"
-        >
+        </LinkButton>
+        <LinkButton href={`${path}/new?kind=session`} data-testid="new-training-session">
           {t("training.new_session")}
-        </a>
+        </LinkButton>
       </p>
       <TrainingFilters query={query} path={path} chosen={chosen.length > 0} statuses />
       <div id="training-items" aria-live="polite">
@@ -62,9 +58,7 @@ export default async function TrainingLibraryPage({ params, searchParams }: Prop
           <ul className="divide-y divide-border rounded-lg border border-border bg-raised">
             {items.map((item) => (
               <li key={item.id} className="px-3 py-2" data-testid="training-item">
-                <a href={`${path}/${item.id}`} className="font-medium underline">
-                  {item.title}
-                </a>
+                <RowLink href={`${path}/${item.id}`}>{item.title}</RowLink>
                 <span className="text-sm text-muted">
                   {` · ${t(enumKey("training.kinds", item.kind))}`}
                   {item.status === "club"
@@ -80,20 +74,15 @@ export default async function TrainingLibraryPage({ params, searchParams }: Prop
         ) : (
           <p data-testid="training-empty">
             <span className="text-muted">{t("training.empty")}</span>{" "}
-            <a href={`${path}/new?kind=exercise`} className="text-accent underline">
+            <LinkButton href={`${path}/new?kind=exercise`}>
               {t("training.firstExercise")}
-            </a>
-            {" · "}
-            <a href={`${path}/shared`} className="text-accent underline">
-              {t("training.lookAtOthers")}
-            </a>
+            </LinkButton>{" "}
+            <LinkButton href={`${path}/shared`}>{t("training.lookAtOthers")}</LinkButton>
           </p>
         )}
       </div>
       {nextCursor ? (
-        <a href={`${path}?${more.toString()}`} className="text-accent underline">
-          {t("training.more")}
-        </a>
+        <LinkButton href={`${path}?${more.toString()}`}>{t("training.more")}</LinkButton>
       ) : null}
     </div>
   );

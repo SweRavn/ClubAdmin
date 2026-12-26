@@ -2,15 +2,16 @@
 // The training library's tables (P3.13 part A, migration 0114). Every query
 // starts from the club's, an item's or a version's index.
 import { type SQL, sql, type Tx } from "@laganda/db";
-import type {
-  SharedTrainingSource,
-  TrainingContent,
-  TrainingCredit,
-  TrainingItemKind,
-  TrainingItemsQuery,
-  TrainingItemStatus,
-  TrainingPicture,
-  TrainingPublication,
+import {
+  markdownToPlain,
+  type SharedTrainingSource,
+  type TrainingContent,
+  type TrainingCredit,
+  type TrainingItemKind,
+  type TrainingItemsQuery,
+  type TrainingItemStatus,
+  type TrainingPicture,
+  type TrainingPublication,
 } from "@laganda/shared";
 
 export const uuidArray = (ids: readonly string[]) => `{${[...new Set(ids)].join(",")}}`;
@@ -333,11 +334,15 @@ export async function insertVersion(tx: Tx, v: NewVersion): Promise<void> {
 }
 
 /** The columns that repeat the current version's. */
+/** Only searched: the words of a purpose, not the signs around them. */
+export const purposeWords = ({ purpose }: TrainingContent): string | null =>
+  purpose && (markdownToPlain(purpose, { pictures: true }).slice(0, 2000) || null);
+
 const filterValues = (c: TrainingContent) => ({
   title: c.title,
   language: c.language,
   profile_key: c.profileKey,
-  purpose: c.purpose,
+  purpose: purposeWords(c),
   age_from: c.ageFrom,
   age_to: c.ageTo,
   players_from: c.playersFrom,

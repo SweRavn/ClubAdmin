@@ -16,10 +16,14 @@ import {
   type AutomationStep,
   automationTrigger,
   automationValue,
+  CAPABILITIES,
+  type Capability,
   type Permission,
+  type RolePermission,
   z,
 } from "@laganda/shared";
 
+import { type Actor, type GroupRef, type GroupResource, permits } from "../authorization/index.ts";
 import { watchItemVars } from "../watches/index.ts";
 import * as repo from "./automations.repository.ts";
 
@@ -97,7 +101,7 @@ export async function parametersInClub(
       ids.documents.push(...value.filter(isUuid));
   }
   // IDs written in the manifest itself (a club's own applet) are the club's too.
-  const json = JSON.stringify(manifest.steps) + JSON.stringify(manifest.trigger);
+  const json = JSON.stringify([manifest.steps, manifest.trigger, manifest.conditions]);
   for (const m of json.matchAll(/"(group|groupOwners|role|source)":"([0-9a-f-]{36})"/g)) {
     if (m[1] === "role") ids.role.push(m[2]!);
     else if (m[1] === "source") ids.sources.push(m[2]!);
@@ -144,6 +148,152 @@ export function requiredPermissions(manifest: AppletManifest): Permission[] {
       out.add("club.announcements.send");
   }
   return [...out];
+}
+
+/** What someone holds, from the policies' actor: in the club, or in one group. */
+export type Holds = (permission: RolePermission) => boolean;
+
+/** The group of an installation for one group (P3.10), with what the installer holds there. */
+export interface GroupScope {
+  id: string;
+  holds: Holds;
+  /** May have automations in the group (`group.automations.manage`). */
+  manages: boolean;
+}
+
+const isCapability = (p: RolePermission): p is Capability =>
+  (CAPABILITIES as readonly string[]).includes(p);
+
+/**
+ * What the actor may do in the club: held through a role, or by the
+ * permission's policy. Some are derived from others
+ * (`club.background_checks.read`): no role holds those by name.
+ */
+export const clubHolds =
+  (actor: Actor, clubId: string): Holds =>
+  (permission) =>
+    !actor.onBehalfOf &&
+    (actor.holds(permission, clubId) ||
+      (!isCapability(permission) && permits(actor, permission, { kind: "club", clubId })));
+
+/** The same in a group of the club (`null`: gone, nothing is allowed). */
+export function groupScopeOf(
+  actor: Actor,
+  groupId: string,
+  ref: (GroupRef & { archived: boolean }) | null,
+): GroupScope {
+  if (!ref) return { id: groupId, holds: () => false, manages: false };
+  const resource: GroupResource = { ...ref, kind: "group", ownersCanAppointCoOwners: false };
+  const holds: Holds = (permission) =>
+    !actor.onBehalfOf &&
+    (actor.holds(permission, ref) ||
+      (!isCapability(permission) && permits(actor, permission, resource)));
+  return { id: groupId, holds, manages: !ref.archived && holds("group.automations.manage") };
+}
+
+/**
+ * Whether someone may install, or be the installer of a run of, an applet.
+ * For the club: club.automations.manage and every permission it needs. For
+ * a group (ADR 0066 decision 7 as amended): group.automations.manage there
+ * and, instead of the club's permissions, the trigger's in the group and
+ * announcing to it.
+ */
+export function mayInstall(manifest: AppletManifest, club: Holds, group: GroupScope | null) {
+  if (!group)
+    return club("club.automations.manage") && requiredPermissions(manifest).every((p) => club(p));
+  const trigger = automationTrigger(manifest.trigger.key);
+  if (!trigger?.groupPermission || !group.manages) return false;
+  if (!club(trigger.permission) && !group.holds(trigger.groupPermission)) return false;
+  return (
+    !manifest.steps.some((s) => s.action === "announcement") ||
+    club("club.announcements.send") ||
+    group.holds("group.announcements.send")
+  );
+}
+
+/**
+ * Whether an applet can be installed for a group at all (the list a leader
+ * chooses from): its trigger knows the group, and every step stays within
+ * one or can be turned off. `withinGroup` decides with the chosen values.
+ */
+export function offeredToGroups(manifest: AppletManifest): boolean {
+  if (!automationTrigger(manifest.trigger.key)?.groupPermission) return false;
+  if (manifest.conditions.some((c) => c.kind === "has_role")) return false;
+  return manifest.steps.every((s) => {
+    if (s.when) return true;
+    if (s.action === "chat_post" || s.action === "task") return false;
+    if (s.action === "notify") return "groupOwners" in s.to;
+    if (s.action === "announcement") return s.audience !== "club" && s.send !== true;
+    return true;
+  });
+}
+
+/** The values of a group's installation: a group left open is the group itself. */
+export function groupValues(
+  manifest: AppletManifest,
+  values: AutomationParameterValues,
+  groupId: string,
+): AutomationParameterValues {
+  const out = { ...values };
+  for (const p of manifest.parameters)
+    if (p.kind === "group" && out[p.key] === undefined) out[p.key] = groupId;
+  return out;
+}
+
+/** The groups a manifest names with these values (its trigger, conditions and steps). */
+function groupsNamed(resolver: Resolver): string[] {
+  const { trigger, conditions, steps } = resolver.manifest;
+  return [
+    resolver.value(trigger.group),
+    ...conditions.map((c) => ("group" in c ? resolver.value(c.group) : undefined)),
+    ...steps.map((s) => {
+      if (s.action === "notify" && "groupOwners" in s.to) return resolver.value(s.to.groupOwners);
+      if (s.action === "announcement" && s.audience !== "club")
+        return resolver.value(s.audience.group);
+      return undefined;
+    }),
+  ].filter((id): id is string => typeof id === "string" && id !== "trigger");
+}
+
+/**
+ * Whether an installation for a group stays within it (ADR 0066 decision 7
+ * as amended): a trigger that knows its group; messages to the subject,
+ * notices to a group's owners and announcement drafts to a group, each the
+ * trigger's group or one within; nothing to roles, chats, the whole club
+ * or sent without someone looking; no documents of the club's archive and
+ * no conditions on roles, which a group's leader need not see.
+ */
+export async function withinGroup(
+  tx: Tx,
+  clubId: string,
+  groupId: string,
+  resolver: Resolver,
+): Promise<boolean> {
+  const { manifest } = resolver;
+  if (!automationTrigger(manifest.trigger.key)?.groupPermission) return false;
+  if (manifest.conditions.some((c) => c.kind === "has_role")) return false;
+  const ok = manifest.steps.every((s) => {
+    if (!resolver.on(s)) return true;
+    switch (s.action) {
+      case "message":
+        return (resolver.value(s.documents) ?? []).length === 0;
+      case "notify":
+        return "groupOwners" in s.to && resolver.value(s.to.groupOwners) !== undefined;
+      case "announcement":
+        return (
+          s.audience !== "club" &&
+          resolver.value(s.audience.group) !== undefined &&
+          resolver.value(s.send) !== true
+        );
+      case "wait":
+        return true;
+      default:
+        return false;
+    }
+  });
+  if (!ok) return false;
+  const named = [...new Set(groupsNamed(resolver))];
+  return (await repo.groupsWithin(tx, clubId, groupId, named)).size === named.length;
 }
 
 /** Resolves values and parameters of one installation. */
@@ -232,7 +382,10 @@ export function occurrenceLink(
       return "/me/payments";
     case "club":
       // A watched source's item (P3.19): the club's watches inbox.
-      return typeof context.itemId === "string" ? `/clubs/${clubId}/watches` : "/schedule";
+      if (typeof context.itemId === "string") return `/clubs/${clubId}/watches`;
+      // A grant's deadline (P3.10): the club's grants.
+      if (typeof context.scheme === "string") return `/clubs/${clubId}/grants`;
+      return "/schedule";
     default:
       return typeof context.groupId === "string"
         ? `/groups/${context.groupId}`
@@ -250,6 +403,8 @@ export async function occurrenceVars(
     subjectType: string;
     subjectId: string | null;
     context: Record<string, string | number>;
+    /** A grant's name per language (the plugin's texts, asked for before the transaction). */
+    grant?: LocalizedText | null;
   },
 ): Promise<AutomationVars> {
   const c = input.context;
@@ -274,6 +429,7 @@ export async function occurrenceVars(
     club: input.club.name,
     ...names,
     ...(item ?? {}),
+    ...(input.grant ? { grant: input.grant } : {}),
     ...(role ? { role: roleName(role, input.club.locale) } : {}),
     ...(typeof c.date === "string" ? { date: c.date } : {}),
     ...(typeof c.amountMinor === "number" ? { amountMinor: c.amountMinor } : {}),

@@ -30,7 +30,10 @@ jest.mock("expo-image-picker", () => ({
     Promise.resolve({ canceled: false, assets: [{ uri: "file:///p.jpg", width: 40, height: 30 }] }),
 }));
 let mockActivity: Record<string, unknown>;
-jest.mock("../api/queries.ts", () => ({ useActivity: () => ({ data: mockActivity }) }));
+jest.mock("../api/queries.ts", () => ({
+  useActivity: () => ({ data: mockActivity }),
+  useGroup: () => ({ data: { profile: { key: "volleyball" }, sport: "Volleyboll" } }),
+}));
 
 let mockPlans: ActivityTrainingPlans;
 const mockSave = jest.fn();
@@ -144,6 +147,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockPlans = plansOf({});
   mockActivity = {
+    groups: [],
     id: mockId,
     clubId: "c",
     title: "Träning",
@@ -227,6 +231,36 @@ it("what another club shared says whose it is, and what was taken back that it i
   expect(screen.getByText("Serve av Strandvikens VK, får inte kopieras")).toBeTruthy();
   expect(screen.getByText("1. Övningen finns inte längre")).toBeTruthy();
   expect(screen.getByText(/^En del av planen delas inte längre/)).toBeTruthy();
+});
+
+it("a picture in a text stands where the text has it, and only there (ADR 0088)", () => {
+  const id = "0199a000-0000-7000-8000-00000000000a";
+  mockPlans = plansOf({
+    items: [
+      {
+        ...EXERCISE,
+        version: {
+          ...EXERCISE.version,
+          content: content("Kull med boll", {
+            purpose: "Bli **varm**",
+            instructions: `Ställ upp.\n\n![Två lag](picture:${id})\n\nSpring.`,
+          }),
+          pictures: [picture(id), picture("here")],
+        },
+      },
+    ],
+  });
+  show(<TrainingPlanScreen />);
+  expect(screen.getByText("varm")).toBeTruthy();
+  // Not here yet: it has its place, from the API's width and height.
+  expect(screen.getAllByTestId(`picture-missing-${id}`)).toHaveLength(1);
+  expect(screen.getAllByTestId("training-picture-here")).toHaveLength(1);
+  expect(screen.queryByText(/picture:/)).toBeNull();
+  const inOrder = screen.getAllByText(/^(Ställ upp\.|Spring\.|Bilden visas när du har nät\.)$/);
+  expect(inOrder).toHaveLength(3);
+  expect(inOrder[0]).toHaveTextContent("Ställ upp.");
+  expect(inOrder[1]).toHaveTextContent("Bilden visas när du har nät.");
+  expect(inOrder[2]).toHaveTextContent("Spring.");
 });
 
 it("who does not plan the activity gets nothing", () => {

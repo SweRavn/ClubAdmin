@@ -44,6 +44,22 @@ export function useMe() {
   });
 }
 
+/** One's own name, or a ward's one acts for: shown again wherever names are. */
+export function useChangeName() {
+  const { api } = useSession();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (change: { personId: string; name: Schemas["UpdateNameRequest"] }) => {
+      await api.PATCH("/api/v1/people/{personId}/name", {
+        params: { path: { personId: change.personId } },
+        body: change.name,
+      });
+    },
+    // Names are in every list: all of them are read again when next shown.
+    onSuccess: () => queryClient.invalidateQueries(),
+  });
+}
+
 export function useMyWards() {
   const { api, personId } = useSession();
   return useQuery({
@@ -160,11 +176,12 @@ export function useClubGroups(clubId: string | null) {
   });
 }
 
-export function useGroup(groupId: string) {
+export function useGroup(groupId: string, enabled = true) {
   const { api } = useSession();
   const scope = useScope();
   return useQuery({
     queryKey: ["group", groupId, ...scope],
+    enabled: enabled && groupId !== "",
     queryFn: async () =>
       data(await api.GET("/api/v1/groups/{groupId}", { params: { path: { groupId } } })),
   });
@@ -594,6 +611,16 @@ export function useNotificationSettings() {
   return useQuery({
     queryKey: ["me", personId, "notification-settings"],
     queryFn: async () => data(await api.GET("/api/v1/me/notification-settings")),
+    enabled: personId !== null,
+  });
+}
+
+/** What clubs' automations send me and my children (P3.10): beside the settings, which do not wait for it. */
+export function useMessageAutomations() {
+  const { api, personId } = useSession();
+  return useQuery({
+    queryKey: ["me", personId, "message-automations"],
+    queryFn: async () => data(await api.GET("/api/v1/me/message-automations")),
     enabled: personId !== null,
   });
 }

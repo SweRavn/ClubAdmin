@@ -3,6 +3,7 @@
 // page instead of an error (or, in development, Next.js's error overlay).
 // Pages and the login redirect here; "Try again" goes back where they were.
 // In development it says how to find and fix the cause.
+import { LinkButton } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { webConfig } from "../../server/config.ts";
@@ -36,9 +37,9 @@ export default async function UnavailablePage({ searchParams }: Props) {
         </div>
       ) : null}
       <p>
-        <a href={returnTo} className="text-accent underline" data-testid="unavailable-retry">
+        <LinkButton href={returnTo} data-testid="unavailable-retry">
           {t("errors.unavailable.retry")}
-        </a>
+        </LinkButton>
       </p>
     </main>
   );

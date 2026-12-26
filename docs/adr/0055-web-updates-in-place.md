@@ -86,6 +86,70 @@ svaret"), while the mobile app answers with one tap. About 190 actions on
    form is being sent, a link inside the app waits for the answer: it is
    followed when the form is saved; if it was not, the page stays with the
    error and what was typed. Closing the tab meanwhile asks (`guard`).
+10. **It shows when something is saved** (2026-12-25). A message at the top
+   of the page is easy to miss, so the control itself answers, the same way
+   everywhere, in the shared component (`enhanced-form.tsx`):
+   - An editor opened with a button ("Ändra") closes when it is saved. The
+     button is back in its place with the new values shown, has the focus,
+     and "✓ Sparat" stands beside it. The mark goes when something is
+     changed or opened again.
+   - A form that is always there rests: its save button is an outline until
+     something differs from what is saved, and again once it is saved, with
+     the mark beside it. A resting button can still be pressed.
+   - The result is read out through one live region (`announce.ts`).
+   - When it was not saved, everything stays open with what was typed and
+     the error (rule 9). The same goes for what was typed while it was being
+     sent.
+
+   An editor built up in steps stays open: `data-stays-open` on its
+   `<details>`. So does one where a single button beside the edit was used
+   ("Dela"), a choice by rule 3. Which actions change something that has a resting state is
+   listed in `apps/web/src/server/edit-forms.ts` (`EDIT_ACTIONS`); a unit
+   test fails for a new action that sounds like an edit until it is listed
+   there or, with the reason, in `NOT_EDITS`. The app does the same with
+   `EditButton`, `SaveButton` and `SavedMark` (`components/form.tsx`); an
+   edit on a screen of its own goes back to what was edited. Without
+   JavaScript the page is loaded again with its message, as before.
+11. **What people hand on can be copied** (2026-12-25). A link, a code, an
+   address, an account or a reference number that someone sends on or types
+   in elsewhere has the copy button beside it: two overlapping squares, a
+   tick and "Kopierad" (read out) when done, without moving anything. The
+   web has `Copy` (`components/copy.tsx`), the app `Copyable`
+   (`components/copy-button.tsx`). It copies only what the page already shows
+   that person, never for a person with protected identity, and it is not
+   there where it cannot work (no JavaScript, no clipboard).
+12. **The look says what happens** (2026-12-26). The same kind of thing looks
+   the same everywhere:
+
+   | Look | Meaning | Examples |
+   |---|---|---|
+   | Tabs below the heading | to another part of the same thing | Activities, Members, Money |
+   | Button | does or begins something; at most one filled on a page | New activity, Save |
+   | Row with an arrow | choose in a list; the whole row can be pressed | Administration, My profile, the team's cash desk |
+   | "Mer" menu | what one seldom does | History |
+   | Underlined text | only links inside a text or among facts, and people's names | "the club's rules for fees" |
+
+   And what follows from it: a name with an arrow (`GoLink`) is the row of a
+   table or a tree, where the whole row cannot be pressed; pills (`Choices`)
+   choose what the list below them shows; a small button without a border
+   (`quietButtonClass`) is for dense rows, such as a chat message; a button
+   with a small triangle (`openerClass`) opens an editor in its place;
+   "‹ name" (`BackLink`) leads to what a page belongs to where the
+   breadcrumbs do not.
+
+   Everything with parts has the same top (`PageHeader`): its name, one line
+   of facts, the buttons and "Mer" to the right, the tabs below. The parts of
+   an activity, a series and an event are in `thing-header.tsx`, a group's in
+   `group-header.tsx`, a club's (which are also its entries in the main menu)
+   in `sections.ts`; each shows only what the person may open. A new page
+   gets its place there, not a link of its own on another page. On a phone
+   the tabs and the menu scroll sideways within themselves, never the page,
+   and start with the current one in view. "Mer" is the browser's own
+   popover, so all of it works without JavaScript.
+
+   The looks are in `packages/ui/src/links.tsx` and `links.css`. The lint
+   rule `laganda/navigation-look` refuses an underline or a hand-made button
+   anywhere else; the public club pages keep the club's own theme.
 
 **Consequences.** One client component and a JSON answer from the BFF
 action route; Playwright tests check that the page did not reload (a marker

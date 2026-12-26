@@ -18,6 +18,7 @@ import {
   Choice,
   FormError,
   formErrorsOf,
+  SavedMark,
   TextField,
   useOnline,
 } from "../../../components/form.tsx";
@@ -42,6 +43,7 @@ function Parts({ groupId }: { groupId: string }) {
   const division = useGroupParts(groupId);
   const save = usePutGroupParts(groupId);
   const [open, setOpen] = useState<string | null>(null);
+  const [moved, setMoved] = useState<string | null>(null);
   const [name, setName] = useState("");
   const all = [
     ...(division.data?.parts.flatMap((p) => p.members) ?? []),
@@ -72,7 +74,12 @@ function Parts({ groupId }: { groupId: string }) {
         parts: kept.map((p) => (p.id === partId ? { ...p, membershipIds: [membershipId] } : p)),
         withoutPart: partId === "" ? [membershipId] : [],
       },
-      { onSuccess: () => setOpen(null) },
+      {
+        onSuccess: () => {
+          setOpen(null);
+          setMoved(membershipId);
+        },
+      },
     );
   const remove = (part: { id: string; name: string }) => {
     const label = t("profiles.parts.remove", { name: part.name });
@@ -93,10 +100,16 @@ function Parts({ groupId }: { groupId: string }) {
       accessibilityLabel={personLabel(m.person)}
       testID={`part-member-${m.person.id}`}
       {...(editable && parts.length > 0
-        ? { onPress: () => setOpen(open === m.membershipId ? null : m.membershipId) }
+        ? {
+            onPress: () => {
+              setMoved(null);
+              setOpen(open === m.membershipId ? null : m.membershipId);
+            },
+          }
         : {})}
     >
       <PersonName avatar="xs" person={m.person} />
+      {moved === m.membershipId ? <SavedMark /> : null}
       {open === m.membershipId ? (
         <Choice
           label={word?.one ?? title}

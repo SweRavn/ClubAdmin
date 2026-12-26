@@ -99,6 +99,12 @@ export const GroupMatchFormatsSchema = z
       }),
     ),
     canManage: z.boolean(),
+    /**
+     * Whose choice it is: the group's own, the nearest group above that has
+     * chosen (`from`), the sport's only form, or nobody's.
+     */
+    source: z.enum(["group", "above", "profile", "none"]).optional(),
+    from: z.object({ id: z.uuid(), name: z.string() }).nullable().optional(),
   })
   .openapi("GroupMatchFormats");
 export type GroupMatchFormats = z.infer<typeof GroupMatchFormatsSchema>;

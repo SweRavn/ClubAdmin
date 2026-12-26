@@ -11,11 +11,12 @@ import {
   SIE_IMPORT_MAX_BYTES,
   YEAR_LOCK_RULES,
 } from "@laganda/shared";
+import { PersonName } from "@laganda/ui";
+import { GoLink, LinkButton, openerClass } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {
   accountingAccess,
-  AccountingTabs,
   formatDay,
   yearLabel,
   YearStatus,
@@ -28,11 +29,15 @@ import {
 } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
+import { permissionName, roleName } from "../../../../../components/roles.ts";
 import {
   currentPath,
   getAccountingSettings,
   getClub,
+  getClubRoles,
   getFiscalYears,
+  getMyClubs,
+  getPermissionHolders,
   requireSession,
 } from "../../../../../server/data.ts";
 
@@ -69,10 +74,11 @@ export default async function AccountingPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-8" data-testid="accounting-page">
       <div className="space-y-1">
-        <PageHeading helpTopic="accounting.overview">{t("accounting.title")}</PageHeading>
+        <PageHeading helpTopic="accounting.overview" tabs={settings.page?.enabled === true}>
+          {t("accounting.title")}
+        </PageHeading>
         <p className="text-muted">{t("accounting.intro")}</p>
       </div>
-      {settings.page?.enabled ? <AccountingTabs clubId={club.id} current="overview" /> : null}
       <FormError code={query.error} />
       {notice ? <Notice>{notice}</Notice> : null}
       {imported && imported.length === 4 ? (
@@ -115,7 +121,7 @@ async function Enable({
   canManage: boolean;
 }) {
   const t = await getTranslations();
-  if (!canManage) return <p data-testid="accounting-off">{t("accounting.off")}</p>;
+  if (!canManage) return <NotOn clubId={clubId} />;
   const year = new Date().getUTCFullYear();
   const { country } = settings;
   return (
@@ -157,6 +163,75 @@ async function Enable({
           </button>
         </div>
       </ActionForm>
+    </section>
+  );
+}
+
+/** What bookkeeping here is, who turns it on, and how somebody gets to; for those who may not. */
+async function NotOn({ clubId }: { clubId: string }) {
+  const permission = "club.accounting.manage";
+  const [t, locale, mine] = await Promise.all([getTranslations(), getLocale(), getMyClubs()]);
+  const permissions = mine.clubs.find((c) => c.club.id === clubId)?.permissions ?? [];
+  const givesRoles = permissions.includes("club.roles.manage");
+  // Who holds it is for those who read the club's roles.
+  const [holders, roles] = permissions.includes("club.roles.read")
+    ? await Promise.all([getPermissionHolders(clubId, permission, null), getClubRoles(clubId)])
+    : [null, null];
+  const giving = (roles?.items ?? []).filter(
+    (r) => r.scope === "club" && r.permissions.includes(permission),
+  );
+  return (
+    <section
+      className="max-w-prose space-y-3"
+      aria-labelledby="accounting-off"
+      data-testid="accounting-off"
+    >
+      <h2 id="accounting-off" className="text-lg font-semibold">
+        {t("accounting.off.title")}
+      </h2>
+      <p>{t("accounting.off.gives")}</p>
+      <p>{t("accounting.off.who", { permission: permissionName(t, permission) })}</p>
+      {holders && holders.items.length > 0 ? (
+        <div className="space-y-1">
+          <p>{t("accounting.off.holders")}</p>
+          <ul className="list-inside list-disc" data-testid="accounting-holders">
+            {holders.items.map((h) => (
+              <li key={h.person.id}>
+                <PersonName
+                  person={h.person}
+                  href={`/people/${h.person.id}?clubId=${clubId}`}
+                  protectedLabel={t("protected.tooltip")}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {holders?.items.length === 0 && giving.every((r) => r.holderCount === 0) ? (
+        <p data-testid="accounting-nobody">{t("accounting.off.nobody")}</p>
+      ) : null}
+      {roles ? (
+        <p data-testid="accounting-roles">
+          {giving.length > 0
+            ? t("accounting.off.roles", {
+                roles: giving.map((r) => roleName(t, locale, r)).join(", "),
+              })
+            : t("accounting.off.noRole")}
+        </p>
+      ) : null}
+      {givesRoles ? (
+        <>
+          {giving.length > 0 ? <p>{t("accounting.off.self")}</p> : null}
+          <LinkButton
+            href={`/clubs/${clubId}/roles${giving.length > 0 ? "/matrix" : ""}`}
+            data-testid="accounting-give-role"
+          >
+            {t(giving.length > 0 ? "accounting.off.give" : "accounting.off.openRoles")}
+          </LinkButton>
+        </>
+      ) : (
+        <p>{t("accounting.off.ask")}</p>
+      )}
     </section>
   );
 }
@@ -236,12 +311,7 @@ async function Years({
             className="flex flex-wrap items-center gap-3 py-2"
             data-testid="fiscal-year"
           >
-            <a
-              href={`/clubs/${clubId}/accounting/years/${y.id}`}
-              className="font-medium text-accent underline"
-            >
-              {yearLabel(y)}
-            </a>
+            <GoLink href={`/clubs/${clubId}/accounting/years/${y.id}`}>{yearLabel(y)}</GoLink>
             <span className="text-sm text-muted">
               {formatDay(y.startsOn, locale)} – {formatDay(y.endsOn, locale)} · {y.currency} ·{" "}
               {t(enumKey("accounting.methods", y.method))}
@@ -252,12 +322,9 @@ async function Years({
                 {t("accounting.lockedThrough", { date: formatDay(y.lockedThrough, locale) })}
               </span>
             ) : null}
-            <a
-              href={`/clubs/${clubId}/accounting/vouchers?fiscalYearId=${y.id}`}
-              className="text-sm underline"
-            >
+            <LinkButton href={`/clubs/${clubId}/accounting/vouchers?fiscalYearId=${y.id}`}>
               {t("accounting.tabs.vouchers")}
-            </a>
+            </LinkButton>
           </li>
         ))}
       </ul>
@@ -280,7 +347,7 @@ async function NewYear({
     `${Number(day.slice(0, 4)) + years_}${day.slice(4)}`;
   return (
     <details className="space-y-3">
-      <summary className="cursor-pointer font-medium">{t("accounting.newYear")}</summary>
+      <summary className={openerClass}>{t("accounting.newYear")}</summary>
       <ActionForm
         action="accounting-create-year"
         className="grid gap-3 sm:grid-cols-2"
@@ -375,7 +442,7 @@ async function SieImport({ clubId, years }: { clubId: string; years: readonly Fi
   if (open.length === 0) return null;
   return (
     <details className="space-y-3">
-      <summary className="cursor-pointer font-medium">{t("accounting.sie.importTitle")}</summary>
+      <summary className={openerClass}>{t("accounting.sie.importTitle")}</summary>
       <p className="text-sm text-muted">
         {t("accounting.sie.importIntro", { size: Math.round(SIE_IMPORT_MAX_BYTES / 1000) })}
       </p>

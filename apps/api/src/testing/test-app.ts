@@ -107,6 +107,8 @@ export async function createTestApp(
     NODE_ENV: "test",
     LOG_LEVEL: "debug",
     INVITATION_TOKEN_KEY: TEST_INVITATION_TOKEN_KEY,
+    // The API only looks at whether there is one: a test never sends email.
+    SMTP_URL: "smtp://mail.test",
     // Test accounts are new, which is suspicious (S.1): only its own tests turn it on.
     ANTI_ABUSE_CHALLENGE: "off",
     // Off unless an installation turns it on (OPT_IN_FEATURES).

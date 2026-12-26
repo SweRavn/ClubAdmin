@@ -7,7 +7,7 @@ permissions: group.cash_desk.manage, group.cash_desk.read
 screens: /groups/[groupId]/budget
 keywords: lagkassa, cup, avgifter, lagledare
 related: follow-budget
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 Lagets budget är en del av föreningens. Du som sköter lagkassan fyller i den, och lagets ledare kan följa den.
@@ -16,7 +16,7 @@ Lagets budget är en del av föreningens. Du som sköter lagkassan fyller i den,
 
 Det går medan föreningens nästa budget är ett utkast.
 
-1. Öppna gruppen och välj ”Budget”.
+1. Öppna gruppen, välj fliken ”Ekonomi” och sedan ”Budget”.
 2. Öppna utkastet under ”Fyll i lagets rader”.
 3. Skriv beloppen för hela året, även kostnader utan minustecken. Töm ett fält för att ta bort raden.
 4. Välj ”Spara”.

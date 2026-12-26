@@ -18,6 +18,8 @@ import {
   PUBLIC_SHOWS,
   PUBLIC_SQUADS,
 } from "./items.ts";
+import { PublicPostSummarySchema } from "./post-schemas.ts";
+import { PUBLIC_POST_PICTURE_SIZES } from "./posts.ts";
 
 export const PUBLIC_THEMES = ["clear", "bold", "classic"] as const;
 export type PublicTheme = (typeof PUBLIC_THEMES)[number];
@@ -51,7 +53,9 @@ export const PublicGroupParamsSchema = z.object({ slug, groupSlug: slug });
 export const PublicMediaParamsSchema = z.object({
   slug,
   pictureId: z.uuid(),
-  size: z.enum(PUBLIC_LOGO_SIZES.map(String) as [string, ...string[]]),
+  size: z.enum(
+    [...PUBLIC_LOGO_SIZES, ...PUBLIC_POST_PICTURE_SIZES].map(String) as [string, ...string[]],
+  ),
 });
 export const PublicEventsQuerySchema = z.object({
   cursor: z.uuid().optional(),
@@ -146,6 +150,7 @@ export const PublicSiteBlockSchema = z.discriminatedUnion("key", [
   z.object({ key: z.literal("events"), events: z.array(PublicEventSchema) }).strict(),
   z.object({ key: z.literal("documents"), documents: z.array(PublicSiteDocumentSchema) }).strict(),
   z.object({ key: z.literal("contacts"), contacts: z.array(PublicContactSchema) }).strict(),
+  z.object({ key: z.literal("news"), posts: z.array(PublicPostSummarySchema) }).strict(),
 ]);
 export type PublicSiteBlock = z.infer<typeof PublicSiteBlockSchema>;
 
@@ -165,7 +170,7 @@ export const PublicSiteSchema = z
     /** Where one applies to the club, after logging in (a path of the app). */
     joinPath: z.string(),
     /** The pages that have something to show, for the menu. */
-    pages: z.array(z.enum(["teams", "events", "documents", "contact"])),
+    pages: z.array(z.enum(["teams", "news", "events", "documents", "contact"])),
     /** The home page, in the club's order; empty parts are left out. */
     blocks: z.array(PublicSiteBlockSchema),
   })
@@ -232,6 +237,8 @@ export const PublicGroupSchema = PublicGroupSummarySchema.extend({
   trainingTimes: z.array(PublicTrainingTimeSchema).nullable(),
   events: z.array(PublicEventSchema),
   contacts: z.array(PublicContactSchema),
+  /** The latest match reports and posts; more on the club's news page. */
+  posts: z.array(PublicPostSummarySchema),
 })
   .strict()
   .openapi("PublicGroup");
@@ -424,6 +431,8 @@ export const GroupPublicPageSchema = z
     /** Children's groups: names, or when and where they will be. */
     shows: z.enum(PUBLIC_SHOWS),
     introduction: z.string().nullable(),
+    /** The team's members may write posts too (somebody who may publish reads them first). */
+    memberPosts: z.boolean(),
     /** Someone in the group may be younger than 13: RF's advice about results is shown. */
     resultsHint: z.boolean(),
     items: z.array(
@@ -449,6 +458,7 @@ export const UpdateGroupPublicPageSchema = z
       .refine((items) => items.every((i) => PUBLIC_ITEMS[i].available), "unknown item"),
     shows: z.enum(PUBLIC_SHOWS),
     introduction: z.string().trim().min(1).max(PUBLIC_INTRODUCTION_MAX).nullable(),
+    memberPosts: z.boolean(),
   })
   .partial()
   .strict()

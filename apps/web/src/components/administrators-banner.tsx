@@ -3,6 +3,7 @@
 // no new members with fewer than two (or the grace period's end), and the
 // recommendation of a third (hidden for 90 days on this device).
 import type { AdministratorsOverview } from "@laganda/shared";
+import { LinkButton } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { DismissibleHint } from "./dismissible-hint.tsx";
@@ -16,9 +17,9 @@ export async function AdministratorsBanner({
 }) {
   const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
   const link = (
-    <a href={`/clubs/${clubId}/administrators`} className="font-medium underline">
+    <LinkButton href={`/clubs/${clubId}/administrators`}>
       {t("administrators.appointLink")}
-    </a>
+    </LinkButton>
   );
   if (overview.state === "needs_administrators") {
     return (

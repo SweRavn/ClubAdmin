@@ -6,9 +6,11 @@ import {
   PICTURE_CONTENT_TYPES,
   PICTURE_MAX_BYTES,
   PUBLIC_ABOUT_MAX,
+  PUBLIC_POST_APPROVAL,
   PUBLIC_SQUADS,
   PUBLIC_THEMES,
 } from "@laganda/shared";
+import { LinkButton, quietButtonClass, RowLink, TextLink } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -18,6 +20,7 @@ import {
   inputClass,
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
+import { Copy } from "../../../../../components/copy.tsx";
 import { DragRows } from "../../../../../components/drag-rows.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
@@ -33,6 +36,7 @@ import {
   getPublicSiteSettings,
   requireSession,
 } from "../../../../../server/data.ts";
+import { siteUrl } from "../../../../../server/http.ts";
 import { availableGroupItems } from "../../../../../server/public-items.ts";
 import { publicPath } from "../../../../../server/public-path.ts";
 
@@ -93,13 +97,10 @@ export default async function PublicSiteSettingsPage({ params, searchParams }: P
             </h2>
             {settings.on ? (
               <p>
-                <a
-                  href={address}
-                  className="break-all text-accent underline"
-                  data-testid="site-link"
-                >
+                <TextLink href={address} className="break-all" data-testid="site-link">
                   {address}
-                </a>
+                </TextLink>{" "}
+                <Copy text={siteUrl(address)} what={tAll("forms.address")} />
               </p>
             ) : (
               <>
@@ -278,7 +279,7 @@ export default async function PublicSiteSettingsPage({ params, searchParams }: P
               {settings.logo ? (
                 <ActionForm action="public-site-remove-logo">
                   {club}
-                  <button type="submit" className="text-sm text-accent underline">
+                  <button type="submit" className={quietButtonClass}>
                     {t("logo.remove")}
                   </button>
                 </ActionForm>
@@ -415,12 +416,9 @@ export default async function PublicSiteSettingsPage({ params, searchParams }: P
               <ul className="divide-y divide-border">
                 {settings.groups.map((g) => (
                   <li key={g.id} className="flex flex-wrap items-center gap-3 py-2">
-                    <a
-                      href={`/groups/${g.id}/public-page`}
-                      className="min-w-0 flex-1 text-accent underline"
-                    >
+                    <RowLink href={`/groups/${g.id}/public-page`} className="min-w-0 flex-1">
                       {g.name}
-                    </a>
+                    </RowLink>
                     <ActionForm action="public-mark">
                       {club}
                       <input type="hidden" name="item" value="groups" />
@@ -438,6 +436,36 @@ export default async function PublicSiteSettingsPage({ params, searchParams }: P
                 ))}
               </ul>
             )}
+          </section>
+
+          <section aria-labelledby="site-posts" className={sectionClass} data-testid="site-posts">
+            <h2 id="site-posts" className="text-lg font-semibold">
+              {t("posts.title")}
+            </h2>
+            {has("club.public_posts.publish") ? (
+              <>
+                <p className="text-sm">{t("posts.text")}</p>
+                <p>
+                  <LinkButton href={`/clubs/${clubId}/public-posts`}>{t("posts.open")}</LinkButton>
+                </p>
+              </>
+            ) : null}
+            <h3 className="font-medium">{t("posts.approval")}</h3>
+            <p className="text-sm">{t("posts.approvalText")}</p>
+            <ActionForm action="public-site-approval" className="flex flex-wrap gap-2">
+              {club}
+              {PUBLIC_POST_APPROVAL.map((value) => (
+                <TapChoice
+                  key={value}
+                  name="postApproval"
+                  value={value}
+                  chosen={settings.postApproval === value}
+                  testId={`approval-${value}`}
+                >
+                  {t(`posts.${value}`)}
+                </TapChoice>
+              ))}
+            </ActionForm>
           </section>
 
           <section aria-labelledby="site-contacts" className={sectionClass}>

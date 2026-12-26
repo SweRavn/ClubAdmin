@@ -8,6 +8,7 @@
 import { enumKey } from "@laganda/i18n";
 import { type BudgetUnit, isUuid } from "@laganda/shared";
 import { formatDateTime, personLabel } from "@laganda/ui";
+import { LinkButton, openerClass, TextLink } from "@laganda/ui/links";
 import { forbidden, notFound } from "next/navigation";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
@@ -26,7 +27,6 @@ import {
 import {
   budgetAccess,
   BudgetRows,
-  BudgetTabs,
   itemKey,
   itemLabel,
   Tree,
@@ -107,7 +107,7 @@ export default async function BudgetVersionPage({ params, searchParams }: Props)
         className={`flex min-h-11 flex-wrap items-center gap-x-3 rounded px-2 py-1.5 hover:bg-surface ${open ? "bg-accent-soft" : ""}`}
         data-testid="budget-unit"
       >
-        <span className="min-w-0 flex-1 break-words underline">{nameOf(u)}</span>
+        <span className="min-w-0 flex-1 font-medium break-words text-accent">{nameOf(u)} ›</span>
         {u.locked ? (
           <span className="rounded-full bg-surface px-2 text-xs">{t("budgets.locked")}</span>
         ) : null}
@@ -150,37 +150,30 @@ export default async function BudgetVersionPage({ params, searchParams }: Props)
             {detail.meeting ? (
               <>
                 {" "}
-                <a
+                <TextLink
                   href={`/${detail.meeting.kind === "event" ? "events" : "activities"}/${detail.meeting.id}/agenda`}
-                  className="underline"
                   data-testid="budget-meeting-link"
                 >
                   {t(detail.decisionId ? "budgets.meetingDecision" : "budgets.meetingLink")}
-                </a>
+                </TextLink>
               </>
             ) : null}
           </p>
         ) : null}
       </div>
-      <BudgetTabs clubId={clubId} current={null} />
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
         {version.status === "adopted" || version.status === "superseded" ? (
-          <a
-            href={`${here}/follow-up`}
-            className="text-accent underline"
-            data-testid="budget-follow-up"
-          >
+          <LinkButton href={`${here}/follow-up`} data-testid="budget-follow-up">
             {t("budgets.followUp")}
-          </a>
+          </LinkButton>
         ) : null}
         {older.map((v) => (
-          <a
+          <LinkButton
             key={v.id}
             href={`${base}/compare?a=${v.number < version.number ? v.id : version.id}&b=${v.number < version.number ? version.id : v.id}`}
-            className="text-accent underline"
           >
             {t("budgets.compare.with", { number: v.number })}
-          </a>
+          </LinkButton>
         ))}
       </p>
       <FormError code={query.error} />
@@ -347,9 +340,7 @@ export default async function BudgetVersionPage({ params, searchParams }: Props)
             </button>
           </ActionForm>
           <details>
-            <summary className="cursor-pointer py-1 text-sm text-accent underline">
-              {t("budgets.delete.title")}
-            </summary>
+            <summary className={openerClass}>{t("budgets.delete.title")}</summary>
             <ActionForm action="budget-version-delete" className="mt-2 space-y-2">
               {hidden}
               <p className="text-sm">{t("budgets.delete.help")}</p>
@@ -427,9 +418,7 @@ export default async function BudgetVersionPage({ params, searchParams }: Props)
           <BudgetPapers clubId={clubId} versionId={version.id} />
           {access.manage ? (
             <details>
-              <summary className="cursor-pointer py-1 text-accent underline">
-                {t("budgets.papers.make")}
-              </summary>
+              <summary className={openerClass}>{t("budgets.papers.make")}</summary>
               <PapersForm clubId={clubId} versionId={version.id} meetings={meetings} />
             </details>
           ) : null}

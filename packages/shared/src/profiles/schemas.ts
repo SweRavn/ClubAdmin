@@ -9,9 +9,9 @@ import {
   OwnProfileContentSchema,
   PROFILE_FAMILIES,
   ProfileKindSchema,
-  ProfileReferenceSchema,
   ProfileWordsSchema,
 } from "./profile.ts";
+import { ProfileReferenceSchema } from "./reference.ts";
 import { ACTIVITY_TOOL_KEYS } from "./tools.ts";
 
 export const ClubProfileParamsSchema = z.object({ clubId: z.uuid(), profileId: z.uuid() });

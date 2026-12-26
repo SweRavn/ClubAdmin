@@ -5,6 +5,7 @@
 // personal access token of the `laganda-config` machine user (IAM_OWNER),
 // created by Zitadel's first-instance setup (infra/docker/compose.yml).
 
+import { createHmac } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -430,6 +431,29 @@ export async function configureZitadel(options: ConfigureOptions): Promise<{
     await putPolicy("/admin/v1/policies/label", desired.branding, "branding");
     await api("POST", "/admin/v1/policies/label/_activate", {});
   }
+  // The mark on the login pages. A login page without it still works, so a
+  // failure is said and does not stop the rest.
+  if (!label.policy?.logoUrl || !label.policy.logoUrlDark) {
+    try {
+      const logo = readFileSync(join(zitadelConfigDir, "branding", "logo.png"));
+      for (const path of ["logo", "logo/dark"]) {
+        const form = new FormData();
+        form.append("file", new Blob([logo], { type: "image/png" }), "logo.png");
+        const response = await doFetch(`${base}/assets/v1/instance/policy/label/${path}`, {
+          method: "POST",
+          headers: { authorization: `Bearer ${options.token}` },
+          body: form,
+        });
+        if (!response.ok) {
+          throw new ZitadelError("POST", path, response.status, await response.text());
+        }
+      }
+      await api("POST", "/admin/v1/policies/label/_activate", {});
+      changed("logo uploaded");
+    } catch (error) {
+      options.log?.(`The logo for the login pages could not be uploaded: ${String(error)}`);
+    }
+  }
 
   // Nobody creates an organisation of their own: Zitadel's older login pages,
   // which its emails lead to, offer it to everyone unless it is turned off.
@@ -498,6 +522,8 @@ export async function configureZitadel(options: ConfigureOptions): Promise<{
     }
   }
 
+  await configureMail(api, options.variables, changed);
+
   // Login UI version for the whole instance (apps choose theirs above). The
   // login UI v2 runs under Zitadel's public name (Caddy routes /ui/v2/login).
   const features = await api<{ loginV2?: { required?: boolean; baseUri?: string } }>(
@@ -536,6 +562,69 @@ export async function configureZitadel(options: ConfigureOptions): Promise<{
       ZITADEL_LOGIN_EVENTS_KEY: loginEventsKey,
     },
   };
+}
+
+interface SmtpConfig {
+  id: string;
+  description?: string;
+  senderAddress?: string;
+  senderName?: string;
+  tls?: boolean;
+  host?: string;
+  user?: string;
+  state?: string;
+}
+
+/**
+ * The mail server Zitadel sends through (verification, password reset), from
+ * the same settings as the apps. Its own ZITADEL_DEFAULTINSTANCE_SMTP… settings
+ * are not enough: they are read only when the instance is created, and the
+ * user and password in them are not stored. Without SMTP_HOST_INTERNAL
+ * nothing is changed.
+ *
+ * A change makes a new configuration instead of updating the old one: an
+ * update with a password fails halfway in Zitadel 4.19 (its projection
+ * smtp_configs6), and mail keeps going out with the old settings.
+ */
+export async function configureMail(
+  api: Api,
+  variables: ReadonlyMap<string, string>,
+  changed: (message: string) => void,
+): Promise<void> {
+  const server = variables.get("SMTP_HOST_INTERNAL");
+  const senderAddress = variables.get("MAIL_FROM_ADDRESS");
+  if (!server || !senderAddress) return;
+  const user = variables.get("SMTP_USER") ?? "";
+  const password = variables.get("SMTP_PASSWORD") ?? "";
+  // Zitadel never shows the password: a keyed fingerprint tells whether it changed.
+  const fingerprint = createHmac("sha256", variables.get("ZITADEL_MASTERKEY") ?? "")
+    .update(password)
+    .digest("hex")
+    .slice(0, 16);
+  const desired = {
+    description: `auth:configure ${fingerprint}`,
+    senderAddress,
+    senderName: variables.get("PRODUCT_NAME") || PRODUCT_NAME,
+    tls: variables.get("SMTP_TLS") !== "false",
+    host: `${server}:${variables.get("SMTP_PORT_INTERNAL") || "587"}`,
+    user,
+  };
+  const { result = [] } = await api<{ result?: SmtpConfig[] }>(
+    "POST",
+    "/admin/v1/smtp/_search",
+    {},
+  );
+  // Zitadel leaves out false and empty values.
+  const same = result.find((config) => sameValues(desired, { tls: false, user: "", ...config }));
+  if (same?.state === "SMTP_CONFIG_ACTIVE") return;
+  const { id } =
+    same ?? (await api<SmtpConfig>("POST", "/admin/v1/smtp", { ...desired, password }));
+  await api("POST", `/admin/v1/smtp/${id}/_activate`, {});
+  // The ones it replaces, with their passwords.
+  for (const old of result) {
+    if (old.id !== id) await api("DELETE", `/admin/v1/smtp/${old.id}`);
+  }
+  changed("mail server and sender updated");
 }
 
 interface Target {

@@ -59,11 +59,6 @@ export default async function WorkPage({ params, searchParams }: Props) {
   ];
   return (
     <div className="max-w-xl space-y-6" data-testid="work-page">
-      <p className="text-sm">
-        <a href={`/groups/${group.id}/works`} className="underline">
-          {t("profiles.toolNames.repertoire")}
-        </a>
-      </p>
       <PageHeading helpTopic="repertoire.works">{work.title}</PageHeading>
       <FormError code={query.error} />
       {query.saved ? <Notice>{t("repertoire.saved")}</Notice> : null}

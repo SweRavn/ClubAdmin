@@ -29,8 +29,13 @@ export async function decideRequest(
 ): Promise<void> {
   await tx
     .update(requests)
-    // The second administrator's address is needed only until the decision.
-    .set({ ...values, decidedAt: new Date(), secondAdministratorEmail: null })
+    // The administrators' addresses are needed only until the decision.
+    .set({
+      ...values,
+      decidedAt: new Date(),
+      secondAdministratorEmail: null,
+      administratorEmails: null,
+    })
     .where(eq(requests.id, id));
 }
 

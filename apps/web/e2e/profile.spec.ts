@@ -36,9 +36,7 @@ test.setTimeout(180_000);
 test("Anna changes her phone and her login email, confirmed through Mailpit (P2.7d)", async ({
   page,
 }) => {
-  await loginAs(page, PERSONAS.anna, { returnTo: "/me" });
-  await page.getByTestId("me-profile").click();
-  await page.waitForURL(/\/me\/profile/);
+  await loginAs(page, PERSONAS.anna, { returnTo: "/me/profile" });
   await page.evaluate(() => {
     (window as unknown as { noReload: boolean }).noReload = true;
   });

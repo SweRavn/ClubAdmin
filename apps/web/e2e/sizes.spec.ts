@@ -7,7 +7,7 @@
 
 import { expect, test } from "@playwright/test";
 
-import { CLUBS, GROUPS, loginAs, PERSONAS } from "./personas.ts";
+import { CLUBS, GROUPS, loginAs, openInGroup, PERSONAS } from "./personas.ts";
 
 test("a guardian confirms the child's sizes in one tap", async ({ page }) => {
   await loginAs(page, PERSONAS.sara, { returnTo: "/me/sizes" });
@@ -22,7 +22,7 @@ test("a guardian confirms the child's sizes in one tap", async ({ page }) => {
 
 test("the coach gives a jersey number; a taken one is refused", async ({ page }) => {
   await loginAs(page, PERSONAS.erik, { returnTo: `/groups/${GROUPS.svkF2017}` });
-  await page.getByTestId("group-sizes").click();
+  await openInGroup(page, "members", "sizes");
   const elsa = page.getByTestId("sizes-row").filter({ hasText: "Elsa" });
   await elsa.getByTestId("sizes-number").fill("99");
   await elsa.getByTestId("sizes-number-save").click();
@@ -40,6 +40,7 @@ test("the coach gives a jersey number; a taken one is refused", async ({ page })
 
 test("the kit manager sees the club's sizes", async ({ page }) => {
   await loginAs(page, PERSONAS.johan, { returnTo: `/clubs/${CLUBS.svk}` });
+  await page.getByTestId("nav-members").click();
   await page.getByTestId("club-sizes-link").click();
   await expect(page.getByTestId("sizes-row").first()).toBeVisible();
   await expect(page.getByTestId("sizes-table")).toContainText("Alva");

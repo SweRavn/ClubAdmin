@@ -1518,6 +1518,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/clubs/{clubId}/accounting/group-cost-centres": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Create the cost centres that groups (and the groups above them) lack
+     * @description Requires permission `club.accounting.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Accounting_createGroupCostCentres"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/clubs/{clubId}/accounting/objects": {
     parameters: {
       query?: never;
@@ -2382,6 +2402,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/clubs/{clubId}/applets/{appletId}/approval": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Approve an imported applet after reading it: it can be installed
+     * @description Requires permission `club.automations.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Automations_approveImport"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/clubs/{clubId}/applets/{appletId}/submit": {
     parameters: {
       query?: never;
@@ -2422,6 +2462,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/clubs/{clubId}/applets/{appletId}/versions/{versionId}/manifest": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * A version's manifest, as a JSON file
+     * @description Requires permission `club.automations.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Automations_manifestFile"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/clubs/{clubId}/applets/{appletId}/withdraw": {
     parameters: {
       query?: never;
@@ -2436,6 +2496,26 @@ export interface paths {
      * @description Requires permission `club.automations.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     post: operations["Automations_withdraw"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/applets/import": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * An applet from a file: the club's own, to be reviewed before anyone installs it
+     * @description Requires permission `club.automations.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Automations_importApplet"];
     delete?: never;
     options?: never;
     head?: never;
@@ -4671,6 +4751,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/clubs/{clubId}/expense-claims/{claimId}/accounting": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * The project and cost centre a claim is booked on, until it is; never one's own
+     * @description Requires permission `club.expenses.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    patch: operations["Expenses_setAccounting"];
+    trace?: never;
+  };
   "/api/v1/clubs/{clubId}/expense-claims/{claimId}/decision": {
     parameters: {
       query?: never;
@@ -5047,6 +5147,26 @@ export interface paths {
      * @description Requires permission `club.fees.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     put: operations["Fees_saveSettings"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/fees/export": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Invoices and credit notes, or payments, of a period as CSV, without names
+     * @description Requires permission `club.fees.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Fees_export"];
+    put?: never;
     post?: never;
     delete?: never;
     options?: never;
@@ -5942,16 +6062,101 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * The club's invoice runs, newest first
+     * The club's invoice runs, newest first: sent, or computed and under way
      * @description Requires permission `club.fees.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     get: operations["Fees_runs"];
     put?: never;
     /**
-     * Previews an invoice run, or writes it when confirmed
+     * Previews an invoice run, or writes it at once when confirmed (use previews)
+     * @deprecated
      * @description Requires permission `club.fees.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     post: operations["Fees_run"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/invoice-runs/{runId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * An invoice run with its state and progress
+     * @description Requires permission `club.fees.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Fees_invoiceRun"];
+    put?: never;
+    post?: never;
+    /**
+     * Throws away a run that nothing has been sent of
+     * @description Requires permission `club.fees.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    delete: operations["Fees_cancelRun"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/invoice-runs/{runId}/confirmation": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Sends a computed run as it was shown, or goes on with one that failed on the way
+     * @description Requires permission `club.fees.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Fees_confirmRun"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/invoice-runs/{runId}/drafts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The invoices a run will send (or has left), or the people nobody can pay for
+     * @description Requires permission `club.fees.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Fees_runDrafts"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/invoice-runs/previews": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Asks for an invoice run: a job computes it, nothing is sent until it is confirmed
+     * @description Requires permission `club.fees.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Fees_createRun"];
     delete?: never;
     options?: never;
     head?: never;
@@ -7468,6 +7673,46 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/clubs/{clubId}/public-posts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Every post of the club and its teams, or what waits for somebody to read it
+     * @description Requires permission `club.public_posts.publish` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["PublicPosts_clubPosts"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/public-posts/{postId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Write or change the club's news
+     * @description Requires permission `club.public_posts.publish` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    put: operations["PublicPosts_putClubPost"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/clubs/{clubId}/public-site": {
     parameters: {
       query?: never;
@@ -8014,6 +8259,30 @@ export interface paths {
      * @description Requires permission `club.settings.update` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     patch: operations["Clubs_updateSettings"];
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/setup": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * How far the club has come in the guide for new clubs
+     * @description Requires permission `club.setup.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["ClubSetup_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Mark a step of the guide as done, or finish, dismiss or reopen it
+     * @description Requires permission `club.setup.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    patch: operations["ClubSetup_update"];
     trace?: never;
   };
   "/api/v1/clubs/{clubId}/sizes": {
@@ -9081,6 +9350,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/groups/{groupId}/applets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The applets the caller may install for the group, with their manifests
+     * @description Requires permission `group.automations.manage` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Automations_groupApplets"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/groups/{groupId}/archive": {
     parameters: {
       query?: never;
@@ -9155,6 +9444,118 @@ export interface paths {
     get: operations["Attendance_groupAttendance"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/groups/{groupId}/automations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The group's automations
+     * @description Requires permission `group.automations.manage` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Automations_groupList"];
+    put?: never;
+    /**
+     * Install an applet for the group; it acts as the caller, within the group
+     * @description Requires permission `group.automations.manage` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Automations_groupInstall"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/groups/{groupId}/automations/{automationId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * One of the group's automations
+     * @description Requires permission `group.automations.manage` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Automations_groupOne"];
+    put?: never;
+    post?: never;
+    /**
+     * Remove one of the group's automations (its run log goes with it)
+     * @description Requires permission `group.automations.manage` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    delete: operations["Automations_groupRemove"];
+    options?: never;
+    head?: never;
+    /**
+     * Change one of the group's automations: name, parameters, on or off, version
+     * @description Requires permission `group.automations.manage` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    patch: operations["Automations_groupUpdate"];
+    trace?: never;
+  };
+  "/api/v1/groups/{groupId}/automations/{automationId}/runs": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The run log of the group's automation, newest first (kept 90 days)
+     * @description Requires permission `group.automations.manage` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Automations_groupRuns"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/groups/{groupId}/automations/{automationId}/runs/{runId}/confirm": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Let a run of the group's automation that reaches many people go ahead
+     * @description Requires permission `group.automations.manage` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Automations_groupConfirm"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/groups/{groupId}/automations/{automationId}/test": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Send the messages of the group's automation to the caller only
+     * @description Requires permission `group.automations.manage` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Automations_groupTest"];
     delete?: never;
     options?: never;
     head?: never;
@@ -9490,8 +9891,8 @@ export interface paths {
      */
     get: operations["Matches_groupFormats"];
     /**
-     * Choose the forms the group plays; the first is suggested at a match
-     * @description Requires permission `group.playing_time.manage` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     * Choose the forms the group plays, or (none) those of the group above it
+     * @description Requires permission `group.match_formats.choose` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     put: operations["Matches_setGroupFormats"];
     post?: never;
@@ -9779,6 +10180,46 @@ export interface paths {
      * @description Requires permission `group.public_page.manage` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     patch: operations["PublicSiteSettings_updateGroupPage"];
+    trace?: never;
+  };
+  "/api/v1/groups/{groupId}/public-posts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * A team's match reports and posts: all for those who publish, else one's own
+     * @description Requires permission `group.public_posts.write` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["PublicPosts_groupPosts"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/groups/{groupId}/public-posts/{postId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Write or change a team's match report or post (the ID is the device's own)
+     * @description Requires permission `group.public_posts.write` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    put: operations["PublicPosts_putGroupPost"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/v1/groups/{groupId}/reached-members": {
@@ -10935,6 +11376,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/me/group-permissions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** What I may do in each open group of a club, by the groups' names (menus and search) */
+    get: operations["Groups_myGroupPermissions"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/me/groups": {
     parameters: {
       query?: never;
@@ -10995,6 +11453,23 @@ export interface paths {
     };
     /** Open hand-over proposals to and from me */
     get: operations["Managers_mine"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/message-automations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** What my clubs' automations send me or my children (names only) */
+    get: operations["Notifications_messageAutomations"];
     put?: never;
     post?: never;
     delete?: never;
@@ -11172,6 +11647,40 @@ export interface paths {
     put?: never;
     post?: never;
     delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/public-appearances": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Where I and those I am a guardian of are shown on clubs' public pages */
+    get: operations["PublicPosts_mine"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/public-appearances/{appearanceId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Take me, or somebody I am the guardian of, out of a post; a picture goes entirely */
+    delete: operations["PublicPosts_remove"];
     options?: never;
     head?: never;
     patch?: never;
@@ -11618,6 +12127,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/meta/hosting": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The organisation that hosts this installation (name, link, text and logo) */
+    get: operations["Hosting_current"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/meta/hosting/logo/{logoId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The hosting organisation's logo (a new logo has a new ID) */
+    get: operations["Hosting_logo"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/meta/source": {
     parameters: {
       query?: never;
@@ -11915,6 +12458,90 @@ export interface paths {
      * @description Requires permission `club.managers.reassign` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     post: operations["Managers_reassign"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/ops/hosting": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The hosting organisation, with an upload that is not shown yet
+     * @description Requires permission `ops.hosting.manage` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Hosting_settings"];
+    /**
+     * Set the hosting organisation's name, link and texts
+     * @description Requires permission `ops.hosting.manage` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    put: operations["Hosting_update"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/ops/hosting/logo": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Remove the logo (and an upload that is not shown yet)
+     * @description Requires permission `ops.hosting.manage` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    delete: operations["Hosting_removeLogo"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/ops/hosting/logo/uploads": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Start uploading a logo (PNG, JPEG or WebP)
+     * @description Requires permission `ops.hosting.manage` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Hosting_startUpload"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/ops/hosting/logo/uploads/{logoId}/complete": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * The logo is uploaded: check it, then show it
+     * @description Requires permission `ops.hosting.manage` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Hosting_completeUpload"];
     delete?: never;
     options?: never;
     head?: never;
@@ -12274,6 +12901,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/people/{personId}/name": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Change my own or my ward's name (the person, or a guardian acting on their behalf)
+     * @description Requires permission `person.profile.update` on the person. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    patch: operations["PersonProfiles_updateName"];
+    trace?: never;
+  };
   "/api/v1/people/{personId}/own-login-invitations": {
     parameters: {
       query?: never;
@@ -12397,6 +13044,190 @@ export interface paths {
     get: operations["ClubRoles_catalogue"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/public-posts/{postId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * A post as its writer and those who publish see it
+     * @description Requires permission `public_post.read` on the public_post. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["PublicPosts_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/public-posts/{postId}/approve": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Publish somebody else's post, never one's own
+     * @description Requires permission `public_post.approve` on the public_post. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["PublicPosts_approve"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/public-posts/{postId}/pictures/{pictureId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Add a picture, or change who is in it, its description and the faces to hide
+     * @description Requires permission `public_post.write` on the public_post. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    put: operations["PublicPosts_putPicture"];
+    post?: never;
+    /**
+     * Remove a picture and its files, at once
+     * @description Requires permission `public_post.write` on the public_post. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    delete: operations["PublicPosts_removePicture"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/public-posts/{postId}/pictures/{pictureId}/review": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Show or remove a picture that waits or was reported; never in one's own post
+     * @description Requires permission `public_post.approve` on the public_post. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["PublicPosts_review"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/public-posts/{postId}/pictures/{pictureId}/uploaded": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * The picture is uploaded: it is checked, its faces hidden, and then judged
+     * @description Requires permission `public_post.write` on the public_post. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["PublicPosts_uploaded"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/public-posts/{postId}/reports/handle": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * The post stays as it is: its reports are dealt with
+     * @description Requires permission `public_post.approve` on the public_post. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["PublicPosts_handleReports"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/public-posts/{postId}/return": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Send a post back to its writer with a message
+     * @description Requires permission `public_post.approve` on the public_post. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["PublicPosts_sendBack"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/public-posts/{postId}/submit": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Send a post in: published at once, or read by somebody first
+     * @description Requires permission `public_post.write` on the public_post. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["PublicPosts_submit"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/public-posts/{postId}/withdraw": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Take a post and its pictures away, at once
+     * @description Requires permission `public_post.withdraw` on the public_post. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["PublicPosts_withdraw"];
     delete?: never;
     options?: never;
     head?: never;
@@ -12539,6 +13370,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/public/clubs/{slug}/posts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The club's news with its teams' match reports and posts, newest first */
+    get: operations["PublicPages_posts"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/public/clubs/{slug}/posts/{postSlug}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** A match report, a post or news, with the names and pictures of those who said yes */
+    get: operations["PublicPages_post"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/public/clubs/{slug}/privacy-policy": {
     parameters: {
       query?: never;
@@ -12550,6 +13415,23 @@ export interface paths {
     get: operations["PublicPages_policy"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/public/clubs/{slug}/reports": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Report a post or a picture in it: a picture is hidden until somebody has looked */
+    post: operations["PublicPages_report"];
     delete?: never;
     options?: never;
     head?: never;
@@ -14194,6 +15076,7 @@ export interface components {
         nb?: string;
       };
       trigger: string;
+      needsReview: boolean;
     };
     AutomationTriggerList: {
       items: components["schemas"]["AutomationTrigger"][];
@@ -14239,11 +15122,13 @@ export interface components {
         | "item.summary"
         | "item.link"
         | "source.name"
+        | "grant.name"
       )[];
       filters: (
         "group" | "role" | "age" | "offset" | "weekday" | "day_of_month" | "source" | "keyword"
       )[];
       repeats: boolean;
+      groupScope: boolean;
     };
     InvoicePage: {
       items: components["schemas"]["InvoiceSummary"][];
@@ -14612,6 +15497,8 @@ export interface components {
           /** @enum {string} */
           outcome: "created";
           club: components["schemas"]["Club"];
+          invitationsSent?: number;
+          undelivered?: components["schemas"]["UndeliveredEmail"][];
         }
       | {
           /** @enum {string} */
@@ -14635,6 +15522,12 @@ export interface components {
       slug: string;
       country: string;
       logo: string | null;
+    };
+    UndeliveredEmail: {
+      email: string;
+      /** @enum {string} */
+      delivery: "sent" | "withheld" | "off";
+      url: string | null;
     };
     ClubCreationRequest: {
       /** Format: uuid */
@@ -14668,8 +15561,8 @@ export interface components {
       /** @enum {string} */
       joinPolicy?: "open" | "approval" | "invite_only";
       organizationNumber?: string | null;
-      /** Format: email */
       secondAdministratorEmail?: string;
+      administratorEmails?: string[];
       /** Format: uuid */
       clubTypeId?: string;
     };
@@ -14739,7 +15632,7 @@ export interface components {
       number: string;
       name: string;
       /** @enum {string} */
-      kind: "asset" | "liability" | "equity" | "income" | "expense";
+      kind?: "asset" | "liability" | "equity" | "income" | "expense";
       vatCode?: string | null;
       sruCode?: string | null;
       currency?: string | null;
@@ -15017,6 +15910,9 @@ export interface components {
       /** Format: uuid */
       parentId: string | null;
       active: boolean;
+    };
+    CreateGroupCostCentres: {
+      groupIds: string[];
     };
     CreateAccountingObject: {
       /** @enum {string} */
@@ -15745,10 +16641,13 @@ export interface components {
           | "invoice.overdue"
           | "cash_desk.contribution_paid"
           | "cash_desk.contribution_due"
+          | "grant.deadline"
           | "expense_claim.submitted"
           | "event.registration"
           | "activity.cancelled"
           | "background_check.expires"
+          | "group.leader.added_without_check"
+          | "background_check.missing_before_season"
           | "document.published"
           | "document.signature_requested"
           | "schedule.weekly"
@@ -16041,6 +16940,13 @@ export interface components {
     CreateApplet: {
       manifest: components["schemas"]["AppletManifest"];
     };
+    ApproveApplet: {
+      /** Format: uuid */
+      versionId: string;
+    };
+    ImportApplet: {
+      manifest: components["schemas"]["AppletManifest"];
+    };
     AuditPage: {
       items: components["schemas"]["AuditItem"][];
       nextCursor: string | null;
@@ -16120,6 +17026,11 @@ export interface components {
         official: boolean;
       };
       trigger: string;
+      group: {
+        /** Format: uuid */
+        id: string;
+        name: string;
+      } | null;
       updateAvailable: string | null;
       parameters: {
         [key: string]:
@@ -16158,6 +17069,8 @@ export interface components {
       };
       /** @default true */
       enabled: boolean;
+      /** Format: uuid */
+      groupId?: string;
     };
     UpdateAutomation: {
       name?: string;
@@ -17438,6 +18351,11 @@ export interface components {
       receipts: components["schemas"]["CashDeskReceipt"][];
       /** Format: uuid */
       voucherId: string | null;
+      project: {
+        /** Format: uuid */
+        id: string;
+        name: string;
+      } | null;
       /** Format: uuid */
       reversesEntryId: string | null;
       /** Format: uuid */
@@ -17465,6 +18383,8 @@ export interface components {
       payee?: string | null;
       receiptDocumentIds?: string[];
       explanation?: string | null;
+      /** Format: uuid */
+      projectId?: string | null;
       /** Format: uuid */
       idempotencyKey?: string;
     };
@@ -18227,6 +19147,18 @@ export interface components {
       items: components["schemas"]["ExpenseClaim"][];
       /** Format: uuid */
       nextCursor: string | null;
+      accounting?: {
+        projects: {
+          /** Format: uuid */
+          id: string;
+          name: string;
+        }[];
+        costCentres: {
+          /** Format: uuid */
+          id: string;
+          name: string;
+        }[];
+      } | null;
     };
     ExpenseClaim: {
       /** Format: uuid */
@@ -18273,6 +19205,17 @@ export interface components {
       payoutBatchId: string | null;
       /** Format: date */
       paidOn: string | null;
+      project: {
+        /** Format: uuid */
+        id: string;
+        name: string;
+      } | null;
+      costCentre: {
+        /** Format: uuid */
+        id: string;
+        name: string;
+      } | null;
+      canSetAccounting: boolean;
     };
     ExpenseClaimLine: {
       /** Format: uuid */
@@ -18295,6 +19238,12 @@ export interface components {
       quantity: number;
       unitAmountMinor: number;
       amountMinor: number;
+    };
+    SetClaimAccounting: {
+      /** Format: uuid */
+      projectId?: string | null;
+      /** Format: uuid */
+      costCentreId?: string | null;
     };
     DecideExpenseClaim: {
       /** @enum {string} */
@@ -19039,6 +19988,11 @@ export interface components {
       totals: components["schemas"]["CashDeskCategoryTotal"][];
       openContributions: components["schemas"]["CashDeskContributionSummary"][];
       categories: components["schemas"]["CashDeskCategory"][];
+      projects: {
+        /** Format: uuid */
+        id: string;
+        name: string;
+      }[];
       lastReconciliation: {
         /** Format: date */
         throughDate: string;
@@ -19223,6 +20177,9 @@ export interface components {
       /** Format: date-time */
       createdAt: string;
       createdBy: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
+      /** @enum {string|null} */
+      delivery?: "sent" | "withheld" | "off" | null;
+      url?: string | null;
     };
     InvitationCreated: {
       invitation: components["schemas"]["Invitation"];
@@ -19360,6 +20317,15 @@ export interface components {
       by: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
       /** Format: date-time */
       createdAt: string;
+      /** Format: date */
+      issueDate: string;
+      /** @enum {string} */
+      status: "previewing" | "previewed" | "confirming" | "confirmed" | "failed";
+      progress: number;
+      errorCode: string | null;
+      resumable: boolean;
+      alreadyInvoiced: number;
+      exempted: number;
     };
     FeeInvoiceRunPreview: {
       /** Format: uuid */
@@ -19416,6 +20382,39 @@ export interface components {
       issueDate?: string;
       /** @default false */
       confirm: boolean;
+    };
+    FeeRunDraftPage: {
+      items: {
+        /** Format: uuid */
+        id: string;
+        payer: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
+        /** Format: date */
+        dueDate: string | null;
+        totalMinor: number;
+        creditMinor: number;
+        lines: (components["schemas"]["FeeInvoiceLineDraft"] & {
+          person?: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
+          /** Format: date */
+          periodStart?: string | null;
+          /** Format: date */
+          periodEnd?: string | null;
+        })[];
+      }[];
+      /** Format: uuid */
+      nextCursor: string | null;
+    };
+    CreateFeeInvoiceRun: {
+      name: string;
+      planIds: string[];
+      /** Format: date */
+      onDate: string;
+      /**
+       * @default per_payer
+       * @enum {string}
+       */
+      grouping: "per_payer" | "per_payer_and_kind" | "per_person";
+      /** Format: date */
+      issueDate?: string;
     };
     PayLink: {
       /** Format: uri */
@@ -19995,6 +20994,7 @@ export interface components {
     AddMemberResult: {
       member: components["schemas"]["RegisterMember"];
       invitationsSent: number;
+      undelivered?: components["schemas"]["UndeliveredEmail"][];
     };
     AddMemberRequest: {
       givenName: string;
@@ -21095,6 +22095,121 @@ export interface components {
     PutPublicMark: {
       shown: boolean;
     };
+    PostList: {
+      items: components["schemas"]["Post"][];
+      /** Format: uuid */
+      nextCursor: string | null;
+      kinds: ("match_report" | "blog" | "news")[];
+      /** @enum {string} */
+      submit: "publish" | "approval";
+    };
+    Post: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      clubId: string;
+      group: {
+        /** Format: uuid */
+        id: string;
+        name: string;
+      } | null;
+      /** @enum {string} */
+      kind: "match_report" | "blog" | "news";
+      /** Format: uuid */
+      activityId: string | null;
+      revision: number;
+      title: string;
+      body: string;
+      pending: {
+        title: string;
+        body: string;
+        /** @enum {string} */
+        status: "draft" | "submitted" | "waiting" | "returned";
+      } | null;
+      mentions: components["schemas"]["PersonSummary"][];
+      author: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
+      /** @enum {string} */
+      status: "draft" | "submitted" | "waiting" | "published" | "returned" | "withdrawn";
+      /** @enum {string|null} */
+      waitingReason:
+        | "needs_approval"
+        | "minor_author"
+        | "name_in_text"
+        | "match_not_over"
+        | "club_approves"
+        | null;
+      returnedMessage: string | null;
+      /** Format: date-time */
+      submittedAt: string | null;
+      /** Format: date-time */
+      publishAfter: string | null;
+      /** Format: date-time */
+      publishedAt: string | null;
+      path: string | null;
+      pictures: components["schemas"]["PostPicture"][];
+      reports: components["schemas"]["PostReport"][];
+      can: {
+        edit: boolean;
+        /** @enum {string|null} */
+        submit: "publish" | "approval" | null;
+        approve: boolean;
+        withdraw: boolean;
+      };
+    };
+    PostPicture: {
+      /** Format: uuid */
+      id: string;
+      /** @enum {string} */
+      status: "uploading" | "processing" | "ready" | "failed";
+      /** @enum {string} */
+      visibility: "held" | "shown" | "hidden";
+      /** @enum {string|null} */
+      heldReason:
+        | "not_ready"
+        | "cannot_be_shown"
+        | "not_available_in_country"
+        | "others_recognisable"
+        | "needs_approval"
+        | null;
+      /** @enum {string} */
+      recognisable: "nobody" | "picked" | "others";
+      people: components["schemas"]["PersonSummary"][];
+      alt: string;
+      masks: components["schemas"]["PublicMask"][];
+      revision: number | null;
+      position: number;
+      width: number | null;
+      height: number | null;
+      /** Format: uri */
+      url: string | null;
+    };
+    PublicMask: {
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+    };
+    PostReport: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      pictureId: string | null;
+      /** @enum {string} */
+      reason: "me_or_my_child" | "offensive" | "wrong" | "other";
+      message: string | null;
+      hid: boolean;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    PutClubPost: {
+      title: string;
+      body: string;
+      /**
+       * Format: uuid
+       * @default null
+       */
+      announcementId: string | null;
+    };
     PublicSiteSettings: {
       /** Format: uuid */
       clubId: string;
@@ -21216,7 +22331,7 @@ export interface components {
       } | null;
       indexed: boolean;
       joinPath: string;
-      pages: ("teams" | "events" | "documents" | "contact")[];
+      pages: ("teams" | "news" | "events" | "documents" | "contact")[];
       blocks: (
         | {
             /** @enum {string} */
@@ -21253,6 +22368,11 @@ export interface components {
             /** @enum {string} */
             key: "contacts";
             contacts: components["schemas"]["PublicContact"][];
+          }
+        | {
+            /** @enum {string} */
+            key: "news";
+            posts: components["schemas"]["PublicPostSummary"][];
           }
       )[];
     };
@@ -21311,6 +22431,29 @@ export interface components {
     PublicPerson: {
       name: string;
     };
+    PublicPostSummary: {
+      /** Format: uuid */
+      id: string;
+      slug: string;
+      /** @enum {string} */
+      kind: "match_report" | "blog" | "news";
+      title: string;
+      /** Format: date-time */
+      publishedAt: string;
+      group: {
+        slug: string;
+        name: string;
+      } | null;
+      picture: components["schemas"]["PublicPicture"];
+    };
+    PublicPicture: {
+      /** Format: uuid */
+      id: string;
+      alt: string;
+      width: number;
+      height: number;
+      version: number;
+    } | null;
     ClubRoleAssignmentList: {
       items: components["schemas"]["ClubRoleAssignment"][];
     };
@@ -21597,6 +22740,20 @@ export interface components {
       settings: {
         [key: string]: unknown;
       };
+    };
+    ClubSetup: {
+      /** @enum {string} */
+      state: "none" | "open" | "finished" | "dismissed";
+      done: (
+        "language" | "activity" | "year" | "groups" | "organisation" | "tools" | "invite" | "help"
+      )[];
+    };
+    UpdateClubSetupRequest: {
+      /** @enum {string} */
+      done?:
+        "language" | "activity" | "year" | "groups" | "organisation" | "tools" | "invite" | "help";
+      /** @enum {string} */
+      state?: "open" | "finished" | "dismissed";
     };
     SizesList: {
       items: {
@@ -22175,6 +23332,7 @@ export interface components {
       canReadCashDesk?: boolean;
       canManageCashDesk?: boolean;
       canReadBudget?: boolean;
+      canManageAutomations?: boolean;
       canManageBudget?: boolean;
       canManagePlayingTime?: boolean;
       canGiveBadges?: boolean;
@@ -22323,6 +23481,13 @@ export interface components {
       /** @default false */
       skipPublicHolidays: boolean;
     };
+    GroupAppletList: {
+      items: (components["schemas"]["AppletSummary"] & {
+        /** Format: uuid */
+        versionId: string;
+        manifest: components["schemas"]["AppletManifest"];
+      })[];
+    };
     GroupArchiveResult: components["schemas"]["Group"] & {
       ended: {
         members: number;
@@ -22372,6 +23537,26 @@ export interface components {
       }[];
       /** Format: uuid */
       nextCursor: string | null;
+    };
+    InstallGroupAutomation: {
+      /** Format: uuid */
+      appletVersionId: string;
+      name?: string;
+      /** @default {} */
+      parameters: {
+        [key: string]:
+          | string
+          | number
+          | boolean
+          | string[]
+          | {
+              sv?: string;
+              en?: string;
+              nb?: string;
+            };
+      };
+      /** @default true */
+      enabled: boolean;
     };
     GroupBadges: {
       badges: components["schemas"]["Badge"][];
@@ -22559,6 +23744,13 @@ export interface components {
         note: string | null;
       }[];
       canManage: boolean;
+      /** @enum {string} */
+      source?: "group" | "above" | "profile" | "none";
+      from?: {
+        /** Format: uuid */
+        id: string;
+        name: string;
+      } | null;
     };
     GroupMemberList: {
       items: {
@@ -22759,6 +23951,7 @@ export interface components {
       /** @enum {string} */
       shows: "names" | "times";
       introduction: string | null;
+      memberPosts: boolean;
       resultsHint: boolean;
       items: {
         /** @enum {string} */
@@ -22786,6 +23979,23 @@ export interface components {
       /** @enum {string} */
       shows?: "names" | "times";
       introduction?: string | null;
+      memberPosts?: boolean;
+    };
+    PutGroupPost: {
+      title: string;
+      body: string;
+      /** @enum {string} */
+      kind: "match_report" | "blog";
+      /**
+       * Format: uuid
+       * @default null
+       */
+      activityId: string | null;
+      /**
+       * Format: uuid
+       * @default null
+       */
+      announcementId: string | null;
     };
     ReachedMemberList: {
       items: components["schemas"]["ReachedMember"][];
@@ -22991,6 +24201,9 @@ export interface components {
       invitationId: string;
       /** Format: date-time */
       expiresAt: string;
+      /** @enum {string} */
+      delivery?: "sent" | "withheld" | "off";
+      url?: string | null;
     };
     GuardianInvitationAccepted: {
       /** Format: uuid */
@@ -23022,6 +24235,7 @@ export interface components {
       inviterName: string | null;
       /** Format: date-time */
       expiresAt: string;
+      clubLocale?: string | null;
     };
     GuardianshipResult: {
       /** Format: uuid */
@@ -23054,6 +24268,7 @@ export interface components {
       /** Format: uuid */
       clubId: string;
       clubName: string;
+      clubLocale?: string;
       /** @enum {string} */
       kind: "email" | "link" | "code";
       /** @default [] */
@@ -23318,6 +24533,7 @@ export interface components {
         permissions: (
           | "club.read"
           | "club.settings.update"
+          | "club.setup.manage"
           | "club.roles.manage"
           | "club.roles.read"
           | "club.members.read"
@@ -23465,11 +24681,13 @@ export interface components {
           | "invoice.read"
           | "person.fee_payer.manage"
           | "club.automations.manage"
+          | "group.automations.manage"
           | "ops.applets.review"
           | "club.watches.read"
           | "club.watches.manage"
           | "ops.sources.manage"
           | "ops.anti_abuse.manage"
+          | "ops.hosting.manage"
           | "group.cash_desk.manage"
           | "group.cash_desk.read"
           | "club.cash_desks.read"
@@ -23477,6 +24695,7 @@ export interface components {
           | "cash_desk.summary.read"
           | "activity.match.use"
           | "group.playing_time.manage"
+          | "group.match_formats.choose"
           | "group.match_score.record"
           | "club.match_formats.read"
           | "club.match_formats.manage"
@@ -23491,6 +24710,13 @@ export interface components {
           | "club.public_pages.manage"
           | "group.public_page.manage"
           | "club.public_marks.set"
+          | "club.public_posts.publish"
+          | "group.public_posts.publish"
+          | "group.public_posts.write"
+          | "public_post.read"
+          | "public_post.write"
+          | "public_post.approve"
+          | "public_post.withdraw"
           | "club.facilities.manage"
           | "club.bookings.decide"
           | "club.bookings.read"
@@ -23817,6 +25043,8 @@ export interface components {
         email: string;
         /** Format: date-time */
         expiresAt: string;
+        /** @enum {string} */
+        delivery?: "sent" | "withheld" | "off";
       } | null;
       protectedIdentity?: boolean;
     };
@@ -23867,6 +25095,8 @@ export interface components {
       receiptDocumentIds?: string[];
       explanation?: string | null;
       /** Format: uuid */
+      projectId?: string | null;
+      /** Format: uuid */
       idempotencyKey?: string;
     };
     PurchaseLine: {
@@ -23891,6 +25121,11 @@ export interface components {
           en: string;
           nb: string;
         };
+      }[];
+      projects: {
+        /** Format: uuid */
+        id: string;
+        name: string;
       }[];
       drives: {
         /** Format: uuid */
@@ -23919,6 +25154,28 @@ export interface components {
       payer: components["schemas"]["PersonSummary"];
       amountMinor: number;
       currency: string;
+    };
+    MyGroupPermissions: {
+      items: {
+        /** Format: uuid */
+        groupId: string;
+        name: string;
+        /** @enum {string} */
+        kind:
+          | "section"
+          | "team"
+          | "training_group"
+          | "age_group"
+          | "committee"
+          | "board"
+          | "volunteers"
+          | "other"
+          | "collection";
+        permissions: string[];
+        tools: string[];
+      }[];
+      /** Format: uuid */
+      nextCursor: string | null;
     };
     MyGroups: {
       groups: {
@@ -23973,6 +25230,19 @@ export interface components {
       incoming: components["schemas"]["Handover"][];
       outgoing: components["schemas"]["Handover"][];
     };
+    MessageAutomations: {
+      clubs: {
+        club: {
+          /** Format: uuid */
+          id: string;
+          name: string;
+        };
+        automations: {
+          name: string;
+          group: string | null;
+        }[];
+      }[];
+    };
     NotificationSettingsResponse: {
       categories: {
         /** @enum {string} */
@@ -23991,7 +25261,8 @@ export interface components {
           | "announcements"
           | "carpool"
           | "duties"
-          | "club";
+          | "club"
+          | "website";
         /** @enum {string} */
         email: "always" | "no_app" | "never";
         push: boolean;
@@ -24022,7 +25293,8 @@ export interface components {
           | "announcements"
           | "carpool"
           | "duties"
-          | "club";
+          | "club"
+          | "website";
         /** @enum {string} */
         email: "always" | "no_app" | "never";
         push: boolean;
@@ -24130,6 +25402,38 @@ export interface components {
         /** Format: uuid */
         clubId: string;
       })[];
+    };
+    PublicAppearanceList: {
+      items: components["schemas"]["PublicAppearance"][];
+      /** Format: uuid */
+      nextCursor: string | null;
+      squads: {
+        person: components["schemas"]["PersonSummary"];
+        club: {
+          /** Format: uuid */
+          id: string;
+          name: string;
+        };
+        group: string;
+        path: string;
+      }[];
+    };
+    PublicAppearance: {
+      /** Format: uuid */
+      id: string;
+      /** @enum {string} */
+      kind: "mention" | "picture" | "author";
+      person: components["schemas"]["PersonSummary"];
+      club: {
+        /** Format: uuid */
+        id: string;
+        name: string;
+      };
+      group: string | null;
+      title: string;
+      /** Format: date-time */
+      publishedAt: string | null;
+      path: string | null;
     };
     PushDeviceList: {
       items: components["schemas"]["PushDevice"][];
@@ -24434,6 +25738,9 @@ export interface components {
       /** Format: date-time */
       resentAt: string | null;
       canManage: boolean;
+      /** @enum {string} */
+      delivery?: "sent" | "withheld" | "off";
+      url?: string | null;
     };
     TrustedPersonCreated: {
       invitation: components["schemas"]["GuardianInvitationCreated"] &
@@ -24578,6 +25885,21 @@ export interface components {
       /** Format: uri */
       storeUrl: string | null;
     };
+    HostingOrganization: {
+      name: string | null;
+      url: string | null;
+      texts: {
+        sv: string | null;
+        en: string | null;
+        nb: string | null;
+      };
+      logo: {
+        /** Format: uuid */
+        id: string;
+        width: number;
+        height: number;
+      } | null;
+    };
     SourceResponse: {
       /**
        * Format: uri
@@ -24611,7 +25933,8 @@ export interface components {
         | "announcements"
         | "carpool"
         | "duties"
-        | "club";
+        | "club"
+        | "website";
     };
     Unsubscribe: {
       token?: string;
@@ -24749,6 +26072,39 @@ export interface components {
       /** Format: uuid */
       personId: string;
       reason: string;
+    };
+    OpsHostingOrganization: components["schemas"]["HostingOrganization"] & {
+      upload: {
+        /** Format: uuid */
+        id: string;
+        /** @enum {string} */
+        status: "uploading" | "processing" | "failed";
+      } | null;
+    };
+    UpdateHostingOrganization: {
+      name: string | null;
+      url: string | null;
+      texts: {
+        sv: string | null;
+        en: string | null;
+        nb: string | null;
+      };
+    };
+    HostingLogoUploadStarted: {
+      /** Format: uuid */
+      logoId: string;
+      /** Format: uri */
+      uploadUrl: string;
+      headers: {
+        [key: string]: string;
+      };
+      /** Format: date-time */
+      uploadExpiresAt: string;
+    };
+    StartHostingLogoUpload: {
+      /** @enum {string} */
+      contentType: "image/png" | "image/jpeg" | "image/webp";
+      size: number;
     };
     InstalledPluginList: {
       items: components["schemas"]["InstalledPlugin"][];
@@ -24969,11 +26325,18 @@ export interface components {
       /** Format: date-time */
       undoUntil: string;
     };
+    UpdateNameRequest: {
+      givenName: string;
+      familyName: string;
+    };
     OwnLoginInvitationCreated: {
       /** Format: uuid */
       invitationId: string;
       /** Format: date-time */
       expiresAt: string;
+      /** @enum {string} */
+      delivery?: "sent" | "withheld" | "off";
+      url?: string | null;
     };
     PictureState: {
       picture: components["schemas"]["PersonPicture"];
@@ -25011,6 +26374,68 @@ export interface components {
       name: string | null;
       description: string | null;
       example: string | null;
+    };
+    ApprovePost: {
+      revision: number;
+      /** @default [] */
+      pictures: {
+        /** Format: uuid */
+        id: string;
+        revision: number;
+      }[];
+      /** @default [] */
+      confirmedPictureIds: string[];
+    };
+    PostPictureUpload: {
+      post: components["schemas"]["Post"];
+      upload: {
+        /** Format: uri */
+        url: string;
+        headers: {
+          [key: string]: string;
+        };
+        /** Format: date-time */
+        expiresAt: string;
+      } | null;
+    };
+    PutPostPicture: {
+      /** @enum {string} */
+      contentType?: "image/jpeg" | "image/png" | "image/webp";
+      size?: number;
+      /** @default  */
+      alt: string;
+      /**
+       * @default null
+       * @enum {string|null}
+       */
+      recognisable: "nobody" | "picked" | "others" | null;
+      /** @default [] */
+      personIds: string[];
+      /** @default [] */
+      masks: components["schemas"]["PublicMask"][];
+      /** @default 0 */
+      position: number;
+    };
+    ReviewPicture: {
+      show: boolean;
+      revision?: number;
+    };
+    ReturnPost: {
+      message: string;
+    };
+    /**
+     * @default {
+     *       "pictures": []
+     *     }
+     */
+    SubmitPost: {
+      revision?: number;
+      /** @default [] */
+      pictures: {
+        /** Format: uuid */
+        id: string;
+        revision: number;
+      }[];
     };
     PublicContactList: {
       items: components["schemas"]["PublicContact"][];
@@ -25078,6 +26503,7 @@ export interface components {
       trainingTimes: components["schemas"]["PublicTrainingTime"][] | null;
       events: components["schemas"]["PublicEvent"][];
       contacts: components["schemas"]["PublicContact"][];
+      posts: components["schemas"]["PublicPostSummary"][];
     };
     PublicResult: {
       /** Format: date */
@@ -25123,6 +26549,43 @@ export interface components {
         name: string;
       }[];
     };
+    PublicPostList: {
+      items: components["schemas"]["PublicPostSummary"][];
+      /** Format: uuid */
+      nextCursor: string | null;
+    };
+    PublicPost: {
+      slug: string;
+      /** @enum {string} */
+      kind: "match_report" | "blog" | "news";
+      title: string;
+      body: string;
+      /** Format: date-time */
+      publishedAt: string;
+      group: {
+        slug: string;
+        name: string;
+      } | null;
+      author: string | null;
+      pictures: components["schemas"]["PublicPicture"][];
+      match: {
+        /** Format: date */
+        on: string;
+        opponent: string | null;
+        /** @enum {string|null} */
+        homeAway: "home" | "away" | "neutral" | null;
+        competition: string | null;
+        score: {
+          own: number;
+          opponent: number;
+        } | null;
+        sets: {
+          own: number;
+          opponent: number;
+        } | null;
+      } | null;
+      indexed: boolean;
+    };
     PublicPrivacyPolicy: {
       version: number;
       /** Format: date */
@@ -25132,6 +26595,21 @@ export interface components {
         title: string;
         body: string;
       }[];
+    };
+    PublicReportReceipt: {
+      hidden: boolean;
+    };
+    CreatePublicReport: {
+      postSlug: string;
+      /**
+       * Format: uuid
+       * @default null
+       */
+      pictureId: string | null;
+      /** @enum {string} */
+      reason: "me_or_my_child" | "offensive" | "wrong" | "other";
+      /** @default null */
+      message: string | null;
     };
     RealtimeTicket: {
       ticket: string;
@@ -30959,6 +32437,7 @@ export interface operations {
         cursor?: string;
         limit?: number;
         active?: "true" | "false";
+        q?: string;
       };
       header?: never;
       path: {
@@ -32476,6 +33955,86 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Voucher"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Accounting_createGroupCostCentres: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateGroupCostCentres"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AccountingObjectList"];
         };
       };
       /** @description Invalid request */
@@ -36649,6 +38208,85 @@ export interface operations {
       };
     };
   };
+  Automations_approveImport: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        appletId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ApproveApplet"];
+      };
+    };
+    responses: {
+      /** @description Done */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   Automations_submit: {
     parameters: {
       query?: never;
@@ -36805,6 +38443,84 @@ export interface operations {
       };
     };
   };
+  Automations_manifestFile: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        appletId: string;
+        versionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AppletManifest"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   Automations_withdraw: {
     parameters: {
       query?: never;
@@ -36823,6 +38539,86 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Automations_importApplet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ImportApplet"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Applet"];
+        };
       };
       /** @description Invalid request */
       400: {
@@ -47807,6 +49603,7 @@ export interface operations {
     parameters: {
       query?: {
         status?: "submitted" | "approved" | "rejected" | "exported" | "paid";
+        projectId?: string;
         cursor?: string;
         limit?: number;
       };
@@ -47825,6 +49622,87 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ExpenseClaimPage"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Expenses_setAccounting: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        claimId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SetClaimAccounting"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ExpenseClaim"];
         };
       };
       /** @description Invalid request */
@@ -48119,6 +49997,7 @@ export interface operations {
       query: {
         from: string;
         to: string;
+        projectId?: string;
       };
       header?: never;
       path: {
@@ -49538,6 +51417,86 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["FeeSettings"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Fees_export: {
+    parameters: {
+      query: {
+        from: string;
+        to: string;
+        kind: "invoices" | "payments";
+      };
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
         };
       };
       /** @description Invalid request */
@@ -51194,6 +53153,10 @@ export interface operations {
             | "collection";
           /** Format: uuid */
           parentGroupId?: string | null;
+          /**
+           * @deprecated
+           * @description Ignored. The sport comes from the group's activity profile.
+           */
           sport?: string | null;
           birthYearFrom?: number | null;
           birthYearTo?: number | null;
@@ -51208,6 +53171,7 @@ export interface operations {
           waitlistAutoOffer?: boolean;
           adapted?: boolean;
           guestsInChannel?: boolean;
+          profile?: components["schemas"]["ProfileReference"];
         };
       };
     };
@@ -54111,6 +56075,7 @@ export interface operations {
       query?: {
         cursor?: string;
         limit?: number;
+        state?: "sent" | "open";
       };
       header?: never;
       path: {
@@ -54207,6 +56172,396 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["FeeInvoiceRunPreview"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Fees_invoiceRun: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        runId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FeeInvoiceRun"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Fees_cancelRun: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        runId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Done */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Fees_confirmRun: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        runId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FeeInvoiceRun"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Fees_runDrafts: {
+    parameters: {
+      query?: {
+        cursor?: string;
+        limit?: number;
+        kind?: "invoices" | "without_payer";
+      };
+      header?: never;
+      path: {
+        clubId: string;
+        runId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FeeRunDraftPage"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Fees_createRun: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateFeeInvoiceRun"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FeeInvoiceRun"];
         };
       };
       /** @description Invalid request */
@@ -61636,6 +63991,167 @@ export interface operations {
       };
     };
   };
+  PublicPosts_clubPosts: {
+    parameters: {
+      query?: {
+        status?: "waiting";
+        cursor?: string;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PostList"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicPosts_putClubPost: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        postId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PutClubPost"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Post"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   PublicSiteSettings_get: {
     parameters: {
       query?: never;
@@ -64221,6 +66737,162 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ClubDetail"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  ClubSetup_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ClubSetup"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  ClubSetup_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateClubSetupRequest"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ClubSetup"];
         };
       };
       /** @description Invalid request */
@@ -69158,6 +71830,10 @@ export interface operations {
             | "collection";
           /** Format: uuid */
           parentGroupId?: string | null;
+          /**
+           * @deprecated
+           * @description Ignored. The sport comes from the group's activity profile.
+           */
           sport?: string | null;
           birthYearFrom?: number | null;
           birthYearTo?: number | null;
@@ -69563,6 +72239,82 @@ export interface operations {
       };
     };
   };
+  Automations_groupApplets: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        groupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GroupAppletList"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   GroupMembers_archiveGroup: {
     parameters: {
       query?: never;
@@ -69814,6 +72566,628 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["GroupAttendance"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Automations_groupList: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        groupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AutomationInstallationList"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Automations_groupInstall: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        groupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["InstallGroupAutomation"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AutomationInstallation"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Automations_groupOne: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        groupId: string;
+        automationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AutomationInstallation"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Automations_groupRemove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        groupId: string;
+        automationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Done */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Automations_groupUpdate: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        groupId: string;
+        automationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateAutomation"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AutomationInstallation"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Automations_groupRuns: {
+    parameters: {
+      query?: {
+        cursor?: string;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        groupId: string;
+        automationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AutomationRunPage"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Automations_groupConfirm: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        groupId: string;
+        automationId: string;
+        runId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Done */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Automations_groupTest: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        groupId: string;
+        automationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AutomationTestResult"];
         };
       };
       /** @description Invalid request */
@@ -72902,6 +76276,167 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["GroupPublicPage"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicPosts_groupPosts: {
+    parameters: {
+      query?: {
+        status?: "waiting";
+        cursor?: string;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        groupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PostList"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicPosts_putGroupPost: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        groupId: string;
+        postId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PutGroupPost"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Post"];
         };
       };
       /** @description Invalid request */
@@ -78101,6 +81636,75 @@ export interface operations {
       };
     };
   };
+  Groups_myGroupPermissions: {
+    parameters: {
+      query: {
+        cursor?: string;
+        limit?: number;
+        clubId: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MyGroupPermissions"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   Me_myGroups: {
     parameters: {
       query?: never;
@@ -78336,6 +81940,62 @@ export interface operations {
       };
     };
   };
+  Notifications_messageAutomations: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MessageAutomations"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   Notifications_settings: {
     parameters: {
       query?: never;
@@ -78481,7 +82141,8 @@ export interface operations {
           | "announcements"
           | "carpool"
           | "duties"
-          | "club";
+          | "club"
+          | "website";
       };
       header?: never;
       path?: never;
@@ -79220,6 +82881,141 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["MyProgrammes"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicPosts_mine: {
+    parameters: {
+      query?: {
+        cursor?: string;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PublicAppearanceList"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicPosts_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        appearanceId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Empty"];
         };
       };
       /** @description Invalid request */
@@ -81411,6 +85207,93 @@ export interface operations {
       };
     };
   };
+  Hosting_current: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HostingOrganization"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Hosting_logo: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        logoId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "image/webp": string;
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   Meta_source: {
     parameters: {
       query?: never;
@@ -82618,6 +86501,364 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["Ok"];
         };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Hosting_settings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OpsHostingOrganization"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Hosting_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateHostingOrganization"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OpsHostingOrganization"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Hosting_removeLogo: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Done */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Hosting_startUpload: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StartHostingLogoUpload"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HostingLogoUploadStarted"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Hosting_completeUpload: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        logoId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Done */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Invalid request */
       400: {
@@ -84321,6 +88562,86 @@ export interface operations {
       };
     };
   };
+  PersonProfiles_updateName: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        personId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateNameRequest"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Ok"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   PeopleFamily_ownLogin: {
     parameters: {
       query?: {
@@ -84894,6 +89215,790 @@ export interface operations {
       };
     };
   };
+  PublicPosts_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        postId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Post"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicPosts_approve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        postId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ApprovePost"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Post"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicPosts_putPicture: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        postId: string;
+        pictureId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PutPostPicture"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PostPictureUpload"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicPosts_removePicture: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        postId: string;
+        pictureId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Post"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicPosts_review: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        postId: string;
+        pictureId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReviewPicture"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Post"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicPosts_uploaded: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        postId: string;
+        pictureId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Post"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicPosts_handleReports: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        postId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Post"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicPosts_sendBack: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        postId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReturnPost"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Post"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicPosts_submit: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        postId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SubmitPost"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Post"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicPosts_withdraw: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        postId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Post"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   PublicPages_contacts: {
     parameters: {
       query?: never;
@@ -85250,7 +90355,7 @@ export interface operations {
       path: {
         slug: string;
         pictureId: string;
-        size: "128" | "512";
+        size: "128" | "480" | "512" | "960" | "1600";
       };
       cookie?: never;
     };
@@ -85263,6 +90368,108 @@ export interface operations {
         };
         content: {
           "image/webp": string;
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicPages_posts: {
+    parameters: {
+      query?: {
+        cursor?: string;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PublicPostList"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicPages_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: string;
+        postSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PublicPost"];
         };
       };
       /** @description Invalid request */
@@ -85312,6 +90519,59 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["PublicPrivacyPolicy"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicPages_report: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreatePublicReport"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PublicReportReceipt"];
         };
       };
       /** @description Invalid request */

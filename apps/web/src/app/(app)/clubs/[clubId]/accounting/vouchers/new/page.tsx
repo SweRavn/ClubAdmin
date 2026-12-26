@@ -52,14 +52,6 @@ export default async function NewVoucherPage({ params, searchParams }: Props) {
   ]);
   return (
     <div className="max-w-4xl space-y-6" data-testid="new-voucher-page">
-      <p className="text-sm text-muted">
-        <a
-          href={`/clubs/${club.id}/accounting/vouchers?fiscalYearId=${year.id}`}
-          className="underline"
-        >
-          {t("accounting.vouchers.title")}
-        </a>
-      </p>
       <PageHeading helpTopic="accounting.vouchers">
         {t("accounting.vouchers.newIn", { year: yearLabel(year) })}
       </PageHeading>

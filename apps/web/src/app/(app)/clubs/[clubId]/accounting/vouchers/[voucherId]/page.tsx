@@ -6,12 +6,14 @@
 import { enumKey } from "@laganda/i18n";
 import { DOCUMENT_MAX_BYTES } from "@laganda/shared";
 import { formatDateTime, PersonName } from "@laganda/ui";
+import { openerClass, quietButtonClass, TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {
   accountingAccess,
   formatDay,
   formatMinor,
+  objectLabel,
 } from "../../../../../../../components/accounting.tsx";
 import {
   ActionForm,
@@ -53,24 +55,31 @@ export default async function VoucherPage({ params, searchParams }: Props) {
   ]);
   const club = await getClub(clubId);
   const access = await accountingAccess(club.id);
-  const [voucher, years] = await Promise.all([
+  const [voucher, years, objects] = await Promise.all([
     getVoucher(club.id, voucherId),
     getFiscalYears(club.id, locale),
+    getAccountingObjects(club.id),
   ]);
   const year = years.page?.items.find((y) => y.id === voucher.fiscalYearId);
   const currency = year?.currency ?? "SEK";
   const money = (minor: number) => formatMinor(minor, currency, locale);
   const editable = access.manage && voucher.status === "draft" && year?.status === "open";
   const protectedLabel = t("protected.tooltip");
-  const [series, accounts, objects, draft] = editable
+  const [series, accounts, draft] = editable
     ? await Promise.all([
         getVoucherSeries(club.id, voucher.fiscalYearId),
         getLedgerAccounts(club.id),
-        getAccountingObjects(club.id),
         formDraft("accounting-voucher-update", query),
       ])
-    : [null, null, null, null];
-  const objectsById = new Map((objects?.items ?? []).map((o) => [o.id, o]));
+    : [null, null, null];
+  const objectsById = new Map(objects.items.map((o) => [o.id, o]));
+  // What a line's cost centre or project brought in and cost in the voucher's year.
+  const objectReport = (o: { id: string; dimension: string }) =>
+    `/clubs/${club.id}/accounting/reports?${new URLSearchParams({
+      report: "income-statement",
+      fiscalYearId: voucher.fiscalYearId,
+      [o.dimension === "project" ? "projectId" : "costCentreId"]: o.id,
+    })}`;
   // A cash desk's voucher leads to its entry (P3.9): the desk is the group's
   // whose cost centre the voucher carries; otherwise to the club's desks.
   const deskGroupId = voucher.lines
@@ -98,14 +107,6 @@ export default async function VoucherPage({ params, searchParams }: Props) {
 
   return (
     <div className="max-w-4xl space-y-6" data-testid="voucher-page">
-      <p className="text-sm text-muted">
-        <a
-          href={`/clubs/${club.id}/accounting/vouchers?fiscalYearId=${voucher.fiscalYearId}`}
-          className="underline"
-        >
-          {t("accounting.vouchers.title")}
-        </a>
-      </p>
       <div className="space-y-1">
         <PageHeading helpTopic="accounting.vouchers">
           {number} · {voucher.text}
@@ -128,22 +129,16 @@ export default async function VoucherPage({ params, searchParams }: Props) {
       {notice ? <Notice>{notice}</Notice> : null}
       {voucher.reversesVoucherId ? (
         <p className="text-sm">
-          <a
-            href={`/clubs/${club.id}/accounting/vouchers/${voucher.reversesVoucherId}`}
-            className="underline"
-          >
+          <TextLink href={`/clubs/${club.id}/accounting/vouchers/${voucher.reversesVoucherId}`}>
             {t("accounting.voucher.reverses")}
-          </a>
+          </TextLink>
         </p>
       ) : null}
       {voucher.reversedByVoucherId ? (
         <p className="text-sm" data-testid="voucher-reversed">
-          <a
-            href={`/clubs/${club.id}/accounting/vouchers/${voucher.reversedByVoucherId}`}
-            className="underline"
-          >
+          <TextLink href={`/clubs/${club.id}/accounting/vouchers/${voucher.reversedByVoucherId}`}>
             {t("accounting.voucher.reversedBy")}
-          </a>
+          </TextLink>
         </p>
       ) : null}
 
@@ -159,17 +154,28 @@ export default async function VoucherPage({ params, searchParams }: Props) {
           </thead>
           <tbody className="divide-y divide-border">
             {voucher.lines.map((l) => {
-              const dims = [l.costCentreId, l.projectId]
-                .map((id) => (id ? objectsById.get(id)?.code : null))
-                .filter(Boolean)
-                .join(", ");
+              const dims = [l.costCentreId, l.projectId].flatMap((id) => {
+                const object = id ? objectsById.get(id) : undefined;
+                return object ? [object] : [];
+              });
               return (
                 <tr key={l.id}>
                   <td className="py-2 pr-3">
                     {l.account.number} {l.account.name}
                   </td>
                   <td className="py-2 pr-3">
-                    {[l.text, dims].filter(Boolean).join(" · ")}
+                    {l.text}
+                    {dims.map((o) => (
+                      <span key={o.id} className="block text-muted" data-testid="line-object">
+                        {t(
+                          o.dimension === "project"
+                            ? "accounting.reports.filteredProject"
+                            : "accounting.reports.filteredCostCentre",
+                          { name: objectLabel(o) },
+                        )}{" "}
+                        <TextLink href={objectReport(o)}>{t("accounting.objects.report")}</TextLink>
+                      </span>
+                    ))}
                     {l.foreign ? (
                       <span className="block text-muted">
                         {t("accounting.voucher.foreign", {
@@ -232,9 +238,9 @@ export default async function VoucherPage({ params, searchParams }: Props) {
         {voucher.source?.startsWith("cash_desk") ? (
           <>
             {" · "}
-            <a href={deskHref} className="underline" data-testid="voucher-cash-desk">
+            <TextLink href={deskHref} data-testid="voucher-cash-desk">
               {t("cashDesks.fromCashDesk")}
-            </a>
+            </TextLink>
           </>
         ) : null}
       </p>
@@ -272,9 +278,7 @@ export default async function VoucherPage({ params, searchParams }: Props) {
       !voucher.reversesVoucherId &&
       year?.status === "open" ? (
         <details>
-          <summary className="cursor-pointer font-medium">
-            {t("accounting.voucher.reverse")}
-          </summary>
+          <summary className={openerClass}>{t("accounting.voucher.reverse")}</summary>
           <p className="mt-2 text-sm text-muted">{t("accounting.voucher.reverseHint")}</p>
           <ActionForm
             action="accounting-voucher-reverse"
@@ -301,7 +305,7 @@ export default async function VoucherPage({ params, searchParams }: Props) {
       ) : null}
       {editable && year && series && accounts && objects ? (
         <details open={Boolean(draft)}>
-          <summary className="cursor-pointer font-medium">{t("accounting.voucher.edit")}</summary>
+          <summary className={openerClass}>{t("accounting.voucher.edit")}</summary>
           <div className="mt-3">
             <VoucherForm
               clubId={club.id}
@@ -352,15 +356,13 @@ async function Receipts({
         <ul className="space-y-1" data-testid="voucher-receipts">
           {attachments.map((a) => (
             <li key={a.documentId} className="flex flex-wrap items-center gap-3">
-              <a href={`/clubs/${clubId}/documents/${a.documentId}`} className="underline">
-                {a.name}
-              </a>
+              <TextLink href={`/clubs/${clubId}/documents/${a.documentId}`}>{a.name}</TextLink>
               {canDetach ? (
                 <ActionForm action="accounting-voucher-detach">
                   <input type="hidden" name="clubId" value={clubId} />
                   <input type="hidden" name="voucherId" value={voucherId} />
                   <input type="hidden" name="documentId" value={a.documentId} />
-                  <button type="submit" className="text-sm underline">
+                  <button type="submit" className={quietButtonClass}>
                     {t("accounting.voucher.detach")}
                   </button>
                 </ActionForm>
@@ -372,9 +374,9 @@ async function Receipts({
       {folders && folders.items.length === 0 ? (
         <p className="text-sm">
           {t("accounting.voucher.noFolder")}{" "}
-          <a href={`/clubs/${clubId}/documents`} className="underline">
+          <TextLink href={`/clubs/${clubId}/documents`}>
             {t("accounting.voucher.toDocuments")}
-          </a>
+          </TextLink>
         </p>
       ) : null}
       {folders && folders.items.length > 0 ? (

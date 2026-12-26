@@ -528,16 +528,34 @@ describe("the page", () => {
       upcoming: "upcoming",
       training_times: "trainingTimes",
     } as const;
+    // Posts of the team, each kind a switch of its own.
+    for (const kind of ["match_report", "blog"]) {
+      await admin(
+        `INSERT INTO public_posts (id, club_id, group_id, kind, title, body, status, published_at, slug)
+         VALUES ($1, $2, $3, $4, $4, 'Text', 'published', now(), $5)`,
+        [uuidv7(), club.id, team.id, kind, kind.replace("_", "-")],
+      );
+    }
     const items = PUBLIC_GROUP_ITEMS.filter((i) => PUBLIC_ITEMS[i].available);
     const shown = async (item: (typeof items)[number]) => {
       if (item === "squad")
         return (await visit(club.slug, `groups/${slug}/squad`)).statusCode === 200;
+      if (item === "match_reports" || item === "blog") {
+        const kind = item === "blog" ? "blog" : "match-report";
+        const list = await visit(club.slug, "posts");
+        const listed = list.body.includes(`"slug":"${kind}"`);
+        expect((await visit(club.slug, `posts/${kind}`)).statusCode === 200).toBe(listed);
+        return listed;
+      }
       const res = await visit(club.slug, `groups/${slug}`);
-      return (
-        res.statusCode === 200 &&
-        res.json<PublicGroup>()[field[item as keyof typeof field]] !== null
-      );
+      return res.statusCode === 200 && res.json<PublicGroup>()[field[item]] !== null;
     };
+    await admin(
+      `UPDATE club_public_sites SET blocks = '[{"key":"news","shown":true},{"key":"groups","shown":true}]',
+         group_items = '{leaders,squad,results,upcoming,training_times,match_reports,blog}'
+       WHERE club_id = $1`,
+      [club.id],
+    );
     for (const item of items) {
       await admin("UPDATE group_public_settings SET items = $2, shows = $3 WHERE group_id = $1", [
         team.id,
@@ -556,7 +574,7 @@ describe("the page", () => {
         [
           "the club's list",
           "UPDATE club_public_sites SET group_items = '{}' WHERE club_id = $1",
-          `UPDATE club_public_sites SET group_items = '{leaders,squad,results,upcoming,training_times}'
+          `UPDATE club_public_sites SET group_items = '{leaders,squad,results,upcoming,training_times,match_reports,blog}'
            WHERE club_id = $1`,
         ],
         [

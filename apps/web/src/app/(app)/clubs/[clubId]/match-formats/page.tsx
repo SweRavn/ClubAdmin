@@ -6,6 +6,7 @@
 // their copy.
 import { formatFacts, formationName } from "@laganda/i18n";
 import { type MatchFormat, type MatchFormation, ruleCard } from "@laganda/shared";
+import { GoLink, LinkButton, openerClass, quietButtonClass } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -63,18 +64,17 @@ export default async function MatchFormatsPage({ params, searchParams }: Props) 
         {owner ? <span className="text-muted">{owner}</span> : null}
         {f.archived ? <span className="text-muted">{t("matches.admin.archived")}</span> : null}
         {mine && !f.archived ? (
-          <a className="text-accent underline" href={`${base}/formation?${query}&edit=1`}>
+          <LinkButton href={`${base}/formation?${query}&edit=1`}>
             {t("matches.admin.editFormation")}
-          </a>
+          </LinkButton>
         ) : null}
         {format.archived || f.archived ? null : (
-          <a
-            className="text-accent underline"
+          <LinkButton
             href={`${base}/formation?${query}`}
             aria-label={`${t("matches.admin.copyFormation")}: ${formationName(t, f)}`}
           >
             {t("matches.admin.copyFormation")}
-          </a>
+          </LinkButton>
         )}
         {mine ? (
           <ActionForm action="match-formation-archive">
@@ -82,7 +82,7 @@ export default async function MatchFormatsPage({ params, searchParams }: Props) 
             <input type="hidden" name="groupId" value={f.groupId ?? ""} />
             <input type="hidden" name="formationId" value={f.id ?? ""} />
             <input type="hidden" name="archived" value={String(!f.archived)} />
-            <button type="submit" className="text-accent underline">
+            <button type="submit" className={quietButtonClass}>
               {t(f.archived ? "matches.admin.restore" : "matches.admin.archive")}
             </button>
           </ActionForm>
@@ -104,14 +104,13 @@ export default async function MatchFormatsPage({ params, searchParams }: Props) 
             {formatFacts((key, values) => t(key as never, values as never), format)}
           </span>
           {ruleCard(format.key) || own ? (
-            <a
-              className="text-sm text-accent underline"
+            <GoLink
               href={`${base}/rules?format=${encodeURIComponent(referenceOf(format))}`}
               aria-label={`${t("matches.admin.rules")}: ${matchFormatName(t, format)}`}
               data-testid="match-format-rules"
             >
               {t("matches.admin.rules")}
-            </a>
+            </GoLink>
           ) : null}
         </h3>
         {item.formations.length === 0 ? (
@@ -121,13 +120,12 @@ export default async function MatchFormatsPage({ params, searchParams }: Props) 
         )}
         <div className="flex flex-wrap items-start gap-3">
           {item.archived ? null : (
-            <a
-              className={secondaryButtonClass}
+            <LinkButton
               href={`${base}/formation?format=${encodeURIComponent(referenceOf(format))}`}
               data-testid="match-formation-new"
             >
               {t("matches.admin.newFormation")}
-            </a>
+            </LinkButton>
           )}
           {own && access.manage ? (
             <>
@@ -140,9 +138,7 @@ export default async function MatchFormatsPage({ params, searchParams }: Props) 
                 </button>
               </ActionForm>
               <details className="w-full text-sm">
-                <summary className="cursor-pointer text-accent underline">
-                  {t("matches.admin.editSport")}
-                </summary>
+                <summary className={openerClass}>{t("matches.admin.editSport")}</summary>
                 <ActionForm action="match-format-update" className="mt-2 space-y-3">
                   <input type="hidden" name="clubId" value={clubId} />
                   <input type="hidden" name="formatId" value={format.id ?? ""} />
@@ -178,10 +174,7 @@ export default async function MatchFormatsPage({ params, searchParams }: Props) 
         )}
         {access.manage ? (
           <details>
-            <summary
-              className="cursor-pointer text-accent underline"
-              data-testid="match-format-new"
-            >
+            <summary className={openerClass} data-testid="match-format-new">
               {t("matches.admin.newSport")}
             </summary>
             <ActionForm action="match-format-create" className="mt-2 space-y-3">

@@ -2,6 +2,7 @@
 // The operators' suspicious address ranges (S.1 part B, ADR 0018): sign-up
 // and joining requests from them always meet a challenge.
 import { SUSPICIOUS_NETWORK_LIMITS } from "@laganda/shared";
+import { LinkButton } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
@@ -70,12 +71,9 @@ export default async function SuspiciousNetworksPage({ searchParams }: Props) {
         </ul>
       )}
       {page.nextCursor ? (
-        <a
-          href={`/ops/suspicious-networks?cursor=${page.nextCursor}`}
-          className="text-sm text-accent underline"
-        >
+        <LinkButton href={`/ops/suspicious-networks?cursor=${page.nextCursor}`}>
           {t("suspiciousNetworks.more")}
-        </a>
+        </LinkButton>
       ) : null}
       <ActionForm
         action="ops-suspicious-network-add"

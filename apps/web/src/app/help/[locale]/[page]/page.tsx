@@ -2,6 +2,7 @@
 // One help page (P3.14): public, the same for everyone.
 import { helpHome } from "@laganda/help";
 import { ProtectedBadge } from "@laganda/ui";
+import { BackLink } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -42,9 +43,7 @@ export default async function HelpTextPage(props: Props) {
       <article className="space-y-6" data-testid="help-page" data-help-page={page.id}>
         <header className="space-y-2">
           <p className="text-sm print:hidden">
-            <a href={helpHome(locale)} className="text-accent underline">
-              ← {t("help.back")}
-            </a>
+            <BackLink href={helpHome(locale)}>← {t("help.back")}</BackLink>
           </p>
           <h1 className="flex items-center gap-2 text-3xl font-semibold">
             {page.id === PROTECTED_IDENTITY ? (

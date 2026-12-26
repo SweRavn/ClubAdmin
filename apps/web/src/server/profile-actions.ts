@@ -9,6 +9,7 @@ import {
   GROUP_PARTS_MAX,
   isUuid,
   type OwnProfileContent,
+  OwnProfileContentSchema,
   PROFILE_FAMILIES,
   PROFILE_FIELD_READERS,
   PROFILE_FIELD_TARGETS,
@@ -153,6 +154,17 @@ export function profileOf(
   };
 }
 
+/** "Another sport" with the sport's name; null when it is not the page's. */
+function ownSport(content: string, name: string): OwnProfileContent | null {
+  try {
+    const base = JSON.parse(content) as Record<string, unknown>;
+    const parsed = OwnProfileContentSchema.safeParse({ ...base, name, sport: name });
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Details as typed in `field.<key>`, with their types in `fieldType.<key>`;
  * null when a number is not one. Empty ones empty the field, or are left out
@@ -238,6 +250,30 @@ export const PROFILE_ACTIONS: Record<string, FormAction> = {
       const profile = value === "inherit" ? null : profileReference(value);
       if (!groupId || (value !== "inherit" && !profile)) return null;
       return { path: `/api/v1/groups/${groupId}/profile`, method: "PUT", body: { profile } };
+    },
+    done: (form) => saved(form, `/groups/${text(form, "groupId")}/profile`),
+  },
+  // A sport that is not in the list (judo, orienteering): a profile of the
+  // club's own with its name, chosen for the group at once.
+  "group-own-sport": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const groupId = id(form, "groupId");
+      const name = text(form, "name").slice(0, 50);
+      const content = ownSport(text(form, "content"), name);
+      if (!clubId || !groupId || !content) return null;
+      return [
+        {
+          path: `/api/v1/clubs/${clubId}/activity-profiles`,
+          method: "POST",
+          body: { content },
+        },
+        {
+          path: `/api/v1/groups/${groupId}/profile`,
+          method: "PUT",
+          bodyFrom: (answer) => ({ profile: { id: (answer as { id: string }).id } }),
+        },
+      ];
     },
     done: (form) => saved(form, `/groups/${text(form, "groupId")}/profile`),
   },

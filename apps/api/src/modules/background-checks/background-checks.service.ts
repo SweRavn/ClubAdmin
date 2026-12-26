@@ -188,6 +188,33 @@ export class BackgroundChecksService {
     return c.status !== "missing";
   }
 
+  /**
+   * The group leaders whose role needs a check they do not have on a day
+   * (today, or a season's first day), of the club or of one membership, for
+   * the automations (P3.10): who and where, never what a check says.
+   */
+  async leadersWithoutCheckInTx(
+    tx: Tx,
+    clubId: string,
+    options: { on: string; membershipId?: string },
+  ): Promise<{ groupId: string; personId: string; membershipId: string }[]> {
+    const { rules } = await this.rulesInTx(tx, clubId);
+    if (!rules.active) return [];
+    const leaders = await repo.groupLeaders(tx, clubId, options.membershipId ?? null);
+    const records = await repo.recordsOf(tx, clubId, [...new Set(leaders.map((l) => l.personId))]);
+    return leaders
+      .filter(
+        (l) =>
+          coverage(
+            rules,
+            [l.category],
+            records.filter((r) => r.personId === l.personId),
+            options.on,
+          ).status === "missing",
+      )
+      .map(({ groupId, personId, membershipId }) => ({ groupId, personId, membershipId }));
+  }
+
   /** The category a duty type needs (its stricter mapping, else its contact with children). */
   static dutyCategory(type: {
     childContact: "none" | "with_children" | "alone_with_children";

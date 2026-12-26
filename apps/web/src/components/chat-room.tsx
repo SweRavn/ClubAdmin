@@ -10,6 +10,7 @@
 
 import type { ChatMessage, ChatPerson, RealtimeServerEvent } from "@laganda/shared";
 import { personLabel } from "@laganda/ui";
+import { buttonClass, quietButtonClass } from "@laganda/ui/look";
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 
 import {
@@ -479,7 +480,7 @@ export function ChatRoom(props: Props) {
           <button
             type="button"
             onClick={() => void older()}
-            className="self-center text-sm underline"
+            className={`${quietButtonClass} self-center`}
           >
             {texts.loadOlder}
           </button>
@@ -510,7 +511,7 @@ export function ChatRoom(props: Props) {
                   {m.editedAt ? (
                     <button
                       type="button"
-                      className="underline"
+                      className={quietButtonClass}
                       onClick={() =>
                         void call(`${base}/messages/${m.id}/versions`).then((v) =>
                           setVersions((all) => ({
@@ -553,10 +554,14 @@ export function ChatRoom(props: Props) {
                       maxLength={4000}
                       onChange={(e) => setEditing({ id: m.id, body: e.target.value })}
                     />
-                    <button type="submit" className="text-sm underline">
+                    <button type="submit" className={quietButtonClass}>
                       {texts.save}
                     </button>
-                    <button type="button" className="text-sm" onClick={() => setEditing(null)}>
+                    <button
+                      type="button"
+                      className={quietButtonClass}
+                      onClick={() => setEditing(null)}
+                    >
                       {texts.cancel}
                     </button>
                   </form>
@@ -620,7 +625,7 @@ export function ChatRoom(props: Props) {
                     {props.canPost ? (
                       <button
                         type="button"
-                        className="text-xs underline"
+                        className={quietButtonClass}
                         onClick={() => setReplyTo(m)}
                       >
                         {texts.reply}
@@ -629,7 +634,7 @@ export function ChatRoom(props: Props) {
                     {!mine && m.kind === "text" && !m.hidden ? (
                       <button
                         type="button"
-                        className="text-xs underline"
+                        className={quietButtonClass}
                         onClick={() => setReporting(reporting === m.id ? null : m.id)}
                         data-testid="chat-report"
                       >
@@ -639,7 +644,7 @@ export function ChatRoom(props: Props) {
                     {!mine && props.canModerate && m.kind === "text" && m.hidden !== "moderator" ? (
                       <button
                         type="button"
-                        className="text-xs underline"
+                        className={quietButtonClass}
                         onClick={() => {
                           if (!window.confirm(texts.moderateConfirm)) return;
                           void call(`${base}/messages/${m.id}/moderate`, {
@@ -671,7 +676,7 @@ export function ChatRoom(props: Props) {
                         </label>
                         <button
                           type="button"
-                          className="underline"
+                          className={quietButtonClass}
                           onClick={() => void report(m.id)}
                           data-testid="chat-report-send"
                         >
@@ -683,14 +688,14 @@ export function ChatRoom(props: Props) {
                       <>
                         <button
                           type="button"
-                          className="text-xs underline"
+                          className={quietButtonClass}
                           onClick={() => setEditing({ id: m.id, body: m.body })}
                         >
                           {texts.edit}
                         </button>
                         <button
                           type="button"
-                          className="text-xs underline"
+                          className={quietButtonClass}
                           onClick={() => {
                             if (!window.confirm(texts.deleteConfirm)) return;
                             void call(`${base}/messages/${m.id}`, { method: "DELETE" }).then(() =>
@@ -728,7 +733,7 @@ export function ChatRoom(props: Props) {
                 {p.state === "sending" ? null : (
                   <button
                     type="button"
-                    className="underline"
+                    className={quietButtonClass}
                     data-testid="chat-retry"
                     onClick={() => void deliver(p)}
                   >
@@ -755,7 +760,7 @@ export function ChatRoom(props: Props) {
           {replyTo ? (
             <p className="text-sm text-muted">
               {fill(texts.replyingTo, { name: nameOf(replyTo.sender, replyTo.senderId) })}{" "}
-              <button type="button" className="underline" onClick={() => setReplyTo(null)}>
+              <button type="button" className={quietButtonClass} onClick={() => setReplyTo(null)}>
                 {texts.cancel}
               </button>
             </p>
@@ -785,11 +790,7 @@ export function ChatRoom(props: Props) {
               }}
             />
             <EmojiPicker texts={texts.emoji} locale={props.locale} onPick={insertEmoji} />
-            <button
-              type="submit"
-              className="rounded-md bg-accent px-4 py-2 text-accent-fg"
-              data-testid="chat-send"
-            >
+            <button type="submit" className={buttonClass} data-testid="chat-send">
               {texts.send}
             </button>
           </div>

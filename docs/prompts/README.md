@@ -121,7 +121,16 @@ prompt (like P1.14) before Phase 2 starts.
 | [P3.13 Training plan library](P3.13-training-library.md) (parts A–D) | P3.1 |
 | [P3.14 User documentation and help in the apps](P3.14-user-help.md) (parts A–E) | the frame: —; the texts: the screens they describe |
 | [P3.15 Integration plugins and facility booking](P3.15-facility-booking.md) (parts A–F) | P3.7; part F: P3.11 |
+| [P3.25 My training](P3.25-my-training.md) (parts A–F) | P3.9–P3.15 |
 | [P3.26 The operator console and the care of the database](P3.26-operator-console.md) (parts A–F) | part A: —; B–E: P3.16, P3.17; part F: D.1 |
+| [P3.27 Service providers: travel first](P3.27-service-providers.md) (parts A–D) | the first clubs running, P2.5, P3.26 part B; part C: D.1 |
+| [P3.28 A text editor for all formatted texts](P3.28-text-editor.md) (parts A–D) | part A: P3.13; B: P3.11; C: P2.4, P3.18; D: B and the first app build |
+| [P3.29 A group's files, and a blog for whom it chooses](P3.29-group-files-and-blog.md) (parts A–D) | P2.2, P3.11 part B, P3.20; parts B–D: P3.28 part B |
+| [P3.30 Maps from our own server](P3.30-maps.md) (parts A–C) | —; before P3.25 |
+| [P3.31 The club's data protection contact](P3.31-data-protection-contact.md) (parts A–D) | —; part D: P3.26 |
+| [P3.32 The club's own look](P3.32-club-look.md) (parts A–C) | P3.11 A |
+| [P4.1 Live video and recordings](P4.1-live-video.md) (parts A–D) | P3.22, P3.31 parts A–B; part A (DPIA and trial) can start earlier |
+| [P4.2 The app on iPhone](P4.2-ios.md) (parts A–C) | the app in use on Android; an Apple Developer account |
 
 The prompts are numbered in the order they are built. Each prompt is checked against the code as it is when it
 starts (as P1.15 B was) and adjusted before it is implemented. Permissions
@@ -135,6 +144,7 @@ roles that get a new permission, and every club can change its roles.
 | [S.1 Security before launch](S.1-security-before-launch.md) | P0.6, P0.11, P1.1 |
 | [S.2 Before the first production server](S.2-before-the-first-server.md) | S.1, P3.16 |
 | [S.3 Laganda against the NCSC's recommendations](S.3-ncsc-recommendations.md) | S.2 |
+| [S.4 The app against the test server](S.4-app-against-the-test-server.md) | S.2, P3.17 |
 
 ## Fas D — Democratic club governance
 

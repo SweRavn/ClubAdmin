@@ -52,11 +52,6 @@ export default async function NewActivityPage({ params, searchParams }: Props) {
 
   return (
     <div className="space-y-6">
-      <p className="text-sm text-muted">
-        <a href={`/groups/${group.id}`} className="underline">
-          {group.name}
-        </a>
-      </p>
       <PageHeading helpTopic="activities.create">{t("activities.newTitle")}</PageHeading>
       <FormError code={query.error} />
       <ActionForm action="create-activity" guard className="space-y-4" testId="new-activity-form">

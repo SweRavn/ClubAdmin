@@ -4,12 +4,14 @@
 // with its settings, saving the settings, moving to a newer version,
 // "Testa", removing it, letting a large run go ahead; building the club's
 // own applet in the editor (När / Om / Gör) and offering it to the
-// catalogue; the operators' review decision. Each turns a posted form into
+// catalogue; reading one from a file and approving it, and the same for one
+// group's automations (P3.10); the operators' review decision. Each turns a posted form into
 // API calls and a redirect, as the other actions; the API checks the
 // manifest and the values.
 
 import {
   type AppletManifest,
+  AppletManifestSchema,
   AUTOMATION_ACTIONS,
   AUTOMATION_LIMITS,
   AUTOMATION_LOCALES,
@@ -40,12 +42,19 @@ const int = (form: FormData, name: string, min: number, max: number): number | u
 };
 const withParam = (path: string, key: string, value: string) =>
   `${path}${path.includes("?") ? "&" : "?"}${key}=${encodeURIComponent(value)}`;
-const automations = (form: FormData) => `/clubs/${text(form, "clubId")}/automations`;
+/** The pages of the club's automations, or of one group's (P3.10: a form with `groupId`). */
+const place = (form: FormData): string | null => {
+  const groupId = id(form, "groupId");
+  if (groupId) return `/groups/${groupId}`;
+  const clubId = id(form, "clubId");
+  return clubId ? `/clubs/${clubId}` : null;
+};
+const automations = (form: FormData) => `${place(form) ?? ""}/automations`;
 const automation = (form: FormData) => `${automations(form)}/${text(form, "automationId")}`;
 const automationPath = (form: FormData) => {
-  const clubId = id(form, "clubId");
+  const at = place(form);
   const automationId = id(form, "automationId");
-  return clubId && automationId ? `/api/v1/clubs/${clubId}/automations/${automationId}` : null;
+  return at && automationId ? `/api/v1${at}/automations/${automationId}` : null;
 };
 
 type Localized = Partial<Record<(typeof AUTOMATION_LOCALES)[number], string>>;
@@ -312,12 +321,12 @@ export const AUTOMATION_ACTIONS_MAP: Record<string, FormAction> = {
   },
   "install-automation": {
     call: (form) => {
-      const clubId = id(form, "clubId");
+      const at = place(form);
       const appletVersionId = id(form, "appletVersionId");
-      if (!clubId || !appletVersionId) return null;
+      if (!at || !appletVersionId) return null;
       const name = text(form, "name");
       return {
-        path: `/api/v1/clubs/${clubId}/automations`,
+        path: `/api/v1${at}/automations`,
         method: "POST",
         body: {
           appletVersionId,
@@ -404,6 +413,46 @@ export const AUTOMATION_ACTIONS_MAP: Record<string, FormAction> = {
         ? withParam(`${automations(form)}/applets/${saved}`, "saved", "1")
         : `${automations(form)}/applets`;
     },
+  },
+  // P3.10: an applet from a file (`asText:manifest`), which the API checks as
+  // it does the editor's, and the approval of the version that was read.
+  "import-applet": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      if (!clubId) return null;
+      let manifest: unknown;
+      try {
+        manifest = JSON.parse(text(form, "manifest"));
+      } catch {
+        return { invalid: "applet_file_invalid" };
+      }
+      if (!AppletManifestSchema.safeParse(manifest).success) {
+        return { invalid: "applet_file_invalid" };
+      }
+      return { path: `/api/v1/clubs/${clubId}/applets/import`, method: "POST", body: { manifest } };
+    },
+    done: (form, result) => {
+      const saved = (result as { id?: unknown } | null)?.id;
+      return typeof saved === "string" && isUuid(saved)
+        ? withParam(`${automations(form)}/applets/${saved}`, "imported", "1")
+        : `${automations(form)}/applets`;
+    },
+  },
+  "approve-applet": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const appletId = id(form, "appletId");
+      const versionId = id(form, "versionId");
+      return clubId && appletId && versionId
+        ? {
+            path: `/api/v1/clubs/${clubId}/applets/${appletId}/approval`,
+            method: "POST",
+            body: { versionId },
+          }
+        : null;
+    },
+    done: (form) =>
+      withParam(`${automations(form)}/applets/${text(form, "appletId")}`, "approved", "1"),
   },
   "submit-applet": {
     call: (form) => {

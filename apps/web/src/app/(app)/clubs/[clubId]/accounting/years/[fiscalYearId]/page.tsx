@@ -14,6 +14,7 @@ import {
   type ReopeningSignerList,
 } from "@laganda/shared";
 import { formatDateTime, PersonName } from "@laganda/ui";
+import { LinkButton, quietButtonClass } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -83,11 +84,6 @@ export default async function FiscalYearPage({ params, searchParams }: Props) {
 
   return (
     <div className="max-w-4xl space-y-8" data-testid="year-page">
-      <p className="text-sm text-muted">
-        <a href={`/clubs/${club.id}/accounting`} className="underline">
-          {t("accounting.title")}
-        </a>
-      </p>
       <div className="space-y-1">
         <PageHeading
           helpTopic="accounting.year"
@@ -104,18 +100,12 @@ export default async function FiscalYearPage({ params, searchParams }: Props) {
         <p className="text-sm">{t(enumKey("accounting.yearPage.explain", year.status))}</p>
         {access.read ? (
           <p className="flex flex-wrap gap-4 text-sm">
-            <a
-              href={`/clubs/${club.id}/accounting/vouchers?fiscalYearId=${year.id}`}
-              className="underline"
-            >
+            <LinkButton href={`/clubs/${club.id}/accounting/vouchers?fiscalYearId=${year.id}`}>
               {t("accounting.tabs.vouchers")}
-            </a>
-            <a
-              href={`/clubs/${club.id}/accounting/reports?fiscalYearId=${year.id}`}
-              className="underline"
-            >
+            </LinkButton>
+            <LinkButton href={`/clubs/${club.id}/accounting/reports?fiscalYearId=${year.id}`}>
               {t("accounting.tabs.reports")}
-            </a>
+            </LinkButton>
           </p>
         ) : null}
       </div>
@@ -425,7 +415,7 @@ async function Reopenings({
             <ActionForm action="accounting-reopening-withdraw">
               <input type="hidden" name="clubId" value={clubId} />
               <input type="hidden" name="reopeningId" value={r.id} />
-              <button type="submit" className="text-sm underline" data-testid="reopening-withdraw">
+              <button type="submit" className={quietButtonClass} data-testid="reopening-withdraw">
                 {t("accounting.reopening.withdraw")}
               </button>
             </ActionForm>

@@ -448,7 +448,21 @@ Swedish National Cyber Security Centre: what is met, and what is not.
 - **The web's proxy** takes `Cookie` and `Authorization` away from requests to
   `/c/*` before anything else sees them, sets a header the browser cannot set
   itself, and answers with a CSP that allows images from the site only, no
-  connections and no forms. No cookie is set.
+  connections and no forms. No cookie is set. One page, `/c/<slug>/report`, may
+  send a form, and only to the site itself.
+- **Pictures in posts** (part B) are answered by the API at every request:
+  the consent of everybody picked is read then. A picture that waits, was
+  reported or was removed answers exactly as one that never existed. They
+  are re-encoded by the worker (no metadata, no original kept), and a hidden
+  face is painted over in every stored size.
+- **Publishing happens in one place**, the worker's `public_posts:check`,
+  which reads what is true then and not what the writer's page or phone said.
+  A child's post waits for an adult. A typed name of a member who may not be
+  shown, an email address, a telephone number or a personal identity number
+  stops the text; the writer is not told which, or about whom.
+- **A report** needs no login and stores nothing about who sent it. It can hide
+  at most five pictures a day in a club, never one a leader has restored; five
+  reports an hour for each address.
 - The club's texts are shown as text or as the shared Markdown subset; its
   colours are parsed and computed, never written through; its logo is
   re-encoded by the worker and never an SVG.
@@ -542,7 +556,9 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   `X-Frame-Options`, `nosniff`, `Referrer-Policy: same-origin`, COOP/CORP,
   `Permissions-Policy` and HSTS. `next dev` alone relaxes the policy (eval,
   inline styles, no Trusted Types); the production build is checked in CI
-  (ADR 0027). No analytics or third-party scripts; URLs carry IDs only, never
+  (ADR 0027). Signed-in pages allow one Trusted Types policy beside Next.js'
+  own, `ProseMirrorClipboard`: the text editor reads pasted HTML in an inert
+  document and takes only what its schema has (ADR 0088). No analytics or third-party scripts; URLs carry IDs only, never
   personal data.
 - The help (`/help/...`, P3.14) is public and the same for everyone: the
   server reads no session or other cookie there and sets none (`getSession`

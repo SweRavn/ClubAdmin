@@ -11,6 +11,7 @@ import { useTranslations } from "use-intl";
 
 import {
   type NotificationSettings,
+  useMessageAutomations,
   useNotificationSettings,
   useUpdateNotificationSettings,
 } from "../../../api/queries.ts";
@@ -29,6 +30,8 @@ export default function NotificationSettingsScreen() {
   const t = useTranslations();
   const theme = useTheme();
   const settings = useNotificationSettings();
+  // What clubs' automations send (P3.10): shown when it is there, never waited for.
+  const fromClubs = useMessageAutomations().data?.clubs ?? [];
   const update = useUpdateNotificationSettings();
   const [permission, setPermission] = useState<string | null>(null);
   useEffect(() => {
@@ -140,6 +143,25 @@ export default function NotificationSettingsScreen() {
         </Section>
       ) : null}
       <Muted>{t("notifications.settings.digestHint")}</Muted>
+      {fromClubs.length > 0 ? (
+        <Section title={t("notifications.settings.fromClubs")} testID="from-clubs">
+          <Row last>
+            <Muted>{t("notifications.settings.fromClubsHint")}</Muted>
+            {fromClubs.map((c) => (
+              <View key={c.club.id} style={{ gap: theme.space(1), marginTop: theme.space(2) }}>
+                <Body style={{ fontWeight: "600" }}>{c.club.name}</Body>
+                {c.automations.map((a, i) => (
+                  <Body key={i}>
+                    {a.group
+                      ? t("notifications.settings.fromClubsGroup", { name: a.name, group: a.group })
+                      : a.name}
+                  </Body>
+                ))}
+              </View>
+            ))}
+          </Row>
+        </Section>
+      ) : null}
     </Screen>
   );
 }

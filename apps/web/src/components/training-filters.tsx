@@ -8,6 +8,7 @@ import {
   TRAINING_TAGS,
   TrainingItemsQuerySchema,
 } from "@laganda/shared";
+import { LinkButton, Tabs } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { inputClass, secondaryButtonClass } from "./action-form.tsx";
@@ -63,26 +64,16 @@ export async function TrainingTabs({
   const t = await getTranslations();
   const path = `/clubs/${clubId}/training`;
   return (
-    <nav
-      aria-label={t("training.tabs.label")}
-      className="flex flex-wrap gap-4 border-b border-border"
-    >
-      {(["own", "shared"] as const).map((tab) => (
-        <a
-          key={tab}
-          href={tab === "own" ? path : `${path}/shared`}
-          aria-current={tab === current ? "page" : undefined}
-          className={
-            tab === current
-              ? "border-b-2 border-accent pb-2 font-medium"
-              : "pb-2 text-muted hover:text-fg"
-          }
-          data-testid={`training-tab-${tab}`}
-        >
-          {t(`training.tabs.${tab}`)}
-        </a>
-      ))}
-    </nav>
+    <Tabs
+      label={t("training.tabs.label")}
+      items={(["own", "shared"] as const).map((tab) => ({
+        key: tab,
+        href: tab === "own" ? path : `${path}/shared`,
+        label: t(`training.tabs.${tab}`),
+        current: tab === current,
+        testId: `training-tab-${tab}`,
+      }))}
+    />
   );
 }
 
@@ -190,9 +181,7 @@ export async function TrainingFilters({
       {chosen ? (
         // A whole page load: the fields are emptied too.
         <p className="text-sm">
-          <a href={path} className="text-accent underline">
-            {t("training.clear")}
-          </a>
+          <LinkButton href={path}>{t("training.clear")}</LinkButton>
         </p>
       ) : null}
     </>

@@ -7,6 +7,7 @@
 // JavaScript.
 import { enumKey } from "@laganda/i18n";
 import { PersonName } from "@laganda/ui";
+import { BackLink, LinkButton, openerClass, RowLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {
@@ -15,23 +16,15 @@ import {
   inputClass,
   secondaryButtonClass,
 } from "../../../../components/action-form.tsx";
-import { ClubTime } from "../../../../components/club-time.tsx";
-import { NoticeDocuments } from "../../../../components/documents.tsx";
-import { AgendaLink } from "../../../../components/meetings.tsx";
-import { PageHeading } from "../../../../components/page-heading.tsx";
-import { getAgenda } from "../../../../server/data.ts";
-
-async function EventAgendaLink({ eventId }: { eventId: string }) {
-  const agenda = await getAgenda("events", eventId);
-  if (!agenda || (agenda.items.length === 0 && !agenda.canEdit)) return null;
-  return <AgendaLink href={`/events/${eventId}/agenda`} />;
-}
 import { money } from "../../../../components/billing.tsx";
+import { ClubTime } from "../../../../components/club-time.tsx";
 import { dietaryLabels } from "../../../../components/dietary.tsx";
+import { NoticeDocuments } from "../../../../components/documents.tsx";
 import { answerText, EventQuestions } from "../../../../components/event-questions.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
-import { HistoryLink } from "../../../../components/history-view.tsx";
+import { PageHeading } from "../../../../components/page-heading.tsx";
 import { PublicMarkChoice } from "../../../../components/public-mark.tsx";
+import { eventParts, PageHeader } from "../../../../components/thing-header.tsx";
 import {
   getEvent,
   getEventPayments,
@@ -81,29 +74,40 @@ export default async function EventPage({ params, searchParams }: Props) {
 
   return (
     <div className="space-y-8">
-      <div className="space-y-1">
-        <PageHeading
-          helpTopic="events.register"
-          className="text-2xl font-semibold"
-          data-testid="event-title"
-        >
-          {event.title}
-        </PageHeading>
-        <HistoryLink clubId={event.clubId} href={`/events/${event.id}/history`} />
-        <p className="text-muted">
-          {time(event.startsAt)} – {time(event.endsAt)}
-          {event.location
-            ? ` · ${event.location.name}`
-            : event.locationText
-              ? ` · ${event.locationText}`
-              : ""}
-        </p>
-        {event.groups.length > 0 ? (
-          <p className="text-sm text-muted">{event.groups.map((g) => g.name).join(", ")}</p>
-        ) : (
-          <p className="text-sm text-muted">{t("events.audienceClub")}</p>
-        )}
-      </div>
+      <PageHeader
+        above={<BackLink href={`/clubs/${event.clubId}/events`}>{t("events.title")}</BackLink>}
+        heading={
+          <PageHeading
+            helpTopic="events.register"
+            className="text-2xl font-semibold"
+            data-testid="event-title"
+          >
+            {event.title}
+          </PageHeading>
+        }
+        facts={
+          <>
+            {time(event.startsAt)} – {time(event.endsAt)}
+            {event.location
+              ? ` · ${event.location.name}`
+              : event.locationText
+                ? ` · ${event.locationText}`
+                : ""}
+            {" · "}
+            {event.groups.length > 0
+              ? event.groups.map((g) => g.name).join(", ")
+              : t("events.audienceClub")}
+          </>
+        }
+        actions={
+          event.canManage ? (
+            <LinkButton href={`/events/${event.id}/edit`} data-testid="event-edit">
+              {t("events.editTitle")}
+            </LinkButton>
+          ) : null
+        }
+        parts={await eventParts(event)}
+      />
       {query.saved ? <Notice>{t("events.saved")}</Notice> : null}
       {query.drafted ? <Notice>{t("events.drafted")}</Notice> : null}
       {query.updated ? <Notice>{t("events.updated")}</Notice> : null}
@@ -158,9 +162,7 @@ export default async function EventPage({ params, searchParams }: Props) {
           <ul className="space-y-1">
             {event.activities.map((a) => (
               <li key={a.id}>
-                <a href={`/activities/${a.id}`} className="underline">
-                  {a.title}
-                </a>{" "}
+                <RowLink href={`/activities/${a.id}`}>{a.title}</RowLink>{" "}
                 <span className="text-sm text-muted">{time(a.startsAt)}</span>
               </li>
             ))}
@@ -169,8 +171,6 @@ export default async function EventPage({ params, searchParams }: Props) {
       ) : null}
 
       <NoticeDocuments kind="events" noticeId={event.id} clubId={event.clubId} />
-      {/* The annual meeting's agenda (P2.4): once it has one, or for those who may write it. */}
-      <EventAgendaLink eventId={event.id} />
       {event.status === "published" ? (
         <PublicMarkChoice
           clubId={event.clubId}
@@ -220,13 +220,13 @@ export default async function EventPage({ params, searchParams }: Props) {
                             : t("payments.status.open")}
                     </span>
                     {m.fee.status === "open" || m.fee.status === "paid" ? (
-                      <a
+                      <LinkButton
                         href={`/me/payments/${event.clubId}/${m.fee.requestId}`}
-                        className={m.fee.canPay ? buttonClass : "text-sm underline"}
+                        look={m.fee.canPay ? "primary" : undefined}
                         data-testid={m.fee.canPay ? "registration-pay" : "registration-receipt"}
                       >
                         {m.fee.canPay ? t("payments.pay") : t("payments.receipt")}
-                      </a>
+                      </LinkButton>
                     ) : null}
                   </p>
                 ) : null}
@@ -261,7 +261,7 @@ export default async function EventPage({ params, searchParams }: Props) {
                 ) : null}
                 {m.canRegister && (!reg || open) ? (
                   <details open={!reg}>
-                    <summary className="cursor-pointer text-sm underline">
+                    <summary className={openerClass}>
                       {reg ? t("events.changeAnswers") : t("events.signUpFor")}
                     </summary>
                     <ActionForm action="register" className="mt-3 space-y-3" testId="register-form">
@@ -282,9 +282,7 @@ export default async function EventPage({ params, searchParams }: Props) {
                         ? t("dietary.eventMine", { needs: dietaryText(needs) })
                         : t("dietary.eventMineNone");
                     })()}{" "}
-                    <a href="/me/dietary" className="underline">
-                      {t("dietary.change")}
-                    </a>
+                    <LinkButton href="/me/dietary">{t("dietary.change")}</LinkButton>
                   </p>
                 ) : null}
                 {!reg && !m.canRegister ? (
@@ -340,22 +338,6 @@ export default async function EventPage({ params, searchParams }: Props) {
             {t("events.organise")}
           </h2>
           <div className="flex flex-wrap gap-2">
-            <a
-              href={`/events/${event.id}/edit`}
-              className={secondaryButtonClass}
-              data-testid="event-edit"
-            >
-              {t("events.editTitle")}
-            </a>
-            {event.servesFood ? (
-              <a
-                href={`/events/${event.id}/dietary`}
-                className={secondaryButtonClass}
-                data-testid="event-dietary"
-              >
-                {t("dietary.link")}
-              </a>
-            ) : null}
             {/* P2.9: the event's programme (made when first opened). */}
             <ActionForm action="event-programme">
               <input type="hidden" name="eventId" value={event.id} />
@@ -403,13 +385,12 @@ export default async function EventPage({ params, searchParams }: Props) {
             <h2 id="event-registrations" className="text-lg font-semibold">
               {t("events.registrations")}
             </h2>
-            <a
+            <LinkButton
               href={`/api/v1/events/${event.id}/registrations.csv`}
-              className={secondaryButtonClass}
               data-testid="event-export"
             >
               {t("events.export")}
-            </a>
+            </LinkButton>
           </div>
           {fees ? (
             <p className="text-sm text-muted" data-testid="event-payment-counts">

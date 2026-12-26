@@ -57,27 +57,29 @@
     "carpools": "Mina samåkningar",
     "expenses": "Utlägg",
     "breadcrumbs": "Brödsmulor",
-    "facilities": "Lokaler"
+    "facilities": "Lokaler",
+    "overview": "Översikt",
+    "more": "Mer",
+    "club": "Föreningen",
+    "sizes": "Storlekar",
+    "ops": "Drift"
   },
   "clubSwitcher": {
     "label": "Förening: {club}",
-    "choose": "Välj förening",
-    "none": "Ingen förening",
     "prefix": "Förening:",
     "all": "Alla föreningar"
   },
   "userMenu": {
     "label": "Kontomeny",
     "profile": "Min profil",
-    "account": "Mitt konto",
     "language": "Språk och tidszon",
     "sessions": "Där jag är inloggad",
     "logout": "Logga ut",
     "notifications": "Notiser",
-    "privacy": "Integritet",
+    "privacy": "Integritet och skydd",
     "calendar": "Kalenderprenumerationer",
-    "protection": "Integritet och skydd",
-    "help": "Hjälp"
+    "help": "Hjälp",
+    "about": "Om"
   },
   "viewingAs": {
     "label": "Visar som",
@@ -92,7 +94,27 @@
     "version": "Version {version}",
     "licence": "Fri programvara under AGPL-3.0",
     "privacy": "Integritet",
-    "help": "Hjälp"
+    "help": "Hjälp",
+    "philosophy": "{product} ska bli de ideella föreningarnas Wikipedia: ett gemensamt verktyg som alla får använda, granska och förbättra.",
+    "about": "Om {product}"
+  },
+  "aboutPage": {
+    "title": "Om {product}",
+    "version": "Version",
+    "versionText": "{version} ({commit})",
+    "sourceText": "Källkoden till precis den här versionen är öppen.",
+    "source": "Hämta källkoden",
+    "licence": "Licens",
+    "licenceText": "{product} är fri programvara under GNU Affero General Public License version 3 (AGPL-3.0). Du får använda, granska, ändra och dela programmet. Den som driver en ändrad version ska visa sina ändringar för dem som använder den.",
+    "licenceLink": "Läs licensen",
+    "thirdParty": "Program från andra",
+    "thirdPartyText": "{product} bygger på öppen källkod från många andra. Listan visar paketen i webben, servern och bakgrundsjobben, med deras licenser. Licenstexterna följer med varje paket.",
+    "thirdPartyLink": "Visa alla {count} paket",
+    "package": "Paket",
+    "hosting": "Den som driver tjänsten",
+    "manifesto": "Manifestet",
+    "more": "Mer",
+    "back": "Tillbaka till Om {product}"
   },
   "devBanner": "Utvecklingsinloggning: inloggad som {name}",
   "login": {
@@ -115,13 +137,19 @@
     "otherAccount": "Logga in med ett annat konto"
   },
   "account": {
-    "title": "Mitt konto",
     "loggedInAs": "Inloggad som {name}",
     "mfa": {
       "on": "Du loggade in med tvåstegsverifiering.",
       "off": "Du loggade in utan tvåstegsverifiering."
     },
-    "backgroundChecks": "Registerutdrag"
+    "backgroundChecks": "Registerutdrag",
+    "groups": {
+      "me": "Om mig och familjen",
+      "settings": "Inställningar",
+      "security": "Integritet och säkerhet"
+    },
+    "pages": "Mer om mig",
+    "details": "Namn, bild och kontakt"
   },
   "secondFactor": {
     "title": "Tvåstegsverifiering",
@@ -235,7 +263,47 @@
     "capacity": "Platser",
     "subgroups": "Grupper i {group}",
     "addGuest": "Lägg till gäst",
-    "guestHint": "En gäst från en annan grupp tränar med här: deltar och svarar, men tar ingen plats i gruppen."
+    "guestHint": "En gäst från en annan grupp tränar med här: deltar och svarar, men tar ingen plats i gruppen.",
+    "tabs": {
+      "activities": "Aktiviteter",
+      "match": "Match",
+      "money": "Ekonomi",
+      "settings": "Inställningar"
+    },
+    "next": "Kommande aktiviteter",
+    "rows": {
+      "attendance": "Vem som var med, och statistik",
+      "duties": "Kiosk, matchvärd och annat som ska bemannas",
+      "bookings": "Tider i föreningens lokaler",
+      "programmes": "Läger, cuper och andra dagar med flera punkter",
+      "carpools": "Vem som har skjutsat och åkt med",
+      "collection": "Grupperna som ingår här",
+      "manage": "Lägg till, ta bort och ge uppdrag",
+      "parts": "Mindre delar inom gruppen",
+      "memberDetails": "Till exempel position eller stämma",
+      "waitlist": "De som väntar på en plats",
+      "sizes": "Kläder och tröjnummer",
+      "dietary": "Allergier och specialkost",
+      "consents": "Vad föräldrar och medlemmar har sagt ja till",
+      "reached": "Alla som är med i grupperna under",
+      "rules": "Matchreglerna för gruppens nivå",
+      "playingTime": "Vem som har spelat hur mycket",
+      "matchFormats": "Uppställningar att välja bland",
+      "works": "Stycken och noter",
+      "badges": "Märken gruppen kan ge",
+      "moneySummary": "Grupperna under, tillsammans",
+      "cashDesk": "Saldo, inköp och insamlingar",
+      "budget": "Årets budget och utfall",
+      "fees": "Vad gruppens medlemmar betalar",
+      "edit": "Namn, årgångar, platser och vem som kan gå med",
+      "profile": "Vad gruppen håller på med",
+      "automations": "Det som sköts av sig självt i gruppen",
+      "publicPage": "Vad alla ser på föreningens webbplats",
+      "publicPosts": "Skriv om en match eller en resa",
+      "subgroup": "En grupp under den här",
+      "move": "Till en annan plats bland grupperna",
+      "archive": "När gruppen har slutat"
+    }
   },
   "protected": {
     "label": "Skyddad identitet",
@@ -643,6 +711,11 @@
         "body": "Här är kreditfaktura {number} till {club}: {amount}. Den krediterar faktura {credited}.\n\nKreditfakturan är bifogad som PDF.{hasLink, select, yes {\n\nFöreningens faktureringssida (inloggning krävs):\n{url}} other {}}"
       },
       "footer": "Det här mejlet skickades av {seller} till fakturaadressen för {club} i {product}."
+    },
+    "inEnglish": "In English",
+    "test": {
+      "subject": "Provmejl från {product}",
+      "body": "Det här är ett provmejl från {product} på {url}. Servern kan skicka e-post."
     }
   },
   "profileForm": {
@@ -651,7 +724,14 @@
     "givenName": "Förnamn",
     "familyName": "Efternamn",
     "birthDate": "Födelsedatum",
-    "save": "Spara"
+    "save": "Spara",
+    "nameTitle": "Namn",
+    "nameHelp": "Så visas du i dina föreningar. Ändringen syns i föreningarnas historik, men inte vad du hette förut.",
+    "wardNameHelp": "Så visas barnet i sina föreningar. Ändringen syns i föreningarnas historik, men inte vad barnet hette förut.",
+    "saveName": "Spara namnet",
+    "nameSaved": "Namnet är ändrat.",
+    "askTitle": "Vad heter du?",
+    "askText": "Kontot har ett tillfälligt namn. Skriv ditt eget, så ser andra vem du är."
   },
   "pending": {
     "title": "Pågående",
@@ -693,11 +773,12 @@
     "joinPolicy": "Hur man går med",
     "create": "Skapa föreningen",
     "request": "Skicka ansökan",
-    "secondAdministrator": "Andra föreningsadministratör (e-post)",
-    "secondAdministratorHint": "En förening behöver minst två administratörer för att kunna ta emot medlemmar. Personen får en inbjudan när föreningen skapas; du kan också bjuda in senare.",
     "clubType": "Föreningstyp",
     "clubTypeHint": "Föreningen får typens roller. Ni kan ändra dem efteråt.",
-    "clubTypeRoles": "Roller: {roles}"
+    "clubTypeRoles": "Roller: {roles}",
+    "administrators": "Fler administratörer (e-post)",
+    "administratorsHint": "Skriv en eller flera e-postadresser, högst {max}, med komma eller radbyte emellan. Var och en får en inbjudan när föreningen skapas. En förening behöver minst två administratörer för att kunna ta emot medlemmar; ni kan också bjuda in senare.",
+    "notAddresses": "{count, plural, one {Det här är ingen e-postadress: {addresses}} other {De här är inga e-postadresser: {addresses}}}"
   },
   "joinPolicies": {
     "open": "Alla går med direkt",
@@ -1088,7 +1169,7 @@
     "event_session": "Kallelsen till ett evenemangspass ändras på evenemanget.",
     "not_callable": "Den personen kan inte kallas hit.",
     "jersey_number_taken": "Numret används redan av någon annan i laget.",
-    "pictures_storage_unavailable": "Bilder kan inte laddas upp just nu. Försök igen senare.",
+    "pictures_storage_unavailable": "Bilder går inte att ladda upp just nu.",
     "picture_type_not_allowed": "Ladda upp en bild i JPEG, PNG eller WebP.",
     "picture_too_large": "Bilden är för stor (högst 10 MB).",
     "picture_child_needs_guardian": "En vårdnadshavare väljer och tar bort ett barns bild.",
@@ -1164,6 +1245,11 @@
     "fee_plan_targets_invalid": "En av grupperna finns inte i föreningen.",
     "fee_plan_inactive": "Avgiften är inte aktiv.",
     "fee_period_unknown": "Det finns inget räkenskapsår eller säsong som innehåller datumet.",
+    "fee_runs_open": "Det finns redan flera avgiftskörningar som väntar. Skicka eller ta bort någon av dem först.",
+    "fee_run_state": "Körningen har hunnit ändras. Ladda om sidan och se hur den ligger till.",
+    "fee_run_empty": "Körningen har inga fakturor att skicka.",
+    "fee_run_changed": "Medlemmar eller avgifter har ändrats sedan du såg förslaget, så inget skickades. Titta igenom det nya förslaget och skicka igen.",
+    "fee_run_error": "Något gick fel. Det som redan har skickats är kvar och skickas inte igen.",
     "fee_payer_invalid": "Den som betalar måste vara en vårdnadshavare som får företräda barnet.",
     "fee_exemption_exists": "Personen är redan befriad från avgiften för den perioden.",
     "invoice_credited": "Fakturan är redan krediterad.",
@@ -1217,6 +1303,7 @@
     "match_not_a_match": "Bara matcher kan dokumenteras.",
     "match_started": "Matchen har börjat, så sport och uppställning kan inte ändras här.",
     "match_format_unknown": "Sporten eller uppställningen finns inte längre. Välj en annan.",
+    "match_format_other_sport": "Spelformen hör till en annan idrott än gruppens. Byt idrott först, eller välj en annan spelform.",
     "match_formation_size": "En uppställning behöver en position för varje spelare på planen.",
     "match_format_in_use": "Antalet spelare kan inte ändras så länge sporten har uppställningar. Ta bort dem först.",
     "match_formats_full": "Klubben har så många sporter eller uppställningar den kan ha. Ta bort någon först.",
@@ -1317,7 +1404,31 @@
     "training_share_limit": "Föreningen har delat så mycket som går på ett dygn. Försök igen i morgon.",
     "budget_paper_kind_required": "Välj minst ett underlag.",
     "payout_nothing_chosen": "Välj minst ett utlägg att betala ut.",
-    "claim_receipt_needed": "Lägg till ett kvitto, eller skriv varför det saknas."
+    "claim_receipt_needed": "Lägg till ett kvitto, eller skriv varför det saknas.",
+    "automation_group_scope": "Den här automatiseringen går inte att lägga till för en grupp: den skulle nå andra än gruppens egna.",
+    "applet_unreviewed": "Appleten kommer från en fil. Någon måste läsa och godkänna den först.",
+    "applet_foreign_ids": "Filen pekar på grupper eller roller i en annan förening. Be om en version där de väljs när den läggs till.",
+    "applet_file_invalid": "Filen går inte att läsa som en applet.",
+    "own_post_approval": "Någon annan behöver läsa det du själv har skrivit.",
+    "public_post_adult_needed": "En vuxen i laget eller föreningen behöver godkänna det.",
+    "public_post_club_approves": "Föreningen godkänner alla inlägg själv.",
+    "public_post_not_waiting": "Inlägget väntar inte längre. Ladda om sidan.",
+    "public_post_not_draft": "Inlägget är borttaget. Skriv ett nytt.",
+    "public_post_limit": "Du har skrivit många inlägg i dag. Försök igen i morgon.",
+    "public_pictures_full": "Ett inlägg kan ha högst tio bilder. Ta bort en först.",
+    "match_report_exists": "Matchen har redan ett referat på webbsidan.",
+    "match_report_match": "Välj en match som laget spelar.",
+    "picture_answer_required": "Svara på vem som går att känna igen på bilden. Välj minst en person om det är någon i laget.",
+    "alt_text_required": "Beskriv bilden med några ord, för dem som inte kan se den.",
+    "public_post_changed": "Inlägget har ändrats sedan du öppnade det. Läs det igen.",
+    "hosting_logo_too_large": "Bilden är för stor (högst 2 MB).",
+    "hosting_url_invalid": "Skriv en adress som börjar med https://",
+    "emails_invalid": "Alla e-postadresser gick inte att läsa. Rätta dem som står under fältet och försök igen; inget annat du skrev har försvunnit.",
+    "emails_too_many": "Det är för många e-postadresser på en gång. Ta bort några; de andra kan ni bjuda in efteråt.",
+    "account_kind_unknown": "Numret säger inte vilken typ av konto det är. Välj typ.",
+    "project_invalid": "Välj ett av föreningens aktiva projekt.",
+    "cost_centre_invalid": "Välj ett av föreningens aktiva kostnadsställen.",
+    "claim_booked": "Utlägget är redan bokfört. Gör en verifikation som flyttar kostnaden i stället."
   },
   "memberExport": {
     "columns": {
@@ -1717,7 +1828,8 @@
     "earlier": "← Tidigare",
     "later": "Senare →",
     "now": "Nu",
-    "moreWeeks": "Visa fler veckor"
+    "moreWeeks": "Visa fler veckor",
+    "showAll": "Visa alla {count} aktiviteter"
   },
   "activities": {
     "calendar": "Kalender",
@@ -2801,6 +2913,36 @@
         "title": "Avbokat: {place}",
         "body": "{when}{count, plural, one {} other { och # tider totalt}}. {club}"
       }
+    },
+    "public_post": {
+      "waiting": {
+        "title": "Något till webbsidan väntar på dig",
+        "body": "Läs igenom det innan alla kan se det. {club}"
+      },
+      "reported": {
+        "title": "Någon har anmält något på webbsidan",
+        "body": "Titta på det och bestäm om det ska vara kvar. {club}"
+      },
+      "published": {
+        "title": "Ditt inlägg är publicerat",
+        "body": "Nu kan alla läsa det på webbsidan. {club}"
+      },
+      "returned": {
+        "title": "Ditt inlägg behöver ändras",
+        "body": "Du har fått ett svar. Ändra och skicka igen. {club}"
+      }
+    },
+    "public_picture": {
+      "held": {
+        "title": "En bild i ditt inlägg syns inte",
+        "body": "Öppna inlägget för att se vad du kan göra. {club}"
+      }
+    },
+    "public_page": {
+      "shown": {
+        "title": "Du eller ditt barn syns på en webbsida",
+        "body": "Se var, och ta bort det om du vill. {club}"
+      }
     }
   },
   "notifyCategories": {
@@ -2818,7 +2960,8 @@
     "announcements": "Anslag",
     "carpool": "Samåkning",
     "duties": "Arbetspass",
-    "club": "Från föreningen"
+    "club": "Från föreningen",
+    "website": "Webbplatsen"
   },
   "notifications": {
     "title": "Notiser",
@@ -2864,7 +3007,10 @@
       "removeDevice": "Stäng av push",
       "deviceRemoved": "Telefonen får inte längre pushnotiser.",
       "pushPermission": "Tillåt notiser för att direkt få veta om inställda träningar och ändringar.",
-      "pushDenied": "Notiser är avstängda för appen i telefonens inställningar."
+      "pushDenied": "Notiser är avstängda för appen i telefonens inställningar.",
+      "fromClubs": "Meddelanden från föreningen",
+      "fromClubsHint": "Det här skickar föreningen automatiskt till dig eller dina barn. Kategorin Från föreningen ovan bestämmer hur du får dem.",
+      "fromClubsGroup": "{name} ({group})"
     },
     "unsubscribe": {
       "title": "Avregistrera",
@@ -3044,7 +3190,7 @@
       },
       "deletion": {
         "title": "Radera ditt konto",
-        "body": "I appen: Inställningar och sedan Radera mitt konto. På webben: Mitt konto, Integritet och sedan Radera mitt konto. Uppgifterna raderas normalt efter 14 dagar, och du kan ångra dig fram till dess. Föreningen behåller bara det lagen kräver, till exempel bokföring, utan ditt namn. Kan du inte logga in, skriv till kontaktadressen nedan."
+        "body": "I appen: Inställningar och sedan Radera mitt konto. På webben: Min profil, Integritet och skydd och sedan Radera mitt konto. Uppgifterna raderas normalt efter 14 dagar, och du kan ångra dig fram till dess. Föreningen behåller bara det lagen kräver, till exempel bokföring, utan ditt namn. Kan du inte logga in, skriv till kontaktadressen nedan."
       },
       "children": {
         "title": "Barn",
@@ -3059,8 +3205,8 @@
     "open": "Till Radera mitt konto"
   },
   "privacy": {
-    "title": "Integritet",
-    "intro": "Välj vad dina klubbar får göra med dina och dina barns uppgifter, läs deras integritetspolicy och lämna en klubb.",
+    "title": "Integritet och skydd",
+    "intro": "Välj vad dina klubbar får göra med dina och dina barns uppgifter, skydda din identitet, se vem som har öppnat din profil, ladda ned dina uppgifter eller lämna en klubb.",
     "consents": "Samtycken",
     "noClubs": "Du är inte medlem i någon klubb.",
     "noneAsked": "Klubben ber inte om några samtycken.",
@@ -3210,7 +3356,8 @@
     },
     "waitingForPerson": "Vårdnadshavaren har sagt ja. Barnet behöver också säga ja, i sin egen inloggning.",
     "waitingForGuardian": "Barnet har sagt ja. En vårdnadshavare behöver också säga ja.",
-    "confirm": "Jag säger också ja"
+    "confirm": "Jag säger också ja",
+    "onThisPage": "På den här sidan"
   },
   "dataExport": {
     "title": "Uppgifter om {name}",
@@ -3292,7 +3439,9 @@
       "dutyBuyouts": "Friköpta arbetspass",
       "expensePayouts": "Utbetalningar av utlägg",
       "payoutAccount": "Konto för utbetalningar",
-      "trainingItems": "Övningar och träningspass"
+      "trainingItems": "Övningar och träningspass",
+      "publicPosts": "Inlägg på webbsidan",
+      "publicAppearances": "Var personen syns på webbsidan"
     },
     "fields": {
       "givenName": "Förnamn",
@@ -3779,6 +3928,12 @@
       "payment_settled": "{actor} avgjorde en betalning som betaltjänsten inte svarat om",
       "fee_exemption_granted": "{actor} befriade en person från en avgift",
       "invoice_run_sent": "{actor} skickade fakturor",
+      "fee_run_queued": "{actor} började en avgiftskörning",
+      "fee_run_previewed": "Ett förslag till avgiftskörning blev klart",
+      "fee_run_confirmed": "{actor} godkände en avgiftskörning",
+      "fee_run_failed": "En avgiftskörning stannade",
+      "fee_run_cancelled": "{actor} tog bort en avgiftskörning som inte hade skickats",
+      "fee_exported": "{actor} exporterade avgifter till en CSV-fil",
       "invoice_issued": "{actor} utfärdade en faktura",
       "invoice_paid": "En faktura blev betald",
       "invoice_payment_registered": "{actor} registrerade en betalning av en faktura",
@@ -3898,7 +4053,24 @@
       "fee_credit_used": "Ett tillgodobelopp användes till en faktura",
       "fee_credit_refunded": "{actor} betalade tillbaka ett tillgodobelopp",
       "activity_training_plans_changed": "{actor} ändrade träningsplanen för en aktivitet",
-      "activity_series_training_plans_changed": "{actor} ändrade träningsplanen för en aktivitetsserie"
+      "activity_series_training_plans_changed": "{actor} ändrade träningsplanen för en aktivitetsserie",
+      "applet_imported": "{actor} läste in en applet från en fil",
+      "applet_import_reviewed": "{actor} godkände en inläst applet",
+      "public_post_submitted": "{actor} skickade in ett inlägg till webbsidan",
+      "public_post_published": "Ett inlägg publicerades på webbsidan",
+      "public_post_approved": "{actor} godkände ett inlägg till webbsidan",
+      "public_post_returned": "{actor} skickade tillbaka ett inlägg till den som skrev det",
+      "public_post_withdrawn": "{actor} tog bort ett inlägg från webbsidan",
+      "public_post_reported": "En besökare anmälde ett inlägg på webbsidan",
+      "public_post_reports_handled": "{actor} gick igenom en anmälan av ett inlägg",
+      "public_post_mention_removed": "{actor} tog bort ett namn ur ett inlägg",
+      "public_picture_added": "{actor} lade till en bild i ett inlägg",
+      "public_picture_held": "En bild i ett inlägg hölls tillbaka",
+      "public_picture_reviewed": "{actor} godkände en bild i ett inlägg",
+      "public_picture_face_hidden": "{actor} dolde ett ansikte på en bild",
+      "public_picture_reported": "En besökare anmälde en bild på webbsidan",
+      "public_picture_removed": "{actor} tog bort en bild ur ett inlägg",
+      "expense_claim_accounting_changed": "{actor} ändrade vad ett utlägg bokförs på"
     }
   },
   "groupAdmin": {
@@ -4095,7 +4267,6 @@
       "created": "Prenumerationen är klar. Kopiera länken nu: den visas bara en gång.",
       "warning": "Den som har länken ser de här aktiviteterna och kan svara för dina barn. Dela den inte.",
       "protectedWarning": "{names} har skyddad identitet: länken visar var och när. I kalendern visas bara initialer.",
-      "copy": "Kopiera",
       "openInCalendar": "Öppna i kalendern",
       "webcal": "Apple Kalender och Outlook",
       "https": "Google Kalender och andra",
@@ -4118,7 +4289,6 @@
       "removed": "Prenumerationen togs bort. Länken fungerar inte längre.",
       "updated": "Sparat.",
       "max": "Högst {max} prenumerationer.",
-      "copied": "Kopierad",
       "list": "Mina prenumerationer",
       "everyoneShort": "Jag och alla mina barn",
       "manageOnWeb": "Hantera på webben"
@@ -4145,7 +4315,6 @@
     }
   },
   "protection": {
-    "title": "Integritet och skydd",
     "name": "Skyddad identitet",
     "stateOn": "Skyddad identitet är på.",
     "stateOff": "Skyddad identitet är av.",
@@ -4230,7 +4399,8 @@
     "viewsLogged": "Profilvisningar loggas: personen kan se vem som öppnat profilen.",
     "help": "Vad betyder det?",
     "openOnWeb": "Öppna på webben",
-    "cancel": "Avbryt"
+    "cancel": "Avbryt",
+    "accessLogOpen": "Se vem som har öppnat din profil"
   },
   "billing": {
     "pdf": {
@@ -4368,8 +4538,6 @@
     "payTo": "Betala {amount} senast {due} till bankgiro med OCR-numret:",
     "bankgiro": "Bankgiro",
     "ocr": "OCR-nummer",
-    "copy": "Kopiera",
-    "copied": "Kopierat",
     "showMore": "Visa fler",
     "saved": {
       "plan": "Ditt val är sparat.",
@@ -5061,6 +5229,16 @@
         "name": "Dela träningsbanken med andra föreningar",
         "description": "Kan dela föreningens övningar och träningspass med alla föreningar, välja vad andra får göra med dem och sluta dela.",
         "example": "Till exempel kan huvudtränaren låta andra föreningar kopiera ett bra träningspass."
+      },
+      "club_public_posts_publish": {
+        "name": "Publicera på föreningens webbsida",
+        "description": "Kan skriva nyheter och läsa och godkänna det som lagen vill visa för alla på internet.",
+        "example": "Till exempel kan den som sköter klubbens information skriva en nyhet om årsmötet."
+      },
+      "group_public_posts_publish": {
+        "name": "Publicera för laget på webbsidan",
+        "description": "Kan skriva matchreferat och inlägg som syns för alla på internet, och godkänna det som andra i laget har skrivit.",
+        "example": "Till exempel kan en tränare lägga ut ett kort referat med en bild efter matchen."
       }
     }
   },
@@ -5501,7 +5679,10 @@
       "name": "Namn (frivilligt, annars filens namn)",
       "notify": "Skicka en notis till dem som ser filen",
       "help": "Högst {mb} MB. PDF, Office- och OpenDocument-filer, text, CSV och bilder.",
-      "submit": "Ladda upp"
+      "submit": "Ladda upp",
+      "folder": "Mapp",
+      "open": "Ladda upp en fil",
+      "newFolder": "Filen läggs i en ny mapp som visas för gruppen. Du kan ändra det i mappen efteråt."
     },
     "notice": {
       "title": "Dokument",
@@ -5526,7 +5707,8 @@
     },
     "folders": "Mappar",
     "files": "Filer",
-    "openFailed": "Filen kunde inte öppnas. Försök igen."
+    "openFailed": "Filen kunde inte öppnas. Försök igen.",
+    "groupTitle": "Filer"
   },
   "announcements": {
     "title": "Anslag",
@@ -5955,6 +6137,23 @@
       "addLine": "Lägg till en rad",
       "removeLine": "Ta bort raden",
       "accountOnWeb": "Kontot som föreningen betalar till anger du på webben, under Mina utlägg."
+    },
+    "project": {
+      "label": "Projekt",
+      "hint": "Frivilligt. Välj ett bara om det hör till något särskilt, som en cup eller ett läger.",
+      "none": "Inget projekt",
+      "is": "Projekt: {name}",
+      "all": "Alla projekt",
+      "show": "Visa"
+    },
+    "booking": {
+      "change": "Ändra kostnadsställe och projekt",
+      "costCentre": "Kostnadsställe",
+      "groupOwn": "Gruppens eget ({group})",
+      "none": "Inget kostnadsställe",
+      "costCentreIs": "Kostnadsställe: {name}",
+      "save": "Spara",
+      "saved": "Utlägget bokförs på det du valde."
     }
   },
   "duties": {
@@ -6164,6 +6363,16 @@
       "rejected": "Avslagen"
     }
   },
+  "forms": {
+    "saved": "Sparat",
+    "done": "Klart",
+    "copyWhat": "Kopiera {what}",
+    "copied": "Kopierad",
+    "link": "länken",
+    "address": "adressen",
+    "invitation": "inbjudan",
+    "errorId": "felkoden"
+  },
   "unsaved": {
     "question": "Du har ändringar som inte sparats. Vill du lämna sidan?",
     "draftKept": "Det du har skrivit sparas som ett utkast på den här enheten.",
@@ -6196,7 +6405,12 @@
     "booking_units": "Välj minst en del för varje yta.",
     "booking_space_name": "Ytorna behöver olika namn.",
     "booking_hours": "Stängningen måste vara efter öppningen.",
-    "booking_end": "Slutet måste vara efter starten."
+    "booking_end": "Slutet måste vara efter starten.",
+    "emails_invalid": "Här finns något som inte är en e-postadress",
+    "pictures_full": "För många bilder. En övning kan ha högst åtta.",
+    "emails_too_many": "För många adresser",
+    "accounting_code": "Skriv en kod: A–Z, siffror, bindestreck och understreck, högst 20 tecken.",
+    "account_number": "Skriv bara siffror, högst tio."
   },
   "administration": {
     "nav": "Administration",
@@ -6242,7 +6456,13 @@
     "matchFormats": "Matchuppställningar",
     "publicSite": "Webbplats",
     "facilities": "Lokaler",
-    "budget": "Budget"
+    "budget": "Budget",
+    "publicPosts": "Nyheter och inlägg",
+    "setup": "Guide för nya föreningar",
+    "activity": "Idrott och verksamhet",
+    "activities": "Aktiviteter och platser",
+    "money": "Ekonomi",
+    "tools": "Verktyg"
   },
   "roleMatrix": {
     "title": "Rollöversikt",
@@ -6266,7 +6486,7 @@
   },
   "contact": {
     "title": "Kontaktuppgifter",
-    "intro": "Ditt telefonnummer och din adress. Föreningarnas medlemsansvariga ser dem; vad andra medlemmar och ledare ser väljer du under Integritet.",
+    "intro": "Ditt telefonnummer och din adress. Föreningarnas medlemsansvariga ser dem; vad andra medlemmar och ledare ser väljer du under Integritet och skydd.",
     "phone": "Telefon",
     "address": "Adress",
     "street": "Gatuadress",
@@ -6659,7 +6879,19 @@
   "accounting": {
     "title": "Bokföring",
     "intro": "Föreningens bokföring: verifikationer, rapporter, bokslut och fastställelse.",
-    "off": "Föreningen bokför inte här.",
+    "off": {
+      "title": "Bokföringen är inte påslagen",
+      "gives": "När den är på kan föreningen bokföra här: verifikationer med kvitton, rapporter, bokslut och SIE-filer till revisorn eller ett annat bokföringsprogram.",
+      "who": "Den slås på här på sidan, genom att välja en kontoplan och det första räkenskapsåret. Det gör den som har behörigheten ”{permission}”. Du har inte den behörigheten.",
+      "holders": "De här kan slå på den:",
+      "nobody": "Ingen i föreningen har behörigheten ännu.",
+      "roles": "Behörigheten finns i: {roles}.",
+      "noRole": "Ingen roll har behörigheten. Lägg först till den i en roll.",
+      "self": "Du kan ge en sådan roll till någon annan eller till dig själv. Ger du den till dig själv får de andra administratörerna veta det. Både det och att slå på bokföringen kräver tvåstegsverifiering.",
+      "give": "Ge någon rollen",
+      "openRoles": "Öppna rollerna",
+      "ask": "Föreningens administratörer ger den till den som ska sköta bokföringen."
+    },
     "enabledNotice": "Bokföringen är påslagen.",
     "updatedNotice": "Sparat.",
     "yearCreatedNotice": "Räkenskapsåret är skapat.",
@@ -6673,7 +6905,9 @@
     "tabs": {
       "overview": "Översikt",
       "vouchers": "Verifikationer",
-      "reports": "Rapporter"
+      "reports": "Rapporter",
+      "accounts": "Kontoplan",
+      "objects": "Kostnadsställen och projekt"
     },
     "yearStatuses": {
       "open": "Öppet",
@@ -6759,7 +6993,11 @@
       "addLine": "Lägg till rad",
       "removeLine": "Ta bort raden",
       "balanceHint": "Debet och kredit måste vara lika innan verifikationen kan bokföras.",
-      "saveDraft": "Spara som utkast"
+      "saveDraft": "Spara som utkast",
+      "noObjects": "Vill du följa kostnader per lag eller per arrangemang? Lägg till kostnadsställen och projekt, så kan du välja dem på varje rad.",
+      "missing": "Saknas något att välja?",
+      "toAccounts": "Kontoplan",
+      "toObjects": "Kostnadsställen och projekt"
     },
     "voucher": {
       "title": "Verifikation",
@@ -6822,7 +7060,10 @@
       "vatCode": "Momskod",
       "vatBase": "Underlag",
       "vat": "Moms",
-      "vatNet": "Att betala (negativt: att få tillbaka): {amount}"
+      "vatNet": "Att betala (negativt: att få tillbaka): {amount}",
+      "filteredCostCentre": "Kostnadsställe: {name}",
+      "filteredProject": "Projekt: {name}",
+      "manageObjects": "Kostnadsställen och projekt"
     },
     "yearPage": {
       "title": "Räkenskapsår",
@@ -6930,6 +7171,128 @@
       "exportTitle": "SIE-fil",
       "exportIntro": "Året som SIE 4-fil till revisorn eller ett annat program (kräver tvåstegsinloggning).",
       "export": "Ladda ner SIE-filen"
+    },
+    "accountKinds": {
+      "asset": "Tillgång",
+      "liability": "Skuld",
+      "equity": "Eget kapital",
+      "income": "Intäkt",
+      "expense": "Kostnad"
+    },
+    "postingRoles": {
+      "cash": "kontanter",
+      "bank": "betalningar på banken",
+      "receivables": "fakturerade avgifter som inte är betalda",
+      "payables": "skulder till leverantörer",
+      "member_payables": "utlägg att betala tillbaka",
+      "prepaid_income": "avgifter betalda i förskott",
+      "output_vat_25": "moms på försäljning, 25 %",
+      "output_vat_15": "moms på försäljning, 15 %",
+      "output_vat_12": "moms på försäljning, 12 %",
+      "output_vat_6": "moms på försäljning, 6 %",
+      "input_vat": "moms på inköp",
+      "vat_settlement": "moms att redovisa",
+      "retained_result": "resultat från tidigare år",
+      "year_result": "årets resultat",
+      "result_transfer": "bokslutet",
+      "membership_fees": "medlemsavgifter",
+      "training_fees": "träningsavgifter",
+      "event_fees": "anmälningsavgifter till evenemang",
+      "other_income": "övriga intäkter",
+      "exchange_gain": "kursvinster",
+      "exchange_loss": "kursförluster",
+      "bank_charges": "bankavgifter",
+      "mileage": "milersättning",
+      "other_costs": "övriga kostnader",
+      "cash_desk_income": "lagkassornas intäkter",
+      "cash_desk_contributions": "lagbidrag",
+      "cash_desk_costs": "lagkassornas kostnader och utlägg utan eget konto",
+      "duty_buyouts": "friköp av arbetspass",
+      "payer_credits": "tillgodohavanden hos betalare"
+    },
+    "dimensions": {
+      "title": "Konto, kostnadsställe och projekt: vad är skillnaden?",
+      "account": "Konto säger vad pengarna gick till: hallhyra, domare, bollar. Varje rad i en verifikation har ett konto.",
+      "costCentre": "Kostnadsställe säger vem det gäller: ett lag, en sektion eller kansliet. Det finns kvar år efter år.",
+      "project": "Projekt säger vilken särskild satsning det gäller: en cup, ett läger, en renovering. Det har en början och ett slut.",
+      "together": "En rad kan ha alla tre på samma gång: domare (konto) för F2017 (kostnadsställe) under Höstcupen (projekt). Kostnadsställe och projekt är frivilliga."
+    },
+    "chart": {
+      "title": "Kontoplan",
+      "intro": "Föreningens konton i nummerordning. Lägg till egna konton, byt namn på dem och gör dem du inte använder inaktiva.",
+      "search": "Sök på nummer eller namn",
+      "searchSubmit": "Sök",
+      "clear": "Visa alla",
+      "none": "Inga konton hittades.",
+      "add": "Lägg till konto",
+      "number": "Kontonummer",
+      "name": "Namn",
+      "kind": "Typ",
+      "kindFromNumber": "Föreslå efter numret",
+      "kindHint": {
+        "SE": "Första siffran avgör: 1 tillgångar, 2 skulder och eget kapital, 3 intäkter, 4–7 kostnader, 8 räntor och bokslut.",
+        "NO": "Första siffran avgör: 1 tillgångar, 2 skulder och eget kapital, 3 intäkter, 4–7 kostnader, 8 finansiella poster."
+      },
+      "vatCode": "Momskod",
+      "noVatCode": "Ingen",
+      "addSubmit": "Lägg till kontot",
+      "edit": "Ändra",
+      "editName": "Ändra {number}",
+      "save": "Spara",
+      "deactivate": "Gör inaktivt",
+      "activate": "Gör aktivt",
+      "inactive": "Inaktivt",
+      "delete": "Ta bort kontot",
+      "deleteHint": "Kontot har aldrig använts och kan tas bort.",
+      "usedHint": "Kontot har använts och finns därför kvar. Gör det inaktivt om det inte ska gå att välja längre.",
+      "roleHint": "Kontot behövs: {product} bokför själv på det. Du kan byta namn på det, men inte göra det inaktivt eller ta bort det.",
+      "roles": "Bokförs automatiskt: {roles}",
+      "vatTag": "Moms: {name}",
+      "currencyTag": "Förs i {currency}",
+      "ledger": "Huvudbok",
+      "notices": {
+        "added": "Kontot är tillagt.",
+        "saved": "Kontot är sparat.",
+        "deleted": "Kontot är borttaget."
+      }
+    },
+    "objects": {
+      "title": "Kostnadsställen och projekt",
+      "intro": "Följ intäkter och kostnader per lag, sektion eller arrangemang. Välj dem på raderna när du bokför och filtrera sedan rapporterna.",
+      "costCentres": "Kostnadsställen",
+      "noCostCentres": "Det finns inga kostnadsställen än.",
+      "projects": "Projekt",
+      "noProjects": "Det finns inga projekt än.",
+      "forGroups": "Kostnadsställen för grupper",
+      "forGroupsIntro": "De här grupperna har inget kostnadsställe. Lag hamnar under sin sektion. Annars skapas de första gången något bokförs på gruppen.",
+      "forGroupsSubmit": "Skapa kostnadsställen",
+      "addCostCentre": "Lägg till kostnadsställe",
+      "addCostCentreSubmit": "Lägg till kostnadsstället",
+      "addProject": "Lägg till projekt",
+      "addProjectSubmit": "Lägg till projektet",
+      "name": "Namn",
+      "code": "Kod",
+      "codeHint": "Kort kod för rapporter och SIE-filer. Lämna tomt så görs den av namnet.",
+      "codeRule": "A–Z, siffror, bindestreck och understreck.",
+      "group": "Grupp",
+      "noGroup": "Ingen grupp",
+      "event": "Evenemang",
+      "noEvent": "Inget evenemang",
+      "groupTag": "Grupp",
+      "eventTag": "Evenemang",
+      "inactive": "Inaktivt",
+      "edit": "Ändra",
+      "editName": "Ändra {name}",
+      "save": "Spara",
+      "activate": "Gör aktivt",
+      "deactivate": "Gör inaktivt",
+      "report": "Intäkter och kostnader",
+      "notices": {
+        "cost_centre": "Kostnadsstället är tillagt.",
+        "project": "Projektet är tillagt.",
+        "saved": "Sparat.",
+        "created": "{count, plural, =0 {Grupperna har redan kostnadsställen.} one {# kostnadsställe skapades.} other {# kostnadsställen skapades.}}"
+      }
     }
   },
   "payments": {
@@ -7286,16 +7649,11 @@
     "runPlans": "Avgifter",
     "runOnDate": "Perioder som omfattar dagen",
     "grouping": "Fakturor",
-    "runPreview": "Förhandsgranska",
-    "runPreviewTitle": "Förhandsgranskning",
-    "runCounts": "{invoices, plural, one {# faktura} other {# fakturor}} med {lines, plural, one {# rad} other {# rader}}, totalt {total}.",
     "runAlready": "{count, plural, one {# rad är} other {# rader är}} redan fakturerade.",
     "runExempted": "{count, plural, one {# person är befriad} other {# personer är befriade}}.",
-    "runWithoutPayer": "{count, plural, one {# person har} other {# personer har}} ingen som betalar (ett barn utan vårdnadshavare som företräder det):",
-    "runTruncated": "Fler fakturor skickas än vad som visas här.",
     "runSend": "Skicka {count, plural, one {# faktura} other {# fakturor}}",
     "runNothing": "Det finns inget nytt att fakturera.",
-    "runSent": "Fakturorna är skapade och skickas.",
+    "runToInvoices": "Visa fakturorna",
     "runsSent": "Utskick",
     "runsEmpty": "Inga utskick ännu.",
     "runSummary": "{invoices, plural, one {# faktura} other {# fakturor}}, {total}",
@@ -7350,7 +7708,39 @@
       "refundLater": "Betala tillbaka resten",
       "save": "Spara som tillgodo",
       "saveHint": "Det som redan är betalt dras av på nästa faktura i stället för att betalas tillbaka."
-    }
+    },
+    "runStart": "Räkna fram förslag",
+    "runStartHint": "Inget skickas nu. Servern räknar fram fakturorna och du ser dem innan de skickas.",
+    "runsOpen": "Pågår eller väntar på dig",
+    "runStatus": {
+      "previewing": "Räknas fram",
+      "previewed": "Väntar på att skickas",
+      "confirming": "Skickas",
+      "confirmed": "Skickat",
+      "failed": "Avbrutet"
+    },
+    "runWorking": "Fakturorna räknas fram. Du kan lämna sidan, arbetet fortsätter.",
+    "runProgress": "{done} av {total} fakturor är skapade. Du kan lämna sidan, arbetet fortsätter.",
+    "runProgressLabel": "Skapade fakturor",
+    "runDone": "Alla fakturor är skapade och skickas nu.",
+    "runResume": "Fortsätt där det stannade",
+    "runResumeHint": "{done} av {total} fakturor hann skapas. De skickas inte en gång till.",
+    "runCancel": "Ta bort förslaget",
+    "runCancelled": "Förslaget är borttaget. Inget skickades.",
+    "runWithoutPayerTitle": "Ingen kan betala för",
+    "runWithoutPayerHint": "Barnen har ingen vårdnadshavare som företräder dem här, så de får ingen faktura.",
+    "runMore": "Visa fler",
+    "runHiddenPerson": "En person du inte får se",
+    "exportTitle": "Exportera CSV",
+    "exportHint": "En fil för kalkylprogram. Personerna finns med som id-nummer, inte med namn. Att filen hämtas syns i loggen.",
+    "exportFrom": "Från",
+    "exportTo": "Till",
+    "exportKind": "Innehåll",
+    "exportKinds": {
+      "invoices": "Fakturor",
+      "payments": "Betalningar"
+    },
+    "exportSubmit": "Hämta filen"
   },
   "automations": {
     "title": "Automatiseringar",
@@ -7505,7 +7895,8 @@
       "item_title": "Nyhetens rubrik",
       "item_summary": "Nyhetens sammanfattning",
       "item_link": "Länk till nyheten",
-      "source_name": "Källans namn"
+      "source_name": "Källans namn",
+      "grant_name": "Bidragets namn"
     },
     "examples": {
       "person_givenName": "Alva",
@@ -7521,7 +7912,8 @@
       "item_title": "Nya regler för bidrag",
       "item_summary": "Från och med nästa år ändras reglerna för LOK-stöd.",
       "item_link": "https://www.example.org/nyheter/1",
-      "source_name": "Riksidrottsförbundet"
+      "source_name": "Riksidrottsförbundet",
+      "grant_name": "LOK-stöd"
     },
     "catalogue": {
       "title": "Katalog",
@@ -7551,8 +7943,19 @@
       "notices": {
         "saved": "Appleten är sparad.",
         "submitted": "Appleten är erbjuden och väntar på granskning.",
-        "withdrawn": "Appleten är tillbakadragen från katalogen."
-      }
+        "withdrawn": "Appleten är tillbakadragen från katalogen.",
+        "imported": "Appleten är inläst. Läs igenom den innan den används.",
+        "approved": "Appleten är godkänd och kan läggas till."
+      },
+      "importTitle": "Läs in från en fil",
+      "importHelp": "En applet som en annan förening har laddat ner. Den blir ett utkast: inget händer förrän någon har läst och godkänt den.",
+      "importFile": "Fil (.json)",
+      "importButton": "Läs in",
+      "download": "Ladda ner som fil",
+      "needsReview": "Väntar på att någon läser den",
+      "reviewTitle": "Läs innan den används",
+      "reviewHelp": "Den här kommer från en fil och är skriven utanför föreningen. Läs vad den gör, vem som får meddelanden och vad som står i dem, även länkarna. Godkänn bara om det är något föreningen vill skicka.",
+      "approve": "Jag har läst den: godkänn"
     },
     "editor": {
       "newTitle": "Bygg en automatisering",
@@ -7680,7 +8083,10 @@
       "schedule_monthly": "Varje månad",
       "watch_item": "En bevakad källa har en ny nyhet",
       "cash_desk_contribution_paid": "Ett lagbidrag har betalats",
-      "cash_desk_contribution_due": "Dagar före eller efter ett lagbidrags förfallodag"
+      "cash_desk_contribution_due": "Dagar före eller efter ett lagbidrags förfallodag",
+      "group_leader_added_without_check": "En ny ledare saknar giltigt utdrag",
+      "background_check_missing_before_season": "Dagar innan säsongen: ledare saknar giltigt utdrag",
+      "grant_deadline": "Dagar före sista dagen att söka ett bidrag"
     },
     "sentenceTriggers": {
       "member_joined": "en ny medlem går med",
@@ -7703,9 +8109,20 @@
       "schedule_monthly": "det är dags varje månad",
       "watch_item": "en bevakad källa har en ny nyhet",
       "cash_desk_contribution_paid": "ett lagbidrag har betalats",
-      "cash_desk_contribution_due": "ett lagbidrag inte är betalt vid förfallodagen"
+      "cash_desk_contribution_due": "ett lagbidrag inte är betalt vid förfallodagen",
+      "group_leader_added_without_check": "en ny ledare saknar giltigt utdrag",
+      "background_check_missing_before_season": "säsongen snart börjar och en ledare saknar giltigt utdrag",
+      "grant_deadline": "ett bidrag snart ska vara sökt"
     },
-    "noWatches": "Föreningen bevakar inga källor ännu."
+    "noWatches": "Föreningen bevakar inga källor ännu.",
+    "forGroup": "Bara för {group}",
+    "group": {
+      "intro": "Något som händer i gruppen kan ge ett meddelande till den det gäller, en notis till gruppens ansvariga eller ett utkast till ett anslag. En automatisering för gruppen når bara dem som hör till gruppen.",
+      "empty": "Gruppen har inga automatiseringar ännu.",
+      "add": "Lägg till för gruppen",
+      "nothing": "Det finns inget som du kan lägga till för den här gruppen just nu.",
+      "runAsYou": "Den skickar i ditt namn och slutar om du inte längre ansvarar för gruppen. Föreningen ser den och kan stänga av den."
+    }
   },
   "watches": {
     "forward": {
@@ -8096,6 +8513,28 @@
     "removeShort": "Ta bort",
     "until": "Till {date}",
     "more": "Visa fler"
+  },
+  "hostingOrganization": {
+    "title": "Vem som driver tjänsten",
+    "intro": "Visas längst ned på alla sidor, också för den som inte är inloggad. Skriv inget om enskilda personer. Lämna ett fält tomt för att inte visa det.",
+    "name": "Organisationens namn",
+    "url": "Webbadress",
+    "urlHelp": "Ska börja med https://",
+    "texts": "Kort text",
+    "textsHelp": "Till exempel vad tjänsten omfattar eller vem som ansvarar. Högst {max} tecken per språk. Saknas ett språk visas ett av de andra.",
+    "save": "Spara",
+    "saved": "Sparat. Det syns på alla sidor inom en minut.",
+    "logo": "Logotyp",
+    "logoAlt": "Logotypen som visas nu",
+    "logoNone": "Ingen logotyp.",
+    "logoHelp": "PNG, JPEG eller WebP, högst {mb} MB. En PNG med genomskinlig bakgrund passar bäst.",
+    "choose": "Välj en bild",
+    "upload": "Ladda upp",
+    "processing": "Bilden kontrolleras. Den visas om en liten stund.",
+    "failed": "Bilden kunde inte användas. Prova en annan PNG-, JPEG- eller WebP-bild.",
+    "remove": "Ta bort logotypen",
+    "removed": "Logotypen är borttagen.",
+    "hostedBy": "Drivs av"
   },
   "matches": {
     "title": "Matchdokumentation",
@@ -8642,11 +9081,10 @@
       "leaders": "Bara ledarna"
     },
     "admin": {
-      "title": "Verksamhetsprofiler",
+      "title": "Idrott och verksamhet",
       "intro": "En profil säger vad en grupp håller på med: vad medlemmarna kallas, vilka sorters aktiviteter som finns och vilka verktyg gruppen kan använda. Välj en för föreningen, och en annan för de grupper som gör något annat.",
       "clubDefault": "Föreningens profil",
       "clubDefaultHint": "Den gäller alla grupper som inte har valt en egen och inte ligger under en sektion som har det.",
-      "useForClub": "Använd för föreningen",
       "own": "Föreningens egna profiler",
       "noOwn": "Föreningen har inga egna profiler ännu. Kopiera en av de inbyggda och ändra den, eller börja från början.",
       "shipped": "Inbyggda profiler",
@@ -8692,24 +9130,52 @@
       "memberNoText": "Fri text om en person finns inte.",
       "addField": "Lägg till en uppgift",
       "remove": "Ta bort",
-      "save": "Spara profilen"
+      "save": "Spara profilen",
+      "choose": "Vad håller föreningen på med?",
+      "notChosen": "Inget är valt ännu. Tryck på det som de flesta hos er håller på med.",
+      "brings": "Det här får grupperna med {name}",
+      "several": "Har ni flera idrotter, eller något annat vid sidan av? Gör en sektion för var och en och välj verksamhet på sektionens sida.",
+      "all": "Alla profiler och deras verktyg",
+      "none": "Inte valt ännu",
+      "pick": "Välj"
     },
     "group": {
       "title": "Verksamhet",
       "change": "Byt",
       "above": "från {group}",
       "club": "föreningens",
-      "choose": "Vad håller {group} på med?",
-      "chooseHint": "Det gäller även grupperna under den, om de inte väljer något eget.",
+      "choose": "Vad gör {group}?",
+      "chooseHint": "Välj så följer rätt ord, regler, spelformer och övningar med. Det gäller även grupperna under den, om de inte väljer något eget.",
       "now": "Nu: {name}",
       "inherit": "Samma som gruppen över eller föreningen",
-      "missing": "Finns inte din verksamhet här?",
-      "missingManager": "Gör en profil för den",
+      "missing": "Finns inte det ni gör här?",
+      "missingManager": "Gör en egen profil",
       "missingOther": "Be föreningens administratörer att lägga till en.",
       "details": "Uppgifter om gruppen",
       "activityDetails": "Mer om aktiviteten",
       "notGiven": "Inte angivet",
-      "leadersOnly": "Bara ledarna ser det här."
+      "leadersOnly": "Bara ledarna ser det här.",
+      "otherSport": "En annan idrott? Skriv vad den heter",
+      "otherSportAdd": "Välj den",
+      "otherSportHint": "Till exempel judo eller orientering. Namnet används i bidragsrapporterna.",
+      "sportMissing": "Idrotten har inget namn. Den saknas därför i bidragsrapporterna. Skriv vad den heter här nedanför.",
+      "sportMissingOther": "Idrotten har inget namn. Den saknas därför i bidragsrapporterna.",
+      "forms": "Spelform",
+      "formsHint": "Tryck på det ni spelar. Väljer ni flera föreslås den första vid match.",
+      "formsAbove": "Nu gäller det {group} har valt: {forms}. Väljer ni något här gäller det i stället.",
+      "formsOnly": "Det finns en spelform, {form}, så ni behöver inte välja.",
+      "formsOwn": "Föreningens egna",
+      "formsReplaced": "Byter ni idrott försvinner lagets spelformer: {forms}. Matcher som redan finns ändras inte.",
+      "has": "Det här har gruppen nu",
+      "hasKinds": "Slag av aktiviteter",
+      "hasWords": "Ord",
+      "hasTraining": "Övningar och pass för {name}",
+      "offer": "Välj vad gruppen gör",
+      "offerHint": "så följer rätt ord, regler och övningar med.",
+      "inheritFrom": "Samma som {group}: {name}",
+      "inheritClub": "Samma som gruppen över, annars föreningens: {name}",
+      "selectOther": "Annat",
+      "new": "Vad gör gruppen?"
     },
     "parts": {
       "title": "Gruppens delar",
@@ -8810,6 +9276,40 @@
     "manageOnWeb": "Lägg till och ändra föreningens märken på webben.",
     "everyoneIn": "Alla i {name}"
   },
+  "editor": {
+    "toolbar": "Formatering: {field}",
+    "heading": "Rubrik",
+    "subheading": "Underrubrik",
+    "strong": "Fet",
+    "strongSign": "F",
+    "em": "Kursiv",
+    "emSign": "K",
+    "bullets": "Punktlista",
+    "numbers": "Numrerad lista",
+    "undo": "Ångra",
+    "redo": "Gör om",
+    "link": "Länk",
+    "linkAddress": "Webbadress eller e-postadress",
+    "linkText": "Text som visas",
+    "linkWrong": "Skriv en webbadress, till exempel https://example.org, eller en e-postadress.",
+    "linkRemove": "Ta bort länken",
+    "picture": "Bild",
+    "pictureChoose": "Välj en bild",
+    "pictureHelp": "JPEG, PNG eller WebP, högst {mb} MB. Du kan också dra in eller klistra in en bild i texten.",
+    "pictureKnown": "Eller använd en som redan finns här",
+    "pictureNumber": "Bild {number}",
+    "pictureNone": "Välj en bild först.",
+    "pictureRemove": "Ta bort bilden ur texten",
+    "picturesFull": "Här får högst {max} bilder plats. Ta bort någon först.",
+    "alt": "Beskriv bilden för den som inte ser den",
+    "altMissing": "Bild utan beskrivning",
+    "insert": "Lägg in",
+    "uploading": "Laddar upp …",
+    "done": "Klar",
+    "cancel": "Avbryt",
+    "tooLong": "Texten får inte plats. Fältet rymmer högst {max} tecken.",
+    "hint": "Skriv **fetstil** med två stjärnor och *kursivt* med en. Börja rader med - eller 1. för en lista. En rad som börjar med ![ är en bild; låt den stå som den är."
+  },
   "training": {
     "title": "Träningsbank",
     "intro": "Övningar och träningspass som föreningens ledare har skrivit. Kopiera det du vill använda och gör det till ditt.",
@@ -8889,7 +9389,6 @@
       "area": "Yta",
       "tags": "Moment"
     },
-    "markdownHint": "Skriv **fetstil** med två stjärnor. Börja rader med - eller 1. för en lista.",
     "noNames": "Skriv inga namn på barn.",
     "years": {
       "range": "{from, number}–{to, number} år",
@@ -8909,6 +9408,9 @@
     "pictureUpload": "Lägg till bilden",
     "pictureChoose": "Välj en teckning eller ett foto",
     "pictureHelp": "JPEG, PNG eller WebP, högst {mb} MB. Visa inga personer som går att känna igen.",
+    "pictureRule": "Visa inga personer som går att känna igen.",
+    "picturesBeside": "Bilder före texten",
+    "picturesBesideHint": "De här bilderna visas överst i övningen. En bild som ska stå på ett visst ställe lägger du in i texten.",
     "pictureProcessing": "Bilden kontrolleras. Den visas om en liten stund.",
     "pictureFailed": "Bilden kunde inte användas. Ta bort den och prova en annan.",
     "pictureRemove": "Ta bort bild {number, number}",
@@ -8942,7 +9444,7 @@
     "newMinutes": "Minuter",
     "blocksFull": "Ett pass kan ha högst {max, number} delar.",
     "create": "Spara utkast",
-    "createHint": "Du kan lägga till bilder när övningen är sparad.",
+    "createHint": "Bilder lägger du in direkt i texten.",
     "createSessionHint": "Du lägger till övningarna i nästa steg.",
     "save": "Spara",
     "saved": "Sparat.",
@@ -9080,7 +9582,9 @@
       "saveExercise": "Spara och lägg till",
       "gone": "{count, plural, one {En del av planen delas} other {# delar av planen delas}} inte längre med andra föreningar och kan inte visas.",
       "source": "Visa",
-      "searchOlder": "Sök bland äldre"
+      "searchOlder": "Sök bland äldre",
+      "allSports": "Visa alla övningar och pass",
+      "onlySport": "Visar det som gäller {name}."
     }
   },
   "matchRules": {
@@ -9110,8 +9614,6 @@
     "noForms": "Laget har inte valt någon spelform än.",
     "teamForms": "Lagets spelformer",
     "teamFormsHelp": "Den första föreslås vid match. Reglerna visas för alla i gruppen.",
-    "savedForms": "Sparat.",
-    "addForm": "Lägg till",
     "removeForm": "Ta bort {form}",
     "firstForm": "Gör {form} till den första",
     "suggested": "Föreslås vid match",
@@ -9284,14 +9786,16 @@
       "events": "Evenemang",
       "documents": "Dokument",
       "contact": "Kontakt",
-      "privacy": "Så hanterar vi personuppgifter"
+      "privacy": "Så hanterar vi personuppgifter",
+      "news": "Nyheter"
     },
     "blocks": {
       "groups": "Lag och grupper",
       "open_places": "Börja hos oss",
       "events": "Kommande evenemang",
       "documents": "Dokument",
-      "contacts": "Kontakt"
+      "contacts": "Kontakt",
+      "news": "Nyheter"
     },
     "parts": {
       "leaders": "Ledare",
@@ -9299,7 +9803,8 @@
       "upcoming": "Kommande matcher",
       "trainingTimes": "Träningstider",
       "events": "Evenemang",
-      "contacts": "Kontakt"
+      "contacts": "Kontakt",
+      "posts": "Senaste nytt"
     },
     "places": {
       "open": "Det finns plats",
@@ -9318,7 +9823,45 @@
     "welcome": "Välkommen till {club}. Här kommer snart mer om oss.",
     "nothingYet": "Här finns inget att visa just nu.",
     "privacyIntro": "{club} ansvarar för uppgifterna på den här sidan. Den som syns här, eller barnets vårdnadshavare, kan när som helst få sitt namn borttaget: logga in och ta tillbaka samtycket, eller kontakta föreningen. Sidan använder inga kakor och räknar inga besökare.",
-    "noPolicy": "Föreningen har inte publicerat någon längre text om personuppgifter."
+    "noPolicy": "Föreningen har inte publicerat någon längre text om personuppgifter.",
+    "post": {
+      "someone": "en spelare"
+    },
+    "kinds": {
+      "match_report": "Matchreferat",
+      "blog": "Inlägg",
+      "news": "Nyhet"
+    },
+    "older": "Visa äldre",
+    "by": "Av {name}",
+    "sets": "i set",
+    "report": {
+      "link": "Anmäl innehåll",
+      "title": "Anmäl innehåll",
+      "intro": "Är det något som inte borde synas här? Skriv till föreningen. Du behöver inte säga vem du är, och vi sparar inget om dig.",
+      "pictureHidden": "En bild som anmäls döljs genast, tills någon i föreningen har tittat på den.",
+      "choose": "Vilket inlägg gäller det?",
+      "other": "Gäller det något annat på sidan? Skriv till föreningen, adressen finns under Kontakt.",
+      "about": "Vad gäller det?",
+      "wholePost": "Texten",
+      "picture": "Bilden: {alt}",
+      "reason": "Varför?",
+      "reasons": {
+        "me_or_my_child": "Det handlar om mig eller mitt barn",
+        "offensive": "Det är kränkande",
+        "wrong": "Det är fel",
+        "other": "Något annat"
+      },
+      "message": "Vill du berätta mer? (Behövs inte)",
+      "messageHint": "Skriv inga känsliga uppgifter.",
+      "send": "Skicka",
+      "sentHidden": "Tack. Bilden är dold, och någon i föreningen tittar på den.",
+      "sent": "Tack. Någon i föreningen läser det du skrev.",
+      "gone": "Det du anmälde finns inte längre på sidan.",
+      "tooMany": "Det kom för många anmälningar härifrån. Försök igen om en stund, eller skriv till föreningen.",
+      "failed": "Det gick inte att skicka. Försök igen om en stund.",
+      "back": "Tillbaka till inlägget"
+    }
   },
   "publicSiteAdmin": {
     "title": "Webbplats",
@@ -9413,6 +9956,14 @@
       "training_times": {
         "name": "Träningstider",
         "hint": "Veckans tider och platser."
+      },
+      "match_reports": {
+        "name": "Matchreferat",
+        "hint": "Texter och bilder från matcher. Namn och bilder visas bara med ett ja."
+      },
+      "blog": {
+        "name": "Inlägg",
+        "hint": "Det laget själv berättar. Det unga skriver läses alltid av en vuxen först."
       }
     },
     "teams": {
@@ -9487,7 +10038,24 @@
       "toConsents": "Se samtycken",
       "introduction": "Kort om laget",
       "introductionHint": "Skriv inga barns namn här.",
-      "saveIntroduction": "Spara texten"
+      "saveIntroduction": "Spara texten",
+      "posts": {
+        "title": "Matchreferat och inlägg",
+        "link": "Skriv eller läs inlägg",
+        "members": "Får spelarna och medlemmarna i laget skriva?",
+        "membersHint": "En ledare läser alltid det de skriver innan det publiceras.",
+        "yes": "Ja",
+        "no": "Nej"
+      }
+    },
+    "posts": {
+      "title": "Nyheter och inlägg",
+      "text": "Skriv en nyhet, och läs det som väntar på att publiceras.",
+      "open": "Öppna nyheter och inlägg",
+      "approval": "Vem läser lagens inlägg först?",
+      "approvalText": "Lagets ledare kan publicera direkt, eller så läser föreningen allt först. Det unga skriver läses alltid av en vuxen, vad ni än väljer.",
+      "team": "Lagets ledare",
+      "club": "Föreningen"
     }
   },
   "facilities": {
@@ -9750,6 +10318,9 @@
       "mine": "Här finns alla chattar du är med i, från alla dina grupper och föreningar.",
       "room": "Alla som är med i chatten ser det du skriver. Är barn med kan deras föräldrar se vilka som är med och gå med själva."
     },
+    "groups": {
+      "profile": "Välj det gruppen gör, till exempel volleyboll 4 mot 4 nivå 6. Regler, övningar och ord följer med."
+    },
     "protection": {
       "badge": "Den överstrukna kameran visar vem som har skyddad identitet. Fotografera inte personen och berätta inte för andra var personen är.",
       "members": "De här medlemmarna har skyddad identitet. Andra medlemmar ser dem inte, och ingen får sprida var de är.",
@@ -9757,7 +10328,8 @@
     },
     "public-site": {
       "club": "Här bestämmer du vad alla på internet får se om föreningen. Bara den som har sagt ja visas med namn.",
-      "team": "Välj vad laget visar för alla på internet, av det som föreningen tillåter. Ett barnlag visar namn eller tider, aldrig båda."
+      "team": "Välj vad laget visar för alla på internet, av det som föreningen tillåter. Ett barnlag visar namn eller tider, aldrig båda.",
+      "posts": "Alla på internet kan läsa det du publicerar. Namn och bilder visas bara för dem som har sagt ja, och det unga skriver läses alltid av en vuxen först."
     },
     "roles": {
       "club": "En roll är en samling behörigheter med ett namn. Ge rollen till en person, så får personen göra det rollen tillåter.",
@@ -9791,10 +10363,25 @@
       "attest": "Kontrollera utlägg och kvitton, och attestera eller avslå. Dina egna måste någon annan ta."
     },
     "fees": {
-      "credits": "Betalar någon för mycket sparas pengarna här och dras av på nästa faktura."
+      "credits": "Betalar någon för mycket sparas pengarna här och dras av på nästa faktura.",
+      "runs": "Fakturorna räknas fram först. De skickas när du har gått igenom dem."
     },
     "duties": {
       "plan": "Här planerar du gruppens pass och hur många varje spelare ska göra. Du bestämmer också om de går att köpa loss, och till vilket pris."
+    },
+    "automations": {
+      "files": "En fil från en annan förening blir ett utkast. Inget händer förrän någon har läst och godkänt den.",
+      "group": "Automatiseringar här gäller bara den här gruppen och skickar i ditt namn."
+    },
+    "search": {
+      "functions": "Skriv vad du vill göra, så kommer du direkt dit. Tryck på / eller Ctrl+K för att börja söka."
+    },
+    "club": {
+      "setup": "Åtta korta steg för en ny förening. Hoppa över det ni inte behöver och fortsätt senare: guiden kommer ihåg vad som är klart."
+    },
+    "accounting": {
+      "accounts": "Kontoplanen är listan över föreningens konton. Ett konto säger vad pengarna gick till, till exempel hallhyra eller domare.",
+      "objects": "Kostnadsställe visar vem en kostnad gäller, till exempel ett lag. Projekt visar vilken satsning den hör till, till exempel en cup."
     }
   },
   "budgets": {
@@ -9859,8 +10446,15 @@
     "unlock": "Lås upp för laget",
     "unlockHelp": "Raderna är godkända. Lås upp dem om laget behöver ändra något.",
     "lockedHelp": "Raderna är godkända och kan inte ändras här. Be den som sköter budgeten att låsa upp dem om något är fel.",
-    "linesHelp": "Skriv beloppen för hela perioden, även kostnader utan minustecken. Töm ett fält för att ta bort raden.",
-    "newRow": "Lägg till en rad …",
+    "linesHelp": "Skriv beloppen för hela perioden, även kostnader utan minustecken. Lägg till och ta bort rader som du vill.",
+    "newRow": "Välj konto …",
+    "addRow": {
+      "income": "Lägg till en intäkt",
+      "cost": "Lägg till en kostnad"
+    },
+    "removeRow": "Ta bort raden",
+    "rowRemoved": "{item} tas bort när du sparar.",
+    "undoRemove": "Ångra",
     "monthsOpen": "Fördela på månader",
     "monthsSet": "Fördelat på månader",
     "monthsHelp": "Tomma månader betyder att beloppet fördelas jämnt över perioden. Ändrar du bara beloppet behåller månaderna sina andelar.",
@@ -10066,5 +10660,923 @@
     "backToBatch": "Tillbaka till utbetalningen",
     "to": "Till",
     "message": "Meddelande"
+  },
+  "publicPosts": {
+    "title": "Inlägg på webbplatsen",
+    "groupIntro": "Matchreferat och inlägg från {group}. Alla på internet kan läsa det som är publicerat.",
+    "clubIntro": "Föreningens nyheter och det lagen skriver. Alla på internet kan läsa det som är publicerat.",
+    "new": {
+      "match_report": "Skriv ett matchreferat",
+      "blog": "Skriv ett inlägg",
+      "news": "Skriv en nyhet"
+    },
+    "notAllowed": "Du kan läsa inläggen här, men inte skriva nya.",
+    "nothingOn": "Föreningen eller laget har inte slagit på inlägg.",
+    "chooseMatch": "Vilken match?",
+    "noMatches": "Laget har inte spelat någon match de senaste 30 dagarna.",
+    "waiting": "Väntar på att någon läser",
+    "waitingNone": "Inget väntar just nu.",
+    "all": "Alla inlägg",
+    "mine": "Dina inlägg",
+    "none": "Här finns inga inlägg ännu.",
+    "older": "Visa äldre",
+    "reportedCount": "{count, plural, one {# anmälan} other {# anmälningar}}",
+    "statuses": {
+      "draft": "Utkast",
+      "submitted": "Skickat, publiceras strax",
+      "waiting": "Väntar",
+      "published": "Publicerat",
+      "returned": "Skickades tillbaka",
+      "withdrawn": "Borttaget"
+    },
+    "reasons": {
+      "needs_approval": "En ledare behöver läsa det först.",
+      "minor_author": "En vuxen ledare läser alltid det unga skriver, innan det publiceras.",
+      "name_in_text": "Texten har ett namn eller en kontaktuppgift som kanske inte får synas. Någon annan som får publicera behöver läsa den.",
+      "match_not_over": "Det publiceras när matchen är slut.",
+      "club_approves": "Föreningen läser allt innan det publiceras."
+    },
+    "returned": "Skickades tillbaka: {message}",
+    "pending": "Du ser en ändring som inte är publicerad ännu. På webbplatsen står den tidigare texten kvar.",
+    "seeOnSite": "Se det på webbplatsen",
+    "by": "Skrivet av {name}",
+    "heading": "Rubrik",
+    "headingHint": "Skriv inga barns namn i rubriken.",
+    "text": "Text",
+    "textHint": "Skriv @ före namnet på någon i laget. Namnet syns bara om personen har sagt ja, annars står det ”en spelare”. **Två stjärnor** gör texten fet, och ett streck först på raden gör en lista.",
+    "textHintClub": "Skriv inga namn på barn. **Två stjärnor** gör texten fet, och ett streck först på raden gör en lista.",
+    "mention": "Nämn någon",
+    "removedPerson": "någon",
+    "save": "Spara",
+    "saveAndGoOn": "Spara och gå vidare",
+    "saved": "Sparat.",
+    "publish": "Publicera",
+    "sendIn": "Skicka för godkännande",
+    "publishHint": "Det du har skrivit sparas, och inlägget syns för alla på internet inom någon minut.",
+    "sendInHint": "Det du har skrivit sparas, och en ledare läser inlägget innan det publiceras.",
+    "pictures": {
+      "title": "Bilder",
+      "none": "Inga bilder.",
+      "add": "Lägg till en bild",
+      "choose": "Välj en bild (JPEG, PNG eller WebP, högst {mb} MB)",
+      "who": "Vem går att känna igen?",
+      "nobody": "Ingen",
+      "picked": "De här i laget:",
+      "others": "Andra, till exempel motståndare eller publik",
+      "whoHint": "Bilden visas bara när alla som går att känna igen har sagt ja.",
+      "alt": "Beskriv bilden för den som inte ser den",
+      "altHint": "Skriv inga namn.",
+      "upload": "Ladda upp",
+      "change": "Ändra vem som syns och beskrivningen",
+      "save": "Spara",
+      "remove": "Ta bort bilden",
+      "checking": "Bilden kontrolleras. Det tar oftast några sekunder.",
+      "failed": "Bilden gick inte att använda. Ta bort den och prova en annan.",
+      "shown": "Bilden visas när inlägget är publicerat.",
+      "hidden": "Bilden är dold, för en besökare har anmält den.",
+      "held": {
+        "not_ready": "Bilden kontrolleras. Det tar oftast några sekunder.",
+        "cannot_be_shown": "Bilden kan inte visas som den är. Dölj ansikten eller välj en annan bild.",
+        "not_available_in_country": "Bilder där det går att känna igen barn kan inte visas i ert land ännu. Dölj ansikten eller välj en annan bild.",
+        "others_recognisable": "Någon som får publicera behöver titta på bilden först.",
+        "needs_approval": "Bilden visas när någon har läst inlägget."
+      },
+      "hide": "Dölj ett ansikte",
+      "hideHint": "Lägg till en ruta och dra den över ansiktet. Med tangentbordet flyttar pilarna rutan, och Skift med pilarna ändrar storleken. När du sparar tas ansiktet bort ur bilden för alltid.",
+      "addBox": "Lägg till en ruta",
+      "box": "Ruta {n}",
+      "removeBox": "Ta bort ruta {n}",
+      "saveBoxes": "Dölj det som är under rutorna"
+    },
+    "review": {
+      "title": "Läs och bestäm",
+      "text": "Läs texten och titta på bilderna innan du publicerar. Ett namn med @ syns bara om personen har sagt ja. Annars står det ”en spelare”.",
+      "confirm": "Jag vet att de andra på bilden har sagt ja, eller att de inte går att känna igen: {alt}",
+      "message": "Vad behöver ändras?",
+      "sendBack": "Skicka tillbaka",
+      "show": "Visa bilden"
+    },
+    "reports": {
+      "title": "Anmält av besökare",
+      "picture": "Bilden doldes genast. Visa den igen eller ta bort den här ovanför.",
+      "keep": "Inlägget är okej",
+      "someoneElse": "Någon annan som får publicera avgör om det ska vara kvar, eftersom du har skrivit det."
+    },
+    "withdraw": {
+      "title": "Ta bort inlägget",
+      "text": "Inlägget och bilderna försvinner genast, och det går inte att ångra. Sökmotorer och andra kan ha kvar kopior.",
+      "button": "Ta bort"
+    },
+    "fromAnnouncement": "Visa också på webbplatsen",
+    "fromAnnouncementHint": "Du får skriva om texten innan den publiceras.",
+    "appearances": {
+      "title": "Här syns du",
+      "intro": "Det som alla på internet kan se om dig, och om barn som du är vårdnadshavare för. Tar du bort något försvinner det genast.",
+      "none": "Varken du eller dina barn syns på någon webbplats här.",
+      "kinds": {
+        "mention": "Namnet i en text",
+        "picture": "På en bild",
+        "author": "Skrev inlägget"
+      },
+      "squad": "Namnet i lagets trupp. Ta tillbaka ditt ja till att visa namn här ovanför, så försvinner det.",
+      "notShown": "Syns inte för någon just nu",
+      "remove": {
+        "mention": "Ta bort namnet",
+        "picture": "Ta bort bilden",
+        "author": "Ta bort inlägget"
+      },
+      "removed": "Borttaget.",
+      "more": "Visa fler"
+    }
+  },
+  "functionSearch": {
+    "label": "Sök funktioner",
+    "placeholder": "Vad vill du göra?",
+    "submit": "Sök",
+    "title": "Sök funktioner och hjälp",
+    "intro": "Skriv vad du vill göra, till exempel ”bjud in”, ”betala” eller ”närvaro F2015”. Du ser bara det du får göra i den förening du har valt.",
+    "functions": "Funktioner",
+    "help": "Hjälp",
+    "loading": "Hämtar …",
+    "failed": "Sökningen kunde inte hämtas. Tryck på Enter för att söka på en egen sida.",
+    "none": "Inget hittades. Prova ett annat ord.",
+    "count": "{count, plural, =0 {Inga träffar} one {# träff} other {# träffar}}",
+    "mine": "För dig",
+    "chooseGroup": "Välj grupp",
+    "chooseClub": "Välj förening",
+    "chooseTitle": "{name}: var?",
+    "operator": "Drift",
+    "all": "Allt du kan göra här",
+    "items": {
+      "home": {
+        "title": "Mitt schema och startsidan",
+        "words": "hem kalender vecka träningar matcher kommer svara kallelse"
+      },
+      "myAccount": {
+        "title": "Min sida: allt om mig",
+        "words": "konto mitt konto inställningar användare"
+      },
+      "myProfile": {
+        "title": "Ändra mina uppgifter",
+        "words": "profil namn byta telefon mobilnummer adress kontaktuppgifter personuppgifter flytta"
+      },
+      "myName": {
+        "title": "Byta namn",
+        "words": "ändra förnamn efternamn heter"
+      },
+      "myPicture": {
+        "title": "Byta min profilbild",
+        "words": "foto porträtt ladda upp bild"
+      },
+      "myEmail": {
+        "title": "Byta min e-postadress",
+        "words": "mejl epost mail inloggning"
+      },
+      "myLanguage": {
+        "title": "Byta språk och tidszon",
+        "words": "svenska engelska norska inställningar mörkt ljust tema"
+      },
+      "myInbox": {
+        "title": "Läsa mina notiser",
+        "words": "aviseringar meddelanden klocka nyheter"
+      },
+      "myNotificationSettings": {
+        "title": "Välja vilka notiser jag får",
+        "words": "aviseringar mejl push stänga av sammanfattning"
+      },
+      "myCalendar": {
+        "title": "Prenumerera på min kalender",
+        "words": "ical ics google outlook apple telefon synka länk"
+      },
+      "myPrivacy": {
+        "title": "Integritet: mina uppgifter och samtycken",
+        "words": "gdpr personuppgifter samtycke bild dataskydd"
+      },
+      "myExport": {
+        "title": "Ladda ner mina uppgifter",
+        "words": "gdpr registerutdrag export kopia"
+      },
+      "myDeletion": {
+        "title": "Ta bort mitt konto",
+        "words": "radera avsluta säga upp gdpr"
+      },
+      "myProtection": {
+        "title": "Skyddade personuppgifter och vem som sett min profil",
+        "words": "skyddad identitet sekretess hemlig dölja"
+      },
+      "mySessions": {
+        "title": "Se var jag är inloggad",
+        "words": "sessioner enheter logga ut överallt säkerhet"
+      },
+      "mySecondFactor": {
+        "title": "Säkrare inloggning i två steg",
+        "words": "tvåfaktor mfa kod lösenord passkey authenticator"
+      },
+      "myRoles": {
+        "title": "Mina roller och vad jag får göra",
+        "words": "behörighet rättigheter uppdrag"
+      },
+      "myFamily": {
+        "title": "Mina barn och min familj",
+        "words": "barn förälder vårdnadshavare förmyndare lägga till"
+      },
+      "myAdult": {
+        "title": "Låta någon följa min aktivitet som vuxen",
+        "words": "familj förälder myndig 18 dela"
+      },
+      "myChats": {
+        "title": "Chatta",
+        "words": "mina kanaler meddelande skriva prata"
+      },
+      "myAnnouncements": {
+        "title": "Läsa anslagstavlan",
+        "words": "anslag nyheter information"
+      },
+      "myTasks": {
+        "title": "Mina uppgifter och arbetspass",
+        "words": "att göra uppdrag pass kiosk städa bemanning"
+      },
+      "myCarpools": {
+        "title": "Mina samåkningar",
+        "words": "skjuts bil åka med plats köra"
+      },
+      "myExpenses": {
+        "title": "Begära ersättning för utlägg och resor",
+        "words": "utlägg kvitto milersättning köp reseräkning betala tillbaka"
+      },
+      "myPayoutAccount": {
+        "title": "Ange konto för mina utbetalningar",
+        "words": "bankkonto clearing kontonummer swish"
+      },
+      "myDocuments": {
+        "title": "Mina dokument",
+        "words": "filer senaste"
+      },
+      "myPayments": {
+        "title": "Betala avgifter och se mina fakturor",
+        "words": "betalning medlemsavgift träningsavgift faktura swish kort skuld"
+      },
+      "myBookings": {
+        "title": "Mina bokningar av lokaler",
+        "words": "hall plan hyra boka avboka"
+      },
+      "mySizes": {
+        "title": "Ange klädstorlekar",
+        "words": "kläder tröja skor matchställ"
+      },
+      "myDietary": {
+        "title": "Ange matallergier och specialkost",
+        "words": "allergi kost vegetarian mat"
+      },
+      "myBackgroundChecks": {
+        "title": "Visa mitt registerutdrag",
+        "words": "belastningsregister polisen kontroll"
+      },
+      "myWaitlists": {
+        "title": "Mina ansökningar och köplatser",
+        "words": "väntelista kö anmälan"
+      },
+      "myLeave": {
+        "title": "Lämna föreningen",
+        "words": "gå ur sluta säga upp medlemskap avsluta"
+      },
+      "about": {
+        "title": "Om {product}",
+        "words": "version licens licenser källkod manifest vem driver"
+      },
+      "findClub": {
+        "title": "Hitta en förening att gå med i",
+        "words": "söka klubb bli medlem ansöka anmäla"
+      },
+      "joinCode": {
+        "title": "Gå med med en inbjudningskod",
+        "words": "inbjudan kod länk"
+      },
+      "createClub": {
+        "title": "Skapa en ny förening",
+        "words": "starta klubb registrera"
+      },
+      "clubHome": {
+        "title": "Föreningens startsida och kontaktuppgifter",
+        "words": "om klubben kontakt telefon adress styrelse"
+      },
+      "clubGroups": {
+        "title": "Se föreningens grupper och lag",
+        "words": "träningsgrupp lista sektioner koppla lag till idrott spelform nivå"
+      },
+      "clubEvents": {
+        "title": "Se och anmäla sig till evenemang",
+        "words": "cup läger årsmöte anmälan händelse"
+      },
+      "clubDocuments": {
+        "title": "Föreningens dokument",
+        "words": "filer mappar ladda upp arkiv"
+      },
+      "clubGoverning": {
+        "title": "Stadgar, protokoll och andra styrdokument",
+        "words": "policy årsmöte styrelsemöte verksamhetsplan organisation"
+      },
+      "clubFacilities": {
+        "title": "Boka en lokal eller plan",
+        "words": "hall hyra bokning tid ledig bana"
+      },
+      "clubPrivacy": {
+        "title": "Hur föreningen hanterar personuppgifter",
+        "words": "integritetspolicy gdpr dataskydd"
+      },
+      "clubCalendar": {
+        "title": "Hela föreningens kalender",
+        "words": "schema alla grupper aktiviteter översikt"
+      },
+      "clubProgrammes": {
+        "title": "Program och mallar för läger och cuper",
+        "words": "schema tävling dagordning"
+      },
+      "clubTraining": {
+        "title": "Hitta övningar i träningsbiblioteket",
+        "words": "övningsbank träningspass drill"
+      },
+      "clubTrainingNew": {
+        "title": "Skriva en ny övning eller ett träningspass",
+        "words": "drill skapa"
+      },
+      "clubTrainingShared": {
+        "title": "Hitta övningar och pass från andra föreningar",
+        "words": "delade kopiera träningsbank"
+      },
+      "clubEventNew": {
+        "title": "Skapa ett evenemang",
+        "words": "cup läger tävling årsmöte fest ny"
+      },
+      "clubAnnouncements": {
+        "title": "Föreningens anslag och utkast",
+        "words": "utskick nyhetsbrev skickade arkiv"
+      },
+      "clubAnnouncementNew": {
+        "title": "Skriva ett anslag till hela föreningen",
+        "words": "skicka information mejl nyhet utskick meddelande alla medlemmar"
+      },
+      "clubChannelNew": {
+        "title": "Skapa en chattkanal i föreningen",
+        "words": "chatt kanal ny"
+      },
+      "clubGroupNew": {
+        "title": "Skapa en grupp eller ett lag",
+        "words": "ny träningsgrupp sektion lägga till"
+      },
+      "clubMatchFormats": {
+        "title": "Matchformer och laguppställningar",
+        "words": "spelform uppställning formation regler idrott sport"
+      },
+      "clubMembers": {
+        "title": "Söka i medlemsregistret",
+        "words": "medlemmar hitta person lista"
+      },
+      "clubMemberNew": {
+        "title": "Lägga till en medlem",
+        "words": "ny registrera skriva in person"
+      },
+      "clubMemberImport": {
+        "title": "Importera medlemmar från en fil",
+        "words": "excel csv flytta register läsa in"
+      },
+      "clubMemberExport": {
+        "title": "Exportera medlemsregistret",
+        "words": "excel csv ladda ner lista"
+      },
+      "clubInvitations": {
+        "title": "Bjuda in medlemmar och ledare",
+        "words": "inbjudan länk kod mejl skicka värva"
+      },
+      "clubJoinRequests": {
+        "title": "Svara på ansökningar om medlemskap",
+        "words": "godkänna avslå nya medlemmar"
+      },
+      "clubWaitlists": {
+        "title": "Föreningens väntelistor",
+        "words": "kö köplats erbjuda plats"
+      },
+      "clubDuplicates": {
+        "title": "Slå ihop dubbletter av personer",
+        "words": "dubblett samma person två gånger sammanfoga"
+      },
+      "clubSizes": {
+        "title": "Lista över klädstorlekar",
+        "words": "kläder beställa tröjor matchställ"
+      },
+      "clubRoleMatrix": {
+        "title": "Ge någon en roll i föreningen",
+        "words": "behörighet rollmatris styrelse kassör sekreterare ordförande tilldela rättigheter"
+      },
+      "clubRoles": {
+        "title": "Roller och vad de får göra",
+        "words": "behörighet rättigheter skapa roll ändra organisation"
+      },
+      "clubRoleHolders": {
+        "title": "Se vem som får göra vad",
+        "words": "behörighet rättigheter"
+      },
+      "administrators": {
+        "title": "Föreningens administratörer",
+        "words": "admin ansvarig minst två"
+      },
+      "clubManagers": {
+        "title": "Lägga till eller byta föreningsansvarig",
+        "words": "överlåta lämna över admin administratör"
+      },
+      "administration": {
+        "title": "Administration: allt på ett ställe",
+        "words": "admin inställningar sköta föreningen"
+      },
+      "clubSetup": {
+        "title": "Kom igång med föreningen: guiden",
+        "words": "starta ny förening steg börja inställningar grunder"
+      },
+      "clubSettings": {
+        "title": "Föreningens inställningar",
+        "words": "namn språk tidszon adress telefon e-post organisationsnummer landspaket land"
+      },
+      "clubProfiles": {
+        "title": "Välja föreningens idrott eller verksamhet",
+        "words": "verksamhet idrott sport volleyboll fotboll innebandy handboll ishockey basket kör orkester scouter aktivitet aktiviteter aktivitetspaket aktivitetsprofil verksamhetsprofil verktyg sysslar"
+      },
+      "clubProfileNew": {
+        "title": "Skapa en egen verksamhetsprofil",
+        "words": "aktivitetsprofil egna ord fält"
+      },
+      "clubBadges": {
+        "title": "Föreningens märken",
+        "words": "scoutmärke utmärkelse"
+      },
+      "clubLocations": {
+        "title": "Lägga till och ändra platser",
+        "words": "plats hall plan adress karta anläggning"
+      },
+      "clubBookingRequests": {
+        "title": "Svara på bokningsförfrågningar",
+        "words": "boka lokal hyra godkänna"
+      },
+      "clubDuties": {
+        "title": "Arbetspass och bemanning",
+        "words": "kiosk sekretariat arbetsplikt"
+      },
+      "clubPlugins": {
+        "title": "Tillägg och landspaket",
+        "words": "plugin integration koppling land swish"
+      },
+      "clubAutomations": {
+        "title": "Automatiska utskick och händelser",
+        "words": "automatisering välkomstbrev påminnelse regel"
+      },
+      "clubAutomationCatalogue": {
+        "title": "Välja en färdig automation",
+        "words": "mall katalog"
+      },
+      "clubApplets": {
+        "title": "Föreningens egna automationer",
+        "words": "applet egen"
+      },
+      "clubAppletNew": {
+        "title": "Bygga en egen automation",
+        "words": "applet skapa regel"
+      },
+      "clubWatches": {
+        "title": "Nyheter från förbunden",
+        "words": "bevakning bidrag stiftelser rss"
+      },
+      "clubWatchSources": {
+        "title": "Välja vilka nyhetskällor som bevakas",
+        "words": "bevakning förbund rss källa"
+      },
+      "clubPublicSite": {
+        "title": "Föreningens hemsida, logotyp och färger",
+        "words": "webbplats publik sida logga klubbmärke tema utseende"
+      },
+      "clubPublicPosts": {
+        "title": "Nyheter på hemsidan",
+        "words": "publicera webbplats artikel granska"
+      },
+      "clubPublicPostNew": {
+        "title": "Skriva en nyhet på hemsidan",
+        "words": "publicera webbplats artikel"
+      },
+      "clubStorage": {
+        "title": "Föreningens lagringsutrymme",
+        "words": "filer plats fullt"
+      },
+      "clubAccounting": {
+        "title": "Bokföring",
+        "words": "bokslut kontoplan räkenskapsår ekonomi sie moms starta bokföra slå på"
+      },
+      "clubVouchers": {
+        "title": "Verifikationer",
+        "words": "bokföring verifikat"
+      },
+      "clubVoucherNew": {
+        "title": "Bokföra en verifikation",
+        "words": "verifikat ny kvitto kontera"
+      },
+      "clubAccountingReports": {
+        "title": "Resultatrapport, balans och huvudbok",
+        "words": "ekonomisk rapport balansräkning moms sie"
+      },
+      "clubBudget": {
+        "title": "Föreningens budget",
+        "words": "ekonomi plan prognos"
+      },
+      "clubBudgetCompare": {
+        "title": "Jämföra budgetar",
+        "words": "ekonomi skillnad år"
+      },
+      "clubBudgetCategories": {
+        "title": "Budgetens poster",
+        "words": "kategorier konton"
+      },
+      "clubFees": {
+        "title": "Medlemsavgifter och träningsavgifter",
+        "words": "avgift obetalda översikt"
+      },
+      "clubFeePlans": {
+        "title": "Bestämma avgifternas belopp",
+        "words": "pris avgiftsplan medlemsavgift familjerabatt"
+      },
+      "clubFeeRuns": {
+        "title": "Skicka fakturor till medlemmarna",
+        "words": "fakturera avisering utskick avgifter"
+      },
+      "clubInvoices": {
+        "title": "Medlemmarnas fakturor",
+        "words": "obetald betald registrera betalning kreditera"
+      },
+      "clubFeeReminders": {
+        "title": "Påminna om obetalda avgifter",
+        "words": "påminnelse betalningspåminnelse krav"
+      },
+      "clubFeeCredits": {
+        "title": "Medlemmarnas tillgodohavanden",
+        "words": "kredit till godo"
+      },
+      "clubFeeSettings": {
+        "title": "Inställningar för fakturor och avgifter",
+        "words": "betalningsvillkor bankgiro förfallodag"
+      },
+      "clubPayments": {
+        "title": "Inbetalningar till föreningen",
+        "words": "betalning återbetala swish kort"
+      },
+      "clubExpenses": {
+        "title": "Attestera utlägg och reseersättningar",
+        "words": "godkänna kvitto milersättning"
+      },
+      "clubPayouts": {
+        "title": "Utbetalningar",
+        "words": "utlägg betala ut bankfil"
+      },
+      "clubPayoutNew": {
+        "title": "Betala ut godkända utlägg",
+        "words": "utbetalning bankfil ny"
+      },
+      "clubCashDesks": {
+        "title": "Lagkassor",
+        "words": "lagkassa lagets pengar"
+      },
+      "clubCashDeskCategories": {
+        "title": "Lagkassornas kategorier",
+        "words": "lagkassa konto"
+      },
+      "clubGrants": {
+        "title": "Rapportera aktivitetsbidrag",
+        "words": "lok-stöd lokstöd närvarokort bidrag kommun"
+      },
+      "clubBilling": {
+        "title": "Föreningens abonnemang på {product}",
+        "words": "betala licens plan uppgradera pris"
+      },
+      "clubAudit": {
+        "title": "Logg över vem som gjort vad",
+        "words": "granskning händelselogg säkerhet"
+      },
+      "clubHistory": {
+        "title": "Alla ändringar i föreningen",
+        "words": "historik ändringslogg ångra tidigare"
+      },
+      "clubProtected": {
+        "title": "Medlemmar med skyddade personuppgifter",
+        "words": "skyddad identitet sekretess"
+      },
+      "clubProfileViews": {
+        "title": "Se vem som öppnat medlemmars profiler",
+        "words": "visningar åtkomst logg"
+      },
+      "clubSafeguarding": {
+        "title": "Trygghetsärenden",
+        "words": "anmälan kränkning mobbning barn skydd"
+      },
+      "clubBackgroundChecks": {
+        "title": "Följa upp registerutdrag",
+        "words": "belastningsregister ledare polisen kontroll"
+      },
+      "groupHome": {
+        "title": "Öppna en grupp eller ett lag",
+        "words": "gå till laget sida"
+      },
+      "groupActivityNew": {
+        "title": "Lägga in en ny träning eller match",
+        "words": "aktivitet skapa kalla kallelse boka tävling möte"
+      },
+      "groupSeriesNew": {
+        "title": "Lägga in återkommande träningar",
+        "words": "serie varje vecka upprepa schema terminen"
+      },
+      "groupAttendance": {
+        "title": "Se gruppens närvaro",
+        "words": "närvarolista frånvaro statistik"
+      },
+      "groupMembers": {
+        "title": "Lägga till och ta bort medlemmar i en grupp",
+        "words": "spelare ledare tränare laget trupp"
+      },
+      "groupGuest": {
+        "title": "Lägga till en gäst i en grupp",
+        "words": "gästspelare låna spelare provträna"
+      },
+      "groupEdit": {
+        "title": "Ändra en grupps uppgifter",
+        "words": "namn ålder antal platser redigera laget"
+      },
+      "groupAutomations": {
+        "title": "Automatiska utskick i en grupp",
+        "words": "automatisering påminnelse lagbidrag välkomst"
+      },
+      "groupMove": {
+        "title": "Flytta en grupp till en annan sektion",
+        "words": "organisation"
+      },
+      "groupArchive": {
+        "title": "Arkivera en grupp",
+        "words": "ta bort radera avsluta lägga ner lag"
+      },
+      "groupProfile": {
+        "title": "Koppla ett lag eller en grupp till idrott, spelform och nivå",
+        "words": "idrott sport koppla lag spelform nivå volleyboll kidsvolley verksamhet aktivitetsprofil"
+      },
+      "groupParts": {
+        "title": "Dela in gruppen i delar",
+        "words": "patruller stämmor kedjor lag"
+      },
+      "groupMemberDetails": {
+        "title": "Uppgifter om medlemmarna i en grupp",
+        "words": "position roll fält"
+      },
+      "groupWaitlist": {
+        "title": "En grupps väntelista",
+        "words": "kö erbjuda plats intresseanmälan"
+      },
+      "groupAnnouncements": {
+        "title": "Skriva ett anslag till en grupp",
+        "words": "skicka information till laget mejl föräldrar meddelande"
+      },
+      "groupChannelNew": {
+        "title": "Skapa en chattkanal för en grupp",
+        "words": "chatt kanal laget ny"
+      },
+      "groupDocuments": {
+        "title": "En grupps dokument",
+        "words": "filer mappar ladda upp laget"
+      },
+      "groupBookings": {
+        "title": "Boka lokal för en grupps träningar",
+        "words": "hall plan bokning"
+      },
+      "groupCarpools": {
+        "title": "En grupps samåkning",
+        "words": "skjuts bil statistik"
+      },
+      "groupDuties": {
+        "title": "Fördela arbetspass i en grupp",
+        "words": "kiosk bemanning föräldrar uppgifter"
+      },
+      "groupProgrammes": {
+        "title": "En grupps program",
+        "words": "läger cup körschema"
+      },
+      "groupSizes": {
+        "title": "Klädstorlekar och tröjnummer i en grupp",
+        "words": "kläder matchställ nummer"
+      },
+      "groupDietary": {
+        "title": "Matallergier i en grupp",
+        "words": "specialkost kost mat läger"
+      },
+      "groupConsents": {
+        "title": "Se vilka som får vara med på bild",
+        "words": "samtycke foto gdpr"
+      },
+      "groupFees": {
+        "title": "Se vilka i gruppen som betalat",
+        "words": "avgifter obetalda"
+      },
+      "groupCashDesk": {
+        "title": "En grupps lagkassa",
+        "words": "lagets pengar kassa inkomster utgifter"
+      },
+      "groupBudget": {
+        "title": "En grupps budget",
+        "words": "lagets ekonomi"
+      },
+      "groupMoney": {
+        "title": "Sektionens ekonomi",
+        "words": "pengar kassor summa"
+      },
+      "groupReached": {
+        "title": "Alla medlemmar i en sektion",
+        "words": "når personer samling"
+      },
+      "groupCollection": {
+        "title": "Välja vilka grupper som ingår i en samling",
+        "words": "samlingsgrupp"
+      },
+      "groupPlayingTime": {
+        "title": "Speltid under säsongen",
+        "words": "match byten minuter statistik"
+      },
+      "groupRules": {
+        "title": "Matchregler för laget",
+        "words": "spelform regelkort domare"
+      },
+      "groupWorks": {
+        "title": "Repertoar och noter",
+        "words": "kör orkester musik stycke"
+      },
+      "groupBadges": {
+        "title": "Dela ut märken",
+        "words": "scoutmärke utmärkelse"
+      },
+      "groupPublicPage": {
+        "title": "Lagets sida på hemsidan",
+        "words": "publik webbplats visa trupp"
+      },
+      "groupPublicPosts": {
+        "title": "Lagets inlägg på hemsidan",
+        "words": "matchreferat blogg webbplats"
+      },
+      "groupPublicPostNew": {
+        "title": "Skriva ett inlägg eller matchreferat",
+        "words": "blogg hemsida publicera"
+      },
+      "groupHistory": {
+        "title": "Ändringar i en grupp",
+        "words": "historik logg tidigare"
+      },
+      "opsClubTypes": {
+        "title": "Driftens konsol: föreningstyper",
+        "words": "operatör installation"
+      },
+      "opsHosting": {
+        "title": "Vem som driver tjänsten: logotyp och text i sidfoten",
+        "words": "operatör drift värd organisation logga"
+      },
+      "opsPlugins": {
+        "title": "Installerade tillägg",
+        "words": "operatör drift plugin"
+      },
+      "opsApplets": {
+        "title": "Granska delade automationer",
+        "words": "operatör drift applet"
+      },
+      "opsSources": {
+        "title": "Nyhetskällor för alla föreningar",
+        "words": "operatör drift bevakning"
+      },
+      "opsNetworks": {
+        "title": "Misstänkta nätverk",
+        "words": "operatör drift säkerhet spärr"
+      },
+      "opsBilling": {
+        "title": "Föreningarnas abonnemang",
+        "words": "operatör drift fakturering"
+      },
+      "clubAccounts": {
+        "title": "Kontoplan: lägga till och ändra konton",
+        "words": "konto nytt konto kontonummer bas bokföring"
+      },
+      "clubAccountingObjects": {
+        "title": "Kostnadsställen och projekt i bokföringen",
+        "words": "kostnadsställe projekt resultatenhet dimension objekt cup lag bokföring"
+      }
+    }
+  },
+  "mailDelivery": {
+    "withheld": "Det här är en testserver, och den skickar inte e-post till {email}. Kopiera länken och skicka den själv.",
+    "off": "Servern är inte inställd för att skicka e-post, så {email} får inget mejl. Kopiera länken och skicka den själv.",
+    "withheldNoLink": "Det här är en testserver, och den skickar inte e-post till {email}. Be den som sköter servern lägga till adressen.",
+    "offNoLink": "Servern är inte inställd för att skicka e-post, så {email} får inget mejl.",
+    "onlyThatAddress": "Länken fungerar bara för den som loggar in med den adressen.",
+    "link": "Länken i inbjudan",
+    "testServer": "Det här är en testserver: den skickar bara e-post till några få adresser. Går mejlet inte iväg får du en länk att skicka själv.",
+    "createdNotSent": "Inbjudan är klar, men servern skickar inte e-post till den adressen. Länken finns i listan nedan.",
+    "testServerImport": "Det här är en testserver: den skickar bara e-post till några få adresser. De andra inbjudningarna skapas men kommer inte fram."
+  },
+  "clubSetup": {
+    "title": "Kom igång med föreningen",
+    "intro": "Åtta korta steg genom det som en ny förening brukar bestämma. Alla går att hoppa över, och det ni väljer kan ni ändra senare. Bara landet och webbadressen ligger fast.",
+    "shared": "Guiden är gemensam: alla som får ändra föreningens inställningar ser hur långt ni har kommit och kan fortsätta.",
+    "progress": "{done} av {total} steg klara",
+    "step": "Steg {step} av {total}",
+    "start": "Börja",
+    "continue": "Fortsätt",
+    "next": "Klart, nästa steg",
+    "finish": "Klart, avsluta guiden",
+    "skip": "Hoppa över",
+    "all": "Alla steg",
+    "done": "Klart",
+    "banner": "Gå igenom det viktigaste för en ny förening, steg för steg.",
+    "dismiss": "Visa inte guiden mer",
+    "dismissHint": "Guiden finns kvar under Administration.",
+    "closed": "Guiden är avslutad. Ni kan öppna den igen när ni vill, under Administration.",
+    "saved": "Sparat.",
+    "permission": "Det här sköter den som har behörigheten: {permission}.",
+    "giveRole": "Ge någon rollen",
+    "steps": {
+      "language": {
+        "title": "Land och språk",
+        "short": "Språket i inbjudningar och utskick",
+        "intro": "Föreningens språk används i inbjudningar, på den publika sidan och för den som inte har valt något eget. Var och en kan ändå läsa på sitt eget språk.",
+        "country": "Landet är {country}. Det styr bland annat åldersgränser, kontoplan och mallar, och kan inte ändras efteråt. Blev det fel land behöver föreningen skapas på nytt.",
+        "timeZone": "Tidszonen är {timeZone}. Den ändrar ni tillsammans med adress och telefon under Inställningar."
+      },
+      "activity": {
+        "title": "Verksamhet",
+        "short": "Vilken idrott, eller något annat",
+        "intro": "Välj det som de flesta i föreningen håller på med. Det styr orden, vilka sorters aktiviteter som finns och vilka verktyg grupperna får. Är det en idrott väljer ni den här.",
+        "several": "Har ni flera idrotter eller annat vid sidan av? Gör en sektion för var och en i ett senare steg och ge den en egen profil.",
+        "more": "Se vad profilerna innehåller, eller gör en egen"
+      },
+      "year": {
+        "title": "År och säsong",
+        "short": "Behövs först när ni räknar platser eller bokför",
+        "intro": "En säsong används när ni räknar platser i lagen och fördelar arbetspass. Den kan följa kalenderåret eller spelåret. Ni behöver ingen för att börja.",
+        "accounting": "Ska ni bokföra i {product} väljer ni räkenskapsåret när ni slår på bokföringen. Följ det som står i era stadgar.",
+        "seasons": "Säsonger"
+      },
+      "groups": {
+        "title": "Sektioner och grupper",
+        "short": "Lagen, styrelsen och det som finns från början",
+        "intro": "Börja med några få: ett par lag och styrelsen räcker. Sektioner behövs bara om ni har flera idrotter eller stora delar som sköter sig själva.",
+        "name": "Namn",
+        "kind": "Vad det är",
+        "add": "Lägg till",
+        "none": "Inga grupper än.",
+        "existing": "Föreningens grupper"
+      },
+      "organisation": {
+        "title": "Styrdokument och roller",
+        "short": "Stadgar, protokoll, styrelse och vem som gör vad",
+        "documents": "Stadgar, policyer och protokoll",
+        "documentsIntro": "Här samlar ni det som styr föreningen. När ett dokument är antaget ser alla medlemmar det, med datum och tidigare versioner. Utkast ser bara de som sköter dokumenten.",
+        "create": "Gör en plats för:",
+        "boardMinutes": "Styrelsens protokoll hamnar hos gruppen {group}, så att bara den läser dem.",
+        "boardFirst": "Ska bara styrelsen läsa sina protokoll? Lägg till styrelsen som grupp i steget innan, så kan ni göra en plats för dem här.",
+        "open": "Öppna styrdokumenten",
+        "upload": "Ladda upp filer, till exempel en pdf",
+        "roles": "Vem som gör vad",
+        "rolesIntro": "En roll säger vad någon får göra, till exempel kassör eller sekreterare. Ge rollerna till dem som har uppdragen, när de är med i föreningen. Ni kan ändra rollerna och göra egna.",
+        "rolesLink": "Se rollerna och vad de får göra",
+        "giveRoles": "Ge någon en roll"
+      },
+      "tools": {
+        "title": "Verktyg",
+        "short": "Vad föreningen vill använda",
+        "intro": "Slå på det ni behöver nu. Resten finns kvar, och inget försvinner när ni slår av något.",
+        "more": "Mer att använda när ni vill",
+        "publicSite": "En egen sida för alla, med nyheter och lag",
+        "duties": "Kiosk, städning och annat som medlemmarna hjälps åt med",
+        "fees": "Medlemsavgifter och påminnelser",
+        "facilities": "Boka planer, salar och lokaler",
+        "automations": "Sådant som sker av sig självt, till exempel en hälsning till nya medlemmar",
+        "plugins": "Kopplingar till andra tjänster och rapporter"
+      },
+      "invite": {
+        "title": "Bjud in fler",
+        "short": "Administratörer, ledare och medlemmar",
+        "intro": "Börja med dem som ska sköta föreningen tillsammans med dig. Det behövs minst två administratörer innan föreningen kan ta emot medlemmar.",
+        "byInvitation": "Bjud in med e-post, länk eller kod",
+        "byInvitationHint": "Var och en skapar sin egen inloggning och får rollen och grupperna du väljer.",
+        "import": "Hämta medlemmar från en fil",
+        "importHint": "Har ni redan ett medlemsregister läser ni in det som kalkylark eller csv-fil. Inget sparas förrän ni har sett det.",
+        "add": "Lägg till en medlem för hand",
+        "addHint": "Till exempel från en pappersblankett, också för barn utan egen inloggning."
+      },
+      "help": {
+        "title": "Hjälp och inställningar",
+        "short": "Var ni hittar svar och ändrar saker",
+        "intro": "Det här är bra att känna till när ni kör igång.",
+        "question": "Frågetecknet bredvid en rubrik förklarar just den sidan.",
+        "help": "All hjälp, med sökning och guider",
+        "settings": "Föreningens inställningar: språk, adress, telefon och hur grupperna sköts",
+        "administration": "Administration: medlemmar, roller, ekonomi och allt annat på ett ställe",
+        "own": "Dina egna uppgifter, ditt språk och dina notiser finns i menyn med ditt namn."
+      }
+    }
   }
 }

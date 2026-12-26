@@ -4,66 +4,67 @@
  * theme variables. Semantic colours switch between the light and dark theme:
  * the browser's preference by default, or the account's choice
  * (data-theme="light" | "dark" on <html>). Text colours meet WCAG AA (4.5:1)
- * on the background and surface colours of their theme.
+ * on the background and surface colours of their theme. The colours are "Syren",
+ * the product's own (docs/graphic-profile.md).
  */
 
 :root {
   color-scheme: light;
   --ca-bg: #ffffff;
-  --ca-surface: #f5f6f8;
+  --ca-surface: #f6f4f9;
   --ca-surface-raised: #ffffff;
-  --ca-fg: #161a22;
-  --ca-muted: #535c6c;
-  --ca-border: #d6dae2;
-  --ca-accent: #1d5bb8;
+  --ca-fg: #1d1626;
+  --ca-muted: #5b5366;
+  --ca-border: #dcd5e5;
+  --ca-accent: #7650ad;
   --ca-accent-fg: #ffffff;
-  --ca-accent-soft: #e5eefb;
+  --ca-accent-soft: #f0e9fa;
   --ca-notice-bg: #fff3cd;
   --ca-notice-fg: #4d3900;
   --ca-protected: #9b1c1c;
   --ca-protected-soft: #fde8e8;
   --ca-danger: #a61b1b;
-  --ca-focus: #1d5bb8;
+  --ca-focus: #7650ad;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --ca-bg: #0f1218;
-    --ca-surface: #171b23;
-    --ca-surface-raised: #1d222c;
-    --ca-fg: #e7eaf0;
-    --ca-muted: #a4adbd;
-    --ca-border: #343b48;
-    --ca-accent: #8db8ff;
-    --ca-accent-fg: #0f1218;
-    --ca-accent-soft: #1d2a40;
+    --ca-bg: #131017;
+    --ca-surface: #1b1721;
+    --ca-surface-raised: #241f2c;
+    --ca-fg: #ece8f2;
+    --ca-muted: #b0a8bd;
+    --ca-border: #40374d;
+    --ca-accent: #cbb2f0;
+    --ca-accent-fg: #1a1322;
+    --ca-accent-soft: #32264a;
     --ca-notice-bg: #3a2f0b;
     --ca-notice-fg: #fbe7a6;
     --ca-protected: #ff9c9c;
     --ca-protected-soft: #3b1a1a;
     --ca-danger: #ff9c9c;
-    --ca-focus: #8db8ff;
+    --ca-focus: #cbb2f0;
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --ca-bg: #0f1218;
-  --ca-surface: #171b23;
-  --ca-surface-raised: #1d222c;
-  --ca-fg: #e7eaf0;
-  --ca-muted: #a4adbd;
-  --ca-border: #343b48;
-  --ca-accent: #8db8ff;
-  --ca-accent-fg: #0f1218;
-  --ca-accent-soft: #1d2a40;
+  --ca-bg: #131017;
+  --ca-surface: #1b1721;
+  --ca-surface-raised: #241f2c;
+  --ca-fg: #ece8f2;
+  --ca-muted: #b0a8bd;
+  --ca-border: #40374d;
+  --ca-accent: #cbb2f0;
+  --ca-accent-fg: #1a1322;
+  --ca-accent-soft: #32264a;
   --ca-notice-bg: #3a2f0b;
   --ca-notice-fg: #fbe7a6;
   --ca-protected: #ff9c9c;
   --ca-protected-soft: #3b1a1a;
   --ca-danger: #ff9c9c;
-  --ca-focus: #8db8ff;
+  --ca-focus: #cbb2f0;
 }
 
 @theme inline {

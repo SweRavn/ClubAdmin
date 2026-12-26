@@ -116,7 +116,8 @@ export async function lockPicture(
   id: string,
 ): Promise<PictureRow["status"] | null> {
   const { rows } = await tx.execute<{ status: PictureRow["status"] }>(sql`
-    SELECT status FROM public.public_pictures WHERE id = ${id} AND club_id = ${clubId} FOR UPDATE`);
+    SELECT status FROM public.public_pictures
+    WHERE id = ${id} AND club_id = ${clubId} AND purpose = 'logo' FOR UPDATE`);
   return rows[0]?.status ?? null;
 }
 
@@ -140,6 +141,7 @@ export interface GroupSettingsRow {
   items: PublicGroupItem[];
   shows: PublicShows;
   introduction: string | null;
+  memberPosts: boolean;
   /** Hidden by a mark of the club or the group. */
   hidden: boolean;
 }
@@ -151,6 +153,7 @@ export async function groupSettings(
 ): Promise<GroupSettingsRow[]> {
   const { rows } = await tx.execute<GroupSettingsRow & Record<string, unknown>>(sql`
     SELECT s.group_id AS "groupId", s.slug, s.items, s.shows, s.introduction,
+      s.member_posts AS "memberPosts",
       EXISTS (SELECT 1 FROM public.public_marks m WHERE m.club_id = s.club_id
         AND m.item = 'groups' AND m.source_id = s.group_id AND NOT m.shown) AS hidden
     FROM public.group_public_settings s
@@ -162,11 +165,11 @@ export async function groupSettings(
 
 export async function updateGroupSettings(
   tx: Tx,
-  row: Pick<GroupSettingsRow, "groupId" | "items" | "shows" | "introduction">,
+  row: Pick<GroupSettingsRow, "groupId" | "items" | "shows" | "introduction" | "memberPosts">,
 ): Promise<void> {
   await tx.execute(sql`
     UPDATE public.group_public_settings SET items = ${array(row.items)}::text[],
-      shows = ${row.shows}, introduction = ${row.introduction}
+      shows = ${row.shows}, introduction = ${row.introduction}, member_posts = ${row.memberPosts}
     WHERE group_id = ${row.groupId}`);
 }
 

@@ -4,7 +4,12 @@
 // with a tap. Pictures come from the phone; a film is a link that opens
 // elsewhere, and nothing of it is fetched before the tap.
 import { enumKey, profileName } from "@laganda/i18n";
-import { trainingLicenceKey, trainingVersionMinutes, videoHost } from "@laganda/shared";
+import {
+  trainingLicenceKey,
+  trainingPicturesBeside,
+  trainingVersionMinutes,
+  videoHost,
+} from "@laganda/shared";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -209,16 +214,23 @@ function ExerciseBody({
   const texts = (["instructions", "variations", "coachingPoints"] as const).filter(
     (name) => content[name],
   );
+  // A picture in a text stands where the text has it (ADR 0088).
+  const inText = (id: string, alt: string) => {
+    const picture = pictures.find((p) => p.id === id);
+    return picture ? (
+      <PlanPicture picture={{ ...picture, alt: alt || picture.alt }} kept={kept} />
+    ) : null;
+  };
   return (
     <View style={{ gap: theme.space(3) }}>
-      {content.purpose ? <Body style={{ fontSize: size }}>{content.purpose}</Body> : null}
-      {pictures.map((p) => (
+      {content.purpose ? <Markdown source={content.purpose} size={size} picture={inText} /> : null}
+      {trainingPicturesBeside(content, pictures).map((p) => (
         <PlanPicture key={p.id} picture={p} kept={kept} />
       ))}
       {texts.map((name) => (
         <View key={name} style={{ gap: theme.space(1) }}>
           <Body style={{ fontWeight: "700", fontSize: size }}>{t(`training.fields.${name}`)}</Body>
-          <Markdown source={content[name]!} size={size} />
+          <Markdown source={content[name]!} size={size} picture={inText} />
         </View>
       ))}
       {(["equipment", "area"] as const).map((name) =>

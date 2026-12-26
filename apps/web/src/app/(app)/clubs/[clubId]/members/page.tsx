@@ -16,11 +16,16 @@ import {
   type RegisterSort,
 } from "@laganda/shared";
 import { EmptyState } from "@laganda/ui";
+import { LinkButton, openerClass } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { inputClass, secondaryButtonClass } from "../../../../../components/action-form.tsx";
+import { Notice } from "../../../../../components/form-error.tsx";
+import { LazyRegisterList } from "../../../../../components/lazy-register-list.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
+import { RegisterSearch } from "../../../../../components/register-search.tsx";
+import { UndeliveredEmails } from "../../../../../components/undelivered-emails.tsx";
 
 /** The register's sort options: given name first by default (P1.6b). */
 const SORT_LABELS = {
@@ -29,10 +34,7 @@ const SORT_LABELS = {
   member_number: "members.sortMemberNumber",
   joined: "members.sortJoined",
 } as const satisfies Record<RegisterSort, string>;
-import { Notice } from "../../../../../components/form-error.tsx";
-import { LazyRegisterList } from "../../../../../components/lazy-register-list.tsx";
 import { RegisterEntry, type RegisterTexts } from "../../../../../components/register-entry.tsx";
-import { RegisterSearch } from "../../../../../components/register-search.tsx";
 import { getClub, getMyClubs, getRegister, getRegisterFacets } from "../../../../../server/data.ts";
 import { registerParams, toQueryString } from "../../../../../server/register-query.ts";
 
@@ -110,50 +112,37 @@ export default async function MembersPage({ params, searchParams }: Props) {
         <PageHeading helpTopic="members.register">
           {t("members.title", { club: club.name })}
         </PageHeading>
-        {permissions.includes("club.guardians.manage") ? (
-          <a
-            href={`/clubs/${club.id}/duplicates`}
-            className="text-accent underline"
-            data-testid="register-duplicates"
-          >
-            {t("family.clubDuplicates.title")}
-          </a>
-        ) : null}
         {permissions.includes("club.members.add") ? (
-          <a
+          <LinkButton
             href={`/clubs/${club.id}/members/new`}
-            className="text-accent underline"
+            look="primary"
             data-testid="register-add"
           >
             {t("members.add")}
-          </a>
+          </LinkButton>
         ) : null}
         {permissions.includes("club.members.import") ? (
-          <a
-            href={`/clubs/${club.id}/members/import`}
-            className="text-accent underline"
-            data-testid="register-import"
-          >
+          <LinkButton href={`/clubs/${club.id}/members/import`} data-testid="register-import">
             {t("members.import")}
-          </a>
+          </LinkButton>
         ) : null}
         {permissions.includes("club.members.export") ? (
-          <a
+          <LinkButton
             href={`/clubs/${club.id}/members/exports${query ? `?${query}` : ""}`}
-            className="text-accent underline"
             data-testid="register-export"
           >
             {t("members.export")}
-          </a>
+          </LinkButton>
         ) : null}
       </div>
       {!full ? <p className="text-muted">{t("members.limited")}</p> : null}
       {search.added ? <Notice>{t("members.added")}</Notice> : null}
+      <UndeliveredEmails flag={search.undelivered} />
 
       <form method="get" role="search" className="space-y-4" data-testid="register-filters">
         <RegisterSearch name="q" defaultValue={filter.q ?? ""} label={t("members.searchLabel")} />
         <details open={filtered}>
-          <summary className="cursor-pointer text-sm">{t("members.filters")}</summary>
+          <summary className={openerClass}>{t("members.filters")}</summary>
           <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {full ? (
               <fieldset className="space-y-1">
@@ -255,9 +244,7 @@ export default async function MembersPage({ params, searchParams }: Props) {
           <button type="submit" className={secondaryButtonClass}>
             {t("members.apply")}
           </button>
-          <a href={`/clubs/${club.id}/members`} className={secondaryButtonClass}>
-            {t("members.clear")}
-          </a>
+          <LinkButton href={`/clubs/${club.id}/members`}>{t("members.clear")}</LinkButton>
         </div>
       </form>
 

@@ -36,6 +36,8 @@ import {
   eventFacts,
   eventParams,
   participants,
+  publicPostApprovers,
+  publicPostPeople,
   registrants,
   RIGHTS,
   useClub,
@@ -215,6 +217,14 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "expense_claim.paid",
       "expense_payout_account.changed",
       "duty.buyout",
+      // The public page (P3.11 part B): to look at, published, sent back, a
+      // picture held back, and being shown there.
+      "public_post.waiting",
+      "public_post.reported",
+      "public_post.published",
+      "public_post.returned",
+      "public_picture.held",
+      "public_post.shown",
       // Grant reports (P2.7 part C): a deadline near.
       "grant.deadline.near",
       // Bookkeeping (P3.5): a reopening requested or ended.
@@ -1315,6 +1325,74 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
           ]);
           return;
         }
+        // The public page (P3.11 part B): something waits for somebody who may
+        // publish, or was reported. Never the writer, a title, a name or why.
+        case "public_post.waiting":
+        case "public_post.reported": {
+          const { clubId, postId } = DOMAIN_EVENTS["public_post.waiting"].parse(event.payload);
+          await useClub(tx, clubId);
+          const recipients = await publicPostApprovers(tx, clubId, postId);
+          await notify(
+            tx,
+            recipients.map((recipientPersonId) => ({
+              recipientPersonId,
+              clubId,
+              type: event.type as "public_post.waiting" | "public_post.reported",
+              subjectType: "public_post",
+              subjectId: postId,
+              about: [],
+              params: {},
+              dedupeKey: `${event.type}:${event.idempotencyKey}:${recipientPersonId}`,
+            })),
+          );
+          return;
+        }
+        // One's own post is out or was sent back, or a picture in it is not
+        // shown: never that somebody in it is protected or has not said yes.
+        case "public_post.published":
+        case "public_post.returned":
+        case "public_picture.held": {
+          const { clubId, postId } = DOMAIN_EVENTS["public_post.published"].parse(event.payload);
+          await useClub(tx, clubId);
+          const { rows } = await tx.execute<{ author_person_id: string | null }>(sql`
+            SELECT author_person_id FROM public.public_posts WHERE id = ${postId}::uuid`);
+          const author = rows[0]?.author_person_id;
+          if (!author) return;
+          await notify(tx, [
+            {
+              recipientPersonId: author,
+              clubId,
+              type: event.type,
+              subjectType: "public_post",
+              subjectId: postId,
+              about: [],
+              params: {},
+              dedupeKey: `${event.type}:${event.idempotencyKey}`,
+            },
+          ]);
+          return;
+        }
+        // Those written about or in a picture that is shown, and the guardians
+        // of those below the publication age: once for a post.
+        case "public_post.shown": {
+          const { clubId, postId } = DOMAIN_EVENTS["public_post.shown"].parse(event.payload);
+          await useClub(tx, clubId);
+          const recipients = await publicPostPeople(tx, clubId, postId);
+          await notify(
+            tx,
+            recipients.map((recipientPersonId) => ({
+              recipientPersonId,
+              clubId,
+              type: "public_page.shown" as const,
+              subjectType: "public_appearance",
+              subjectId: postId,
+              about: [],
+              params: {},
+              dedupeKey: `public_page.shown:${postId}:${recipientPersonId}`,
+            })),
+          );
+          return;
+        }
         // Facility booking (P3.15, ADR 0079): a request to decide, or one that
         // still waits: those who decide, but not whoever asked. Place and time
         // only: never who rents.
@@ -2077,19 +2155,35 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
           const { rows } = await tx.execute<{ person_id: string }>(
             clubHolders(clubId, "club.automations.manage"),
           );
-          await notify(
-            tx,
-            rows.map((r) => ({
-              recipientPersonId: r.person_id,
-              clubId,
-              type: "automation.paused" as const,
+          const notice = {
+            clubId,
+            type: "automation.paused" as const,
+            about: [],
+            params: {},
+            dedupeKey: `automation.paused:${event.id}`,
+          };
+          const managers = rows.map((r) => r.person_id);
+          // A group's automation (P3.10): also the leader who installed it,
+          // whose page is the group's.
+          const { rows: leaders } = await tx.execute<{ person_id: string; group_id: string }>(sql`
+            SELECT run_as_person_id AS person_id, group_id FROM public.automation_installations
+            WHERE id = ${installationId}::uuid AND group_id IS NOT NULL`);
+          await notify(tx, [
+            ...managers.map((id) => ({
+              ...notice,
+              recipientPersonId: id,
               subjectType: "club_automations",
               subjectId: installationId,
-              about: [],
-              params: {},
-              dedupeKey: `automation.paused:${event.id}`,
             })),
-          );
+            ...leaders
+              .filter((l) => !managers.includes(l.person_id))
+              .map((l) => ({
+                ...notice,
+                recipientPersonId: l.person_id,
+                subjectType: "group_automations",
+                subjectId: l.group_id,
+              })),
+          ]);
           return;
         }
         default:

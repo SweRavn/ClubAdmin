@@ -8,7 +8,7 @@
 
 import { expect, test } from "@playwright/test";
 
-import { CLUBS, loginAs, PERSONAS } from "./personas.ts";
+import { CLUBS, loginAs, openInGroup, PERSONAS } from "./personas.ts";
 
 const suffix = () => String(Date.now()).slice(-6);
 const groupIdOf = (url: string) => /\/groups\/([0-9a-f-]{36})/.exec(url)?.[1] ?? "";
@@ -22,7 +22,7 @@ test("a club manager creates a section and moves a team into it", async ({ page 
   await page.getByTestId("group-create").click();
   await expect(page).toHaveURL(/\/groups\/[0-9a-f-]{36}\?saved=1/);
   const sectionId = groupIdOf(page.url());
-  await expect(page.getByTestId("group-name")).toContainText("Sektion");
+  await expect(page.getByTestId("page-header")).toContainText("Sektion");
   await expect(page.getByTestId("group-tree-empty")).toBeVisible();
 
   // A new team at the top of the club, then moved under the section with one tap.
@@ -31,7 +31,7 @@ test("a club manager creates a section and moves a team into it", async ({ page 
   await page.getByTestId("group-create").click();
   await expect(page).toHaveURL(/\/groups\/[0-9a-f-]{36}\?saved=1/);
   const teamId = groupIdOf(page.url());
-  await page.getByTestId("group-move-link").click();
+  await openInGroup(page, "settings", "move");
   await expect(page.getByTestId("group-move-page")).toBeVisible();
   await expect(page.getByTestId(`move-to-${teamId}`)).toHaveCount(0);
   await page.getByTestId(`move-to-${sectionId}`).click();
@@ -78,7 +78,7 @@ test("an announcement to the section reaches the teams below it", async ({ page,
   await expect(page.getByTestId("group-name")).toContainText("Volleybollsektionen");
   const sectionId = groupIdOf(page.url());
   // Its leaders see whom it reaches (F2017's players among them).
-  await page.getByTestId("group-reached-link").click();
+  await openInGroup(page, "members", "reached");
   await expect(page.getByTestId("reached-members")).toContainText("Elsa Lindqvist");
 
   await page.goto(`/clubs/${CLUBS.svk}/announcements/new?groupId=${sectionId}`);
@@ -95,7 +95,7 @@ test("an announcement to the section reaches the teams below it", async ({ page,
   await context.clearCookies();
   await loginAs(page, PERSONAS.erik, { returnTo: "/me/announcements" });
   await expect(page.getByTestId("announcements").locator("li", { hasText: title })).toBeVisible();
-  await page.goto(`/groups/${sectionId}`);
+  await page.goto(`/groups/${sectionId}/members`);
   await expect(page.getByTestId("roster-hidden")).toBeVisible();
-  await expect(page.getByTestId("group-reached-link")).toHaveCount(0);
+  await expect(page.getByTestId("group-row-reached")).toHaveCount(0);
 });

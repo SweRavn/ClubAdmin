@@ -2,7 +2,7 @@
 // The bookkeeping forms (P3.5): amounts as people write them and a voucher's lines.
 import { describe, expect, it } from "vitest";
 
-import { ACCOUNTING_ACTIONS, parseAmount } from "./accounting-actions.ts";
+import { ACCOUNTING_ACTIONS, codeFromName, parseAmount } from "./accounting-actions.ts";
 
 const CLUB = "0199a000-0000-7000-8001-000000000001";
 const SERIES = "0199a000-0000-7000-8001-000000000002";
@@ -118,5 +118,75 @@ describe("a reopening request", () => {
       invalid: "reopening_reason_short",
       fields: { reason: "required" },
     });
+  });
+});
+
+describe("the chart, cost centres and projects", () => {
+  const books = `/api/v1/clubs/${CLUB}/accounting`;
+  const call = (action: string, values: Record<string, string>) =>
+    ACCOUNTING_ACTIONS[action]!.call(form({ clubId: CLUB, ...values }));
+
+  it("adds an account, leaving its type to the number unless one is chosen", () => {
+    expect(
+      call("accounting-account-create", { number: "41 45", name: "Domarkurser", kind: "" }),
+    ).toEqual({
+      path: `${books}/accounts`,
+      method: "POST",
+      body: { number: "4145", name: "Domarkurser" },
+    });
+    expect(
+      call("accounting-account-create", {
+        number: "9000",
+        name: "Internt",
+        kind: "expense",
+        vatCode: "",
+      }),
+    ).toMatchObject({ body: { kind: "expense", vatCode: null } });
+    expect(call("accounting-account-create", { number: "41a", name: "Fel" })).toMatchObject({
+      fields: { number: "account_number" },
+    });
+  });
+
+  it("shows the account that was added, wherever it is in the list", () => {
+    const data = form({ clubId: CLUB, number: "41 45", name: "Domarkurser" });
+    expect(ACCOUNTING_ACTIONS["accounting-account-create"]!.done(data, null)).toBe(
+      `/clubs/${CLUB}/accounting/accounts?q=4145&added=1`,
+    );
+  });
+
+  it("makes a code from the name when none is given", () => {
+    expect(codeFromName("Höstcupen 2026")).toBe("HOSTCUPEN-2026");
+    expect(codeFromName("Årsmøte & fest på Ærøskøbing")).toBe("ARSMOTE-FEST-PA-AERO");
+    expect(codeFromName("…")).toBe("");
+    expect(
+      call("accounting-object-create", {
+        dimension: "project",
+        name: "Cup",
+        code: "",
+        eventId: BANK,
+      }),
+    ).toEqual({
+      path: `${books}/objects`,
+      method: "POST",
+      body: { dimension: "project", code: "CUP", name: "Cup", eventId: BANK },
+    });
+    // A cost centre is never an event's.
+    expect(
+      call("accounting-object-create", { dimension: "cost_centre", name: "Kansli", eventId: BANK }),
+    ).toMatchObject({ body: { dimension: "cost_centre", code: "KANSLI", name: "Kansli" } });
+    expect(
+      call("accounting-object-create", { dimension: "project", name: "Cup", code: "å" }),
+    ).toMatchObject({ fields: { code: "accounting_code" } });
+  });
+
+  it("creates the ticked groups' cost centres, and none without a tick", () => {
+    const action = ACCOUNTING_ACTIONS["accounting-group-cost-centres"]!;
+    const data = form({ clubId: CLUB, back: "/x" });
+    expect(action.call(data)).toBeNull();
+    data.append("groupId", BANK);
+    data.append("groupId", FEES);
+    data.append("groupId", BANK);
+    expect(action.call(data)).toMatchObject({ body: { groupIds: [BANK, FEES] } });
+    expect(action.done(data, { items: [{}, {}, {}] })).toBe("/x?created=3");
   });
 });

@@ -28,6 +28,9 @@ import {
   GroupTreeSchema,
   type MoveGroupInput,
   MoveGroupSchema,
+  type MyGroupPermissions,
+  MyGroupPermissionsQuerySchema,
+  MyGroupPermissionsSchema,
   type PageQuery,
   PageQuerySchema,
   type PutCollectionInput,
@@ -54,6 +57,7 @@ import {
   AuthorizationService,
   canPlaceGroupUnder,
   CurrentAuthorization,
+  groupPermissions,
   permits,
   PersonPresenter,
   PersonVisibility,
@@ -63,7 +67,12 @@ import {
 } from "../authorization/index.ts";
 import { EntitlementsService } from "../entitlements/index.ts";
 import { PeopleService } from "../people/index.ts";
-import { type CollectionView, type Group, GroupsService, type Season } from "./groups.service.ts";
+import {
+  type CollectionView,
+  GroupsService,
+  type GroupWithSport,
+  type Season,
+} from "./groups.service.ts";
 
 function toSeasonResponse(season: Season): SeasonResponse {
   return {
@@ -74,7 +83,7 @@ function toSeasonResponse(season: Season): SeasonResponse {
   };
 }
 
-export function toGroupResponse(group: Group): GroupResponse {
+export function toGroupResponse(group: GroupWithSport): GroupResponse {
   return {
     id: group.id,
     clubId: group.clubId,
@@ -158,6 +167,45 @@ export class GroupsController {
 
   @Endpoint({
     method: "GET",
+    path: "me/group-permissions",
+    summary: "What I may do in each open group of a club, by the groups' names (menus and search)",
+    tags: ["groups"],
+    access: { authenticated: true },
+    request: { query: MyGroupPermissionsQuerySchema },
+    response: MyGroupPermissionsSchema,
+  })
+  async myGroupPermissions(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Query() query: z.infer<typeof MyGroupPermissionsQuerySchema>,
+  ): Promise<MyGroupPermissions> {
+    if (!authz.actor.hasClubRelationship(query.clubId)) throw new DomainError("not_found");
+    const context = tenantContext(authz, query.clubId);
+    const page = await this.groups.groupsWithTools(context, query);
+    const resources = await this.authorization.groupResourcesOf(
+      authz.context,
+      page.items.map((g) => g.id),
+    );
+    return {
+      items: page.items.flatMap((g) => {
+        const resource = resources.get(g.id);
+        return resource
+          ? [
+              {
+                groupId: g.id,
+                name: g.name,
+                kind: g.kind,
+                permissions: groupPermissions(authz.actor, resource),
+                tools: g.tools,
+              },
+            ]
+          : [];
+      }),
+      nextCursor: page.nextCursor,
+    };
+  }
+
+  @Endpoint({
+    method: "GET",
     path: "groups/:groupId",
     summary: "A group with its owners (people the caller may not see are left out)",
     tags: ["groups"],
@@ -174,8 +222,9 @@ export class GroupsController {
       authz.actor.holds("group.update", resource) || authz.actor.ownsGroup(resource);
     const { group, ownerIds, capacity, deletable, waitingCount, profile } =
       await this.groups.getGroupWithOwners(context, resource.groupId, { manage: canManage });
-    // Without the feature there is no budget to link to (the snapshot the guard has read).
+    // Without the feature there is nothing to link to (the snapshot the guard has read).
     const finance = await this.entitlements.has(resource.clubId, "finance");
+    const automations = await this.entitlements.has(resource.clubId, "automations");
     const owners = await this.presenter.present(
       authz,
       resource.clubId,
@@ -183,7 +232,7 @@ export class GroupsController {
       { group: resource },
     );
     return {
-      ...toGroupResponse(group),
+      ...toGroupResponse({ ...group, sport: profile.sport }),
       profile: toGroupProfile(profile),
       fieldValues: fieldValues(
         readableFields(
@@ -213,6 +262,8 @@ export class GroupsController {
         (authz.actor.holds("group.cash_desk.manage", resource) ||
           authz.actor.holds("club.cash_desks.manage", resource.clubId)),
       canReadBudget: finance && permits(authz.actor, "group.budget.read", resource),
+      canManageAutomations:
+        automations && permits(authz.actor, "group.automations.manage", resource),
       canManageBudget: finance && permits(authz.actor, "group.budget.manage", resource),
       canManagePlayingTime:
         profile.tools.includes("playing_time") &&

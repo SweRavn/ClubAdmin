@@ -4,6 +4,8 @@
 
 import { type Locale, negotiateLocale } from "@laganda/i18n";
 import {
+  type CreatePublicReportInput,
+  CreatePublicReportSchema,
   type PublicContactList,
   PublicContactListSchema,
   type PublicEventList,
@@ -16,8 +18,17 @@ import {
   PublicGroupParamsSchema,
   PublicGroupSchema,
   PublicMediaParamsSchema,
+  type PublicPost,
+  type PublicPostList,
+  PublicPostListSchema,
+  PublicPostParamsSchema,
+  PublicPostSchema,
+  type PublicPostsQuery,
+  PublicPostsQuerySchema,
   type PublicPrivacyPolicy,
   PublicPrivacyPolicySchema,
+  type PublicReportReceipt,
+  PublicReportReceiptSchema,
   type PublicSite,
   PublicSiteParamsSchema,
   PublicSiteSchema,
@@ -25,7 +36,7 @@ import {
   PublicSquadSchema,
   z,
 } from "@laganda/shared";
-import { Controller, Headers, Inject, Param, Query, Res } from "@nestjs/common";
+import { Body, Controller, Headers, Inject, Param, Query, Res } from "@nestjs/common";
 import type { FastifyReply } from "fastify";
 
 import { API_CONFIG, type ApiConfig } from "../../config.ts";
@@ -37,6 +48,9 @@ const TAGS = ["public-pages"];
 /** Per address: a visitor reads a few pages a minute; a page has a few pictures. */
 const PAGE_LIMIT = { max: 120, timeWindowMs: 60_000 };
 const PICTURE_LIMIT = { max: 600, timeWindowMs: 60_000 };
+
+/** Per address: decision 17. */
+const REPORT_LIMIT = { max: 5, timeWindowMs: 60 * 60_000 };
 
 const ImageSchema = z
   .custom<Buffer>((value) => Buffer.isBuffer(value))
@@ -172,6 +186,56 @@ export class PublicPagesController {
 
   @Endpoint({
     method: "GET",
+    path: "public/clubs/:slug/posts",
+    summary: "The club's news with its teams' match reports and posts, newest first",
+    tags: TAGS,
+    access: { public: true },
+    request: { params: PublicSiteParamsSchema, query: PublicPostsQuerySchema },
+    response: PublicPostListSchema,
+    rateLimit: PAGE_LIMIT,
+  })
+  posts(
+    @Param() params: { slug: string },
+    @Query() query: PublicPostsQuery,
+  ): Promise<PublicPostList> {
+    return this.pages.posts(params.slug, query);
+  }
+
+  @Endpoint({
+    method: "GET",
+    path: "public/clubs/:slug/posts/:postSlug",
+    summary: "A match report, a post or news, with the names and pictures of those who said yes",
+    tags: TAGS,
+    access: { public: true },
+    request: { params: PublicPostParamsSchema },
+    response: PublicPostSchema,
+    rateLimit: PAGE_LIMIT,
+  })
+  post(@Param() params: { slug: string; postSlug: string }): Promise<PublicPost> {
+    return this.pages.post(params.slug, params.postSlug);
+  }
+
+  @Endpoint({
+    method: "POST",
+    path: "public/clubs/:slug/reports",
+    summary: "Report a post or a picture in it: a picture is hidden until somebody has looked",
+    tags: TAGS,
+    access: { public: true },
+    request: { params: PublicSiteParamsSchema, body: CreatePublicReportSchema },
+    response: PublicReportReceiptSchema,
+    status: 201,
+    rateLimit: REPORT_LIMIT,
+    challenge: true,
+  })
+  report(
+    @Param() params: { slug: string },
+    @Body() body: CreatePublicReportInput,
+  ): Promise<PublicReportReceipt> {
+    return this.pages.report(params.slug, body);
+  }
+
+  @Endpoint({
+    method: "GET",
     path: "public/clubs/:slug/media/:pictureId/:size",
     summary: "A picture the club's page shows now (the bytes; asked for again each time)",
     tags: TAGS,
@@ -186,7 +250,8 @@ export class PublicPagesController {
     @Headers("if-none-match") ifNoneMatch: string | undefined,
     @Res({ passthrough: true }) reply: FastifyReply,
   ): Promise<Buffer> {
-    const etag = `"${params.pictureId}-${params.size}"`;
+    const version = await this.pages.pictureVersion(params.slug, params.pictureId);
+    const etag = `"${params.pictureId}-${version}-${params.size}"`;
     const headers = {
       etag,
       // Browsers and proxies ask every time: a picture taken away is gone.
@@ -195,11 +260,10 @@ export class PublicPagesController {
       "cross-origin-resource-policy": "same-site",
     };
     if (ifNoneMatch === etag) {
-      await this.pages.requirePicture(params.slug, params.pictureId);
       void reply.headers(headers).code(304);
       return Buffer.alloc(0);
     }
-    const bytes = await this.pages.picture(params.slug, params.pictureId, Number(params.size));
+    const bytes = await this.pages.pictureBytes(params.pictureId, Number(params.size));
     void reply.headers(headers).header("content-type", "image/webp");
     return bytes;
   }

@@ -4,6 +4,7 @@
 // button; what is shared is the version shown here.
 import { enumKey } from "@laganda/i18n";
 import { licencesFor, trainingLicenceKey, trainingLicenceUrl } from "@laganda/shared";
+import { BackLink, TextLink } from "@laganda/ui/links";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
@@ -55,9 +56,7 @@ export default async function ShareTrainingItemPage({ params, searchParams }: Pr
   return (
     <div className="max-w-3xl space-y-6" data-testid="training-share-page">
       <p className="text-sm">
-        <a href={path} className="text-accent underline">
-          {item.title}
-        </a>
+        <BackLink href={path}>{item.title}</BackLink>
       </p>
       <PageHeading helpTopic="training.share">{t("training.share.title")}</PageHeading>
       <FormError code={query.error} />
@@ -102,14 +101,9 @@ export default async function ShareTrainingItemPage({ params, searchParams }: Pr
                       {terms ? (
                         <>
                           {" "}
-                          <a
-                            href={terms}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="underline"
-                          >
+                          <TextLink href={terms} target="_blank" rel="noopener noreferrer">
                             {licenceShort(t, licence)}
-                          </a>
+                          </TextLink>
                         </>
                       ) : null}
                     </p>

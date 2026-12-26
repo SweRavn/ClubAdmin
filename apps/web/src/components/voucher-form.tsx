@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // A voucher's form (P3.5): the series, date, text and counterpart, and its
-// lines (an account, debit or credit, a cost centre or project, a text and
+// lines (an account, debit or credit, a text, a cost centre and a project, and
 // optionally the amount in another currency with a rate by hand). New
 // vouchers and drafts use it; lines are added without JavaScript too.
 import type {
@@ -10,11 +10,12 @@ import type {
   Voucher,
   VoucherSeries,
 } from "@laganda/shared";
+import { openerClass, TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { VOUCHER_FORM_LINES } from "../server/accounting-actions.ts";
 import type { FormDraft } from "../server/form-drafts.ts";
-import { amountInput } from "./accounting.tsx";
+import { amountInput, centreTree, objectLabel } from "./accounting.tsx";
 import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./action-form.tsx";
 import { RowList } from "./row-list.tsx";
 
@@ -93,8 +94,11 @@ export async function VoucherForm({
     Math.max(filled + (voucher ? 0 : 1), 2, Number.isFinite(asked) ? asked : 0),
     VOUCHER_FORM_LINES,
   );
-  const centres = objects.filter((o) => o.dimension === "cost_centre" && o.active);
-  const projects = objects.filter((o) => o.dimension === "project" && o.active);
+  // An inactive one stays while the draft already has it, so saving never drops it.
+  const had = new Set(voucher?.lines.flatMap((l) => [l.costCentreId, l.projectId]));
+  const offered = objects.filter((o) => o.active || had.has(o.id));
+  const centres = centreTree(offered.filter((o) => o.dimension === "cost_centre"));
+  const projects = offered.filter((o) => o.dimension === "project");
   const today = new Date().toISOString().slice(0, 10);
   const defaultDate =
     today < year.startsOn ? year.startsOn : today > year.endsOn ? year.endsOn : today;
@@ -137,40 +141,6 @@ export async function VoucherForm({
           data-testid="line-credit"
         />
       </label>
-      {centres.length > 0 ? (
-        <label className="space-y-1">
-          <span className="text-sm">{t("accounting.voucherForm.costCentre")}</span>
-          <select
-            name={`line.${i}.costCentreId`}
-            defaultValue={value(i, "costCentreId")}
-            className={inputClass}
-          >
-            <option value="" />
-            {centres.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.code} {o.name}
-              </option>
-            ))}
-          </select>
-        </label>
-      ) : null}
-      {projects.length > 0 ? (
-        <label className="space-y-1">
-          <span className="text-sm">{t("accounting.voucherForm.project")}</span>
-          <select
-            name={`line.${i}.projectId`}
-            defaultValue={value(i, "projectId")}
-            className={inputClass}
-          >
-            <option value="" />
-            {projects.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.code} {o.name}
-              </option>
-            ))}
-          </select>
-        </label>
-      ) : null}
       <label className="space-y-1 sm:col-span-2">
         <span className="text-sm">{t("accounting.voucherForm.lineText")}</span>
         <input
@@ -180,8 +150,45 @@ export async function VoucherForm({
           className={inputClass}
         />
       </label>
+      {centres.length > 0 ? (
+        <label className="space-y-1 sm:col-span-3">
+          <span className="text-sm">{t("accounting.voucherForm.costCentre")}</span>
+          <select
+            name={`line.${i}.costCentreId`}
+            defaultValue={value(i, "costCentreId")}
+            className={inputClass}
+            data-testid="line-cost-centre"
+          >
+            <option value="" />
+            {centres.map(({ object: o, level }) => (
+              <option key={o.id} value={o.id}>
+                {"\u00a0\u00a0".repeat(level)}
+                {objectLabel(o)}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
+      {projects.length > 0 ? (
+        <label className="space-y-1 sm:col-span-3">
+          <span className="text-sm">{t("accounting.voucherForm.project")}</span>
+          <select
+            name={`line.${i}.projectId`}
+            defaultValue={value(i, "projectId")}
+            className={inputClass}
+            data-testid="line-project"
+          >
+            <option value="" />
+            {projects.map((o) => (
+              <option key={o.id} value={o.id}>
+                {objectLabel(o)}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
       <details className="sm:col-span-6" open={Boolean(value(i, "currency"))}>
-        <summary className="cursor-pointer text-sm">{t("accounting.voucherForm.foreign")}</summary>
+        <summary className={openerClass}>{t("accounting.voucherForm.foreign")}</summary>
         <div className="mt-2 grid gap-2 sm:grid-cols-3">
           <label className="space-y-1">
             <span className="text-sm">{t("accounting.voucherForm.currency")}</span>
@@ -280,6 +287,21 @@ export async function VoucherForm({
           />
         </label>
       </div>
+      {centres.length === 0 && projects.length === 0 ? (
+        <p className="text-sm" data-testid="voucher-no-objects">
+          {t("accounting.voucherForm.noObjects")}
+        </p>
+      ) : null}
+      <p className="text-sm text-muted">
+        {t("accounting.voucherForm.missing")}{" "}
+        <TextLink href={`/clubs/${clubId}/accounting/accounts`}>
+          {t("accounting.voucherForm.toAccounts")}
+        </TextLink>
+        {" · "}
+        <TextLink href={`/clubs/${clubId}/accounting/objects`}>
+          {t("accounting.voucherForm.toObjects")}
+        </TextLink>
+      </p>
       <RowList
         rows={Array.from({ length: VOUCHER_FORM_LINES }, (_, i) => line(i))}
         initial={initial}

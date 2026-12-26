@@ -6,7 +6,7 @@ guides: member 65, leader 65
 screens: /me/tasks, /groups/[groupId]/duties
 keywords: frikjøp, frikjøpt, kiosk, vaktkrav, avgift, dugnad
 related: claim-expense
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 Gruppen bestemmer hvor mange vakter hver spiller skal ta, og om de kan kjøpes fri.
@@ -23,7 +23,7 @@ En vakt dere er satt opp på, blir ledig for noen andre når dere har betalt. De
 
 ## For den som planlegger vaktene {#plan}
 
-På gruppens side «Dugnad» setter du prisen, hvor mange dager før vakten det går an, og om pengene går til lagkassen. Uten pris kan ikke vakter kjøpes fri. Klubben kan ha en høyeste pris.
+På gruppens side, under fanen «Aktiviteter» og «Dugnad», setter du prisen, hvor mange dager før vakten det går an, og om pengene går til lagkassen. Uten pris kan ikke vakter kjøpes fri. Klubben kan ha en høyeste pris.
 
 Har noen betalt kontant til deg? Åpne «Før inn et frikjøp som er betalt på en annen måte», og lagre det. Da teller vakten med en gang.
 

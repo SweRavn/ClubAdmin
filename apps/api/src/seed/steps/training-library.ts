@@ -3,10 +3,10 @@
 // written six exercises for Strandvikens Volleybollklubb and a session of
 // them, "Volleyboll 9 år — hösttermin", that the club's leaders see, and an
 // exercise that is still his draft. "Fingerslag i trianglar" has a drawing
-// (docs/demodata/training/, made for the demo) when the seed has object
-// storage, and a link to a film. Part C: SVK shares the session under CC BY;
-// Ahmed in IK Norrbacka has made a copy of it for older players, and
-// Fjordvik Idrettslag shares a session to read only.
+// inside its instructions (docs/demodata/training/, made for the demo) when
+// the seed has object storage, and a link to a film. Part C: SVK shares the
+// session under CC BY; Ahmed in IK Norrbacka has made a copy of it for older
+// players, and Fjordvik Idrettslag shares a session to read only.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -151,6 +151,19 @@ async function sharedDrawing(env: SeedEnvironment, clubId: string) {
       await storage.putObject(sharedTrainingPictureObjectKey(id, size), data, "image/webp");
 }
 
+/** The drawing stands in the text, before the steps that it shows (ADR 0088). */
+const withDrawing = (
+  { instructions }: Partial<CreateTrainingItemInput>,
+  pictures: { id: string; alt: string }[],
+) => ({
+  pictures,
+  instructions:
+    instructions?.replace(
+      "\n\n",
+      ["", ...pictures.map((p) => `![${p.alt}](picture:${p.id})`), ""].join("\n\n"),
+    ) ?? null,
+});
+
 export const trainingLibraryDemoStep: DemoStep = {
   name: "training-library",
   async run(env, _data, core) {
@@ -179,7 +192,7 @@ export const trainingLibraryDemoStep: DemoStep = {
         kind: "exercise",
         ...COMMON,
         ...exercise,
-        ...(exercise.title === DEMO_TRAINING.exercise ? { pictures } : {}),
+        ...(exercise.title === DEMO_TRAINING.exercise ? withDrawing(exercise, pictures) : {}),
       });
       blocks.push({ minutes: planned ?? 10, exerciseVersionId: version.id });
     }

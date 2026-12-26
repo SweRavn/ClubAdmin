@@ -60,7 +60,12 @@ export function useClaimMileage() {
   const { api } = useSession();
   const client = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { clubId: string; groupId: string; offerIds: string[] }) =>
+    mutationFn: async (input: {
+      clubId: string;
+      groupId: string;
+      offerIds: string[];
+      projectId?: string;
+    }) =>
       data(await api.POST("/api/v1/me/expense-claims", { body: { kind: "mileage", ...input } })),
     onSuccess: () => client.invalidateQueries({ queryKey: ["expenses"] }),
   });

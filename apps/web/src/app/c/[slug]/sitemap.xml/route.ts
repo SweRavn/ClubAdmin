@@ -11,6 +11,8 @@ import { publicPath } from "../../../../server/public-path.ts";
 export const dynamic = "force-dynamic";
 
 const PAGES = [
+  // The posts themselves are linked from here, and say themselves whether they may be indexed.
+  ["news", "news"],
   ["events", "events"],
   ["documents", "documents"],
   ["contact", "contact"],

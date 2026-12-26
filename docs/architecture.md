@@ -82,6 +82,7 @@ Built so far (P0.5, `apps/api/src/modules/`, no HTTP endpoints yet; wired in
 | `memberships` | `club_memberships`, `group_memberships` | Join an open club, add, leave, group functions, "my clubs and groups"; group administration (P1.10a): adding and ending members with the capacity check, the candidate search (`app.register_entries`), owner eligibility, and archiving a group with its people in one transaction (through the groups service's `…InTx` methods) |
 | `guardianships` | `guardianships`, `guardian_invitations` | Add child, invite and accept co-guardian, rights, ending rules |
 | `authorization` | `platform_operators`, `support_access_grants` (reads all relationship tables) | Relationship sets, policies, resource loaders, `PersonVisibility`, `PersonPresenter`, profile field filtering (P0.7, ADR 0025) |
+| `hosting` | `hosting_organizations` | Who runs the installation, in the footer of every web page: `GET /meta/hosting` (public, kept in memory for 30 seconds) and the logo; the operators' settings under `/ops/hosting`. The logo goes through the content-picture pipeline (worker `hosting:process_logo`) |
 | `person-profiles` | — | `GET /people/:personId`: person, club profile and guardians, filtered per relationship |
 | `members` | `member_exports`, `member_imports`, `member_import_rows` (reads the register view `app.register_entries`) | The member register: search, filters, facets, field sets per register access (`RegisterPresenter`), membership changes through `memberships`, exports (P1.2); adding members by hand and importing them from CSV through `people`, `memberships`, `groups`, `guardianships` and `accounts` (P1.3b, ADR 0033) |
 
@@ -384,12 +385,55 @@ file clones it (`createTestDatabase()`, about 0.1 s). Helpers:
   `Menu` (Radix UI, loaded on first use), `DataList` (keyset pagination,
   virtualised above 200 rows), `DateTime`, `EmptyState`. Components take
   translated texts as props.
-- **Frame:** club switcher (`GET /me/clubs`; the last club is remembered per
-  person in Valkey, `web:last-club:<personId>`), main navigation (Home,
+- **Which club the menu is for:** the chosen club's menu stays on every page
+  until the person chooses another club or "All clubs"; that choice
+  (`POST /me/current-club`) is the only way to the menu without a club. The
+  choice is kept per person in Valkey (`web:last-club:<personId>`, with the
+  child's ID after it while viewing as a child). A page that shows something
+  in a club, also when its address has no club ID (`/activities/:id`),
+  belongs to that club: the menu and the choice follow to it.
+  `apps/web/src/server/club-of-page.ts` says how the club of every such
+  address is found; `context.ts` decides (`getMenuClub`), and only a visit
+  counts, not a refresh in the background. A club the person has left falls
+  back to their first club, or a child's. `club-of-page.test.ts` walks every
+  page of the app and fails for a page with an ID that says nothing about its
+  club. The frame also stays around "no access" and "not found". Pages the
+  browser fetches before anyone opens them are refused (`proxy.ts`).
+- **Function search** (top bar, `/` or Ctrl/Cmd+K): `function-catalogue.ts`
+  lists what one can do, with the address, the permissions (any one), the
+  feature or tool, and texts `functionSearch.items.<key>` (`title`; `words`:
+  what else people call it). `GET /search/functions` in the web app sends the
+  person only what they may do in the chosen club (all their clubs, at most
+  six, after "All clubs"), read once when the field is first used, from
+  `/me/clubs`, the club's entitlements and `GET /me/group-permissions`.
+  Matching is in the browser (`components/function-search/match.ts`): nothing
+  typed is sent. The help's index is the second group of answers. A function
+  in several groups leads to a choice of group (`/search?function=`), unless
+  the group is named in the question. Without JavaScript the field leads to
+  `/search?q=`. The pages check permissions themselves, as always.
+- **Frame:** club switcher (`GET /me/clubs`), main navigation (Home,
   Groups; Members only with `club.members.read`), "Viewing as" switcher for
-  guardians with `act_on_behalf`, user menu (profile, account, language and
-  time zone, sessions, log out), footer with the "Source code" link
-  (`/api/v1/meta/source`, AGPL-3.0 section 13) and the version.
+  guardians with `act_on_behalf`, user menu ("Min profil" with a submenu of
+  everything about oneself, help, About, log out), footer with
+  the hosting organisation, the manifesto's first sentence and links to About,
+  the help, the privacy page and the "Source code" (`/api/v1/meta/source`,
+  AGPL-3.0 section 13). The web server keeps the footer's data for half a
+  minute (`src/server/installation.ts`), so it adds no request to a page view.
+- **Min profil** (`/me/profile`; `/me` leads there): one's own details, who is
+  logged in, what is in progress, and links to every page about oneself. The
+  same list (`components/my-pages.ts`) is the submenu, which opens beside the
+  menu, or unfolds in it below 640 px. Its code is in the menu's lazily
+  loaded part.
+- **Administration** (`/clubs/[id]/administration`): the links, who sees them
+  and who may change something there are in `components/administration.ts`
+  ("Ändra" only with a permission to change).
+- **About** (`/about`, `/about/licences`, open to everyone): the version and
+  commit with a link to exactly that source, the licence, the third-party
+  licences (`src/licenses.json`, `licenses:generate`), who runs the service,
+  and the manifesto, built from `MANIFESTO*.md` by `packages/help`.
+- **Privacy and protection** is one page (`/me/privacy`): consents, protected
+  identity, who has viewed the profile, data export and deletion;
+  `/me/protection` leads there. The app has the same screen.
 - **Viewing as:** the chosen ward is stored in the BFF session
   (`viewingAs`); the BFF sends it as `X-On-Behalf-Of` on every API call
   except the person's own account (`/me`, `/me/wards`, `/me/sessions`,
@@ -399,7 +443,7 @@ file clones it (`createTestDatabase()`, about 0.1 s). Helpers:
   with email"; `/auth/login` redirects there), `/` (my clubs, my groups, my
   children's groups; onboarding placeholder without a club), `/clubs/[id]`,
   `/clubs/[id]/groups` (tree), `/clubs/[id]/members` (placeholder until
-  P1.2), `/groups/[id]`, `/people/[id]?clubId=`, `/me`, `/me/sessions`,
+  P1.2), `/groups/[id]`, `/people/[id]?clubId=`, `/me/profile`, `/me/sessions`,
   `/me/preferences`. Activities (P1.4): `/schedule` ("My schedule", four
   weeks at a time, chips per person; the home page shows what is coming),
   the calendar on `/groups/[id]` with "New activity" and "New series" for
@@ -684,6 +728,9 @@ shutdown with the API through `@laganda/server-kit`.
 | `privacy:erase` | every 10 minutes | **Run by the API process**: runs account deletions and ward erasures whose grace period has passed (checks the blockers again, leaves every club, ends guardianships, deletes export files, `privacy.erase_person` as `laganda_retention`, then revokes sessions and deletes the Zitadel user; done only when that user is gone, tried again until then) |
 | `automations:timed` | every 15 minutes | Date triggers ("N days before or after" an invoice's due date or a check's expiry) and weekly or monthly schedules, club by club in its time zone from the date column's index; inserts one run per installation and occurrence (P3.18, ADR 0066) |
 | `automations:run` | per inserted run, and every minute for runs whose wait has passed | **Run by the API process**: carries out a run through the owning modules' services as the installer, after checking the entitlement and the installer's permissions (else pauses the installation) |
+| `automations:leader_added`, `automations:dates` | per new leader in a club with such an automation; four times a day at :17 | **Run by the API process** (P3.10): ask the background-check, season and plugin modules whether a new leader lacks a check, which leaders lack one before a season and which grants are soon due, and publish it as events with IDs |
+| `fees:run` | per fee run previewed or confirmed (one job per run) | **Run by the API process** (P3.10, ADR 0065): computes a run's invoices, or writes them in batches of 500 payers |
+| `fees:runs` | every minute | Queues `fees:run` again for runs whose job went away, and deletes unsent runs after seven days |
 | `watches:fetch` | every 15 minutes (API crontab) | **Run by the API process** (the plugin registry): fetches the sources a club follows whose next fetch has passed, each hourly, each in its own transaction; feeds through the hardened fetcher (`@laganda/server-kit/safe-fetch`) with a conditional GET, plugin sources through `PluginsService.fetchNews`; stores new items and raises `watch.item.new` per matching club; backs off and marks failing and dead sources (P3.19, ADR 0067) |
 | `watches:retention` | daily 05:59 UTC | Deletes watch items a year after they were fetched and club-added feeds nobody has followed for 30 days |
 | `accounting:retention` | daily 03:37 UTC | As `laganda_retention` (#28, #37, ADR 0063 decision 12): club by club, each team cash desk's rows dated through the country pack's cutoff go in one transaction per desk (`app.purge_cash_desk`: entries with their receipt links, transfers with both entries, reconciliations, closed or cancelled contributions with their shares; an entry a later entry reverses stays with it; a closed desk with nothing left is deleted; the deleted sum is kept in `purged_minor`); then, by `accounting_fiscal_years_ends_idx`, those who read the books (`club.accounting.read`) are told once 90 days before a fiscal year goes (`accounting.fiscal_year.purge_soon`), and on the date the whole year goes in one transaction (`app.purge_fiscal_year`, the only path past the vouchers' immutability triggers). Receipts linked nowhere else are deleted as files (ADR 0049). Audited as `cash_desk.purged` and `accounting.fiscal_year.purged`; record history keeps the deleted rows for its own period |
@@ -760,9 +807,9 @@ pack's exempt VAT code).
   `theme` preferences (`GET /me`, `PATCH /me/preferences`).
 - Language: account → current club's `default_locale` → the browser's
   `Accept-Language` → `en`. Time zone: account → current club → the browser's
-  (a cookie the page sets) → UTC. The current club is the one in the URL
-  (club and group pages, `?clubId=`), else the person's last club, else their
-  first (`apps/web/src/server/context.ts`).
+  (a cookie the page sets) → UTC. The current club is the one the page
+  belongs to, else the person's last club (also after "All clubs"), else
+  their first (`apps/web/src/server/context.ts`).
 - Times stored UTC; club data displayed in the club's time zone with the
   viewer's own time added when it differs (`DateTime` in `packages/ui`).
 - Catalogues: `packages/i18n/messages/{sv,en,nb}.json`, ICU message format,

@@ -52,6 +52,33 @@ describe("an exercise as typed", () => {
     });
   });
 
+  it("has the pictures of its texts, whatever is taken out of the list (ADR 0088)", () => {
+    const line = (picture: string, alt = "") => `![${alt}](picture:${picture})`;
+    const typed = trainingItemOf(
+      form({
+        ...base,
+        instructions: `Så:\n\n${line(A, "Start")}`,
+        variations: `${line(C)}\n\n${line(A)}`,
+        picture: [A, B],
+        [`alt.${A}`]: "Egen",
+        removePicture: A,
+      }),
+    );
+    expect(typed).toMatchObject({
+      body: {
+        pictures: [
+          { id: B, alt: null },
+          { id: A, alt: "Start" },
+          { id: C, alt: null },
+        ],
+      },
+    });
+    const many = Array.from({ length: 9 }, (_, i) => line(id(i))).join("\n\n");
+    expect(trainingItemOf(form({ ...base, instructions: many }))).toEqual({
+      fields: { instructions: "pictures_full" },
+    });
+  });
+
   it("says what is wrong per field", () => {
     const typed = trainingItemOf(
       form({

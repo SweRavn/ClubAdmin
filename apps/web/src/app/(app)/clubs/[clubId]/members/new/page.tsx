@@ -56,11 +56,6 @@ export default async function AddMemberPage({ params, searchParams }: Props) {
 
   return (
     <div className="space-y-6">
-      <p className="text-sm text-muted">
-        <a href={`/clubs/${club.id}/members`} className="underline">
-          {t("nav.members")}
-        </a>
-      </p>
       <PageHeading helpTopic="members.add">{t("addMember.title")}</PageHeading>
       <p>{t("addMember.intro")}</p>
       <FormError code={query.error} />

@@ -97,6 +97,14 @@ export function canReadReachedMembers(actor: Actor, group: GroupRef): boolean {
   );
 }
 
+/** Automations of a group (P3.10, ADR 0066): asked at every run too, for the installer. */
+export function canManageGroupAutomations(actor: Actor, group: GroupRef): boolean {
+  return (
+    !actor.onBehalfOf &&
+    (actor.holds("group.lead", group) || actor.holds("club.automations.manage", group.clubId))
+  );
+}
+
 /** Keeps a team cash desk (P3.8): its group's keepers and the treasurer. */
 export function canManageCashDesk(actor: Actor, desk: Resources["cash_desk"]): boolean {
   return (
@@ -289,6 +297,53 @@ export const canMarkPublic = (actor: Actor, clubId: string, groups: readonly Gro
   !actor.onBehalfOf &&
   (actor.holds("club.public_pages.manage", clubId) ||
     groups.some((g) => canManagePublicPage(actor, g)));
+
+/**
+ * What somebody may publish on the public page without anyone else (P3.11
+ * part B, ADR 0077 decision 10): the club's and every team's posts, those of
+ * a team, or nothing. Their age is the service's question: a young person
+ * publishes nothing alone.
+ */
+export function publishesAs(
+  actor: Actor,
+  clubId: string,
+  group: GroupRef | null,
+): "club" | "group" | null {
+  if (actor.onBehalfOf) return null;
+  if (actor.holds("club.public_posts.publish", clubId)) return "club";
+  return group && (actor.holds("group.public_posts.publish", group) || actor.ownsGroup(group))
+    ? "group"
+    : null;
+}
+/**
+ * Writes posts of a team: whoever publishes them, keeps the score or is in
+ * it. Whether the team lets its members write, and which kinds, is the
+ * team's setting: the service asks.
+ */
+export const canWritePublicPosts = (actor: Actor, group: GroupRef): boolean =>
+  !actor.onBehalfOf &&
+  (publishesAs(actor, group.clubId, group) !== null ||
+    actor.holds("group.match_score.record", group) ||
+    actor.isGroupMember(group.groupId));
+
+type PostScope = Pick<Resources["public_post"], "clubId" | "group" | "authorPersonId">;
+const publishesPost = (actor: Actor, post: PostScope) =>
+  publishesAs(actor, post.clubId, post.group) !== null;
+/** Its writer, as long as they may still write there. */
+const writesPost = (actor: Actor, post: PostScope) =>
+  !actor.onBehalfOf &&
+  post.authorPersonId !== null &&
+  actor.isSelf(post.authorPersonId) &&
+  (post.group === null ? publishesPost(actor, post) : canWritePublicPosts(actor, post.group));
+/** Its writer takes it away also after leaving the team; a young writer's guardian too. */
+const ownsPost = (actor: Actor, post: PostScope) =>
+  !actor.onBehalfOf &&
+  post.authorPersonId !== null &&
+  (actor.isSelf(post.authorPersonId) || actor.isFullGuardianOf(post.authorPersonId));
+export const canReadPublicPost = (actor: Actor, post: PostScope): boolean =>
+  publishesPost(actor, post) || ownsPost(actor, post);
+export const canEditPublicPost = (actor: Actor, post: PostScope): boolean =>
+  publishesPost(actor, post) || writesPost(actor, post);
 
 /** Gives and takes back the group's badges (P3.23 part C). */
 const canGiveBadges = (actor: Actor, group: GroupRef): boolean =>
@@ -522,6 +577,9 @@ export const POLICIES: readonly Policy[] = [
     actor.hasClubRelationship(resource.clubId),
   ),
   definePolicy("club.settings.update", "club", holdsInClub("club.settings.update"), { mfa: true }),
+  // The guide for new clubs (ADR 0087): whoever may change the settings, without
+  // a second factor, since it holds only which steps are done.
+  definePolicy("club.setup.manage", "club", holdsInClub("club.settings.update")),
   definePolicy("club.roles.manage", "club", holdsInClub("club.roles.manage"), { mfa: true }),
   // The roles page and who holds what (P1.15 A2): club managers, registrars, the chair.
   definePolicy("club.roles.read", "club", holdsInClub("club.roles.read")),
@@ -1395,6 +1453,11 @@ export const POLICIES: readonly Policy[] = [
     ({ actor, resource }) =>
       !actor.onBehalfOf && actor.holds("club.automations.manage", resource.clubId),
   ),
+  // An automation for one group (P3.10): its leaders, and the managers of the
+  // club's automations. What it does needs its own permissions there.
+  definePolicy("group.automations.manage", "group", ({ actor, resource }) =>
+    canManageGroupAutomations(actor, resource),
+  ),
   // Watches (P3.19): reading the inbox, or following sources and forwarding.
   definePolicy(
     "club.watches.read",
@@ -1415,6 +1478,8 @@ export const POLICIES: readonly Policy[] = [
   definePolicy("ops.anti_abuse.manage", "platform", ({ actor }) => actor.isOperator(), {
     mfa: true,
   }),
+  // The hosting organisation at the bottom of every web page.
+  definePolicy("ops.hosting.manage", "platform", ({ actor }) => actor.isOperator(), { mfa: true }),
   // Team cash desks (P3.8): the group's keepers and readers, every desk for
   // the club's readers and the treasurer; the families' summary when the
   // desk shares it. Owners of a group derive nothing (a club gives it).
@@ -1426,6 +1491,16 @@ export const POLICIES: readonly Policy[] = [
     "group",
     ({ actor, resource }) =>
       !actor.onBehalfOf && actor.holds("group.playing_time.manage", resource),
+  ),
+  // Which forms the team plays (ADR 0073): the coaches, and those who choose
+  // the group's profile. It shows nobody's playing time.
+  definePolicy(
+    "group.match_formats.choose",
+    "group",
+    ({ actor, resource }) =>
+      actor.holds("group.update", resource) ||
+      actor.ownsGroup(resource) ||
+      (!actor.onBehalfOf && actor.holds("group.playing_time.manage", resource)),
   ),
   // Which team scored, never who: team managers too, and whoever the club
   // gives it to.
@@ -1546,6 +1621,38 @@ export const POLICIES: readonly Policy[] = [
         actor.holdsInAnyGroup("group.public_page.manage", resource.clubId) ||
         actor.holds("group.public_page.manage", resource.clubId) ||
         actor.ownsAnyGroup(resource.clubId)),
+  ),
+  // Posts on the public page (part B): published by the club's and the
+  // team's publishers; written by them, whoever keeps the score and the
+  // team's members. One post: never approved by its writer (the service says
+  // so with its own message), taken away by its writer, a guardian or a
+  // publisher.
+  definePolicy(
+    "club.public_posts.publish",
+    "club",
+    ({ actor, resource }) => publishesAs(actor, resource.clubId, null) !== null,
+  ),
+  definePolicy(
+    "group.public_posts.publish",
+    "group",
+    ({ actor, resource }) => publishesAs(actor, resource.clubId, resource) !== null,
+  ),
+  definePolicy("group.public_posts.write", "group", ({ actor, resource }) =>
+    canWritePublicPosts(actor, resource),
+  ),
+  definePolicy("public_post.read", "public_post", ({ actor, resource }) =>
+    canReadPublicPost(actor, resource),
+  ),
+  definePolicy("public_post.write", "public_post", ({ actor, resource }) =>
+    canEditPublicPost(actor, resource),
+  ),
+  definePolicy("public_post.approve", "public_post", ({ actor, resource }) =>
+    publishesPost(actor, resource),
+  ),
+  definePolicy(
+    "public_post.withdraw",
+    "public_post",
+    ({ actor, resource }) => publishesPost(actor, resource) || ownsPost(actor, resource),
   ),
   // Facility booking (P3.15, ADR 0079): deciding is a permission of its own;
   // planning a group's activities asks, and never decides.
@@ -1751,6 +1858,14 @@ export function clubPermissions(actor: Actor, clubId: string): Permission[] {
   return POLICIES.filter(
     (p): p is Policy<"club"> =>
       p.resource === "club" && (p as Policy<"club">).allows({ actor, resource }),
+  ).map((p) => p.permission);
+}
+
+/** What the actor may do in a group, for showing functions; the API still checks each request. */
+export function groupPermissions(actor: Actor, resource: Resources["group"]): Permission[] {
+  return POLICIES.filter(
+    (p): p is Policy<"group"> =>
+      p.resource === "group" && (p as Policy<"group">).allows({ actor, resource }),
   ).map((p) => p.permission);
 }
 

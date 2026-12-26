@@ -90,11 +90,12 @@ did not think of would have to wait for us.
    profile's name can reveal something about a person (a congregation's
    choir): it is shown where the group is shown, nowhere else.
 
-10. **`groups.sport` stays.** Grants, collections and the club search read
-    it. Choosing a profile fills it in; the text remains editable. Existing
-    groups get a profile only where the text plainly names one (a fixed list
-    of spellings, in the migration); the others keep `general` and are
-    offered a choice.
+10. **The sport is the profile's.** (Changed 2026-12-26, see the amendment;
+    first the text `groups.sport` stayed and a chosen profile filled it in.)
+    Grants, collections, the waiting lists and the public pages read the
+    sport of the profile that applies to the group. Existing groups got a
+    profile only where the text plainly named one (a fixed list of
+    spellings, in the migration).
 
 11. **Repertoire (P3.23 part B).** A work belongs to a group, and the groups
     below it use it too: a section holds what its choirs share. There are no
@@ -155,6 +156,55 @@ did not think of would have to wait for us.
   change by substitution only.
 - An app from before this ignores the event: it shows the line-up as it was
   set by hand. The minutes are the API's.
+
+**Amendment 2026-12-26: one choice, and no sport as text.** The maintainer
+could not find how a team is connected to a sport and a level, and found the
+sport twice: as "Verksamhet" and as the free text "Idrott".
+- **One choice.** What a group does is chosen in one place
+  (`/groups/[id]/profile`): the profile with one tap, and for a sport the
+  forms it plays with a second. The group's page shows both in one line
+  ("Volleyboll, 4 mot 4 nivå 6"). A new group makes the choice in its form.
+  The app has the same page. The two endpoints stay: the profile belongs to
+  the groups module and the forms to the matches module, and each write is
+  whole in itself.
+- **Forms follow the sport when they are read.** A team's forms count only
+  while they suit its profile (`formSuits`). So a changed profile, also one
+  changed on a group above or on the club, never leaves another sport's
+  forms, with nothing to clean up between the modules; a saved form of
+  another sport is refused (`match_format_other_sport`). The page says
+  before the change that the forms go. Matches keep their copies.
+- **Forms are inherited** like the profile: the team's own, else those of
+  the nearest group above that has some that suit, else the sport's only
+  form where there is one (floorball). `source` and `from` say which.
+- **Who chooses.** The profile needs `group.update`, as before. The forms
+  need `group.match_formats.choose`, which the coaches
+  (`group.playing_time.manage`) and those who manage the group derive: who
+  sets a team to level 6 is often not its coach.
+- **The sport as text is gone from every form.** `app.group_sport(group,
+  club)` gives the sport of the profile that applies: the group's, else that
+  of the nearest group above, else the club's. The API's `sport`, grants, collections'
+  rules, the public waiting lists and the public pages all use it (lists and
+  grant reports through `app.group_sports(club)`, which reads the club once). Before, a
+  team that inherited volleyball from its section had no sport in its grant
+  report. `sport` in requests is accepted and ignored (deprecated).
+- **The shipped names in SQL.** The shipped profiles are files, so SQL has
+  their names in a small function (`app.shipped_sport_name`), and a test
+  fails when it and the files differ. A table would need a writer at every
+  release for six names; a copy on each group is what went stale.
+- **A sport we do not ship** (judo) is a club's own profile with its name.
+  The choice page makes it in one step for those who may
+  (`club.activity_profiles.manage`). "Another sport" without a name is said
+  to be missing there, and in the grant report.
+- **Existing texts** (migration 0144): one that says what the profile says is
+  simply gone; one that names a shipped sport chooses that profile; any
+  other becomes a profile of the club's own, one per text and club, based on
+  "Another sport".
+- **The column `groups.sport` is dropped later.** 0144 stops its use; the
+  previous version may still run during a deploy, and an image can be rolled
+  back. A migration in a later release drops it ([#61](https://github.com/SweRavn/Laganda/issues/61)).
+- **Lists that start on the sport.** The training library opened from a
+  group, and the exercises offered in a training plan, show the group's
+  sport first, with a way to all.
 
 **Alternatives considered.**
 - *A module per activity* ("the volleyball module"): quick for the first,

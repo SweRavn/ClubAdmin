@@ -451,6 +451,8 @@ describe("tenant isolation of club-owned tables", () => {
                  issue_date, invoice_count, total_minor, currency)
                SELECT ${a.id}, 'Fixture', ARRAY[id], '2030-03-01', 'per_payer', '2030-03-01', 1,
                  30000, 'SEK' FROM pl RETURNING id),
+        rd AS (INSERT INTO fee_run_drafts (club_id, run_id, position, lines)
+               SELECT ${a.id}, id, -1, '[]' FROM ru),
         iv AS (INSERT INTO fee_invoices (club_id, kind, number, run_id, payer_person_id,
                  issue_date, due_date, reference, currency, total_minor, paid_minor, status)
                SELECT ${a.id}, 'invoice', 1, id, ${member.id}, '2030-03-01', '2030-03-31',
@@ -552,6 +554,8 @@ describe("tenant isolation of club-owned tables", () => {
                SELECT ${a.id}, ev, p.id, 0 FROM ids, p)
         INSERT INTO training_session_blocks (club_id, version_id, sort_order, minutes, exercise_version_id)
         SELECT ${a.id}, sv, 0, 10, ev FROM ids`);
+      // The guide for new clubs (ADR 0087).
+      await tx.execute(sql`INSERT INTO club_setups (club_id) VALUES (${a.id})`);
       // The session as the plan of an activity and of a series.
       await tx.execute(sql`
         WITH v AS (SELECT version_id AS id FROM training_session_blocks WHERE club_id = ${a.id} LIMIT 1),
@@ -576,6 +580,21 @@ describe("tenant isolation of club-owned tables", () => {
           shared_version_id)
         SELECT ${a.id}, id, current_version_id, ${shared[0]!.item}, ${shared[0]!.version}
         FROM training_items WHERE club_id = ${a.id} AND kind = 'exercise' LIMIT 1`);
+      // Its news (part B), with somebody written about, a picture and a report.
+      await tx.execute(sql`
+        WITH p AS (INSERT INTO public_posts (id, club_id, kind, title, body)
+               VALUES (uuidv7(), ${a.id}, 'news', 'Fixture', 'Fixture') RETURNING id),
+        who AS (SELECT person_id FROM club_profiles WHERE club_id = ${a.id} LIMIT 1),
+        m AS (INSERT INTO public_post_mentions (club_id, post_id, token, person_id)
+              SELECT ${a.id}, p.id, person_id, person_id FROM p, who),
+        k AS (INSERT INTO public_pictures (id, club_id, purpose, post_id, content_type, size,
+                 recognisable, alt)
+              SELECT uuidv7(), ${a.id}, 'post', id, 'image/png', 1, 'picked', 'Fixture' FROM p
+              RETURNING id, post_id),
+        x AS (INSERT INTO public_picture_people (club_id, picture_id, person_id)
+              SELECT ${a.id}, k.id, person_id FROM k, who)
+        INSERT INTO public_reports (club_id, post_id, picture_id, reason)
+        SELECT ${a.id}, post_id, id, 'other' FROM k`);
       // Match documentation (P3.22): the club's format and formation, a
       // match's record, one event and a player's minutes.
       await tx.execute(sql`

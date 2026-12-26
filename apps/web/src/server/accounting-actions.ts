@@ -4,7 +4,14 @@
 // closing, the adopting body's decision and reopening by signatures. Each
 // turns a posted form into API calls and a redirect, as the other actions.
 
-import { ADOPTION_BODIES, DISCHARGE_DECISIONS, isUuid, YEAR_LOCK_RULES } from "@laganda/shared";
+import {
+  ACCOUNT_KINDS,
+  ACCOUNTING_DIMENSIONS,
+  ADOPTION_BODIES,
+  DISCHARGE_DECISIONS,
+  isUuid,
+  YEAR_LOCK_RULES,
+} from "@laganda/shared";
 
 import type { FormAction } from "./form-action.ts";
 import { safeReturnTo } from "./return-to.ts";
@@ -103,6 +110,25 @@ const voucherBody = (form: FormData) => {
   };
 };
 
+/** A code made from a name ("Höstcupen 2026" → "HOSTCUPEN-2026"); empty when nothing is left. */
+export const codeFromName = (name: string): string =>
+  name
+    .replace(/[æÆ]/g, "ae")
+    .replace(/[øØ]/g, "o")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9_]+/g, "-")
+    .slice(0, 20)
+    .replace(/^-+|-+$/g, "");
+
+const isCode = (value: string) => /^[A-Za-z0-9_-]{1,20}$/.test(value);
+const named = (form: FormData) => text(form, "name").slice(0, 100);
+const missingName = { invalid: "invalid_input", fields: { name: "required" } };
+/** The VAT code chosen ("" for none); nothing when the form does not ask. */
+const vatCode = (form: FormData) =>
+  form.has("vatCode") ? { vatCode: text(form, "vatCode") || null } : {};
+
 const voucherPage = (clubId: string, voucherId: string) =>
   `/clubs/${clubId}/accounting/vouchers/${voucherId}`;
 const resultId = (result: unknown): string | null => {
@@ -169,6 +195,144 @@ export const ACCOUNTING_ACTIONS: Record<string, FormAction> = {
       };
     },
     done: (form) => withParam(back(form), "updated", "1"),
+  },
+  "accounting-account-create": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const number = text(form, "number").replace(/\s/g, "");
+      const name = named(form);
+      const kind = oneOf(ACCOUNT_KINDS, text(form, "kind"));
+      if (!clubId) return null;
+      if (!/^\d{1,10}$/.test(number)) {
+        return { invalid: "invalid_input", fields: { number: "account_number" } };
+      }
+      if (!name) return missingName;
+      return {
+        path: `${books(clubId)}/accounts`,
+        method: "POST",
+        // Without a kind the API takes the one the number has in the country's chart.
+        body: { number, name, ...(kind ? { kind } : {}), ...vatCode(form) },
+      };
+    },
+    // To the new account: it may be on a later page of the list.
+    done: (form) =>
+      `/clubs/${text(form, "clubId")}/accounting/accounts?q=${encodeURIComponent(
+        text(form, "number").replace(/\s/g, ""),
+      )}&added=1`,
+  },
+  "accounting-account-update": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const accountId = id(form, "accountId");
+      const name = named(form);
+      const kind = oneOf(ACCOUNT_KINDS, text(form, "kind"));
+      if (!clubId || !accountId) return null;
+      if (!name) return missingName;
+      return {
+        path: `${books(clubId)}/accounts/${accountId}`,
+        method: "PATCH",
+        body: { name, ...(kind ? { kind } : {}), ...vatCode(form) },
+      };
+    },
+    done: (form) => withParam(back(form), "saved", "1"),
+  },
+  "accounting-account-active": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const accountId = id(form, "accountId");
+      return clubId && accountId
+        ? {
+            path: `${books(clubId)}/accounts/${accountId}`,
+            method: "PATCH",
+            body: { active: text(form, "active") === "true" },
+          }
+        : null;
+    },
+    done: back,
+  },
+  "accounting-account-delete": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const accountId = id(form, "accountId");
+      return clubId && accountId
+        ? { path: `${books(clubId)}/accounts/${accountId}`, method: "DELETE" }
+        : null;
+    },
+    done: (form) => withParam(back(form), "deleted", "1"),
+  },
+  "accounting-object-create": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const dimension = oneOf(ACCOUNTING_DIMENSIONS, text(form, "dimension"));
+      const name = named(form);
+      if (!clubId || !dimension) return null;
+      if (!name) return missingName;
+      const code = text(form, "code") || codeFromName(name);
+      if (!isCode(code)) return { invalid: "invalid_input", fields: { code: "accounting_code" } };
+      const groupId = dimension === "cost_centre" ? id(form, "groupId") : null;
+      const eventId = dimension === "project" ? id(form, "eventId") : null;
+      return {
+        path: `${books(clubId)}/objects`,
+        method: "POST",
+        body: {
+          dimension,
+          code,
+          name,
+          ...(groupId ? { groupId } : {}),
+          ...(eventId ? { eventId } : {}),
+        },
+      };
+    },
+    done: (form) => withParam(back(form), "added", text(form, "dimension")),
+  },
+  "accounting-object-update": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const objectId = id(form, "objectId");
+      const name = named(form);
+      const code = text(form, "code");
+      if (!clubId || !objectId) return null;
+      if (!name) return missingName;
+      if (!isCode(code)) return { invalid: "invalid_input", fields: { code: "accounting_code" } };
+      return {
+        path: `${books(clubId)}/objects/${objectId}`,
+        method: "PATCH",
+        body: { name, code },
+      };
+    },
+    done: (form) => withParam(back(form), "saved", "1"),
+  },
+  "accounting-object-active": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const objectId = id(form, "objectId");
+      return clubId && objectId
+        ? {
+            path: `${books(clubId)}/objects/${objectId}`,
+            method: "PATCH",
+            body: { active: text(form, "active") === "true" },
+          }
+        : null;
+    },
+    done: back,
+  },
+  "accounting-group-cost-centres": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const groupIds = [
+        ...new Set(form.getAll("groupId").filter((v): v is string => typeof v === "string")),
+      ].filter(isUuid);
+      if (!clubId || groupIds.length === 0) return null;
+      return {
+        path: `${books(clubId)}/group-cost-centres`,
+        method: "POST",
+        body: { groupIds: groupIds.slice(0, 200) },
+      };
+    },
+    done: (form, result) => {
+      const items = (result as { items?: unknown } | null)?.items;
+      return withParam(back(form), "created", String(Array.isArray(items) ? items.length : 0));
+    },
   },
   "accounting-voucher-create": {
     call: (form) => {

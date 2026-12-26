@@ -270,6 +270,8 @@ export const AccountListQuerySchema = z.object({
     .enum(["true", "false"])
     .transform((v) => v === "true")
     .optional(),
+  /** Accounts whose number starts with it or whose name contains it. */
+  q: z.string().trim().max(100).optional(),
 });
 export type AccountListQuery = z.infer<typeof AccountListQuerySchema>;
 
@@ -284,9 +286,10 @@ const accountFields = {
   currency: currency.nullable(),
 };
 
+/** Without a kind the account gets the one its number has in the country's chart. */
 export const CreateLedgerAccountSchema = z
   .object({ number: accountNumber, ...accountFields })
-  .partial({ vatCode: true, sruCode: true, currency: true })
+  .partial({ kind: true, vatCode: true, sruCode: true, currency: true })
   .openapi("CreateLedgerAccount");
 export type CreateLedgerAccountInput = z.infer<typeof CreateLedgerAccountSchema>;
 
@@ -300,6 +303,14 @@ export const ACCOUNTING_DIMENSIONS = ["cost_centre", "project"] as const;
 export type AccountingDimension = (typeof ACCOUNTING_DIMENSIONS)[number];
 
 /** A cost centre (optionally a group's) or a project (optionally an event's). */
+/**
+ * A project or cost centre by name, for those who choose one without reading
+ * the books. Inline in OpenAPI: as a component it would be nullable everywhere
+ * because it is in some fields.
+ */
+export const AccountingObjectNameSchema = z.object({ id: z.uuid(), name: z.string() });
+export type AccountingObjectName = z.infer<typeof AccountingObjectNameSchema>;
+
 export const AccountingObjectSchema = z
   .object({
     id: z.uuid(),
@@ -344,6 +355,12 @@ export const CreateAccountingObjectSchema = z
   })
   .openapi("CreateAccountingObject");
 export type CreateAccountingObjectInput = z.infer<typeof CreateAccountingObjectSchema>;
+
+/** Cost centres for these groups (and the groups above them) that have none. */
+export const CreateGroupCostCentresSchema = z
+  .object({ groupIds: z.array(z.uuid()).min(1).max(200) })
+  .openapi("CreateGroupCostCentres");
+export type CreateGroupCostCentresInput = z.infer<typeof CreateGroupCostCentresSchema>;
 
 export const UpdateAccountingObjectSchema = z
   .object({ code: objectCode, name: objectName, active: z.boolean() })

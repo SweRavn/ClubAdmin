@@ -11,27 +11,15 @@
 // once it is saved, and stays, with the error, if it was not. Without JavaScript nothing
 // of this happens and the form works as before.
 
-import {
-  type ComponentProps,
-  type RefObject,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
 
-export type GuardMessages = {
-  question: string;
-  draftKept: string | null;
-  stay: string;
-  leave: string;
-};
+import { isChanged, SKIPPED } from "./form-values.ts";
+import type * as UnsavedUi from "./unsaved-ui.tsx";
 
-export type DraftMessages = { found: string; resume: string; discard: string };
+/** What is shown (unsaved-ui.tsx): fetched once something is typed or a draft is there. */
+type Ui = typeof UnsavedUi;
 
 const DRAFT_PREFIX = "laganda.draft.";
-/** Fields never kept in a draft (the CSRF token, where to return). */
-const SKIPPED = new Set(["csrf", "back"]);
 
 type Stored = { savedAt: number; fields: [string, string][] };
 
@@ -70,60 +58,6 @@ function writeDraft(key: string, form: HTMLFormElement): void {
   }
 }
 
-/** Puts a draft's values back into the form's fields (those that still exist). */
-function fillForm(form: HTMLFormElement, fields: [string, string][]): void {
-  const values = new Map<string, string[]>();
-  for (const [name, value] of fields) values.set(name, [...(values.get(name) ?? []), value]);
-  for (const element of Array.from(form.elements)) {
-    if (
-      !(
-        element instanceof HTMLInputElement ||
-        element instanceof HTMLSelectElement ||
-        element instanceof HTMLTextAreaElement
-      ) ||
-      !element.name ||
-      SKIPPED.has(element.name) ||
-      (element instanceof HTMLInputElement &&
-        (element.type === "hidden" || element.type === "file"))
-    ) {
-      continue;
-    }
-    const wanted = values.get(element.name) ?? [];
-    if (
-      element instanceof HTMLInputElement &&
-      (element.type === "checkbox" || element.type === "radio")
-    ) {
-      element.checked = wanted.includes(element.value);
-    } else if (element instanceof HTMLSelectElement && element.multiple) {
-      for (const option of Array.from(element.options)) {
-        option.selected = wanted.includes(option.value);
-      }
-    } else if (wanted.length > 0) {
-      // Several fields with one name (rows): each takes the next value.
-      element.value = wanted.shift() ?? "";
-      values.set(element.name, wanted);
-    }
-  }
-}
-
-const lines = (value: string) => value.replace(/\r\n?/g, "\n");
-/** Whether a field says something else than the server wrote in it. */
-function isChanged(element: Element): boolean {
-  if (element instanceof HTMLTextAreaElement)
-    return lines(element.value) !== lines(element.defaultValue);
-  if (element instanceof HTMLSelectElement) {
-    const options = Array.from(element.options);
-    // Without a chosen option in the HTML the browser shows the first.
-    if (!element.multiple && !options.some((o) => o.defaultSelected))
-      return element.selectedIndex > 0;
-    return options.some((o) => o.selected !== o.defaultSelected);
-  }
-  if (!(element instanceof HTMLInputElement) || element.type === "hidden") return false;
-  if (element.type === "checkbox" || element.type === "radio")
-    return element.checked !== element.defaultChecked;
-  return element.type === "file" ? element.value !== "" : element.value !== element.defaultValue;
-}
-
 /** A plain left click on a link to another page of this site. */
 function leavingLink(event: MouseEvent): string | null {
   if (event.defaultPrevented || event.button !== 0) return null;
@@ -144,10 +78,13 @@ export function useUnsavedGuard({
   formRef,
   enabled,
   draftKey,
+  question,
 }: {
   formRef: RefObject<HTMLFormElement | null>;
   enabled: boolean;
   draftKey: string | null;
+  /** Asked with the browser's own dialog when ours cannot be fetched. */
+  question: string;
 }) {
   const dirty = useRef(false);
   /** The form is being sent: what was changed meanwhile, and the link that waits. */
@@ -157,16 +94,25 @@ export function useUnsavedGuard({
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [pending, setPending] = useState<string | null>(null);
   const [stored, setStored] = useState<Stored | null>(null);
+  const [ui, setUi] = useState<Ui | null>(null);
+  const loadUi = useCallback(() => {
+    // Not fetched (no connection): asked for again when it is to be shown.
+    void import("./unsaved-ui.tsx").then(setUi, () => undefined);
+  }, []);
 
   useEffect(() => {
-    if (draftKey) setStored(readDraft(draftKey));
-  }, [draftKey]);
+    const draft = draftKey ? readDraft(draftKey) : null;
+    setStored(draft);
+    if (draft) loadUi();
+  }, [draftKey, loadUi]);
 
   // What was typed before the page's scripts had started counts too.
   useEffect(() => {
-    if (enabled && Array.from(formRef.current?.elements ?? []).some(isChanged))
+    if (enabled && Array.from(formRef.current?.elements ?? []).some(isChanged)) {
       dirty.current = true;
-  }, [enabled, formRef]);
+      loadUi();
+    }
+  }, [enabled, formRef, loadUi]);
 
   useEffect(() => {
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
@@ -195,13 +141,14 @@ export function useUnsavedGuard({
 
   const onChange = useCallback(() => {
     if (!enabled) return;
+    if (!dirty.current) loadUi();
     dirty.current = true;
     changedMeanwhile.current = true;
     const form = formRef.current;
     if (!draftKey || !form) return;
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => writeDraft(draftKey, form), 300);
-  }, [enabled, draftKey, formRef]);
+  }, [enabled, draftKey, formRef, loadUi]);
 
   /** Our own code loads another page: nothing to ask. */
   const release = useCallback(() => {
@@ -250,13 +197,29 @@ export function useUnsavedGuard({
     window.location.assign(href);
   }, [pending, draftKey, formRef]);
 
+  useEffect(() => {
+    if (!pending || ui) return;
+    let current = true;
+    void import("./unsaved-ui.tsx").then(
+      (m) => current && setUi(m),
+      () => {
+        if (!current) return;
+        if (window.confirm(question)) leave();
+        else stay();
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [pending, ui, question, leave, stay]);
+
   const resume = useCallback(() => {
-    if (stored && formRef.current) {
-      fillForm(formRef.current, stored.fields);
+    if (stored && ui && formRef.current) {
+      ui.fillForm(formRef.current, stored.fields);
       dirty.current = enabled;
     }
     setStored(null);
-  }, [stored, formRef, enabled]);
+  }, [stored, ui, formRef, enabled]);
 
   const discard = useCallback(() => {
     if (draftKey) removeDraft(draftKey);
@@ -264,6 +227,7 @@ export function useUnsavedGuard({
   }, [draftKey]);
 
   return {
+    ui,
     pending,
     stored,
     onChange,
@@ -276,134 +240,4 @@ export function useUnsavedGuard({
     resume,
     discard,
   };
-}
-
-export function LeaveDialog({
-  messages,
-  onStay,
-  onLeave,
-}: {
-  messages: GuardMessages;
-  onStay: () => void;
-  onLeave: () => void;
-}) {
-  const dialog = useRef<HTMLDialogElement | null>(null);
-  useEffect(() => {
-    const element = dialog.current;
-    if (element && !element.open) element.showModal();
-    return () => element?.close();
-  }, []);
-  return (
-    <dialog
-      ref={dialog}
-      className="max-w-sm rounded-lg border border-border bg-raised p-4 text-fg backdrop:bg-black/40"
-      aria-labelledby="unsaved-question"
-      data-testid="unsaved-dialog"
-      onCancel={(event) => {
-        event.preventDefault();
-        onStay();
-      }}
-    >
-      <p id="unsaved-question" className="font-medium">
-        {messages.question}
-      </p>
-      {messages.draftKept ? <p className="mt-1 text-sm text-muted">{messages.draftKept}</p> : null}
-      <div className="mt-4 flex flex-wrap justify-end gap-2">
-        <button
-          type="button"
-          className="rounded-md bg-accent px-4 py-2 text-sm text-accent-fg"
-          onClick={onStay}
-          data-testid="unsaved-stay"
-          autoFocus
-        >
-          {messages.stay}
-        </button>
-        <button
-          type="button"
-          className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-surface"
-          onClick={onLeave}
-          data-testid="unsaved-leave"
-        >
-          {messages.leave}
-        </button>
-      </div>
-    </dialog>
-  );
-}
-
-export function DraftBanner({
-  messages,
-  savedAt,
-  onResume,
-  onDiscard,
-}: {
-  messages: DraftMessages;
-  savedAt: number;
-  onResume: () => void;
-  onDiscard: () => void;
-}) {
-  return (
-    <div
-      className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-accent-soft p-3 text-sm"
-      role="status"
-      data-testid="draft-banner"
-    >
-      <span>
-        {messages.found}{" "}
-        <time dateTime={new Date(savedAt).toISOString()}>
-          {new Date(savedAt).toLocaleString(document.documentElement.lang || undefined, {
-            dateStyle: "medium",
-            timeStyle: "short",
-          })}
-        </time>
-      </span>
-      <span className="ml-auto flex gap-2">
-        <button
-          type="button"
-          className="rounded-md bg-accent px-3 py-1.5 text-sm text-accent-fg"
-          onClick={onResume}
-          data-testid="draft-resume"
-        >
-          {messages.resume}
-        </button>
-        <button
-          type="button"
-          className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-surface"
-          onClick={onDiscard}
-          data-testid="draft-discard"
-        >
-          {messages.discard}
-        </button>
-      </span>
-    </div>
-  );
-}
-
-/**
- * A plain form (a GET form leading to a review step, such as a role's
- * permissions) that asks before the user leaves it with changes.
- */
-export function GuardedForm({
-  messages,
-  children,
-  ...props
-}: ComponentProps<"form"> & { messages: GuardMessages; "data-testid"?: string }) {
-  const formRef = useRef<HTMLFormElement | null>(null);
-  const unsaved = useUnsavedGuard({ formRef, enabled: true, draftKey: null });
-  return (
-    <>
-      <form
-        {...props}
-        ref={formRef}
-        onInput={unsaved.onChange}
-        onChange={unsaved.onChange}
-        onSubmit={unsaved.release}
-      >
-        {children}
-      </form>
-      {unsaved.pending ? (
-        <LeaveDialog messages={messages} onStay={unsaved.stay} onLeave={unsaved.leave} />
-      ) : null}
-    </>
-  );
 }

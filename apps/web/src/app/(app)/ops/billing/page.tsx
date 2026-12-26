@@ -4,6 +4,7 @@
 // bookkeeping, and the plan catalogue (activate, deactivate).
 import { enumKey } from "@laganda/i18n";
 import { isUuid, SUBSCRIPTION_STATUSES } from "@laganda/shared";
+import { GoLink, LinkButton } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {
@@ -103,9 +104,7 @@ export default async function OpsBillingPage({ searchParams }: Props) {
               {(subscriptions?.items ?? []).map((s) => (
                 <tr key={s.subscriptionId} data-testid="ops-subscription">
                   <td className="py-2 pr-3">
-                    <a href={`/ops/billing/clubs/${s.club.id}`} className="underline">
-                      {s.club.name}
-                    </a>{" "}
+                    <GoLink href={`/ops/billing/clubs/${s.club.id}`}>{s.club.name}</GoLink>{" "}
                     <span className="text-muted">{s.club.country}</span>
                   </td>
                   <td className="py-2 pr-3">
@@ -129,9 +128,7 @@ export default async function OpsBillingPage({ searchParams }: Props) {
           </table>
         </div>
         {subscriptions?.nextCursor ? (
-          <a href={`/ops/billing?${next.toString()}`} className="underline">
-            {t("billing.showMore")}
-          </a>
+          <LinkButton href={`/ops/billing?${next.toString()}`}>{t("billing.showMore")}</LinkButton>
         ) : null}
       </section>
 

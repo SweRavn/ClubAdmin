@@ -93,6 +93,7 @@ import {
   ClubPrivacySchema,
   ClubProfileViewsSchema,
   ClubSearchResultSchema,
+  ClubSetupSchema,
   ClubTypeListSchema,
   ClubTypeSchema,
   ClubWaitlistsSchema,
@@ -119,11 +120,12 @@ import {
   FeeExemptionListSchema,
   FeeInvoicePageSchema,
   FeeInvoiceRunListSchema,
-  FeeInvoiceRunPreviewSchema,
+  FeeInvoiceRunSchema,
   FeeInvoiceSchema,
   FeePayerSchema,
   FeePlanListSchema,
   FeeReminderRunSchema,
+  FeeRunDraftPageSchema,
   FeeSettingsSchema,
   FeeSummarySchema,
   FiscalYearAdoptionListSchema,
@@ -134,6 +136,7 @@ import {
   GoverningVersionTextSchema,
   GrantReportSchema,
   GrantSchemeListSchema,
+  GroupAppletListSchema,
   GroupArchivePreviewSchema,
   GroupAttendanceSchema,
   GroupBadgesSchema,
@@ -186,6 +189,7 @@ import {
   MemberImportRowPageSchema,
   MemberImportSchema,
   MeResponseSchema,
+  MessageAutomationsSchema,
   MoneySummarySchema,
   MyBackgroundChecksSchema,
   MyCarpoolListSchema,
@@ -198,6 +202,7 @@ import {
   MyDutiesSchema,
   MyEventsSchema,
   MyFeesSchema,
+  MyGroupPermissionsSchema,
   MyGroupsSchema,
   MyHandoversSchema,
   MyJoinRequestsSchema,
@@ -217,6 +222,7 @@ import {
   NotificationSettingsResponseSchema,
   OpenGroupsSchema,
   OperatorSubscriptionPageSchema,
+  OpsHostingOrganizationSchema,
   OpsWatchSourcePageSchema,
   parseChallengeSolution,
   PaymentPageSchema,
@@ -235,6 +241,8 @@ import {
   PictureStateSchema,
   PlanListSchema,
   PlayingTimeSummarySchema,
+  PostListSchema,
+  PostSchema,
   PrivacyPolicySchema,
   ProfileViewPageSchema,
   ProgrammeDetailSchema,
@@ -244,6 +252,7 @@ import {
   ProgrammeTemplateListSchema,
   ProgrammeTemplateSchema,
   ProgrammeTimelineSchema,
+  PublicAppearanceListSchema,
   PublicContactSettingListSchema,
   type PublicMarkItem,
   PublicMarkSchema,
@@ -273,7 +282,6 @@ import {
   SharedTrainingItemListSchema,
   SharedTrainingItemSchema,
   SizesListSchema,
-  SourceResponseSchema,
   StorageSchema,
   SubscriptionResponseSchema,
   SuspensionReviewSchema,
@@ -419,6 +427,10 @@ export const getNotifications = cache((cursor: string | null, unread: boolean) =
 export const getNotificationSettings = cache(() =>
   required("/api/v1/me/notification-settings", NotificationSettingsResponseSchema),
 );
+/** What clubs' automations send the reader and their children, beside the settings (P3.10). */
+export const getMessageAutomations = cache(() =>
+  required("/api/v1/me/message-automations", MessageAutomationsSchema),
+);
 export const getPushDevices = cache(() =>
   required("/api/v1/me/push-devices", PushDeviceListSchema),
 );
@@ -431,10 +443,10 @@ export const getMyChats = cache((cursor: string | null) => {
 export const getGroupChats = cache((clubId: string, groupId: string) =>
   required(`/api/v1/clubs/${clubId}/groups/${groupId}/chats`, ChatListSchema),
 );
-/** The group's channels, or null when the viewer may not see them or chat is off for the club. */
+/** The group's channels, or null when the viewer may not see them or the club or its plan has no chat. */
 export const getGroupChatsIfAllowed = cache((clubId: string, groupId: string) =>
   apiGet(`/api/v1/clubs/${clubId}/groups/${groupId}/chats`, ChatListSchema, {
-    nullOn: [403, 404],
+    nullOn: [402, 403, 404],
   }),
 );
 export const getClubChannels = cache((clubId: string) =>
@@ -517,6 +529,10 @@ export const getClub = cache((clubId: string) =>
 export const getGroup = cache((groupId: string) =>
   required(`/api/v1/groups/${requireId(groupId)}`, GroupDetailSchema),
 );
+/** The same for a page about something of the group's, which works without it. */
+export const getGroupIfAllowed = cache((groupId: string) =>
+  apiGet(`/api/v1/groups/${requireId(groupId)}`, GroupDetailSchema, { nullOn: [403, 404] }),
+);
 /** The first page of a roster, or null if the viewer may see the group but not who is in it. */
 // Sections and collections (P3.20, ADR 0069).
 /** The groups below a group (a collection: its groups), up to 200, by level and name. */
@@ -597,6 +613,27 @@ export const getPublicContactSettings = cache((clubId: string) =>
 );
 export const getGroupPublicPage = cache((groupId: string) =>
   required(`/api/v1/groups/${requireId(groupId)}/public-page`, GroupPublicPageSchema),
+);
+/** A team's posts (P3.11 part B); null for those who may not write there. */
+export const getGroupPosts = cache((groupId: string, query: string) =>
+  apiGet(`/api/v1/groups/${requireId(groupId)}/public-posts?${query}`, PostListSchema, {
+    nullOn: [402, 403, 404],
+  }),
+);
+export const getClubPosts = cache((clubId: string, query: string) =>
+  apiGet(`/api/v1/clubs/${requireId(clubId)}/public-posts?${query}`, PostListSchema, {
+    nullOn: [402, 403],
+  }),
+);
+export const getPost = cache((postId: string) =>
+  required(`/api/v1/public-posts/${requireId(postId)}`, PostSchema),
+);
+/** "Här syns du": where I and my children are on clubs' pages. */
+export const getMyAppearances = cache((cursor: string | null) =>
+  required(
+    `/api/v1/me/public-appearances?limit=20${cursor && isUuid(cursor) ? `&cursor=${cursor}` : ""}`,
+    PublicAppearanceListSchema,
+  ),
 );
 /** Whether a single thing is shown; null for those who may not say, or when it cannot be. */
 export const getPublicMark = cache((clubId: string, item: PublicMarkItem, sourceId: string) =>
@@ -692,6 +729,13 @@ export const getPermissionCatalogue = cache(() =>
 );
 export const getMyPermissions = cache((clubId: string) =>
   required(`/api/v1/me/permissions?clubId=${requireId(clubId)}`, MyPermissionsSchema),
+);
+/** What I may do in each group of a club, 200 at a time (the function search). */
+export const getMyGroupPermissions = cache((clubId: string, cursor: string | null) =>
+  required(
+    `/api/v1/me/group-permissions?clubId=${requireId(clubId)}&limit=200${cursor ? `&cursor=${cursor}` : ""}`,
+    MyGroupPermissionsSchema,
+  ),
 );
 export const getPermissionHolders = cache(
   (clubId: string, permission: string, cursor: string | null) =>
@@ -1005,7 +1049,7 @@ export const lookupInvitation = cache(
   },
 );
 
-/** Public metadata for the footer; null if the API cannot be reached (the page still renders). */
+/** Public metadata for the About page; null if the API cannot be reached (the page still renders). */
 async function publicMeta<S extends z.ZodType>(
   path: string,
   schema: S,
@@ -1017,7 +1061,6 @@ async function publicMeta<S extends z.ZodType>(
     return null;
   }
 }
-export const getSource = cache(() => publicMeta("/api/v1/meta/source", SourceResponseSchema));
 export const getVersion = cache(() => publicMeta("/api/v1/meta/version", VersionResponseSchema));
 
 // History and audit (P1.9, ADR 0042): read only when their page is opened.
@@ -1109,6 +1152,14 @@ export const getFiscalYears = cache((clubId: string, locale: string) =>
 export const getLedgerAccounts = cache((clubId: string) =>
   required(`${books(clubId)}/accounts?active=true&limit=3000`, LedgerAccountPageSchema),
 );
+/** A page of the whole chart, inactive accounts too, searched by number or name. */
+export const getChartOfAccounts = cache((clubId: string, q: string, cursor: string | null) => {
+  // Each row has its links: a hundred of them would weigh more than the page may.
+  const query = new URLSearchParams({ limit: "50" });
+  if (q) query.set("q", q.slice(0, 100));
+  if (cursor && isUuid(cursor)) query.set("cursor", cursor);
+  return required(`${books(clubId)}/accounts?${query}`, LedgerAccountPageSchema);
+});
 export const getAccountingObjects = cache((clubId: string) =>
   required(`${books(clubId)}/objects`, AccountingObjectListSchema),
 );
@@ -1418,6 +1469,10 @@ export const getOpenGroups = cache((clubId: string) =>
 // --- Billing (P1.13; BILLING_ENABLED only) --------------------------------------------------
 
 /** The club's entitlements and access state (banners); null when unreadable. */
+/** The guide for new clubs (ADR 0087); null for those who do not run the club. */
+export const getClubSetup = cache((clubId: string) =>
+  apiGet(`/api/v1/clubs/${requireId(clubId)}/setup`, ClubSetupSchema, { nullOn: [403, 404] }),
+);
 export const getEntitlements = cache((clubId: string) =>
   apiGet(`/api/v1/clubs/${requireId(clubId)}/entitlements`, EntitlementsResponseSchema, {
     nullOn: [403, 404],
@@ -1580,6 +1635,28 @@ export const getFeeExemptions = cache((clubId: string, query: string) =>
 export const getFeeRuns = cache((clubId: string) =>
   required(`/api/v1/clubs/${requireId(clubId)}/invoice-runs?limit=50`, FeeInvoiceRunListSchema),
 );
+/** Runs being worked out, waiting to be sent or being sent (P3.10). */
+export const getOpenFeeRuns = cache((clubId: string) =>
+  required(
+    `/api/v1/clubs/${requireId(clubId)}/invoice-runs?state=open&limit=50`,
+    FeeInvoiceRunListSchema,
+  ),
+);
+export const getFeeRun = cache((clubId: string, runId: string) =>
+  required(
+    `/api/v1/clubs/${requireId(clubId)}/invoice-runs/${requireId(runId)}`,
+    FeeInvoiceRunSchema,
+  ),
+);
+export const getFeeRunDrafts = cache(
+  (clubId: string, runId: string, kind: "invoices" | "without_payer", cursor: string | null) =>
+    required(
+      `/api/v1/clubs/${requireId(clubId)}/invoice-runs/${requireId(runId)}/drafts?kind=${kind}&limit=50${
+        cursor && isUuid(cursor) ? `&cursor=${cursor}` : ""
+      }`,
+      FeeRunDraftPageSchema,
+    ),
+);
 export const getClubFeeInvoices = cache((clubId: string, query: string) =>
   required(`/api/v1/clubs/${requireId(clubId)}/fee-invoices?${query}`, FeeInvoicePageSchema),
 );
@@ -1661,6 +1738,28 @@ export const getAutomationRuns = cache(
       AutomationRunPageSchema,
     ),
 );
+// One group's automations (P3.10), for those who lead it.
+export const getGroupApplets = cache((groupId: string) =>
+  required(`/api/v1/groups/${requireId(groupId)}/applets`, GroupAppletListSchema),
+);
+export const getGroupAutomations = cache((groupId: string) =>
+  required(`/api/v1/groups/${requireId(groupId)}/automations`, AutomationInstallationListSchema),
+);
+export const getGroupAutomation = cache((groupId: string, automationId: string) =>
+  required(
+    `/api/v1/groups/${requireId(groupId)}/automations/${requireId(automationId)}`,
+    AutomationInstallationSchema,
+  ),
+);
+export const getGroupAutomationRuns = cache(
+  (groupId: string, automationId: string, cursor: string | null) =>
+    required(
+      `/api/v1/groups/${requireId(groupId)}/automations/${requireId(automationId)}/runs?limit=50${
+        cursor && isUuid(cursor) ? `&cursor=${cursor}` : ""
+      }`,
+      AutomationRunPageSchema,
+    ),
+);
 export const getAutomationMessage = cache((clubId: string, messageId: string, locale: string) =>
   required(
     `/api/v1/me/automation-messages/${requireId(clubId)}/${requireId(messageId)}?locale=${encodeURIComponent(locale)}`,
@@ -1720,6 +1819,11 @@ export const getSuspiciousNetworks = cache((cursor: string | null) =>
     { nullOn: [403, 404] },
   ),
 );
+
+/** The hosting organisation as its operators' page edits it; null when not allowed. */
+export const getOpsHosting = cache(() =>
+  apiGet("/api/v1/ops/hosting", OpsHostingOrganizationSchema, { nullOn: [403, 404] }),
+);
 export const getOpsWatchSources = cache((cursor: string | null) =>
   apiGet(
     `/api/v1/ops/watch-sources?limit=50${cursor && isUuid(cursor) ? `&cursor=${cursor}` : ""}`,
@@ -1737,17 +1841,6 @@ export function getAutomationPreview(
     `/api/v1/clubs/${requireId(clubId)}/automations/${requireId(automationId)}/preview`,
     input,
     AutomationPreviewSchema,
-  );
-}
-/** What a run would invoice (nothing is written). */
-export function getFeeRunPreview(
-  clubId: string,
-  input: { name: string; planIds: string[]; onDate: string; grouping: string },
-) {
-  return previewPost(
-    `/api/v1/clubs/${requireId(clubId)}/invoice-runs`,
-    { ...input, confirm: false },
-    FeeInvoiceRunPreviewSchema,
   );
 }
 /** Which overdue invoices are due a reminder now (nothing is sent). */
@@ -1881,9 +1974,10 @@ export const getClaimableDrives = cache((clubId: string) =>
 );
 /** Claims to attest, or null for those who attest none (or without the finance feature). */
 export const getExpenseClaimQueue = cache(
-  (clubId: string, status: string, cursor: string | null) => {
+  (clubId: string, status: string, cursor: string | null, projectId: string | null) => {
     const query = new URLSearchParams({ status, limit: "50" });
     if (cursor && isUuid(cursor)) query.set("cursor", cursor);
+    if (projectId) query.set("projectId", projectId);
     return apiGet(
       `/api/v1/clubs/${requireId(clubId)}/expense-claims?${query}`,
       ExpenseClaimPageSchema,
