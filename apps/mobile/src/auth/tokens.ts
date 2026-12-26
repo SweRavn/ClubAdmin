@@ -6,6 +6,8 @@
 // token ends the login cleanly. DEV_AUTH logins have no refresh token: the
 // app asks the API for new development tokens instead.
 
+import { named } from "../server.ts";
+
 export interface SecureStorage {
   get(key: string): Promise<string | null>;
   set(key: string, value: string): Promise<void>;
@@ -43,7 +45,9 @@ export class LoginEndedError extends Error {
   }
 }
 
-export const LOGIN_KEY = "laganda.login";
+export const LOGIN_KEY = named("laganda.login");
+export const PRODUCTION_LOGIN_KEY = named("laganda.login", "production");
+export const TEST_LOGIN_KEY = named("laganda.login", "test");
 /** Refresh this long before the access token expires. */
 const EARLY_MS = 60_000;
 
@@ -51,26 +55,59 @@ export class TokenManager {
   private readonly store: SecureStorage;
   private readonly renewer: TokenRenewer;
   private readonly now: () => number;
+  private readonly key: string;
+  /** Set while the app is about to start again: whoever wants a token waits. */
+  private held: { until: Promise<void>; release: () => void } | null = null;
   private tokens: TokenSet | null = null;
   private login: StoredLogin | null = null;
   private refreshing: Promise<TokenSet> | null = null;
   private readonly listeners = new Set<() => void>();
 
-  constructor(store: SecureStorage, renewer: TokenRenewer, now: () => number = Date.now) {
+  constructor(
+    store: SecureStorage,
+    renewer: TokenRenewer,
+    now: () => number = Date.now,
+    /** The chosen server's login, unless the caller asks for production's (S.4). */
+    key: string = LOGIN_KEY,
+  ) {
     this.store = store;
     this.renewer = renewer;
     this.now = now;
+    this.key = key;
+  }
+
+  /**
+   * Before the app starts again for another server (S.4): a refresh on its way
+   * is waited for, since its new refresh token is the only one that works
+   * after it, and nobody gets a token until `resume`. Requests that wait are
+   * neither sent nor failed; the outbox keeps its writes, as when the app dies.
+   */
+  async hold(): Promise<void> {
+    if (!this.held) {
+      let release = () => undefined as void;
+      const until = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      this.held = { until, release };
+    }
+    await this.refreshing?.catch(() => undefined);
+  }
+
+  /** The app did not start again after all. */
+  resume(): void {
+    this.held?.release();
+    this.held = null;
   }
 
   /** Loads a stored login (app start). Returns whether there is one. */
   async restore(): Promise<boolean> {
-    const raw = await this.store.get(LOGIN_KEY);
+    const raw = await this.store.get(this.key);
     if (!raw) return false;
     try {
       this.login = JSON.parse(raw) as StoredLogin;
       return true;
     } catch {
-      await this.store.delete(LOGIN_KEY);
+      await this.store.delete(this.key);
       return false;
     }
   }
@@ -101,21 +138,27 @@ export class TokenManager {
   async signedInWith(login: StoredLogin, tokens: TokenSet): Promise<void> {
     this.login = login;
     this.tokens = tokens;
-    await this.store.set(LOGIN_KEY, JSON.stringify(login));
+    await this.store.set(this.key, JSON.stringify(login));
   }
 
   /** A valid token set, refreshed if it expires within a minute. */
   async current(): Promise<TokenSet> {
+    if (this.held) await this.held.until;
     if (this.tokens && this.tokens.expiresAt - EARLY_MS > this.now()) return this.tokens;
     return this.renew();
   }
 
   /** Forces a refresh (after a 401); concurrent callers share one refresh. */
   renew(): Promise<TokenSet> {
+    if (this.held) return this.held.until.then(() => this.renew());
     this.refreshing ??= this.doRenew().finally(() => {
       this.refreshing = null;
     });
-    return this.refreshing;
+    // Held meanwhile: whoever waited for this refresh sends nothing either.
+    return this.refreshing.then(async (tokens) => {
+      if (this.held) await this.held.until;
+      return tokens;
+    });
   }
 
   private async doRenew(): Promise<TokenSet> {
@@ -136,7 +179,7 @@ export class TokenManager {
         idToken: result.tokens.idToken ?? login.idToken,
       };
       this.login = next;
-      await this.store.set(LOGIN_KEY, JSON.stringify(next));
+      await this.store.set(this.key, JSON.stringify(next));
       return result.tokens;
     } catch (error) {
       if (error instanceof LoginEndedError) await this.end();
@@ -154,7 +197,7 @@ export class TokenManager {
     const wasSignedIn = this.login !== null;
     this.login = null;
     this.tokens = null;
-    await this.store.delete(LOGIN_KEY);
+    await this.store.delete(this.key);
     if (wasSignedIn) for (const listener of this.listeners) listener();
   }
 }

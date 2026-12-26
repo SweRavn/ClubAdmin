@@ -571,6 +571,10 @@ export const AUDIT_ACTIONS = [
   "platform.message.sent",
   "platform.message.received",
   "platform.message.confirmed",
+  // Who may switch the app to the test server (S.4); every try is recorded.
+  "platform.test_user.added",
+  "platform.test_user.refused",
+  "platform.test_user.ended",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

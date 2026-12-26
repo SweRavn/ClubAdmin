@@ -806,6 +806,9 @@ schedule (Ola left two years ago).
   message sent two days ago (`/ops/messages`) has been confirmed by every
   club but Fjordvik; Kari opens and confirms it at
   `/me/platform-messages/<id>`, the ID from the console.
+- **A tester** (S.4): Karin may change her app to the test server
+  (`/ops/test-users`, "Karin, lagvyn"). It shows in the app only with
+  `TEST_SERVER_SWITCH=true` and a build that knows of a test server.
 
 ## Club-defined roles (P1.15)
 

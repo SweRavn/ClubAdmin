@@ -120,6 +120,12 @@ const darkColors: Theme["colors"] = {
   viewingAsAction: PRODUCT_LOOK.dark.accent,
 };
 
+/**
+ * The band that says "test server" (S.4, ADR 0086 decision 7): the same in
+ * light, dark and every club's look, and used for nothing else. Contrast 8:1.
+ */
+export const TEST_BAND = { bg: "#ff9f1c", fg: "#1d1626" } as const;
+
 export type ThemePreference = "light" | "dark" | "system" | null | undefined;
 
 /** What a club's look changes, for both modes; null: nothing (the product's own look). */

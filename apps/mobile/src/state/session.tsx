@@ -47,8 +47,15 @@ import {
   wipeAccountCache,
 } from "../cache/account-cache.ts";
 import { appSettings } from "../cache/settings.ts";
+import { wipeTestData } from "../cache/test-data.ts";
 import { APP_VERSION, appConfig } from "../config.ts";
+import { HAS_TEST_SERVER, serverState } from "../server.ts";
 import { unregisterPush } from "./push.ts";
+import {
+  toProduction as changeToProduction,
+  type ToTest,
+  toTestServer as changeToTest,
+} from "./server-switch.ts";
 
 export type SessionStatus = "starting" | "signedOut" | "signedIn";
 
@@ -72,6 +79,9 @@ export interface Session {
   /** Signs in again as the same person, with a second factor where needed (ADR 0060). */
   stepUp: (need: StepUpNeed) => Promise<StepUpResult>;
   signOut: () => Promise<void>;
+  /** The test server and back (S.4): the app starts again. Only for those with the right. */
+  toTestServer: () => Promise<ToTest>;
+  toProduction: (back?: { path?: string; wipe?: boolean }) => Promise<void>;
   /** Preferred languages for API calls (set by the locale provider). */
   setAcceptLanguage: (value: string) => void;
 }
@@ -154,9 +164,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setCache(null);
     setPersonId(null);
     setStatus("signedOut");
+    // Production's login has ended: the test server's data goes too (S.4).
+    void wipeTestData();
   }, []);
 
   useEffect(() => {
+    // What a right that ended has left, or an app that no longer knows of a test server (S.4).
+    if (serverState.wipeWaits() || !HAS_TEST_SERVER) void wipeTestData();
     let active = true;
     void (async () => {
       try {
@@ -205,7 +219,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     async (id: string) => {
       // Another account than the last one: its cache must not survive.
       const previous = personId;
-      if (previous && previous !== id) await wipeAccountCache(previous, secureStorage);
+      if (previous && previous !== id) {
+        await wipeAccountCache(previous, secureStorage);
+        void wipeTestData();
+      }
       await enter(id);
     },
     [personId, enter],
@@ -282,6 +299,20 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (kind === "oidc") await signOutOfZitadel(refreshToken, idTokenHint);
   }, [tokens, leave, api]);
 
+  const toTestServer = useCallback(
+    () =>
+      changeToTest(tokens, async () => {
+        const { data } = await api.GET("/api/v1/me");
+        if (!data) throw new Error("no answer");
+        return data.testServer === true;
+      }),
+    [tokens, api],
+  );
+  const toProduction = useCallback(
+    (back?: { path?: string; wipe?: boolean }) => changeToProduction(tokens, back),
+    [tokens],
+  );
+
   const setViewingAs = useCallback(
     (wardId: string | null) => {
       viewingAsRef.current = wardId;
@@ -305,6 +336,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     signInAsPersona,
     stepUp,
     signOut,
+    toTestServer,
+    toProduction,
     setAcceptLanguage,
   };
 

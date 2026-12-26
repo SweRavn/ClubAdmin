@@ -10,6 +10,7 @@ import { Paths } from "expo-file-system";
 import { createMMKV, deleteMMKV, type MMKV } from "react-native-mmkv";
 
 import type { SecureStorage } from "../auth/tokens.ts";
+import { named, ON_TEST_SERVER, type Server, serverState } from "../server.ts";
 import { wipeSheetMusic } from "./sheet-music.ts";
 import { wipeTrainingPictures } from "./training-pictures.ts";
 
@@ -22,9 +23,11 @@ export interface KeyValueStorage {
   removeItem(key: string): void;
 }
 
-const instanceId = (personId: string) => `query-cache-${personId}`;
-const keyName = (personId: string) => `laganda.cache-key.${personId}`;
-const cacheDir = () => `${Paths.cache.uri.replace(/^file:\/\//, "")}mmkv`;
+const instanceId = (personId: string, server?: Server) => named(`query-cache-${personId}`, server);
+export const cacheKeyName = (personId: string, server?: Server) =>
+  named(`laganda.cache-key.${personId}`, server);
+const cacheDir = (server?: Server) =>
+  `${Paths.cache.uri.replace(/^file:\/\//, "")}${named("mmkv", server)}`;
 
 const toBase64Url = (bytes: Uint8Array) =>
   btoa(String.fromCharCode(...bytes))
@@ -38,11 +41,13 @@ export async function openAccountCache(
   personId: string,
   secure: SecureStorage,
 ): Promise<KeyValueStorage> {
-  let key = await secure.get(keyName(personId));
+  // Whose keys to delete when the test server's data goes (test-data.ts).
+  if (ON_TEST_SERVER) serverState.rememberTestPerson(personId);
+  let key = await secure.get(cacheKeyName(personId));
   if (!key) {
     // 24 random bytes → 32 characters: the AES-256 key size.
     key = toBase64Url(getRandomBytes(24));
-    await secure.set(keyName(personId), key);
+    await secure.set(cacheKeyName(personId), key);
   }
   const mmkv = createMMKV({
     id: instanceId(personId),
@@ -69,7 +74,24 @@ export async function wipeAccountCache(personId: string, secure: SecureStorage):
   deleteMMKV(instanceId(personId));
   wipeSheetMusic(personId);
   wipeTrainingPictures(personId);
-  await secure.delete(keyName(personId));
+  await secure.delete(cacheKeyName(personId));
+}
+
+/**
+ * A test server's cache, from production (S.4). Emptied and not only deleted
+ * with its file: the native library keeps what it has opened until the
+ * process ends, also when the app's JavaScript starts again.
+ */
+export async function wipeTestCache(personId: string, secure: SecureStorage): Promise<void> {
+  const key = await secure.get(cacheKeyName(personId, "test"));
+  if (!key) return;
+  createMMKV({
+    id: instanceId(personId, "test"),
+    path: cacheDir("test"),
+    encryptionKey: key,
+    encryptionType: "AES-256",
+  }).clearAll();
+  await secure.delete(cacheKeyName(personId, "test"));
 }
 
 // --- Recordings that are not sent yet (P3.22 part B) -----------------------------------

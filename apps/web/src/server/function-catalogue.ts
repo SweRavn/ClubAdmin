@@ -463,6 +463,7 @@ export const FUNCTIONS = {
   opsAppletUse: { href: "/ops/applets", operator: true },
   opsOperators: { href: "/ops/operators", operator: true },
   opsLog: { href: "/ops/operators/log", operator: true },
+  opsTestUsers: { href: "/ops/test-users", operator: true },
   opsClubTypes: { href: "/ops/club-types", operator: true },
   opsHosting: { href: "/ops/hosting", operator: true },
   opsPlugins: { href: "/ops/plugins", operator: true },

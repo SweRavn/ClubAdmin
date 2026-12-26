@@ -18,6 +18,20 @@ export function setUnsent<T>(
   if (data !== undefined) keepUnsent(personId, { key, data });
 }
 
+/** How much of the matches waits to be sent, for saying so before the app starts again (S.4). */
+export function unsentInMatches(): number {
+  let count = 0;
+  for (const { data } of keptUnsent()) {
+    const { setup, unsent, deleted } = (data ?? {}) as {
+      setup?: unknown;
+      unsent?: unknown[];
+      deleted?: unknown[];
+    };
+    count += (setup ? 1 : 0) + (unsent?.length ?? 0) + (deleted?.length ?? 0);
+  }
+  return count;
+}
+
 /** After the persisted queries are restored, also when they could not be. */
 export function restoreUnsent(client: QueryClient): void {
   for (const { key, data } of keptUnsent()) {

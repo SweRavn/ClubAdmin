@@ -20,6 +20,8 @@
 # With --updates-certificate the app takes updates over the air (P3.17,
 # docs/operations/production.md, "Updating the mobile app"), and what it was
 # built with is kept in .local/app-updates for scripts/publish-app-update.sh.
+# With --test-env or --test-domain the production app also knows the test
+# server, for those who are given the right to change to it (S.4, ADR 0086).
 # Prints the APK's path; install it with `adb install` or send it to the phone.
 set -euo pipefail
 
@@ -27,6 +29,7 @@ MOBILE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 env_file="" domain="" app="" api="" auth="" client_id="" project_id=""
 variant=preview arch="arm64-v8a" out="" dry_run=false bundle=false check=true
+test_env="" test_domain="" test_client_id="" test_project_id=""
 updates_url="" updates_certificate="${EXPO_UPDATES_CERTIFICATE:-}" settings_only=false
 
 usage() {
@@ -46,6 +49,9 @@ Usage: build-for-server.sh (--env FILE | --domain DOMAIN --client-id ID --projec
                      (or EXPO_UPDATES_CERTIFICATE); without it, no updates
   --updates-url URL  the update server (default: https://UPDATES_DOMAIN/manifest from
                      --env, or updates.DOMAIN)
+  --test-env FILE    the test server's .env: the production app can change to it
+                     (testers only, docs/operations/production.md, "Testers in the app")
+  --test-domain DOMAIN --test-client-id ID --test-project-id ID   the same without its .env
   --settings-only    write .local/app-updates/<variant>.env and stop
   --no-server-check  build although the server does not answer yet
   --out FILE         where the APK goes (default apps/mobile/build/laganda-<api host>.apk)
@@ -68,6 +74,10 @@ while [ "$#" -gt 0 ]; do
     --version-code) export APP_VERSION_CODE="${2:?}"; shift 2 ;;
     --updates-certificate) updates_certificate="${2:?}"; shift 2 ;;
     --updates-url) updates_url="${2:?}"; shift 2 ;;
+    --test-env) test_env="${2:?}"; shift 2 ;;
+    --test-domain) test_domain="${2:?}"; shift 2 ;;
+    --test-client-id) test_client_id="${2:?}"; shift 2 ;;
+    --test-project-id) test_project_id="${2:?}"; shift 2 ;;
     --settings-only) settings_only=true; shift ;;
     --no-server-check) check=false; shift ;;
     --out) out="${2:?}"; shift 2 ;;
@@ -123,6 +133,33 @@ export MOBILE_WEB_URL="https://$app$suffix"
 export AUTH_ISSUER="https://$auth$suffix"
 export AUTH_MOBILE_CLIENT_ID="$client_id"
 export AUTH_PROJECT_ID="$project_id"
+
+# The test server, all or nothing; app.config.ts checks it again.
+unset MOBILE_TEST_API_URL MOBILE_TEST_AUTH_ISSUER MOBILE_TEST_CLIENT_ID MOBILE_TEST_PROJECT_ID
+if [ -n "$test_env$test_domain$test_client_id$test_project_id" ]; then
+  [ "$variant" = production ] || die "only the production app can change to the test server (--variant production)"
+  test_api="" test_auth="" test_suffix=""
+  if [ -n "$test_env" ]; then
+    [ -f "$test_env" ] || die "no file $test_env"
+    test_api="$(env_file="$test_env" from_env API_DOMAIN)"
+    test_auth="$(env_file="$test_env" from_env AUTH_DOMAIN)"
+    test_client_id="${test_client_id:-$(env_file="$test_env" from_env AUTH_MOBILE_CLIENT_ID)}"
+    test_project_id="${test_project_id:-$(env_file="$test_env" from_env AUTH_PROJECT_ID)}"
+    port="$(env_file="$test_env" from_env CADDY_HTTPS_PORT)"
+    [ -z "$port" ] || [ "$port" = 443 ] || test_suffix=":$port"
+  fi
+  if [ -n "$test_domain" ]; then
+    test_api="api.$test_domain" test_auth="auth.$test_domain"
+  fi
+  [ -n "$test_api" ] && [ -n "$test_auth" ] && [ -n "$test_client_id" ] && [ -n "$test_project_id" ] ||
+    die "the test server needs its domain, client ID and project ID (--test-env, or all three)"
+  [ "$test_api" != "$api" ] && [ "$test_auth" != "$auth" ] || die "the test server is the same server"
+  export MOBILE_TEST_API_URL="https://$test_api$test_suffix"
+  export MOBILE_TEST_AUTH_ISSUER="https://$test_auth$test_suffix"
+  export MOBILE_TEST_CLIENT_ID="$test_client_id"
+  export MOBILE_TEST_PROJECT_ID="$test_project_id"
+fi
+
 unset EXPO_UPDATES_URL EXPO_UPDATES_CERTIFICATE
 if [ -n "$updates_certificate" ]; then
   [ -f "$updates_certificate" ] || die "no file $updates_certificate (--updates-certificate)"
@@ -142,7 +179,8 @@ write_settings() {
   mkdir -p "$(dirname "$file")"
   for key in MOBILE_API_URL MOBILE_WEB_URL AUTH_ISSUER AUTH_AUDIENCE AUTH_MOBILE_CLIENT_ID AUTH_PROJECT_ID \
     PRODUCT_NAME APP_ID APP_SCHEME EXPO_PROJECT_ID EXPO_OWNER GOOGLE_SERVICES_FILE \
-    MOBILE_IOS_APP_ID SOURCE_URL EXPO_UPDATES_URL EXPO_UPDATES_CERTIFICATE; do
+    MOBILE_IOS_APP_ID SOURCE_URL EXPO_UPDATES_URL EXPO_UPDATES_CERTIFICATE \
+    MOBILE_TEST_API_URL MOBILE_TEST_AUTH_ISSUER MOBILE_TEST_CLIENT_ID MOBILE_TEST_PROJECT_ID; do
     [ -z "${!key:-}" ] || printf '%s=%s\n' "$key" "${!key}"
   done >"$file"
   printf 'Settings  %s\n' "$file"
@@ -167,6 +205,7 @@ out="${out:-$MOBILE/build/laganda-$api.$extension}"
 printf 'Variant   %s (%s)\nAPI       %s\nWeb       %s\nLogin     %s\nClient    %s\nProject   %s\nVersion   %s\n%-9s %s\n' \
   "$variant" "$arch" "$MOBILE_API_URL" "$MOBILE_WEB_URL" "$AUTH_ISSUER" "$client_id" "$project_id" \
   "${APP_VERSION_CODE:-1}" "$kind" "$out"
+printf 'Test      %s\n' "${MOBILE_TEST_API_URL:-none}"
 printf 'Updates   %s\n' "${EXPO_UPDATES_URL:-off}"
 [ "$dry_run" = false ] || exit 0
 

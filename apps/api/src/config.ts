@@ -35,6 +35,11 @@ export const apiConfigSchema = z
     // What the worker sends email with: the API only says which addresses get none.
     ...mailConfigShape,
     ...paymentsConfigShape,
+    /**
+     * The app's switch to the test server (S.4, ADR 0086): on in production
+     * once there is a test server. Never on together with TEST_SERVER.
+     */
+    TEST_SERVER_SWITCH: envBoolean(false),
     API_HOST: z.string().default("0.0.0.0"),
     API_PORT: z.coerce.number().int().min(1).max(65_535).default(4000),
     PUBLIC_WEB_URL: z.url().default("https://laganda.localhost"),

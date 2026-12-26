@@ -81,6 +81,11 @@ jobs:
           DOMAIN: ${{ inputs.app == 'test' && vars.TEST_DOMAIN || vars.PRODUCTION_DOMAIN }}
           CLIENT_ID: ${{ inputs.app == 'test' && vars.TEST_MOBILE_CLIENT_ID || vars.PRODUCTION_MOBILE_CLIENT_ID }}
           PROJECT_ID: ${{ inputs.app == 'test' && vars.TEST_PROJECT_ID || vars.PRODUCTION_PROJECT_ID }}
+          # The members' app also knows the test server, for testers with the right
+          # to change to it (S.4, ADR 0086).
+          TEST_DOMAIN: ${{ vars.TEST_DOMAIN }}
+          TEST_CLIENT_ID: ${{ vars.TEST_MOBILE_CLIENT_ID }}
+          TEST_PROJECT_ID: ${{ vars.TEST_PROJECT_ID }}
           EXPO_PROJECT_ID: ${{ vars.EXPO_PROJECT_ID }}
           GOOGLE_SERVICES: ${{ vars.GOOGLE_SERVICES_JSON }}
           # Updates over the air (P3.17), when they are set up (production.md): each
@@ -96,7 +101,14 @@ jobs:
           options=()
           if [ "$CHECK_ONLY" = true ]; then
             DOMAIN=app.example.org CLIENT_ID=1 PROJECT_ID=1
+            TEST_DOMAIN=test.example.org TEST_CLIENT_ID=1 TEST_PROJECT_ID=1
             options+=(--no-server-check)
+          fi
+          # None set: no test server in the app. Only some: the build stops.
+          if [ "$variant" = production ] && [ -n "$TEST_DOMAIN$TEST_CLIENT_ID$TEST_PROJECT_ID" ]; then
+            [ -n "$TEST_DOMAIN" ] && [ -n "$TEST_CLIENT_ID" ] && [ -n "$TEST_PROJECT_ID" ] ||
+              { echo "::error::TEST_DOMAIN, TEST_MOBILE_CLIENT_ID and TEST_PROJECT_ID: set all or none"; exit 1; }
+            options+=(--test-domain "$TEST_DOMAIN" --test-client-id "$TEST_CLIENT_ID" --test-project-id "$TEST_PROJECT_ID")
           fi
           if [ -n "$GOOGLE_SERVICES" ]; then
             printf '%s' "$GOOGLE_SERVICES" > "$RUNNER_TEMP/google-services.json"

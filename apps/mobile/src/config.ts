@@ -5,6 +5,7 @@ import { PRODUCT_NAME } from "@laganda/shared/product-name";
 import Constants from "expo-constants";
 
 import type { AppExtra } from "../app.config.ts";
+import { server } from "./server.ts";
 
 const extra = (Constants.expoConfig?.extra ?? {}) as Partial<AppExtra>;
 
@@ -19,10 +20,8 @@ export const DEV_AUTH_BUILD = process.env.EXPO_PUBLIC_APP_VARIANT === "developme
 
 export const appConfig: AppExtra = {
   variant: extra.variant ?? "production",
-  apiUrl: (extra.apiUrl ?? "https://api.laganda.localhost").replace(/\/$/, ""),
-  authIssuer: (extra.authIssuer ?? "https://auth.laganda.localhost").replace(/\/$/, ""),
-  authClientId: extra.authClientId ?? "",
-  authProjectId: extra.authProjectId ?? "",
+  // The chosen server's (S.4): production, or the test server.
+  ...server,
   devAuth: DEV_AUTH_BUILD && extra.devAuth === true,
   sourceUrl: extra.sourceUrl ?? "https://github.com/SweRavn/Laganda",
   productName: extra.productName ?? PRODUCT_NAME,

@@ -421,6 +421,10 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "platform.message.sent",
   "platform.message.received",
   "platform.message.confirmed",
+  // Who may switch the app to the test server (S.4); every try is recorded.
+  "platform.test_user.added",
+  "platform.test_user.refused",
+  "platform.test_user.ended",
 ];
 
 /** The verb of an action (`audit.verbs.<verb>`): its last segment. */

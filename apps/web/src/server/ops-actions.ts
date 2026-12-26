@@ -214,6 +214,28 @@ export const OPS_ACTIONS: Record<string, FormAction> = {
     },
     done: () => "/ops/operators?ended=1",
   },
+  // Who may switch the app to the test server (S.4).
+  "ops-test-user-add": {
+    call: (form) => ({
+      path: "/api/v1/ops/test-users",
+      method: "POST",
+      body: { email: text(form, "email"), label: text(form, "label"), reason: reason(form) },
+    }),
+    done: () => "/ops/test-users?added=1",
+  },
+  "ops-test-user-end": {
+    call: (form) => {
+      const testUserId = id(form, "testUserId");
+      return testUserId
+        ? {
+            path: `/api/v1/ops/test-users/${testUserId}/end`,
+            method: "POST",
+            body: { reason: reason(form) },
+          }
+        : null;
+    },
+    done: () => "/ops/test-users?ended=1",
+  },
   // Messages to the clubs (part C).
   "ops-message-create": {
     call: (form) => ({

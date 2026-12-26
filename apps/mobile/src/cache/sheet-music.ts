@@ -13,6 +13,7 @@ import { shareAsync } from "expo-sharing";
 import { Platform } from "react-native";
 
 import { data } from "../api/response.ts";
+import { named } from "../server.ts";
 
 /** A file that nobody has fetched again for so long is deleted. */
 const KEPT_MS = 60 * 86_400_000;
@@ -36,7 +37,7 @@ export interface SheetPlace {
   listId: string;
 }
 
-const root = (personId: string) => new Directory(Paths.cache, "sheet-music", personId);
+const root = (personId: string) => new Directory(Paths.cache, named("sheet-music"), personId);
 const directory = (place: SheetPlace) =>
   new Directory(root(place.personId), `${place.viewing}.${place.listId}`);
 const nameOf = (file: SheetFile) => {

@@ -949,6 +949,21 @@ describe("permission matrix", () => {
       url: () => `/api/v1/ops/platform-messages/${SOME_ID}/unconfirmed`,
       expected: ALL_FORBIDDEN,
     },
+    // Who may switch the app to the test server (S.4).
+    "GET /api/v1/ops/test-users": {
+      url: () => `/api/v1/ops/test-users`,
+      expected: ALL_FORBIDDEN,
+    },
+    "POST /api/v1/ops/test-users": {
+      url: () => `/api/v1/ops/test-users`,
+      expected: ALL_FORBIDDEN,
+      body: { email: "matrix@example.test", label: "Matrix", reason: "Matrix check" },
+    },
+    "POST /api/v1/ops/test-users/:testUserId/end": {
+      url: () => `/api/v1/ops/test-users/${SOME_ID}/end`,
+      expected: ALL_FORBIDDEN,
+      body: { reason: "Matrix check" },
+    },
     "GET /api/v1/ops/watch-sources": {
       url: () => "/api/v1/ops/watch-sources",
       expected: ALL_FORBIDDEN,

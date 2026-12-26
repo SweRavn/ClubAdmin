@@ -641,6 +641,30 @@
       "nothing": "Du har ingen ventende søknader, køplasser eller overleveringer.",
       "preferred": "Grupper dere helst vil til (valgfritt, høyst fem)",
       "share": "Del"
+    },
+    "testServer": {
+      "title": "Server",
+      "hint": "På testserveren finnes bare oppdiktede klubber og personer.",
+      "production": "{product}",
+      "test": "Testserveren",
+      "askTitle": "Vil du bytte til testserveren?",
+      "askBody": "Appen starter på nytt. Logg inn der med testkontoen du har fått. En oransje linje viser at du er på testserveren.",
+      "askPassword": "Bruk et annet passord der enn i {product}.",
+      "unsent": "{count, plural, one {# endring er ikke sendt ennå. Den ligger i telefonen og sendes når du er tilbake.} other {# endringer er ikke sendt ennå. De ligger i telefonen og sendes når du er tilbake.}}",
+      "change": "Bytt til testserveren",
+      "noRight": "Du har ikke lenger rett til å bytte til testserveren.",
+      "failed": "Det gikk ikke å bytte. Sjekk at du har dekning, og prøv igjen.",
+      "band": "Testserver",
+      "bandLabel": "Du er på testserveren. Alt her er oppdiktet.",
+      "back": "Tilbake",
+      "backLabel": "Tilbake til {product}",
+      "linkTitle": "Lenken hører til {product}",
+      "linkBody": "Du er på testserveren. Vil du gå tilbake og åpne lenken der?",
+      "stay": "Bli her",
+      "openThere": "Gå tilbake og åpne",
+      "codeHint": "Skriv bare koder fra testserveren her. Har du en kode til den ekte klubben din, går du tilbake først.",
+      "stoppedTitle": "Appen kan ikke vise testserveren akkurat nå",
+      "stoppedBody": "Noe på testserveren får appen til å stoppe. Trykk på «Tilbake» i den oransje linjen."
     }
   },
   "email": {
@@ -1459,7 +1483,8 @@
     "platform_message_language_missing": "Det mangler tekst på et språk som en av mottakerne har.",
     "platform_message_members_only_if_concerned": "Kryss av for at det handler om noe som angår medlemmene, eller send bare til de ansvarlige.",
     "platform_message_other_operator": "En annen operatør må godkjenne meldingen.",
-    "platform_message_unfinished": "Teksten har fortsatt noe fra malen i hakeparenteser. Skriv det ferdig, eller ta det bort."
+    "platform_message_unfinished": "Teksten har fortsatt noe fra malen i hakeparenteser. Skriv det ferdig, eller ta det bort.",
+    "test_user_not_added": "Det gikk ikke å gi rettigheten. Enten logger ingen inn med adressen, eller så mangler personens fødselsdato eller viser at hen er under 18, eller så har personen rettigheten allerede. Av personvernhensyn får du ikke vite hvilket."
   },
   "memberExport": {
     "columns": {
@@ -3464,6 +3489,7 @@
       "account": "Innlogging og innstillinger",
       "pushDevices": "Telefoner med varsler",
       "calendarFeeds": "Kalenderabonnementer",
+      "testServer": "Rett til å bytte til testserveren",
       "guardianships": "Familiekoblinger",
       "guardianInvitations": "Sendte familieinvitasjoner",
       "notifications": "Varsler (siste 90 dager)",
@@ -4171,7 +4197,10 @@
       "platform_message_approval_requested": "{actor} ba en annen operatør godkjenne en melding til medlemmene",
       "platform_message_sent": "{actor} sendte en melding til klubbene",
       "platform_message_received": "Klubben fikk en melding fra driften",
-      "platform_message_confirmed": "{actor} bekreftet en melding fra driften"
+      "platform_message_confirmed": "{actor} bekreftet en melding fra driften",
+      "platform_test_user_added": "{actor} ga noen rett til testserveren",
+      "platform_test_user_refused": "{actor} prøvde å gi noen rett til testserveren",
+      "platform_test_user_ended": "{actor} tok tilbake noens rett til testserveren"
     },
     "explanation": "Driftens forklaring: {text}"
   },
@@ -10672,6 +10701,7 @@
       "database": "Hva som koster mest i databasen. Spørringene vises uten verdier.",
       "hosting": "Navnet, lenken og logoen vises nederst på alle sider. Tomme felt vises ikke.",
       "operators": "Hvem som står for driften, og hva hver enkelt kan gjøre. Ikke gi noen mer enn de trenger.",
+      "testUsers": "Bare voksne som tester for dere. Ikke gi rettigheten til andre enn dem dere har snakket med.",
       "log": "Alt operatører har gjort, og hvorfor. Loggen kan ikke endres.",
       "messages": "Skriv til dem som er ansvarlige i klubbene. Du ser hvor mange som har lest, aldri hvem.",
       "message": "Alt som sendes, går til virkelige personer. Les forhåndsvisningen før du sender."
@@ -11805,6 +11835,10 @@
         "title": "Hva operatørene har gjort",
         "words": "operatør logg historikk"
       },
+      "opsTestUsers": {
+        "title": "Hvem som kan bytte appen til testserveren",
+        "words": "operatør testserver tester app"
+      },
       "opsMessages": {
         "title": "Meldinger til klubbene",
         "words": "operatør drift utsending hendelse sikkerhet bekreftelse"
@@ -11957,6 +11991,7 @@
         "sources": "Kilder som følges",
         "sharedContent": "Rapportert innhold",
         "operators": "Hvem kan gjøre hva",
+        "testUsers": "Testere i appen",
         "log": "Dette er gjort",
         "overview": "Status nå",
         "hosting": "Hvem som driver tjenesten",
@@ -12216,6 +12251,27 @@
         "added": "Operatøren er utnevnt.",
         "saved": "Lagret. Det gjelder med en gang.",
         "ended": "Oppdraget er avsluttet. Det gjelder med en gang."
+      }
+    },
+    "testUsers": {
+      "title": "Testere i appen",
+      "intro": "Personene her kan bytte appen til testserveren og tilbake under Innstillinger. Der finnes bare oppdiktede klubber og personer.",
+      "off": "Byttet er slått av på denne serveren. Ingen ser det i appen, heller ikke de som står her.",
+      "empty": "Ingen har rettigheten nå.",
+      "given": "siden {date}, av {operator}",
+      "givenOnServer": "siden {date}, fra serveren",
+      "end": "Ta tilbake rettigheten",
+      "endHelp": "Neste gang appen starter på testserveren, går den tilbake, og alt fra testserveren fjernes fra telefonen.",
+      "add": "Gi noen rettigheten",
+      "addIntro": "Personen må være minst 18 år og ha logget inn én gang. Lag også en innlogging til personen på testserveren.",
+      "email": "Adressen personen logger inn med her",
+      "label": "Kort navn",
+      "labelHelp": "Dette ser operatørene i listen, for eksempel «K, tester lagvisningen».",
+      "submit": "Gi rettigheten",
+      "reasonHelp": "Operatørene leser dette, og personen selv hvis hen laster ned opplysningene sine. Ikke skriv andres navn.",
+      "done": {
+        "added": "Personen kan bytte til testserveren neste gang appen henter opplysninger.",
+        "ended": "Rettigheten er tatt tilbake."
       }
     },
     "capabilities": {

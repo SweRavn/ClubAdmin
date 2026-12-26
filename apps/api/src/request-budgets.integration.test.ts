@@ -2464,7 +2464,8 @@ const CASES: Case[] = [
     persona: "anna",
     method: "GET",
     url: () => "/api/v1/me",
-    // The person, the account and a pending deletion (P1.8b).
+    // The person, the account (with the right to the test server, S.4) and a
+    // pending deletion (P1.8b).
     statements: 3,
     pages: 10,
   },
@@ -3463,6 +3464,16 @@ const CASES: Case[] = [
     persona: "operator",
     method: "GET",
     url: () => "/api/v1/ops/operator-actions?limit=50",
+    mfa: true,
+    statements: 1,
+    pages: 20,
+  },
+  // Who may switch the app to the test server (S.4).
+  {
+    route: "GET /api/v1/ops/test-users",
+    persona: "operator",
+    method: "GET",
+    url: () => "/api/v1/ops/test-users?limit=50",
     mfa: true,
     statements: 1,
     pages: 20,
