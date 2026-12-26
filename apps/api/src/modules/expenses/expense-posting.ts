@@ -26,18 +26,22 @@ export interface CostCategory {
   vatCode: string;
 }
 
-/** The claim's costs (debit) by account, VAT split out where the claimant gave it. */
+/**
+ * The claim's costs (debit) by account, VAT split out where the claimant
+ * gave it, on its cost centre and its project (the VAT on neither).
+ */
 export function costLines(
-  claim: Pick<ClaimRow, "lines">,
+  claim: Pick<ClaimRow, "lines" | "projectId">,
   categories: ReadonlyMap<string, CostCategory>,
   country: string,
   costCentreId: string | null,
 ): PostingLine[] {
   const vatCodes = isSupportedCountry(country) ? getCountryPack(country).accounting.vatCodes : [];
+  const { projectId } = claim;
   return claim.lines.flatMap((line): PostingLine[] => {
     if (line.amountMinor === 0) return [];
     if (line.kind === "drive") {
-      return [{ role: "mileage", amountMinor: line.amountMinor, costCentreId }];
+      return [{ role: "mileage", amountMinor: line.amountMinor, costCentreId, projectId }];
     }
     const category = line.categoryId ? categories.get(line.categoryId) : undefined;
     const target = category?.accountNumber
@@ -52,6 +56,7 @@ export function costLines(
           amountMinor: line.amountMinor - line.vatMinor,
           vatCode: code.code,
           costCentreId,
+          projectId,
         },
         { role: code.vatRole as PostingRole, amountMinor: line.vatMinor, vatCode: code.code },
       ];
@@ -62,12 +67,13 @@ export function costLines(
         amountMinor: line.amountMinor,
         vatCode: code?.kind === "exempt" ? code.code : null,
         costCentreId,
+        projectId,
       },
     ];
   });
 }
 
-/** Lines to the same account, VAT code and cost centre as one. */
+/** Lines to the same account, VAT code, cost centre and project as one. */
 export function mergeLines(lines: readonly PostingLine[]): PostingLine[] {
   const merged = new Map<string, PostingLine>();
   for (const line of lines) {
@@ -76,6 +82,7 @@ export function mergeLines(lines: readonly PostingLine[]): PostingLine[] {
       line.accountNumber ?? "",
       line.vatCode ?? "",
       line.costCentreId ?? "",
+      line.projectId ?? "",
       line.text ?? "",
     ].join("|");
     const before = merged.get(key);

@@ -69,6 +69,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   if (!isUuid(clubId)) return fail("invalid_input");
   const groupId = formText(form, "groupId");
   if (groupId && !isUuid(groupId)) return fail("invalid_input", "groupId");
+  // Optional; the field is only there when the club has projects.
+  const projectId = formText(form, "projectId");
+  if (projectId && !isUuid(projectId)) return fail("invalid_input", "projectId");
   const forwardedFor = request.headers.get("x-forwarded-for");
   const post = (path: string, body?: unknown) =>
     apiFetch(path, session.record, {
@@ -133,6 +136,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     kind: "purchase",
     clubId,
     groupId: groupId || null,
+    ...(projectId ? { projectId } : {}),
     lines: typed.lines,
     ...(documentIds.length > 0 ? { receiptDocumentIds: documentIds } : {}),
     ...(explanation ? { explanation } : {}),

@@ -29,7 +29,7 @@ export interface FunctionEntry {
 export const FUNCTIONS = {
   // The person: also without a club.
   home: { href: "/" },
-  myAccount: { href: "/me" },
+  myAccount: { href: "/me/profile" },
   myProfile: { href: "/me/profile" },
   myName: { href: "/me/profile" },
   myPicture: { href: "/me/profile" },
@@ -212,6 +212,16 @@ export const FUNCTIONS = {
   },
   clubAccountingReports: {
     href: "/clubs/[clubId]/accounting/reports",
+    any: ["club.accounting.read"],
+    feature: "accounting",
+  },
+  clubAccounts: {
+    href: "/clubs/[clubId]/accounting/accounts",
+    any: ["club.accounting.read"],
+    feature: "accounting",
+  },
+  clubAccountingObjects: {
+    href: "/clubs/[clubId]/accounting/objects",
     any: ["club.accounting.read"],
     feature: "accounting",
   },
@@ -481,6 +491,7 @@ export const NOT_FUNCTIONS: Readonly<Record<string, string>> = {
   "/me/fees/[clubId]/[invoiceId]": "one invoice",
   "/me/messages/[clubId]/[messageId]": "one message",
   "/me/payments/[clubId]/[requestId]": "one payment",
+  "/me": "the earlier address of /me/profile",
   "/me/protection": "the earlier address of a part of the privacy page",
   "/me/privacy/leave": "one club, from the privacy page",
   "/ops/applet-reviews/[appletId]": "one applet",

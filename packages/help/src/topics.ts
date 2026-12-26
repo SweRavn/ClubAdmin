@@ -9,6 +9,8 @@
 // page it leads to if there is none yet (docs/development.md, "Help texts").
 
 export const HELP_TOPICS = {
+  "accounting.accounts": { page: "chart-of-accounts", section: "add-account" },
+  "accounting.objects": { page: "chart-of-accounts", section: "cost-centres" },
   "activities.answer": { page: "answer-activity", section: "answer" },
   "attendance.take": { page: "take-attendance", section: null },
   "bookings.calendar": { page: "book-facility", section: "ask" },
@@ -73,7 +75,6 @@ export const HELP_TEXT_SETS = {
  */
 export const HELP_TOPICS_WAITING = {
   "account.language": "E1",
-  "account.overview": "E1",
   "account.profile": "E1",
   "account.second-factor": "E1",
   "account.sessions": "E1",

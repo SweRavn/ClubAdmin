@@ -20,6 +20,8 @@ import type { ReactNode } from "react";
 import { getMyClubs } from "../server/data.ts";
 import { amountInput, formatDay } from "./accounting.tsx";
 import { inputClass } from "./action-form.tsx";
+import { BUDGET_FORM_ROWS } from "./budget-form-rows.ts";
+import { NewBudgetRows, SavedBudgetRow } from "./budget-rows.tsx";
 
 /** The club and what the caller may do with its budgets (the API decides in the end). */
 export async function budgetAccess(clubId: string) {
@@ -102,13 +104,13 @@ export async function BudgetTabs({
   );
 }
 
-/** Empty rows for accounts that have no line yet. */
-const NEW_ROWS = 3;
+/** Empty rows at first for accounts that have no line yet: with no lines at all, and otherwise. */
+const NEW_ROWS = { none: 3, some: 1 } as const;
 
 /**
  * The rows of a unit's lines in a form (`budgetLines` in budget-actions.ts):
- * with categories one row each, with accounts those that have a line and a
- * few empty ones. The months are folded away; none filled in: the amount is
+ * with categories one row each, with accounts those that have a line and
+ * empty ones, as many as wanted. The months are folded away; none filled in: the amount is
  * spread evenly over the period.
  */
 export async function BudgetRows({
@@ -170,13 +172,8 @@ export async function BudgetRows({
               const line = byItem.get(itemKey(item));
               const label = itemLabel(item, locale);
               const row = n++;
-              return (
-                <div
-                  // Made anew when saved, so that the fields show the saved values.
-                  key={`${itemKey(item)} ${line?.amountMinor ?? ""} ${line?.months?.join() ?? ""}`}
-                  className="grid grid-cols-[minmax(0,1fr)_8rem] items-center gap-x-3 gap-y-1"
-                  data-testid="budget-row"
-                >
+              const fields = (
+                <>
                   <input type="hidden" name={`line.${row}.item`} value={itemKey(item)} />
                   <input type="hidden" name={`line.${row}.was`} value={line?.amountMinor ?? ""} />
                   <input
@@ -195,42 +192,49 @@ export async function BudgetRows({
                     className={`${inputClass} text-right tabular-nums`}
                   />
                   {monthFields(row, line, label)}
+                </>
+              );
+              // Made anew when saved, so that the fields show the saved values.
+              const key = `${itemKey(item)} ${line?.amountMinor ?? ""} ${line?.months?.join() ?? ""}`;
+              // A category always has its row; an account's comes and goes.
+              return accounts ? (
+                <SavedBudgetRow
+                  key={key}
+                  texts={{
+                    remove: t("budgets.removeRow"),
+                    removed: t("budgets.rowRemoved", { item: label }),
+                    undo: t("budgets.undoRemove"),
+                  }}
+                >
+                  {fields}
+                </SavedBudgetRow>
+              ) : (
+                <div
+                  key={key}
+                  className="grid grid-cols-[minmax(0,1fr)_8rem] items-center gap-x-3 gap-y-1"
+                  data-testid="budget-row"
+                >
+                  {fields}
                 </div>
               );
             })}
-            {choices.length > 0
-              ? Array.from({ length: Math.min(NEW_ROWS, choices.length) }, (_, i) => {
-                  const row = n++;
-                  const label = t("budgets.newRow");
-                  return (
-                    <div
-                      key={`new-${rows.length}-${i}`}
-                      className="grid gap-1 sm:grid-cols-[minmax(0,1fr)_8rem] items-center gap-x-3 gap-y-1"
-                      data-testid="budget-new-row"
-                    >
-                      <select
-                        name={`line.${row}.item`}
-                        aria-label={label}
-                        defaultValue=""
-                        className={inputClass}
-                      >
-                        <option value="">{label}</option>
-                        {choices.map((c) => (
-                          <option key={itemKey(c)} value={itemKey(c)}>
-                            {itemLabel(c, locale)}
-                          </option>
-                        ))}
-                      </select>
-                      <input
-                        name={`line.${row}.amount`}
-                        inputMode="decimal"
-                        aria-label={t("budgets.amount")}
-                        className={`${inputClass} text-right tabular-nums`}
-                      />
-                    </div>
-                  );
-                })
-              : null}
+            {choices.length > 0 ? (
+              <NewBudgetRows
+                // Made anew when a line has come or gone.
+                key={rows.map(itemKey).join()}
+                choices={choices.map((c) => ({ value: itemKey(c), label: itemLabel(c, locale) }))}
+                initial={Math.min(rows.length > 0 ? NEW_ROWS.some : NEW_ROWS.none, choices.length)}
+                first={shown.length + (kind === "income" ? 0 : 1)}
+                step={2}
+                max={BUDGET_FORM_ROWS}
+                texts={{
+                  choose: t("budgets.newRow"),
+                  amount: t("budgets.amount"),
+                  add: t(`budgets.addRow.${kind}`),
+                  remove: t("budgets.removeRow"),
+                }}
+              />
+            ) : null}
           </fieldset>
         );
       })}

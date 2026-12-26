@@ -67,7 +67,6 @@
   "userMenu": {
     "label": "Kontomeny",
     "profile": "Min profil",
-    "account": "Mitt konto",
     "language": "Språk och tidszon",
     "sessions": "Där jag är inloggad",
     "logout": "Logga ut",
@@ -133,13 +132,19 @@
     "otherAccount": "Logga in med ett annat konto"
   },
   "account": {
-    "title": "Mitt konto",
     "loggedInAs": "Inloggad som {name}",
     "mfa": {
       "on": "Du loggade in med tvåstegsverifiering.",
       "off": "Du loggade in utan tvåstegsverifiering."
     },
-    "backgroundChecks": "Registerutdrag"
+    "backgroundChecks": "Registerutdrag",
+    "groups": {
+      "me": "Om mig och familjen",
+      "settings": "Inställningar",
+      "security": "Integritet och säkerhet"
+    },
+    "pages": "Mer om mig",
+    "details": "Namn, bild och kontakt"
   },
   "secondFactor": {
     "title": "Tvåstegsverifiering",
@@ -1357,7 +1362,11 @@
     "hosting_logo_too_large": "Bilden är för stor (högst 2 MB).",
     "hosting_url_invalid": "Skriv en adress som börjar med https://",
     "emails_invalid": "Alla e-postadresser gick inte att läsa. Rätta dem som står under fältet och försök igen; inget annat du skrev har försvunnit.",
-    "emails_too_many": "Det är för många e-postadresser på en gång. Ta bort några; de andra kan ni bjuda in efteråt."
+    "emails_too_many": "Det är för många e-postadresser på en gång. Ta bort några; de andra kan ni bjuda in efteråt.",
+    "account_kind_unknown": "Numret säger inte vilken typ av konto det är. Välj typ.",
+    "project_invalid": "Välj ett av föreningens aktiva projekt.",
+    "cost_centre_invalid": "Välj ett av föreningens aktiva kostnadsställen.",
+    "claim_booked": "Utlägget är redan bokfört. Gör en verifikation som flyttar kostnaden i stället."
   },
   "memberExport": {
     "columns": {
@@ -3115,7 +3124,7 @@
       },
       "deletion": {
         "title": "Radera ditt konto",
-        "body": "I appen: Inställningar och sedan Radera mitt konto. På webben: Mitt konto, Integritet och skydd och sedan Radera mitt konto. Uppgifterna raderas normalt efter 14 dagar, och du kan ångra dig fram till dess. Föreningen behåller bara det lagen kräver, till exempel bokföring, utan ditt namn. Kan du inte logga in, skriv till kontaktadressen nedan."
+        "body": "I appen: Inställningar och sedan Radera mitt konto. På webben: Min profil, Integritet och skydd och sedan Radera mitt konto. Uppgifterna raderas normalt efter 14 dagar, och du kan ångra dig fram till dess. Föreningen behåller bara det lagen kräver, till exempel bokföring, utan ditt namn. Kan du inte logga in, skriv till kontaktadressen nedan."
       },
       "children": {
         "title": "Barn",
@@ -3984,7 +3993,8 @@
       "public_picture_reviewed": "{actor} godkände en bild i ett inlägg",
       "public_picture_face_hidden": "{actor} dolde ett ansikte på en bild",
       "public_picture_reported": "En besökare anmälde en bild på webbsidan",
-      "public_picture_removed": "{actor} tog bort en bild ur ett inlägg"
+      "public_picture_removed": "{actor} tog bort en bild ur ett inlägg",
+      "expense_claim_accounting_changed": "{actor} ändrade vad ett utlägg bokförs på"
     }
   },
   "groupAdmin": {
@@ -6042,6 +6052,23 @@
       "addLine": "Lägg till en rad",
       "removeLine": "Ta bort raden",
       "accountOnWeb": "Kontot som föreningen betalar till anger du på webben, under Mina utlägg."
+    },
+    "project": {
+      "label": "Projekt",
+      "hint": "Frivilligt. Välj ett bara om det hör till något särskilt, som en cup eller ett läger.",
+      "none": "Inget projekt",
+      "is": "Projekt: {name}",
+      "all": "Alla projekt",
+      "show": "Visa"
+    },
+    "booking": {
+      "change": "Ändra kostnadsställe och projekt",
+      "costCentre": "Kostnadsställe",
+      "groupOwn": "Gruppens eget ({group})",
+      "none": "Inget kostnadsställe",
+      "costCentreIs": "Kostnadsställe: {name}",
+      "save": "Spara",
+      "saved": "Utlägget bokförs på det du valde."
     }
   },
   "duties": {
@@ -6296,7 +6323,9 @@
     "booking_end": "Slutet måste vara efter starten.",
     "emails_invalid": "Här finns något som inte är en e-postadress",
     "pictures_full": "För många bilder. En övning kan ha högst åtta.",
-    "emails_too_many": "För många adresser"
+    "emails_too_many": "För många adresser",
+    "accounting_code": "Skriv en kod: A–Z, siffror, bindestreck och understreck, högst 20 tecken.",
+    "account_number": "Skriv bara siffror, högst tio."
   },
   "administration": {
     "nav": "Administration",
@@ -6344,7 +6373,11 @@
     "facilities": "Lokaler",
     "budget": "Budget",
     "publicPosts": "Nyheter och inlägg",
-    "setup": "Guide för nya föreningar"
+    "setup": "Guide för nya föreningar",
+    "activity": "Idrott och verksamhet",
+    "activities": "Aktiviteter och platser",
+    "money": "Ekonomi",
+    "tools": "Verktyg"
   },
   "roleMatrix": {
     "title": "Rollöversikt",
@@ -6761,7 +6794,19 @@
   "accounting": {
     "title": "Bokföring",
     "intro": "Föreningens bokföring: verifikationer, rapporter, bokslut och fastställelse.",
-    "off": "Föreningen bokför inte här.",
+    "off": {
+      "title": "Bokföringen är inte påslagen",
+      "gives": "När den är på kan föreningen bokföra här: verifikationer med kvitton, rapporter, bokslut och SIE-filer till revisorn eller ett annat bokföringsprogram.",
+      "who": "Den slås på här på sidan, genom att välja en kontoplan och det första räkenskapsåret. Det gör den som har behörigheten ”{permission}”. Du har inte den behörigheten.",
+      "holders": "De här kan slå på den:",
+      "nobody": "Ingen i föreningen har behörigheten ännu.",
+      "roles": "Behörigheten finns i: {roles}.",
+      "noRole": "Ingen roll har behörigheten. Lägg först till den i en roll.",
+      "self": "Du kan ge en sådan roll till någon annan eller till dig själv. Ger du den till dig själv får de andra administratörerna veta det. Både det och att slå på bokföringen kräver tvåstegsverifiering.",
+      "give": "Ge någon rollen",
+      "openRoles": "Öppna rollerna",
+      "ask": "Föreningens administratörer ger den till den som ska sköta bokföringen."
+    },
     "enabledNotice": "Bokföringen är påslagen.",
     "updatedNotice": "Sparat.",
     "yearCreatedNotice": "Räkenskapsåret är skapat.",
@@ -6775,7 +6820,9 @@
     "tabs": {
       "overview": "Översikt",
       "vouchers": "Verifikationer",
-      "reports": "Rapporter"
+      "reports": "Rapporter",
+      "accounts": "Kontoplan",
+      "objects": "Kostnadsställen och projekt"
     },
     "yearStatuses": {
       "open": "Öppet",
@@ -6861,7 +6908,11 @@
       "addLine": "Lägg till rad",
       "removeLine": "Ta bort raden",
       "balanceHint": "Debet och kredit måste vara lika innan verifikationen kan bokföras.",
-      "saveDraft": "Spara som utkast"
+      "saveDraft": "Spara som utkast",
+      "noObjects": "Vill du följa kostnader per lag eller per arrangemang? Lägg till kostnadsställen och projekt, så kan du välja dem på varje rad.",
+      "missing": "Saknas något att välja?",
+      "toAccounts": "Kontoplan",
+      "toObjects": "Kostnadsställen och projekt"
     },
     "voucher": {
       "title": "Verifikation",
@@ -6924,7 +6975,10 @@
       "vatCode": "Momskod",
       "vatBase": "Underlag",
       "vat": "Moms",
-      "vatNet": "Att betala (negativt: att få tillbaka): {amount}"
+      "vatNet": "Att betala (negativt: att få tillbaka): {amount}",
+      "filteredCostCentre": "Kostnadsställe: {name}",
+      "filteredProject": "Projekt: {name}",
+      "manageObjects": "Kostnadsställen och projekt"
     },
     "yearPage": {
       "title": "Räkenskapsår",
@@ -7032,6 +7086,128 @@
       "exportTitle": "SIE-fil",
       "exportIntro": "Året som SIE 4-fil till revisorn eller ett annat program (kräver tvåstegsinloggning).",
       "export": "Ladda ner SIE-filen"
+    },
+    "accountKinds": {
+      "asset": "Tillgång",
+      "liability": "Skuld",
+      "equity": "Eget kapital",
+      "income": "Intäkt",
+      "expense": "Kostnad"
+    },
+    "postingRoles": {
+      "cash": "kontanter",
+      "bank": "betalningar på banken",
+      "receivables": "fakturerade avgifter som inte är betalda",
+      "payables": "skulder till leverantörer",
+      "member_payables": "utlägg att betala tillbaka",
+      "prepaid_income": "avgifter betalda i förskott",
+      "output_vat_25": "moms på försäljning, 25 %",
+      "output_vat_15": "moms på försäljning, 15 %",
+      "output_vat_12": "moms på försäljning, 12 %",
+      "output_vat_6": "moms på försäljning, 6 %",
+      "input_vat": "moms på inköp",
+      "vat_settlement": "moms att redovisa",
+      "retained_result": "resultat från tidigare år",
+      "year_result": "årets resultat",
+      "result_transfer": "bokslutet",
+      "membership_fees": "medlemsavgifter",
+      "training_fees": "träningsavgifter",
+      "event_fees": "anmälningsavgifter till evenemang",
+      "other_income": "övriga intäkter",
+      "exchange_gain": "kursvinster",
+      "exchange_loss": "kursförluster",
+      "bank_charges": "bankavgifter",
+      "mileage": "milersättning",
+      "other_costs": "övriga kostnader",
+      "cash_desk_income": "lagkassornas intäkter",
+      "cash_desk_contributions": "lagbidrag",
+      "cash_desk_costs": "lagkassornas kostnader och utlägg utan eget konto",
+      "duty_buyouts": "friköp av arbetspass",
+      "payer_credits": "tillgodohavanden hos betalare"
+    },
+    "dimensions": {
+      "title": "Konto, kostnadsställe och projekt: vad är skillnaden?",
+      "account": "Konto säger vad pengarna gick till: hallhyra, domare, bollar. Varje rad i en verifikation har ett konto.",
+      "costCentre": "Kostnadsställe säger vem det gäller: ett lag, en sektion eller kansliet. Det finns kvar år efter år.",
+      "project": "Projekt säger vilken särskild satsning det gäller: en cup, ett läger, en renovering. Det har en början och ett slut.",
+      "together": "En rad kan ha alla tre på samma gång: domare (konto) för F2017 (kostnadsställe) under Höstcupen (projekt). Kostnadsställe och projekt är frivilliga."
+    },
+    "chart": {
+      "title": "Kontoplan",
+      "intro": "Föreningens konton i nummerordning. Lägg till egna konton, byt namn på dem och gör dem du inte använder inaktiva.",
+      "search": "Sök på nummer eller namn",
+      "searchSubmit": "Sök",
+      "clear": "Visa alla",
+      "none": "Inga konton hittades.",
+      "add": "Lägg till konto",
+      "number": "Kontonummer",
+      "name": "Namn",
+      "kind": "Typ",
+      "kindFromNumber": "Föreslå efter numret",
+      "kindHint": {
+        "SE": "Första siffran avgör: 1 tillgångar, 2 skulder och eget kapital, 3 intäkter, 4–7 kostnader, 8 räntor och bokslut.",
+        "NO": "Första siffran avgör: 1 tillgångar, 2 skulder och eget kapital, 3 intäkter, 4–7 kostnader, 8 finansiella poster."
+      },
+      "vatCode": "Momskod",
+      "noVatCode": "Ingen",
+      "addSubmit": "Lägg till kontot",
+      "edit": "Ändra",
+      "editName": "Ändra {number}",
+      "save": "Spara",
+      "deactivate": "Gör inaktivt",
+      "activate": "Gör aktivt",
+      "inactive": "Inaktivt",
+      "delete": "Ta bort kontot",
+      "deleteHint": "Kontot har aldrig använts och kan tas bort.",
+      "usedHint": "Kontot har använts och finns därför kvar. Gör det inaktivt om det inte ska gå att välja längre.",
+      "roleHint": "Kontot behövs: {product} bokför själv på det. Du kan byta namn på det, men inte göra det inaktivt eller ta bort det.",
+      "roles": "Bokförs automatiskt: {roles}",
+      "vatTag": "Moms: {name}",
+      "currencyTag": "Förs i {currency}",
+      "ledger": "Huvudbok",
+      "notices": {
+        "added": "Kontot är tillagt.",
+        "saved": "Kontot är sparat.",
+        "deleted": "Kontot är borttaget."
+      }
+    },
+    "objects": {
+      "title": "Kostnadsställen och projekt",
+      "intro": "Följ intäkter och kostnader per lag, sektion eller arrangemang. Välj dem på raderna när du bokför och filtrera sedan rapporterna.",
+      "costCentres": "Kostnadsställen",
+      "noCostCentres": "Det finns inga kostnadsställen än.",
+      "projects": "Projekt",
+      "noProjects": "Det finns inga projekt än.",
+      "forGroups": "Kostnadsställen för grupper",
+      "forGroupsIntro": "De här grupperna har inget kostnadsställe. Lag hamnar under sin sektion. Annars skapas de första gången något bokförs på gruppen.",
+      "forGroupsSubmit": "Skapa kostnadsställen",
+      "addCostCentre": "Lägg till kostnadsställe",
+      "addCostCentreSubmit": "Lägg till kostnadsstället",
+      "addProject": "Lägg till projekt",
+      "addProjectSubmit": "Lägg till projektet",
+      "name": "Namn",
+      "code": "Kod",
+      "codeHint": "Kort kod för rapporter och SIE-filer. Lämna tomt så görs den av namnet.",
+      "codeRule": "A–Z, siffror, bindestreck och understreck.",
+      "group": "Grupp",
+      "noGroup": "Ingen grupp",
+      "event": "Evenemang",
+      "noEvent": "Inget evenemang",
+      "groupTag": "Grupp",
+      "eventTag": "Evenemang",
+      "inactive": "Inaktivt",
+      "edit": "Ändra",
+      "editName": "Ändra {name}",
+      "save": "Spara",
+      "activate": "Gör aktivt",
+      "deactivate": "Gör inaktivt",
+      "report": "Intäkter och kostnader",
+      "notices": {
+        "cost_centre": "Kostnadsstället är tillagt.",
+        "project": "Projektet är tillagt.",
+        "saved": "Sparat.",
+        "created": "{count, plural, =0 {Grupperna har redan kostnadsställen.} one {# kostnadsställe skapades.} other {# kostnadsställen skapades.}}"
+      }
     }
   },
   "payments": {
@@ -8766,11 +8942,10 @@
       "leaders": "Bara ledarna"
     },
     "admin": {
-      "title": "Verksamhetsprofiler",
+      "title": "Idrott och verksamhet",
       "intro": "En profil säger vad en grupp håller på med: vad medlemmarna kallas, vilka sorters aktiviteter som finns och vilka verktyg gruppen kan använda. Välj en för föreningen, och en annan för de grupper som gör något annat.",
       "clubDefault": "Föreningens profil",
       "clubDefaultHint": "Den gäller alla grupper som inte har valt en egen och inte ligger under en sektion som har det.",
-      "useForClub": "Använd för föreningen",
       "own": "Föreningens egna profiler",
       "noOwn": "Föreningen har inga egna profiler ännu. Kopiera en av de inbyggda och ändra den, eller börja från början.",
       "shipped": "Inbyggda profiler",
@@ -8816,7 +8991,14 @@
       "memberNoText": "Fri text om en person finns inte.",
       "addField": "Lägg till en uppgift",
       "remove": "Ta bort",
-      "save": "Spara profilen"
+      "save": "Spara profilen",
+      "choose": "Vad håller föreningen på med?",
+      "notChosen": "Inget är valt ännu. Tryck på det som de flesta hos er håller på med.",
+      "brings": "Det här får grupperna med {name}",
+      "several": "Har ni flera idrotter, eller något annat vid sidan av? Gör en sektion för var och en och välj verksamhet på sektionens sida.",
+      "all": "Alla profiler och deras verktyg",
+      "none": "Inte valt ännu",
+      "pick": "Välj"
     },
     "group": {
       "title": "Verksamhet",
@@ -9959,6 +10141,10 @@
     },
     "club": {
       "setup": "Åtta korta steg för en ny förening. Hoppa över det ni inte behöver och fortsätt senare: guiden kommer ihåg vad som är klart."
+    },
+    "accounting": {
+      "accounts": "Kontoplanen är listan över föreningens konton. Ett konto säger vad pengarna gick till, till exempel hallhyra eller domare.",
+      "objects": "Kostnadsställe visar vem en kostnad gäller, till exempel ett lag. Projekt visar vilken satsning den hör till, till exempel en cup."
     }
   },
   "budgets": {
@@ -10023,8 +10209,15 @@
     "unlock": "Lås upp för laget",
     "unlockHelp": "Raderna är godkända. Lås upp dem om laget behöver ändra något.",
     "lockedHelp": "Raderna är godkända och kan inte ändras här. Be den som sköter budgeten att låsa upp dem om något är fel.",
-    "linesHelp": "Skriv beloppen för hela perioden, även kostnader utan minustecken. Töm ett fält för att ta bort raden.",
-    "newRow": "Lägg till en rad …",
+    "linesHelp": "Skriv beloppen för hela perioden, även kostnader utan minustecken. Lägg till och ta bort rader som du vill.",
+    "newRow": "Välj konto …",
+    "addRow": {
+      "income": "Lägg till en intäkt",
+      "cost": "Lägg till en kostnad"
+    },
+    "removeRow": "Ta bort raden",
+    "rowRemoved": "{item} tas bort när du sparar.",
+    "undoRemove": "Ångra",
     "monthsOpen": "Fördela på månader",
     "monthsSet": "Fördelat på månader",
     "monthsHelp": "Tomma månader betyder att beloppet fördelas jämnt över perioden. Ändrar du bara beloppet behåller månaderna sina andelar.",
@@ -10383,8 +10576,8 @@
         "words": "hem kalender vecka träningar matcher kommer svara kallelse"
       },
       "myAccount": {
-        "title": "Min sida: allt om mitt konto",
-        "words": "konto inställningar användare"
+        "title": "Min sida: allt om mig",
+        "words": "konto mitt konto inställningar användare"
       },
       "myProfile": {
         "title": "Ändra mina uppgifter",
@@ -10663,8 +10856,8 @@
         "words": "namn språk tidszon adress telefon e-post organisationsnummer landspaket land"
       },
       "clubProfiles": {
-        "title": "Välja vad föreningen sysslar med",
-        "words": "verksamhet idrott sport kör scouter aktivitetsprofil verktyg"
+        "title": "Välja föreningens idrott eller verksamhet",
+        "words": "verksamhet idrott sport volleyboll fotboll innebandy handboll ishockey basket kör orkester scouter aktivitet aktiviteter aktivitetspaket aktivitetsprofil verksamhetsprofil verktyg sysslar"
       },
       "clubProfileNew": {
         "title": "Skapa en egen verksamhetsprofil",
@@ -10732,7 +10925,7 @@
       },
       "clubAccounting": {
         "title": "Bokföring",
-        "words": "bokslut kontoplan räkenskapsår ekonomi sie moms"
+        "words": "bokslut kontoplan räkenskapsår ekonomi sie moms starta bokföra slå på"
       },
       "clubVouchers": {
         "title": "Verifikationer",
@@ -11017,6 +11210,14 @@
       "opsBilling": {
         "title": "Föreningarnas abonnemang",
         "words": "operatör drift fakturering"
+      },
+      "clubAccounts": {
+        "title": "Kontoplan: lägga till och ändra konton",
+        "words": "konto nytt konto kontonummer bas bokföring"
+      },
+      "clubAccountingObjects": {
+        "title": "Kostnadsställen och projekt i bokföringen",
+        "words": "kostnadsställe projekt resultatenhet dimension objekt cup lag bokföring"
       }
     }
   },

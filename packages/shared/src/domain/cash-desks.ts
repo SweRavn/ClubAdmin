@@ -10,6 +10,7 @@
 
 import { PersonSummarySchema } from "../auth/schemas.ts";
 import { z } from "../zod.ts";
+import { AccountingObjectNameSchema } from "./accounting.ts";
 
 /** Where the desk's money is (decision 3). The enum may grow (ADR 0029). */
 export const CASH_DESK_HOLDINGS = ["club_account", "own_account", "cash"] as const;
@@ -275,6 +276,8 @@ export const GroupCashDeskSchema = z
     openContributions: z.array(CashDeskContributionSummarySchema),
     /** The active categories keepers choose from. */
     categories: z.array(CashDeskCategorySchema),
+    /** The club's active projects, by name; none when it keeps no books here. */
+    projects: z.array(AccountingObjectNameSchema),
     lastReconciliation: z
       .object({ throughDate: isoDate, differenceMinor: z.number().int() })
       .nullable(),
@@ -327,6 +330,8 @@ export const CreateCashDeskEntrySchema = z
     receiptDocumentIds: z.array(z.uuid()).max(CASH_DESK_RECEIPTS_MAX).optional(),
     /** An own voucher instead of a receipt: what was bought, why there is none. */
     explanation: z.string().trim().min(1).max(1000).nullable().optional(),
+    /** One of the club's active projects (`GroupCashDesk.projects`), if any. */
+    projectId: z.uuid().nullable().optional(),
     /** From the app: a repeat with the same key returns the first entry. */
     idempotencyKey: z.uuid().optional(),
   })
@@ -387,6 +392,8 @@ export const CashDeskEntrySchema = z
     explanation: z.string().nullable(),
     receipts: z.array(CashDeskReceiptSchema),
     voucherId: z.uuid().nullable(),
+    /** The project it is booked on, if any (a claim's: the claim's). */
+    project: AccountingObjectNameSchema.nullable(),
     reversesEntryId: z.uuid().nullable(),
     reversedByEntryId: z.uuid().nullable(),
     reversalReason: z.string().nullable(),

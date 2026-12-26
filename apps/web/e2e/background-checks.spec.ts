@@ -3,7 +3,7 @@
 // off Johan's extract with a second factor, nothing uploaded; Göran (IKN
 // P2012's new assistant coach, no check) is refused when he writes to Liam
 // (a child) and is not offered the "Sekretariat" shift, with the reason;
-// Tilde sees in "Mitt konto" when her extract needs renewing.
+// Tilde sees in "Min profil" when her extract needs renewing.
 import { expect, test } from "@playwright/test";
 
 import { CLUBS, loginAs, PERSONAS } from "./personas.ts";
@@ -46,7 +46,7 @@ test("a leader without a check is refused in a child's chat and on a Sekretariat
   );
 });
 
-test("Mitt konto shows when the extract needs renewing", async ({ page }) => {
+test("Min profil shows when the extract needs renewing", async ({ page }) => {
   await loginAs(page, PERSONAS.tilde, { returnTo: "/me/background-checks" });
   const ikn = page.getByTestId(`my-checks-${CLUBS.ikn}`);
   await expect(ikn.getByTestId("my-check-status")).toContainText("Ditt utdrag gäller till");

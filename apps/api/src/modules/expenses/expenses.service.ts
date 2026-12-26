@@ -17,6 +17,10 @@
 //   one's own; who may attest which group is the controller's (the actor).
 //   The approval says whether the group's cash desk is charged when the
 //   claim is paid, and posts the claim (accrual books, expense-posting.ts).
+// - What a claim is booked on: its group's cost centre and, if the claimant
+//   chose one, a project. Those who attest, pay or keep the books may change
+//   both until the claim is booked (never on one's own). Without books here
+//   there is nothing to choose.
 // - Paying: payouts.service.ts.
 // - Export: approved claims decided in a period, at most
 //   EXPENSE_EXPORT_MAX_ROWS, marked exported; the CSV is the controller's.
@@ -41,6 +45,8 @@ import {
   DecideExpenseClaimSchema,
   EXPENSE_EXPORT_MAX_ROWS,
   localDate,
+  type SetClaimAccountingInput,
+  SetClaimAccountingSchema,
   type StartExpenseReceiptUploadInput,
   StartExpenseReceiptUploadSchema,
   type z,
@@ -49,7 +55,7 @@ import {
 import { DomainError, isDomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
 import { ProblemError } from "../../platform/http/problem-error.ts";
-import type { AccountingService } from "../accounting/index.ts";
+import { type AccountingService, activeObjects, assertActiveObject } from "../accounting/index.ts";
 import type { CarpoolsService, DriveRow } from "../carpools/index.ts";
 import type { CashDesksService } from "../cash-desks/index.ts";
 import type { ClubsService } from "../clubs/index.ts";
@@ -76,7 +82,24 @@ export interface ClaimView {
   claim: repo.ClaimRow;
   receipts: ReceiptView[];
   cashDesk: { available: boolean; suggested: boolean } | null;
+  project: Named | null;
+  /** Chosen instead of the group's. */
+  costCentre: Named | null;
+  /** Not booked yet, in a club that keeps books here. */
+  accountingOpen: boolean;
 }
+
+/** A project or cost centre by name. */
+export interface Named {
+  id: string;
+  name: string;
+}
+/** What a claim may be booked on. */
+export interface ClaimAccounting {
+  projects: Named[];
+  costCentres: Named[];
+}
+type Objects = Awaited<ReturnType<AccountingService["objectsInTx"]>>;
 
 export interface ExpensesDeps {
   carpools: CarpoolsService;
@@ -122,6 +145,7 @@ export class ExpensesService {
     mileageRate: number | null;
     drives: DriveRow[];
     categories: { id: string; names: repo.CategoryNames }[];
+    projects: Named[];
   }> {
     await this.requireFinance(context.clubId);
     const me = actorPersonId(context);
@@ -132,11 +156,13 @@ export class ExpensesService {
         tx,
         drives.map((d) => d.offerId),
       );
+      const mine = await repo.inMyClubs(tx, context.clubId);
       return {
         currency: club.currency,
         mileageRate: club.mileageRate ?? null,
+        projects: mine ? choices(await this.deps.accounting.objectsInTx(tx)).projects : [],
         drives: drives.filter((d) => !claimed.has(d.offerId)),
-        categories: (await repo.inMyClubs(tx, context.clubId))
+        categories: mine
           ? (await this.deps.cashDesks.costCategoriesInTx(tx)).map((c) => ({
               id: c.id,
               names: c.names,
@@ -161,6 +187,12 @@ export class ExpensesService {
         const before = await repo.claimByKey(tx, data.clubId, me, data.idempotencyKey);
         if (before) return { id: before };
       }
+      const projectId = data.projectId ?? null;
+      if (projectId) {
+        // Named by an ordinary member: only a project they were offered.
+        if (!(await repo.inMyClubs(tx, data.clubId))) throw new DomainError("not_found");
+        assertActiveObject(await this.deps.accounting.objectsInTx(tx), "project", projectId);
+      }
       const id =
         data.kind === "purchase"
           ? await this.purchaseInTx(tx, me, data)
@@ -169,12 +201,13 @@ export class ExpensesService {
               groupId: data.groupId!,
               offerIds: data.offerIds!,
               idempotencyKey: data.idempotencyKey ?? null,
+              projectId,
             });
       await audit.record(tx, {
         action: "expense.claim.submitted",
         resourceType: "expense_claim",
         resourceId: id,
-        changedFields: ["amount_minor", "lines"],
+        changedFields: ["amount_minor", "lines", ...(projectId ? ["project_id"] : [])],
       });
       await outbox.publish(tx, "expense_claim.submitted", { clubId: data.clubId, claimId: id });
       return { id };
@@ -234,6 +267,7 @@ export class ExpensesService {
       explanation: data.explanation ?? null,
       receiptIds,
       idempotencyKey: data.idempotencyKey ?? null,
+      projectId: data.projectId ?? null,
       lines: lines.map((l) => ({
         kind: "purchase" as const,
         spentOn: l.spentOn,
@@ -251,7 +285,13 @@ export class ExpensesService {
   private async mileageInTx(
     tx: Tx,
     me: string,
-    data: { clubId: string; groupId: string; offerIds: string[]; idempotencyKey: string | null },
+    data: {
+      clubId: string;
+      groupId: string;
+      offerIds: string[];
+      idempotencyKey: string | null;
+      projectId: string | null;
+    },
   ): Promise<string> {
     const club = await this.clubs.getClubInTx(tx, data.clubId);
     const rate = club.mileageRate ?? null;
@@ -311,6 +351,7 @@ export class ExpensesService {
       explanation: null,
       receiptIds: [],
       idempotencyKey: data.idempotencyKey,
+      projectId: data.projectId,
       lines,
     });
   }
@@ -338,7 +379,18 @@ export class ExpensesService {
       for (const [id, r] of found) receipts.set(id, r);
     }
     return {
-      items: items.map((claim) => ({ claim, receipts: pick(receipts, claim), cashDesk: null })),
+      items: items.map((claim) => ({
+        claim,
+        receipts: pick(receipts, claim),
+        cashDesk: null,
+        project:
+          claim.projectId && claim.projectName
+            ? { id: claim.projectId, name: claim.projectName }
+            : null,
+        // A cost centre is the treasurer's word: not told to claimants.
+        costCentre: null,
+        accountingOpen: false,
+      })),
       nextCursor: rows.length > page.limit ? items.at(-1)!.id : null,
     };
   }
@@ -447,7 +499,10 @@ export class ExpensesService {
     tx: Tx,
     clubId: string,
     claims: readonly repo.ClaimRow[],
+    known?: Objects,
   ): Promise<ClaimView[]> {
+    const objects = known === undefined ? await this.deps.accounting.objectsInTx(tx) : known;
+    const named = new Map((objects ?? []).map((o) => [o.id, { id: o.id, name: o.name }]));
     const receipts = await this.receiptsInTx(tx, clubId, claims);
     const open = claims.filter((c) => c.status === "submitted" && c.groupId !== null);
     const deskOf =
@@ -465,14 +520,28 @@ export class ExpensesService {
         deskOf && open.includes(claim)
           ? deskOf({ groupId: claim.groupId, personId: claim.claimantPersonId })
           : null,
+      project: named.get(claim.projectId ?? "") ?? null,
+      costCentre: named.get(claim.costCentreId ?? "") ?? null,
+      accountingOpen: objects !== null && unbooked(claim),
     }));
   }
 
   queue(
     context: TenantContext,
     scope: { read: AttestScope; attest: AttestScope },
-    query: { status: repo.ClaimRow["status"]; cursor?: string | undefined; limit: number },
-  ): Promise<{ items: ClaimView[]; nextCursor: string | null; attestGroupIds: Set<string> }> {
+    query: {
+      status: repo.ClaimRow["status"];
+      projectId?: string | undefined;
+      cursor?: string | undefined;
+      limit: number;
+    },
+  ): Promise<{
+    items: ClaimView[];
+    nextCursor: string | null;
+    attestGroupIds: Set<string>;
+    /** Null: the club keeps no books here. */
+    accounting: ClaimAccounting | null;
+  }> {
     return this.db.withTenant(context, async (tx) => {
       const attested = scope.attest.club
         ? []
@@ -480,12 +549,15 @@ export class ExpensesService {
       const rows = await repo.queue(tx, context.clubId, {
         status: query.status,
         groupIds: scope.read.club ? null : attested,
+        projectId: query.projectId ?? null,
         cursor: query.cursor ?? null,
         limit: query.limit + 1,
       });
       const items = rows.slice(0, query.limit);
+      const objects = await this.deps.accounting.objectsInTx(tx);
       return {
-        items: await this.viewsInTx(tx, context.clubId, items),
+        items: await this.viewsInTx(tx, context.clubId, items, objects),
+        accounting: objects && choices(objects),
         attestGroupIds: new Set(attested),
         nextCursor: rows.length > query.limit ? items.at(-1)!.id : null,
       };
@@ -542,9 +614,59 @@ export class ExpensesService {
   }
 
   /**
+   * What an unbooked claim is booked on: its project, and a cost centre
+   * instead of its group's. By those who attest it (`scope`), pay or keep
+   * the books (`scope` is then the club), never on one's own claim.
+   */
+  setAccounting(
+    context: TenantContext,
+    scope: AttestScope,
+    claimId: string,
+    input: SetClaimAccountingInput,
+  ): Promise<ClaimView> {
+    const data = parseInput(SetClaimAccountingSchema, input);
+    const me = actorPersonId(context);
+    return this.db.withTenant(context, async (tx) => {
+      const found = await repo.claim(tx, claimId, true);
+      if (found?.clubId !== context.clubId || !(await inScope(tx, context.clubId, scope, found))) {
+        throw new DomainError("not_found");
+      }
+      if (found.claimantPersonId === me) throw new DomainError("claim_own");
+      if (!unbooked(found)) throw new DomainError("claim_booked");
+      const objects = await this.deps.accounting.objectsInTx(tx);
+      if (!objects) throw new DomainError("accounting_off");
+      const next = {
+        projectId: data.projectId === undefined ? found.projectId : data.projectId,
+        costCentreId: data.costCentreId === undefined ? found.costCentreId : data.costCentreId,
+      };
+      // The group's own is the default, not a choice: it follows the group.
+      const centre = objects.find((o) => o.id === next.costCentreId);
+      if (centre?.groupId && centre.groupId === found.groupId) next.costCentreId = null;
+      const project = next.projectId !== found.projectId;
+      const costCentre = next.costCentreId !== found.costCentreId;
+      if (project) assertActiveObject(objects, "project", next.projectId);
+      if (costCentre) assertActiveObject(objects, "cost_centre", next.costCentreId);
+      if (project || costCentre) {
+        await repo.setAccounting(tx, claimId, next);
+        await audit.record(tx, {
+          action: "expense.claim.accounting_changed",
+          resourceType: "expense_claim",
+          resourceId: claimId,
+          changedFields: [
+            ...(project ? ["project_id"] : []),
+            ...(costCentre ? ["cost_centre_id"] : []),
+          ],
+        });
+      }
+      const after = (await repo.claim(tx, claimId))!;
+      return (await this.viewsInTx(tx, context.clubId, [after], objects))[0]!;
+    });
+  }
+
+  /**
    * Accrual books: the approved claim's costs against what the club owes
-   * its people, dated today, with the group's cost centre and the receipts
-   * attached. Attested here, so it waits for no voucher attestation (#27).
+   * its people, dated today, with its cost centre (else the group's), its
+   * project and the receipts attached. Attested here, so it waits for no voucher attestation (#27).
    */
   private async postApproval(tx: Tx, claim: repo.ClaimRow): Promise<void> {
     if (claim.amountMinor === 0) return;
@@ -555,9 +677,9 @@ export class ExpensesService {
     if (book?.method !== "accrual" || book.currency !== claim.currency) return;
     try {
       const voucherId = await savepoint(tx, async () => {
-        const centre = claim.groupId
-          ? await accounting.costCentreForGroupInTx(tx, claim.groupId)
-          : null;
+        const centre =
+          claim.costCentreId ??
+          (claim.groupId ? await accounting.costCentreForGroupInTx(tx, claim.groupId) : null);
         return accounting.postInTx(tx, {
           source: "expense_claim",
           sourceId: claim.id,
@@ -587,8 +709,11 @@ export class ExpensesService {
    */
   export(
     context: TenantContext,
-    range: { from: string; to: string },
-  ): Promise<{ rows: repo.ExportRow[]; timeZone: string }> {
+    range: { from: string; to: string; projectId?: string | undefined },
+  ): Promise<{
+    rows: (repo.ExportRow & { project: string; costCentre: string })[];
+    timeZone: string;
+  }> {
     return this.db.withTenant(context, async (tx) => {
       const club = await this.clubs.getClubInTx(tx, context.clubId);
       const from = zonedMidnight(range.from, club.timeZone);
@@ -599,7 +724,7 @@ export class ExpensesService {
       const rows = await repo.exportRows(
         tx,
         context.clubId,
-        { from, to },
+        { from, to, projectId: range.projectId ?? null },
         EXPENSE_EXPORT_MAX_ROWS + 1,
       );
       if (rows.length > EXPENSE_EXPORT_MAX_ROWS) throw new DomainError("export_too_large");
@@ -613,10 +738,31 @@ export class ExpensesService {
         resourceId: context.clubId,
         changedFields: ["status"],
       });
-      return { rows, timeZone: club.timeZone };
+      const names = new Map(
+        ((await this.deps.accounting.objectsInTx(tx)) ?? []).map((o) => [o.id, o.name]),
+      );
+      return {
+        rows: rows.map((r) => ({
+          ...r,
+          project: names.get(r.projectId ?? "") ?? "",
+          costCentre: names.get(r.costCentreId ?? "") ?? "",
+        })),
+        timeZone: club.timeZone,
+      };
     });
   }
 }
+
+/** No voucher holds the claim's costs yet (the approval's, or the payment's). */
+const unbooked = (claim: repo.ClaimRow): boolean =>
+  claim.voucherId === null &&
+  (claim.status === "submitted" || claim.status === "approved" || claim.status === "exported");
+
+/** The active projects and cost centres, by name. */
+const choices = (objects: Objects): ClaimAccounting => ({
+  projects: activeObjects(objects, "project"),
+  costCentres: activeObjects(objects, "cost_centre"),
+});
 
 /** What was bought or driven, as the voucher's text (the first line; never a name). */
 export function claimText(claim: Pick<repo.ClaimRow, "lines">): string {

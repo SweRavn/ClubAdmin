@@ -3,14 +3,8 @@
 // sentences, the one or two choices that matter at the start, made with the
 // forms of the pages they belong to, and links to the rest. Everything is by
 // permission: whoever may not do something sees which permission it takes.
-import { enumKey, profileName } from "@laganda/i18n";
-import {
-  type ClubDetail,
-  type ClubSetupStep,
-  GENERAL_PROFILE,
-  type SeriesKind,
-  UI_LOCALES,
-} from "@laganda/shared";
+import { enumKey } from "@laganda/i18n";
+import { type ClubDetail, type ClubSetupStep, type SeriesKind, UI_LOCALES } from "@laganda/shared";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
@@ -24,7 +18,7 @@ import {
   getMyClubs,
 } from "../server/data.ts";
 import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./action-form.tsx";
-import { ProfileFacts, profileReferenceOf } from "./activity-profiles.tsx";
+import { clubProfile, ClubProfileChoice, ProfileFacts } from "./activity-profiles.tsx";
 import { AdministratorsBanner } from "./administrators-banner.tsx";
 import { ClubMatchSettings, ClubPictureSettings } from "./club-switches.tsx";
 import { permissionName } from "./roles.ts";
@@ -127,40 +121,12 @@ async function LanguageStep({ club, here }: StepProps) {
 
 async function ActivityStep({ club, here }: StepProps) {
   const [t, list] = await Promise.all([getTranslations(), getActivityProfiles(club.id, false)]);
-  const chosen = list.defaultProfile;
-  const reference = chosen
-    ? "id" in chosen
-      ? `id:${chosen.id}`
-      : `key:${chosen.key}`
-    : `key:${GENERAL_PROFILE}`;
-  const current = list.items.find((p) => profileReferenceOf(p) === reference);
+  const { profile } = clubProfile(list);
   return (
     <div className="space-y-4">
       <Text>{t("clubSetup.steps.activity.intro")}</Text>
-      <ActionForm action="activity-profile-default" back={here} className="flex flex-wrap gap-2">
-        <input type="hidden" name="clubId" value={club.id} />
-        {list.items
-          .filter((p) => !p.archived)
-          .map((p) => {
-            const value = profileReferenceOf(p);
-            const on = value === reference;
-            return (
-              <button
-                key={value}
-                type="submit"
-                name="profile"
-                value={value}
-                aria-pressed={on}
-                disabled={!list.canManage}
-                className={on ? buttonClass : secondaryButtonClass}
-                data-testid={`setup-profile-${p.key ?? p.id}`}
-              >
-                {profileName(t, { key: p.key, name: p.content.name })}
-              </button>
-            );
-          })}
-      </ActionForm>
-      {current ? <ProfileFacts content={current.content} /> : null}
+      <ClubProfileChoice clubId={club.id} list={list} back={here} testId="setup-profile" />
+      {profile ? <ProfileFacts content={profile.content} /> : null}
       <Text muted>{t("clubSetup.steps.activity.several")}</Text>
       <p>
         <a href={`/clubs/${club.id}/activity-profiles`} className="text-sm underline">

@@ -1761,6 +1761,11 @@ describe("permission matrix", () => {
       expected: { ...CLUB_FORBIDDEN, coach: 404, owner: 404 },
       body: { decision: "approve" },
     },
+    "PATCH /api/v1/clubs/:clubId/expense-claims/:claimId/accounting": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/expense-claims/${SOME_ID}/accounting`,
+      expected: { ...CLUB_FORBIDDEN, coach: 404, owner: 404 },
+      body: { projectId: null },
+    },
     "GET /api/v1/clubs/:clubId/expense-claims/export": {
       url: () => `/api/v1/clubs/${m.clubA.id}/expense-claims/export?from=2026-01-01&to=2026-01-31`,
       expected: CLUB_FORBIDDEN,
@@ -1965,6 +1970,11 @@ describe("permission matrix", () => {
       url: () => `/api/v1/clubs/${m.clubA.id}/accounting/objects`,
       expected: CLUB_FORBIDDEN,
       body: { dimension: "project", code: "M", name: "Matrix" },
+    },
+    "POST /api/v1/clubs/:clubId/accounting/group-cost-centres": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/group-cost-centres`,
+      expected: CLUB_FORBIDDEN,
+      body: { groupIds: [SOME_ID] },
     },
     "PATCH /api/v1/clubs/:clubId/accounting/objects/:objectId": {
       url: () => `/api/v1/clubs/${m.clubA.id}/accounting/objects/${SOME_ID}`,
@@ -4554,5 +4564,6 @@ describe("performance budgets", () => {
     // as in the inbox's timing test. The hardware-independent budget (statements
     // and pages) is in request-budgets.integration.test.ts.
     expect(p95, `p95 ${Math.round(p95)} ms`).toBeLessThan(75);
-  });
+    // Forty people are made first: a loaded runner needs more than the usual 30 s.
+  }, 120_000);
 });

@@ -5,9 +5,9 @@ summary: Vad guiden för nya föreningar tar upp, vad som kan vänta och vad som
 guides: start 10, administrator 10
 permissions: club.settings.update
 screens: /clubs/[clubId]/setup, /clubs/[clubId]/setup/[step]
-keywords: ny förening, skapa, guide, börja, stadgar, styrelse, språk, land
+keywords: ny förening, skapa, guide, idrott, volleyboll, verksamhet, börja, stadgar, styrelse, språk, land
 related: roles, public-website
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 När en förening är skapad går du igenom åtta korta steg. Allt sparas direkt, och alla steg går att hoppa över.
@@ -25,7 +25,7 @@ Guiden kommer ihåg vad som är klart. Den är gemensam, så någon annan kan fo
 
 ## Det som ligger fast {#fixed}
 
-Landet och webbadressen väljs när föreningen skapas och kan inte ändras efteråt. Allt annat i guiden kan ni ändra när som helst.
+Landet och webbadressen väljs när föreningen skapas och kan inte ändras efteråt. Allt annat i guiden kan ni ändra när som helst. Vilken idrott eller verksamhet ni har byter ni under ”Administration” och ”Idrott och verksamhet”.
 
 ## Styrdokument och organisation {#documents}
 

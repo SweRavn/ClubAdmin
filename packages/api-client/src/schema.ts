@@ -1518,6 +1518,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/clubs/{clubId}/accounting/group-cost-centres": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Create the cost centres that groups (and the groups above them) lack
+     * @description Requires permission `club.accounting.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Accounting_createGroupCostCentres"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/clubs/{clubId}/accounting/objects": {
     parameters: {
       query?: never;
@@ -4669,6 +4689,26 @@ export interface paths {
     options?: never;
     head?: never;
     patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/expense-claims/{claimId}/accounting": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * The project and cost centre a claim is booked on, until it is; never one's own
+     * @description Requires permission `club.expenses.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    patch: operations["Expenses_setAccounting"];
     trace?: never;
   };
   "/api/v1/clubs/{clubId}/expense-claims/{claimId}/decision": {
@@ -15184,7 +15224,7 @@ export interface components {
       number: string;
       name: string;
       /** @enum {string} */
-      kind: "asset" | "liability" | "equity" | "income" | "expense";
+      kind?: "asset" | "liability" | "equity" | "income" | "expense";
       vatCode?: string | null;
       sruCode?: string | null;
       currency?: string | null;
@@ -15462,6 +15502,9 @@ export interface components {
       /** Format: uuid */
       parentId: string | null;
       active: boolean;
+    };
+    CreateGroupCostCentres: {
+      groupIds: string[];
     };
     CreateAccountingObject: {
       /** @enum {string} */
@@ -17883,6 +17926,11 @@ export interface components {
       receipts: components["schemas"]["CashDeskReceipt"][];
       /** Format: uuid */
       voucherId: string | null;
+      project: {
+        /** Format: uuid */
+        id: string;
+        name: string;
+      } | null;
       /** Format: uuid */
       reversesEntryId: string | null;
       /** Format: uuid */
@@ -17910,6 +17958,8 @@ export interface components {
       payee?: string | null;
       receiptDocumentIds?: string[];
       explanation?: string | null;
+      /** Format: uuid */
+      projectId?: string | null;
       /** Format: uuid */
       idempotencyKey?: string;
     };
@@ -18672,6 +18722,18 @@ export interface components {
       items: components["schemas"]["ExpenseClaim"][];
       /** Format: uuid */
       nextCursor: string | null;
+      accounting?: {
+        projects: {
+          /** Format: uuid */
+          id: string;
+          name: string;
+        }[];
+        costCentres: {
+          /** Format: uuid */
+          id: string;
+          name: string;
+        }[];
+      } | null;
     };
     ExpenseClaim: {
       /** Format: uuid */
@@ -18718,6 +18780,17 @@ export interface components {
       payoutBatchId: string | null;
       /** Format: date */
       paidOn: string | null;
+      project: {
+        /** Format: uuid */
+        id: string;
+        name: string;
+      } | null;
+      costCentre: {
+        /** Format: uuid */
+        id: string;
+        name: string;
+      } | null;
+      canSetAccounting: boolean;
     };
     ExpenseClaimLine: {
       /** Format: uuid */
@@ -18740,6 +18813,12 @@ export interface components {
       quantity: number;
       unitAmountMinor: number;
       amountMinor: number;
+    };
+    SetClaimAccounting: {
+      /** Format: uuid */
+      projectId?: string | null;
+      /** Format: uuid */
+      costCentreId?: string | null;
     };
     DecideExpenseClaim: {
       /** @enum {string} */
@@ -19484,6 +19563,11 @@ export interface components {
       totals: components["schemas"]["CashDeskCategoryTotal"][];
       openContributions: components["schemas"]["CashDeskContributionSummary"][];
       categories: components["schemas"]["CashDeskCategory"][];
+      projects: {
+        /** Format: uuid */
+        id: string;
+        name: string;
+      }[];
       lastReconciliation: {
         /** Format: date */
         throughDate: string;
@@ -24473,6 +24557,8 @@ export interface components {
       receiptDocumentIds?: string[];
       explanation?: string | null;
       /** Format: uuid */
+      projectId?: string | null;
+      /** Format: uuid */
       idempotencyKey?: string;
     };
     PurchaseLine: {
@@ -24497,6 +24583,11 @@ export interface components {
           en: string;
           nb: string;
         };
+      }[];
+      projects: {
+        /** Format: uuid */
+        id: string;
+        name: string;
       }[];
       drives: {
         /** Format: uuid */
@@ -31765,6 +31856,7 @@ export interface operations {
         cursor?: string;
         limit?: number;
         active?: "true" | "false";
+        q?: string;
       };
       header?: never;
       path: {
@@ -33282,6 +33374,86 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Voucher"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Accounting_createGroupCostCentres: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateGroupCostCentres"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AccountingObjectList"];
         };
       };
       /** @description Invalid request */
@@ -48613,6 +48785,7 @@ export interface operations {
     parameters: {
       query?: {
         status?: "submitted" | "approved" | "rejected" | "exported" | "paid";
+        projectId?: string;
         cursor?: string;
         limit?: number;
       };
@@ -48631,6 +48804,87 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ExpenseClaimPage"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Expenses_setAccounting: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        claimId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SetClaimAccounting"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ExpenseClaim"];
         };
       };
       /** @description Invalid request */
@@ -48925,6 +49179,7 @@ export interface operations {
       query: {
         from: string;
         to: string;
+        projectId?: string;
       };
       header?: never;
       path: {

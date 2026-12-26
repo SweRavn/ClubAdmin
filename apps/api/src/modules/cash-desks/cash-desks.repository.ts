@@ -498,6 +498,7 @@ export type EntryRow = {
   receiptStatus: CashDeskReceiptStatus;
   explanation: string | null;
   voucherId: string | null;
+  projectId: string | null;
   idempotencyKey: string | null;
   recordedByPersonId: string | null;
   createdAt: Date;
@@ -510,7 +511,7 @@ const entryColumns = sql`e.id, e.desk_id AS "deskId", e.number, e.entry_date::te
   e.claim_id AS "claimId", e.buyout_id AS "buyoutId",
   e.reverses_entry_id AS "reversesEntryId", e.reversal_reason AS "reversalReason",
   e.receipt_status AS "receiptStatus", e.explanation, e.voucher_id AS "voucherId",
-  e.idempotency_key AS "idempotencyKey", e.recorded_by_person_id AS "recordedByPersonId",
+  e.project_id AS "projectId", e.idempotency_key AS "idempotencyKey", e.recorded_by_person_id AS "recordedByPersonId",
   e.created_at AS "createdAt"`;
 
 const toEntry = (r: EntryRow): EntryRow => ({ ...r, createdAt: new Date(r.createdAt) });
@@ -525,12 +526,13 @@ export async function insertEntry(
     INSERT INTO public.cash_desk_entries (id, club_id, desk_id, number, entry_date, kind,
       amount_minor, currency, category_id, text, payee, person_id, contribution_id, share_id,
       payment_id, refund_id, transfer_id, claim_id, buyout_id, reverses_entry_id, reversal_reason,
-      receipt_status, explanation, idempotency_key, recorded_by_person_id)
+      receipt_status, explanation, project_id, idempotency_key, recorded_by_person_id)
     VALUES (${row.id}::uuid, app.current_club_id(), ${row.deskId}::uuid, ${row.number},
       ${row.date}::date, ${row.kind}, ${row.amountMinor}, ${row.currency}, ${row.categoryId}::uuid,
       ${row.text}, ${row.payee}, ${row.personId}::uuid, ${row.contributionId}::uuid,
       ${row.shareId}::uuid, ${row.paymentId}::uuid, ${row.refundId}::uuid, ${row.transferId}::uuid,
       ${row.claimId}::uuid, ${row.buyoutId}::uuid, ${row.reversesEntryId}::uuid, ${row.reversalReason}, ${row.receiptStatus}, ${row.explanation},
+      ${row.projectId}::uuid,
       ${row.idempotencyKey}::uuid, ${row.recordedByPersonId}::uuid)`);
 }
 

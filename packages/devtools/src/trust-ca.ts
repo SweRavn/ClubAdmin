@@ -84,6 +84,9 @@ export function androidEmulatorSteps(certFile: string, subjectHash: string): Ste
     { command: "adb", args: ["push", certFile, target] },
     { command: "adb", args: ["shell", "chmod", "644", target] },
     { command: "adb", args: ["reverse", "tcp:443", "tcp:443"] },
+    // Its network comes up a little after the system: an app started before
+    // that finds none of our hosts.
+    { command: "adb", args: ["shell", "ping", "-c", "1", "api.laganda.localhost"], attempts: 30 },
   ];
 }
 

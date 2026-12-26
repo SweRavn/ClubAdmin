@@ -19,6 +19,10 @@ Ett utlägg går genom två par händer: en attesterar det, och någon betalar u
 3. Har laget en lagkassa kan du välja ”Belasta lagkassan”. Då bär laget kostnaden när utlägget betalas ut.
 4. Välj ”Attestera”, eller avslå med ett skäl som medlemmen får se.
 
+### Kostnadsställe och projekt {#booking}
+
+Har föreningen sin bokföring i {product} bokförs utlägget på gruppens kostnadsställe, och på projektet om medlemmen valde ett. Stämmer det inte väljer du ”Ändra kostnadsställe och projekt” vid utlägget innan du attesterar. När utlägget är bokfört går det inte att ändra. Då flyttar du kostnaden med en verifikation.
+
 ## Gör en utbetalning {#new}
 
 1. Öppna ”Utbetalningar” och välj ”Ny utbetalning”.

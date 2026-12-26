@@ -5,9 +5,9 @@ summary: Hva guiden for nye foreninger tar opp, hva som kan vente og hva som ikk
 guides: start 10, administrator 10
 permissions: club.settings.update
 screens: /clubs/[clubId]/setup, /clubs/[clubId]/setup/[step]
-keywords: ny forening, opprette, guide, begynne, vedtekter, styre, språk, land
+keywords: ny forening, opprette, guide, idrett, volleyball, virksomhet, begynne, vedtekter, styre, språk, land
 related: roles, public-website
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 Når en forening er opprettet, går du gjennom åtte korte steg. Alt lagres med en gang, og alle steg kan hoppes over.
@@ -25,7 +25,7 @@ Guiden husker hva som er ferdig. Den er felles, så noen andre kan fortsette der
 
 ## Det som ligger fast {#fixed}
 
-Landet og nettadressen velges når foreningen opprettes, og kan ikke endres etterpå. Alt annet i guiden kan dere endre når som helst.
+Landet og nettadressen velges når foreningen opprettes, og kan ikke endres etterpå. Alt annet i guiden kan dere endre når som helst. Hvilken idrett eller virksomhet dere har, endrer dere under «Administrasjon» og «Idrett og virksomhet».
 
 ## Styringsdokumenter og organisasjon {#documents}
 

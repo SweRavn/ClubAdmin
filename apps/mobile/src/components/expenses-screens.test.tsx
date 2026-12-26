@@ -21,6 +21,7 @@ const mockCamera = jest.fn(() =>
 );
 let mockParams: Record<string, string> = {};
 let mockPending: unknown[] = [];
+let mockProjects: { id: string; name: string }[] | undefined;
 jest.mock("expo-router", () => {
   const Stack = Object.assign(() => null, { Screen: () => null });
   return {
@@ -81,6 +82,7 @@ jest.mock("../api/expenses.ts", () => ({
       currency: "SEK",
       mileageRate: 250,
       categories: [{ id: "material", names: { sv: "Material" } }],
+      projects: mockProjects,
       drives: [
         {
           offerId: "drive",
@@ -120,6 +122,7 @@ describe("Mina utlägg", () => {
     jest.clearAllMocks();
     mockParams = {};
     mockPending = [];
+    mockProjects = undefined;
   });
 
   it("lists what waits and what is paid, and claims the drives with a distance", () => {
@@ -163,5 +166,22 @@ describe("Mina utlägg", () => {
       receipts: ["file:///kept.jpg"],
       lines: [{ description: "Koner", amountMinor: 12_000, categoryId: "material" }],
     });
+    // The phone's cache from before the club's projects: nothing is asked.
+    expect(mockOutbox.mock.calls[0]?.[0]).not.toHaveProperty("projectId");
+  });
+
+  it("asks for the project, by name, only in a club that has any", () => {
+    mockParams = { clubId: CLUB };
+    const { rerender } = render(wrap(<NewExpenseScreen />));
+    expect(screen.queryByTestId("expense-project-none")).toBeNull();
+    mockProjects = [{ id: "cup", name: "Vårcupen" }];
+    rerender(wrap(<NewExpenseScreen />));
+    fireEvent.press(screen.getByTestId("expense-project-cup"));
+    fireEvent.changeText(screen.getByTestId("field-expense-text-0"), "Koner");
+    fireEvent.changeText(screen.getByTestId("field-expense-amount-0"), "120");
+    fireEvent.press(screen.getByTestId("expense-category-0-material"));
+    fireEvent.changeText(screen.getByTestId("field-expense-explanation"), "Borta");
+    fireEvent.press(screen.getByTestId("expense-send"));
+    expect(mockOutbox.mock.calls[0]?.[0]).toMatchObject({ projectId: "cup" });
   });
 });

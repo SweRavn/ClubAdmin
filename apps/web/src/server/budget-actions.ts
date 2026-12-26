@@ -18,6 +18,7 @@ import {
   scaleMonths,
 } from "@laganda/shared";
 
+import { BUDGET_FORM_ROWS } from "../components/budget-form-rows.ts";
 import { parseAmount as parseMinor } from "./accounting-actions.ts";
 import { categoryNames } from "./cash-desk-actions.ts";
 import type { FormAction, InvalidForm } from "./form-action.ts";
@@ -50,9 +51,6 @@ const invalid = (field: string, code = "invalid"): InvalidForm => ({
 /** An amount as typed or as the form showed it (a negative one with the language's minus sign). */
 const parseAmount = (value: string) => parseMinor(value.replace("\u2212", "-"));
 
-/** Rows a form may have: a chart's accounts and the new ones. */
-const MAX_ROWS = 500;
-
 interface FormLine {
   accountId?: string;
   categoryId?: string;
@@ -68,7 +66,7 @@ interface FormLine {
  */
 export function budgetLines(form: FormData): FormLine[] | InvalidForm {
   const lines: FormLine[] = [];
-  for (let n = 0; n < MAX_ROWS; n++) {
+  for (let n = 0; n < BUDGET_FORM_ROWS; n++) {
     const field = (name: string) => `line.${n}.${name}`;
     if (!form.has(field("amount"))) continue;
     const typed = text(form, field("amount"));

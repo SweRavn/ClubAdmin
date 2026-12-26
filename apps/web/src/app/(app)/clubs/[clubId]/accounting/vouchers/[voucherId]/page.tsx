@@ -12,6 +12,7 @@ import {
   accountingAccess,
   formatDay,
   formatMinor,
+  objectLabel,
 } from "../../../../../../../components/accounting.tsx";
 import {
   ActionForm,
@@ -53,24 +54,31 @@ export default async function VoucherPage({ params, searchParams }: Props) {
   ]);
   const club = await getClub(clubId);
   const access = await accountingAccess(club.id);
-  const [voucher, years] = await Promise.all([
+  const [voucher, years, objects] = await Promise.all([
     getVoucher(club.id, voucherId),
     getFiscalYears(club.id, locale),
+    getAccountingObjects(club.id),
   ]);
   const year = years.page?.items.find((y) => y.id === voucher.fiscalYearId);
   const currency = year?.currency ?? "SEK";
   const money = (minor: number) => formatMinor(minor, currency, locale);
   const editable = access.manage && voucher.status === "draft" && year?.status === "open";
   const protectedLabel = t("protected.tooltip");
-  const [series, accounts, objects, draft] = editable
+  const [series, accounts, draft] = editable
     ? await Promise.all([
         getVoucherSeries(club.id, voucher.fiscalYearId),
         getLedgerAccounts(club.id),
-        getAccountingObjects(club.id),
         formDraft("accounting-voucher-update", query),
       ])
-    : [null, null, null, null];
-  const objectsById = new Map((objects?.items ?? []).map((o) => [o.id, o]));
+    : [null, null, null];
+  const objectsById = new Map(objects.items.map((o) => [o.id, o]));
+  // What a line's cost centre or project brought in and cost in the voucher's year.
+  const objectReport = (o: { id: string; dimension: string }) =>
+    `/clubs/${club.id}/accounting/reports?${new URLSearchParams({
+      report: "income-statement",
+      fiscalYearId: voucher.fiscalYearId,
+      [o.dimension === "project" ? "projectId" : "costCentreId"]: o.id,
+    })}`;
   // A cash desk's voucher leads to its entry (P3.9): the desk is the group's
   // whose cost centre the voucher carries; otherwise to the club's desks.
   const deskGroupId = voucher.lines
@@ -159,17 +167,30 @@ export default async function VoucherPage({ params, searchParams }: Props) {
           </thead>
           <tbody className="divide-y divide-border">
             {voucher.lines.map((l) => {
-              const dims = [l.costCentreId, l.projectId]
-                .map((id) => (id ? objectsById.get(id)?.code : null))
-                .filter(Boolean)
-                .join(", ");
+              const dims = [l.costCentreId, l.projectId].flatMap((id) => {
+                const object = id ? objectsById.get(id) : undefined;
+                return object ? [object] : [];
+              });
               return (
                 <tr key={l.id}>
                   <td className="py-2 pr-3">
                     {l.account.number} {l.account.name}
                   </td>
                   <td className="py-2 pr-3">
-                    {[l.text, dims].filter(Boolean).join(" · ")}
+                    {l.text}
+                    {dims.map((o) => (
+                      <span key={o.id} className="block text-muted" data-testid="line-object">
+                        {t(
+                          o.dimension === "project"
+                            ? "accounting.reports.filteredProject"
+                            : "accounting.reports.filteredCostCentre",
+                          { name: objectLabel(o) },
+                        )}{" "}
+                        <a href={objectReport(o)} className="underline">
+                          {t("accounting.objects.report")}
+                        </a>
+                      </span>
+                    ))}
                     {l.foreign ? (
                       <span className="block text-muted">
                         {t("accounting.voucher.foreign", {

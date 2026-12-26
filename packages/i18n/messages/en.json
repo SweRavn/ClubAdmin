@@ -67,7 +67,6 @@
   "userMenu": {
     "label": "Account menu",
     "profile": "My profile",
-    "account": "My account",
     "language": "Language and time zone",
     "sessions": "Where I am logged in",
     "logout": "Log out",
@@ -133,13 +132,19 @@
     "otherAccount": "Log in with another account"
   },
   "account": {
-    "title": "My account",
     "loggedInAs": "Logged in as {name}",
     "mfa": {
       "on": "You logged in with two-factor authentication.",
       "off": "You logged in without a second factor."
     },
-    "backgroundChecks": "Background checks"
+    "backgroundChecks": "Background checks",
+    "groups": {
+      "me": "About me and my family",
+      "settings": "Settings",
+      "security": "Privacy and security"
+    },
+    "pages": "More about me",
+    "details": "Name, picture and contact"
   },
   "secondFactor": {
     "title": "Two-step verification",
@@ -1357,7 +1362,11 @@
     "hosting_logo_too_large": "The image is too large (at most 2 MB).",
     "hosting_url_invalid": "Enter an address that begins with https://",
     "emails_invalid": "Not all email addresses could be read. Correct those named under the field and try again; nothing else you wrote is lost.",
-    "emails_too_many": "That is too many email addresses at once. Remove some; you can invite the others afterwards."
+    "emails_too_many": "That is too many email addresses at once. Remove some; you can invite the others afterwards.",
+    "account_kind_unknown": "The number does not say what type of account it is. Choose the type.",
+    "project_invalid": "Choose one of the club’s active projects.",
+    "cost_centre_invalid": "Choose one of the club’s active cost centres.",
+    "claim_booked": "The claim is already in the books. Register a voucher that moves the cost instead."
   },
   "memberExport": {
     "columns": {
@@ -3115,7 +3124,7 @@
       },
       "deletion": {
         "title": "Delete your account",
-        "body": "In the app: Settings, then Delete my account. On the web: My account, Privacy and protection, then Delete my account. The data is normally erased after 14 days, and you can change your mind until then. The club keeps only what the law requires, such as its bookkeeping, without your name. If you cannot log in, write to the address below."
+        "body": "In the app: Settings, then Delete my account. On the web: My profile, Privacy and protection, then Delete my account. The data is normally erased after 14 days, and you can change your mind until then. The club keeps only what the law requires, such as its bookkeeping, without your name. If you cannot log in, write to the address below."
       },
       "children": {
         "title": "Children",
@@ -3984,7 +3993,8 @@
       "public_picture_reviewed": "{actor} approved a picture in a post",
       "public_picture_face_hidden": "{actor} hid a face in a picture",
       "public_picture_reported": "A visitor reported a picture on the website",
-      "public_picture_removed": "{actor} removed a picture from a post"
+      "public_picture_removed": "{actor} removed a picture from a post",
+      "expense_claim_accounting_changed": "{actor} changed what a claim is booked on"
     }
   },
   "groupAdmin": {
@@ -6042,6 +6052,23 @@
       "addLine": "Add a line",
       "removeLine": "Remove the line",
       "accountOnWeb": "You give the account the club pays to on the web, under My expenses."
+    },
+    "project": {
+      "label": "Project",
+      "hint": "Optional. Choose one only if it belongs to something in particular, such as a cup or a camp.",
+      "none": "No project",
+      "is": "Project: {name}",
+      "all": "All projects",
+      "show": "Show"
+    },
+    "booking": {
+      "change": "Change cost centre and project",
+      "costCentre": "Cost centre",
+      "groupOwn": "The group’s own ({group})",
+      "none": "No cost centre",
+      "costCentreIs": "Cost centre: {name}",
+      "save": "Save",
+      "saved": "The claim is booked on what you chose."
     }
   },
   "duties": {
@@ -6296,7 +6323,9 @@
     "booking_end": "The end must be after the start.",
     "emails_invalid": "Something here is not an email address",
     "pictures_full": "Too many pictures. An exercise can have at most eight.",
-    "emails_too_many": "Too many addresses"
+    "emails_too_many": "Too many addresses",
+    "accounting_code": "Write a code: A–Z, digits, hyphens and underscores, at most 20 characters.",
+    "account_number": "Write digits only, at most ten."
   },
   "administration": {
     "nav": "Administration",
@@ -6344,7 +6373,11 @@
     "facilities": "Facilities",
     "budget": "Budget",
     "publicPosts": "News and posts",
-    "setup": "Guide for new clubs"
+    "setup": "Guide for new clubs",
+    "activity": "Sport and activities",
+    "activities": "Activities and places",
+    "money": "Money",
+    "tools": "Tools"
   },
   "roleMatrix": {
     "title": "Role overview",
@@ -6761,7 +6794,19 @@
   "accounting": {
     "title": "Bookkeeping",
     "intro": "The club's books: vouchers, reports, closing and adopting the year.",
-    "off": "The club does not keep its books here.",
+    "off": {
+      "title": "Bookkeeping is not turned on",
+      "gives": "Once it is on, the club can keep its books here: vouchers with receipts, reports, closing the year and SIE files for the auditor or another bookkeeping program.",
+      "who": "It is turned on here on this page, by choosing a chart of accounts and the first fiscal year. That is done by someone with the permission “{permission}”. You do not have that permission.",
+      "holders": "These people can turn it on:",
+      "nobody": "Nobody in the club has the permission yet.",
+      "roles": "The permission is part of: {roles}.",
+      "noRole": "No role has the permission. Add it to a role first.",
+      "self": "You can give such a role to someone else or to yourself. If you give it to yourself, the other administrators are told. Both that and turning on bookkeeping need two-step verification.",
+      "give": "Give someone the role",
+      "openRoles": "Open the roles",
+      "ask": "The club's administrators give it to whoever is to keep the books."
+    },
     "enabledNotice": "Bookkeeping is on.",
     "updatedNotice": "Saved.",
     "yearCreatedNotice": "The fiscal year was created.",
@@ -6775,7 +6820,9 @@
     "tabs": {
       "overview": "Overview",
       "vouchers": "Vouchers",
-      "reports": "Reports"
+      "reports": "Reports",
+      "accounts": "Chart of accounts",
+      "objects": "Cost centres and projects"
     },
     "yearStatuses": {
       "open": "Open",
@@ -6861,7 +6908,11 @@
       "addLine": "Add a line",
       "removeLine": "Remove the line",
       "balanceHint": "Debit and credit must be equal before the voucher can be posted.",
-      "saveDraft": "Save as draft"
+      "saveDraft": "Save as draft",
+      "noObjects": "Do you want to follow costs per team or per event? Add cost centres and projects, and you can choose them on every line.",
+      "missing": "Is something missing from the lists?",
+      "toAccounts": "Chart of accounts",
+      "toObjects": "Cost centres and projects"
     },
     "voucher": {
       "title": "Voucher",
@@ -6924,7 +6975,10 @@
       "vatCode": "VAT code",
       "vatBase": "Base",
       "vat": "VAT",
-      "vatNet": "To pay (negative: to get back): {amount}"
+      "vatNet": "To pay (negative: to get back): {amount}",
+      "filteredCostCentre": "Cost centre: {name}",
+      "filteredProject": "Project: {name}",
+      "manageObjects": "Cost centres and projects"
     },
     "yearPage": {
       "title": "Fiscal year",
@@ -7032,6 +7086,128 @@
       "exportTitle": "SIE file",
       "exportIntro": "The year as a SIE 4 file for the auditor or another program (needs a second factor).",
       "export": "Download the SIE file"
+    },
+    "accountKinds": {
+      "asset": "Asset",
+      "liability": "Liability",
+      "equity": "Equity",
+      "income": "Income",
+      "expense": "Cost"
+    },
+    "postingRoles": {
+      "cash": "cash",
+      "bank": "payments to and from the bank",
+      "receivables": "invoiced fees not yet paid",
+      "payables": "owed to suppliers",
+      "member_payables": "expense claims to repay",
+      "prepaid_income": "fees paid in advance",
+      "output_vat_25": "VAT on sales, 25 %",
+      "output_vat_15": "VAT on sales, 15 %",
+      "output_vat_12": "VAT on sales, 12 %",
+      "output_vat_6": "VAT on sales, 6 %",
+      "input_vat": "VAT on purchases",
+      "vat_settlement": "VAT to settle",
+      "retained_result": "result of earlier years",
+      "year_result": "result for the year",
+      "result_transfer": "the year-end closing",
+      "membership_fees": "membership fees",
+      "training_fees": "training fees",
+      "event_fees": "sign-up fees for events",
+      "other_income": "other income",
+      "exchange_gain": "exchange gains",
+      "exchange_loss": "exchange losses",
+      "bank_charges": "bank charges",
+      "mileage": "mileage",
+      "other_costs": "other costs",
+      "cash_desk_income": "the team cash desks' income",
+      "cash_desk_contributions": "team contributions",
+      "cash_desk_costs": "the team cash desks' costs, and claims without an account of their own",
+      "duty_buyouts": "duties bought out",
+      "payer_credits": "payers' credits"
+    },
+    "dimensions": {
+      "title": "Account, cost centre and project: what is the difference?",
+      "account": "The account says what the money went to: hall rent, referees, balls. Every line of a voucher has an account.",
+      "costCentre": "The cost centre says who it is for: a team, a section or the office. It stays year after year.",
+      "project": "The project says which particular undertaking it is for: a cup, a camp, a renovation. It has a beginning and an end.",
+      "together": "A line can have all three at once: referees (account) for F2017 (cost centre) at the autumn cup (project). The cost centre and the project are optional."
+    },
+    "chart": {
+      "title": "Chart of accounts",
+      "intro": "The club's accounts in number order. Add your own, rename them and make those you do not use inactive.",
+      "search": "Search by number or name",
+      "searchSubmit": "Search",
+      "clear": "Show all",
+      "none": "No accounts found.",
+      "add": "Add an account",
+      "number": "Account number",
+      "name": "Name",
+      "kind": "Type",
+      "kindFromNumber": "Suggest from the number",
+      "kindHint": {
+        "SE": "The first digit decides: 1 assets, 2 liabilities and equity, 3 income, 4–7 costs, 8 interest and year-end closing.",
+        "NO": "The first digit decides: 1 assets, 2 liabilities and equity, 3 income, 4–7 costs, 8 financial items."
+      },
+      "vatCode": "VAT code",
+      "noVatCode": "None",
+      "addSubmit": "Add the account",
+      "edit": "Edit",
+      "editName": "Edit {number}",
+      "save": "Save",
+      "deactivate": "Make inactive",
+      "activate": "Make active",
+      "inactive": "Inactive",
+      "delete": "Delete the account",
+      "deleteHint": "The account has never been used and can be deleted.",
+      "usedHint": "The account has been used and is therefore kept. Make it inactive if it should no longer be offered.",
+      "roleHint": "The account is needed: {product} posts to it by itself. You can rename it, but not make it inactive or delete it.",
+      "roles": "Posted automatically: {roles}",
+      "vatTag": "VAT: {name}",
+      "currencyTag": "Kept in {currency}",
+      "ledger": "Ledger",
+      "notices": {
+        "added": "The account was added.",
+        "saved": "The account was saved.",
+        "deleted": "The account was deleted."
+      }
+    },
+    "objects": {
+      "title": "Cost centres and projects",
+      "intro": "Follow income and costs per team, section or event. Choose them on the lines when you register a voucher, then filter the reports.",
+      "costCentres": "Cost centres",
+      "noCostCentres": "There are no cost centres yet.",
+      "projects": "Projects",
+      "noProjects": "There are no projects yet.",
+      "forGroups": "Cost centres for groups",
+      "forGroupsIntro": "These groups have no cost centre. Teams are placed under their section. Otherwise each is created the first time something is posted for the group.",
+      "forGroupsSubmit": "Create cost centres",
+      "addCostCentre": "Add a cost centre",
+      "addCostCentreSubmit": "Add the cost centre",
+      "addProject": "Add a project",
+      "addProjectSubmit": "Add the project",
+      "name": "Name",
+      "code": "Code",
+      "codeHint": "A short code for reports and SIE files. Leave it empty to make it from the name.",
+      "codeRule": "A–Z, digits, hyphens and underscores.",
+      "group": "Group",
+      "noGroup": "No group",
+      "event": "Event",
+      "noEvent": "No event",
+      "groupTag": "Group",
+      "eventTag": "Event",
+      "inactive": "Inactive",
+      "edit": "Edit",
+      "editName": "Edit {name}",
+      "save": "Save",
+      "activate": "Make active",
+      "deactivate": "Make inactive",
+      "report": "Income and costs",
+      "notices": {
+        "cost_centre": "The cost centre was added.",
+        "project": "The project was added.",
+        "saved": "Saved.",
+        "created": "{count, plural, =0 {The groups already have cost centres.} one {# cost centre was created.} other {# cost centres were created.}}"
+      }
     }
   },
   "payments": {
@@ -8766,11 +8942,10 @@
       "leaders": "Leaders only"
     },
     "admin": {
-      "title": "Activity profiles",
+      "title": "Sport and activities",
       "intro": "A profile says what a group does: what its members are called, which kinds of activities it has and which tools it can use. Choose one for the club, and another one for the groups that do something else.",
       "clubDefault": "The club's profile",
       "clubDefaultHint": "It applies to every group that has not chosen its own, and has no section above it that has.",
-      "useForClub": "Use for the club",
       "own": "The club's own profiles",
       "noOwn": "The club has no profiles of its own yet. Copy one of the built-in ones and change it, or start from nothing.",
       "shipped": "Built-in profiles",
@@ -8816,7 +8991,14 @@
       "memberNoText": "There is no free text about a person.",
       "addField": "Add a detail",
       "remove": "Remove",
-      "save": "Save profile"
+      "save": "Save profile",
+      "choose": "What does the club do?",
+      "notChosen": "Nothing is chosen yet. Tap what most people in the club do.",
+      "brings": "What the groups get with {name}",
+      "several": "Do you have several sports, or something else besides? Make a section for each and choose what it does on the section's page.",
+      "all": "All profiles and their tools",
+      "none": "Not chosen yet",
+      "pick": "Choose"
     },
     "group": {
       "title": "Activity profile",
@@ -9959,6 +10141,10 @@
     },
     "club": {
       "setup": "Eight short steps for a new club. Skip what you do not need and go on later: the guide remembers what is done."
+    },
+    "accounting": {
+      "accounts": "The chart of accounts is the list of the club's accounts. An account says what the money went to, such as hall rent or referees.",
+      "objects": "A cost centre shows who a cost is for, such as a team. A project shows which undertaking it belongs to, such as a cup."
     }
   },
   "budgets": {
@@ -10023,8 +10209,15 @@
     "unlock": "Unlock for the team",
     "unlockHelp": "The lines are accepted. Unlock them if the team needs to change something.",
     "lockedHelp": "The lines are accepted and cannot be changed here. Ask whoever keeps the budget to unlock them if something is wrong.",
-    "linesHelp": "Enter the amounts for the whole period, costs too without a minus sign. Empty a field to remove the line.",
-    "newRow": "Add a line …",
+    "linesHelp": "Enter the amounts for the whole period, costs too without a minus sign. Add and remove lines as you like.",
+    "newRow": "Choose an account …",
+    "addRow": {
+      "income": "Add an income line",
+      "cost": "Add a cost line"
+    },
+    "removeRow": "Remove the line",
+    "rowRemoved": "{item} is removed when you save.",
+    "undoRemove": "Undo",
     "monthsOpen": "Split by month",
     "monthsSet": "Split by month (set)",
     "monthsHelp": "Empty months mean the amount is spread evenly over the period. If you only change the amount, the months keep their shares.",
@@ -10383,8 +10576,8 @@
         "words": "home calendar week training matches answer coming call-up"
       },
       "myAccount": {
-        "title": "My account: everything about it",
-        "words": "account settings user"
+        "title": "My page: everything about me",
+        "words": "account my account settings user"
       },
       "myProfile": {
         "title": "Change my details",
@@ -10663,8 +10856,8 @@
         "words": "name language time zone address phone email organisation number country"
       },
       "clubProfiles": {
-        "title": "Choose what the club does",
-        "words": "activity sport choir scouts profile tools"
+        "title": "Choose the club’s sport or activity",
+        "words": "activity activities sport volleyball football floorball handball hockey basketball choir orchestra scouts profile package tools"
       },
       "clubProfileNew": {
         "title": "Create an activity profile of your own",
@@ -10732,7 +10925,7 @@
       },
       "clubAccounting": {
         "title": "Bookkeeping",
-        "words": "accounting closing chart of accounts financial year vat"
+        "words": "accounting closing chart of accounts financial year vat start turn on"
       },
       "clubVouchers": {
         "title": "Vouchers",
@@ -11017,6 +11210,14 @@
       "opsBilling": {
         "title": "The clubs’ subscriptions",
         "words": "operator billing"
+      },
+      "clubAccounts": {
+        "title": "Chart of accounts: add and change accounts",
+        "words": "account new account number ledger bookkeeping"
+      },
+      "clubAccountingObjects": {
+        "title": "Cost centres and projects in the books",
+        "words": "cost centre project profit centre dimension object cup team bookkeeping"
       }
     }
   },

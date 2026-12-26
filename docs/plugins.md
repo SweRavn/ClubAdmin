@@ -54,7 +54,7 @@ under **Tillägg** has no background-check requirements at all.
   child or join a chat with children, and cannot take a duty shift whose
   type has contact with children; the app says why.
 - Everyone sees their own checks and what each club requires under
-  **Mitt konto → Registerutdrag** (`/me/background-checks`). The person gets
+  **Min profil → Registerutdrag** (`/me/background-checks`). The person gets
   a reminder 60 and 14 days before a check runs out; the club's managers a
   weekly summary (counts only).
 

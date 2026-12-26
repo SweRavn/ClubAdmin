@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// "Mitt konto" → Registerutdrag (P2.8): per club, what is required of me and
+// "Min profil" → Registerutdrag (P2.8): per club, what is required of me and
 // why (my roles), my checks and when they need renewing, and how to get one
 // (who orders it, how old it may be when shown). Nothing here is kept but
 // what someone in the club ticked off.

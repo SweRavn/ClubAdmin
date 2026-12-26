@@ -568,8 +568,9 @@ schedule (Ola left two years ago).
   meeting ("Årsmöte", its decision linked, discharge granted); this year has
   about thirty posted vouchers (fees, grants, hall rent, a DKK cup fee at
   the manual rate 1.55, a wrong voucher and its reversal), cost centres for
-  F2017, Minivolley and Herr, periods locked through the end of the month
-  before last and two drafts. Sara (treasurer) has asked to **reopen** last
+  F2017, Minivolley and Herr, two projects (the autumn cup, linked to its
+  event, and the cup in Odense) with posted income and costs, periods locked
+  through the end of the month before last and two drafts. Sara (treasurer) has asked to **reopen** last
   year with Anna and Mikael (auditor) as signers; Anna has approved, so the
   request waits for Mikael. FIL keeps its books in NOK with the Norwegian
   chart (`no.sports_club`, accrual), with a SEK voucher at the rate 0.98,

@@ -312,3 +312,16 @@ families' summary is on the web only so far.
   can be read by its ID, a retried receipt upload continues with the same
   document (an upload key), and receipts nobody attached are deleted after
   48 hours.
+
+## Amendment (2026-12-26): a project on an entry
+
+- A deposit or a cost can name one of the club's active projects
+  (`cash_desk_entries.project_id`, migration 0143), on the web and in the
+  app. The keepers get names and IDs only (`GroupCashDesk.projects`), from
+  the same source as expense claims (ADR 0048); nothing is shown when the
+  club keeps no books here or has no active project.
+- The cost centre is always the desk's group's. The posting carries both.
+  An entry is never edited, so neither is its project; a reversal keeps it.
+- A claim charged to the desk gives its entry the claim's project. Transfers,
+  contributions and opening balances have none.
+- The CSV export has the column `project` last.
