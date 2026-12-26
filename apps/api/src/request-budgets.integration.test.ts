@@ -204,6 +204,13 @@ const forgetSupportEvents = async () => {
     [measuringSince],
   );
 };
+/** The job queue as the seed left it (the vacuum gives back the pages at its end). */
+const forgetNewJobs = async () => {
+  await t.query("admin", "DELETE FROM graphile_worker._private_jobs WHERE created_at > $1", [
+    measuringSince,
+  ]);
+  await t.query("admin", "VACUUM graphile_worker._private_jobs");
+};
 const forgetSupportWrites = async () => {
   await forgetSupportEvents();
   await t.query("admin", "DELETE FROM support_case_messages WHERE created_at > $1", [
@@ -2527,9 +2534,10 @@ const CASES: Case[] = [
     route: "GET /api/v1/clubs/{clubId}/audit-events",
     persona: "sara",
     method: "GET",
-    // A page long enough to have events with something to name, whatever the
-    // seed and the other cases wrote last (the names are one statement more).
-    url: () => `/api/v1/clubs/${key("svk")}/audit-events?limit=100`,
+    // A long page of what the seed did, which has something to name (one
+    // statement more), and not what the other cases wrote last.
+    url: () =>
+      `/api/v1/clubs/${key("svk")}/audit-events?limit=100&to=${new Date(measuringSince).toISOString()}`,
     statements: 4,
     pages: 60,
     mfa: true,
@@ -3556,8 +3564,10 @@ const CASES: Case[] = [
     mfa: true,
     // Also with an open invitation from an operator: its waiting time and whether it was seen.
     statements: 6,
-    // The job queue is read whole: here everything the seed enqueued, no worker running.
+    // The job queue is read whole: here everything the seed enqueued, no worker
+    // running, and not what the cases above enqueued.
     pages: 110,
+    reset: forgetNewJobs,
   },
   {
     route: "GET /api/v1/ops/club-creation-requests",
@@ -3575,8 +3585,10 @@ const CASES: Case[] = [
     url: () => "/api/v1/ops/jobs",
     mfa: true,
     statements: 3,
-    // The job queue is read whole: here everything the seed enqueued, no worker running.
+    // The job queue is read whole: here everything the seed enqueued, no worker
+    // running, and not what the cases above enqueued.
     pages: 110,
+    reset: forgetNewJobs,
   },
   {
     route: "GET /api/v1/ops/applets",
