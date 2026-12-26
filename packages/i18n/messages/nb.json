@@ -67,7 +67,6 @@
   "userMenu": {
     "label": "Kontomeny",
     "profile": "Min profil",
-    "account": "Min konto",
     "language": "Språk og tidssone",
     "sessions": "Hvor jeg er logget inn",
     "logout": "Logg ut",
@@ -133,13 +132,19 @@
     "otherAccount": "Logg inn med en annen konto"
   },
   "account": {
-    "title": "Min konto",
     "loggedInAs": "Logget inn som {name}",
     "mfa": {
       "on": "Du logget inn med tofaktorautentisering.",
       "off": "Du logget inn uten tofaktorautentisering."
     },
-    "backgroundChecks": "Politiattester"
+    "backgroundChecks": "Politiattester",
+    "groups": {
+      "me": "Om meg og familien",
+      "settings": "Innstillinger",
+      "security": "Personvern og sikkerhet"
+    },
+    "pages": "Mer om meg",
+    "details": "Navn, bilde og kontakt"
   },
   "secondFactor": {
     "title": "Totrinnsbekreftelse",
@@ -3115,7 +3120,7 @@
       },
       "deletion": {
         "title": "Slett kontoen din",
-        "body": "I appen: Innstillinger og deretter Slett kontoen min. På nettet: Min konto, Personvern og beskyttelse og deretter Slett kontoen min. Opplysningene slettes normalt etter 14 dager, og du kan ombestemme deg fram til da. Foreningen beholder bare det loven krever, for eksempel regnskap, uten navnet ditt. Kan du ikke logge inn, skriv til adressen nedenfor."
+        "body": "I appen: Innstillinger og deretter Slett kontoen min. På nettet: Min profil, Personvern og beskyttelse og deretter Slett kontoen min. Opplysningene slettes normalt etter 14 dager, og du kan ombestemme deg fram til da. Foreningen beholder bare det loven krever, for eksempel regnskap, uten navnet ditt. Kan du ikke logge inn, skriv til adressen nedenfor."
       },
       "children": {
         "title": "Barn",
@@ -6343,7 +6348,11 @@
     "facilities": "Lokaler",
     "budget": "Budsjett",
     "publicPosts": "Nyheter og innlegg",
-    "setup": "Guide for nye foreninger"
+    "setup": "Guide for nye foreninger",
+    "activity": "Idrett og virksomhet",
+    "activities": "Aktiviteter og steder",
+    "money": "Økonomi",
+    "tools": "Verktøy"
   },
   "roleMatrix": {
     "title": "Rolleoversikt",
@@ -6760,7 +6769,19 @@
   "accounting": {
     "title": "Regnskap",
     "intro": "Klubbens regnskap: bilag, rapporter, årsavslutning og fastsettelse.",
-    "off": "Klubben fører ikke regnskapet her.",
+    "off": {
+      "title": "Regnskapet er ikke slått på",
+      "gives": "Når det er på, kan klubben føre regnskapet her: bilag med kvitteringer, rapporter, årsavslutning og SIE-filer til revisoren eller et annet regnskapsprogram.",
+      "who": "Det slås på her på siden, ved å velge en kontoplan og det første regnskapsåret. Det gjør den som har tilgangen «{permission}». Du har ikke den tilgangen.",
+      "holders": "Disse kan slå det på:",
+      "nobody": "Ingen i klubben har tilgangen ennå.",
+      "roles": "Tilgangen finnes i: {roles}.",
+      "noRole": "Ingen rolle har tilgangen. Legg den først til i en rolle.",
+      "self": "Du kan gi en slik rolle til noen andre eller til deg selv. Gir du den til deg selv, får de andre administratorene vite det. Både det og å slå på regnskapet krever totrinnsbekreftelse.",
+      "give": "Gi noen rollen",
+      "openRoles": "Åpne rollene",
+      "ask": "Klubbens administratorer gir den til den som skal føre regnskapet."
+    },
     "enabledNotice": "Regnskapet er slått på.",
     "updatedNotice": "Lagret.",
     "yearCreatedNotice": "Regnskapsåret er opprettet.",
@@ -8765,11 +8786,10 @@
       "leaders": "Bare lederne"
     },
     "admin": {
-      "title": "Aktivitetsprofiler",
+      "title": "Idrett og virksomhet",
       "intro": "En profil sier hva en gruppe driver med: hva medlemmene kalles, hvilke typer aktiviteter som finnes og hvilke verktøy gruppen kan bruke. Velg en for klubben, og en annen for gruppene som gjør noe annet.",
       "clubDefault": "Klubbens profil",
       "clubDefaultHint": "Den gjelder alle grupper som ikke har valgt en egen, og ikke ligger under en seksjon som har det.",
-      "useForClub": "Bruk for klubben",
       "own": "Klubbens egne profiler",
       "noOwn": "Klubben har ingen egne profiler ennå. Kopier en av de innebygde og endre den, eller start fra bunnen av.",
       "shipped": "Innebygde profiler",
@@ -8815,7 +8835,14 @@
       "memberNoText": "Fritekst om en person finnes ikke.",
       "addField": "Legg til en opplysning",
       "remove": "Fjern",
-      "save": "Lagre profilen"
+      "save": "Lagre profilen",
+      "choose": "Hva driver klubben med?",
+      "notChosen": "Ingenting er valgt ennå. Trykk på det de fleste hos dere driver med.",
+      "brings": "Dette får gruppene med {name}",
+      "several": "Har dere flere idretter, eller noe annet ved siden av? Lag en seksjon for hver og velg virksomhet på seksjonens side.",
+      "all": "Alle profiler og verktøyene deres",
+      "none": "Ikke valgt ennå",
+      "pick": "Velg"
     },
     "group": {
       "title": "Aktivitetsprofil",
@@ -10346,8 +10373,8 @@
         "words": "hjem kalender uke treninger kamper kommer svare innkalling"
       },
       "myAccount": {
-        "title": "Min side: alt om kontoen min",
-        "words": "konto innstillinger bruker"
+        "title": "Min side: alt om meg",
+        "words": "konto min konto innstillinger bruker"
       },
       "myProfile": {
         "title": "Endre opplysningene mine",
@@ -10626,8 +10653,8 @@
         "words": "navn språk tidssone adresse telefon e-post organisasjonsnummer land"
       },
       "clubProfiles": {
-        "title": "Velge hva klubben driver med",
-        "words": "virksomhet idrett sport kor speider aktivitetsprofil verktøy"
+        "title": "Velge klubbens idrett eller virksomhet",
+        "words": "virksomhet idrett sport volleyball fotball innebandy håndball ishockey basketball kor orkester speider aktivitet aktiviteter aktivitetspakke aktivitetsprofil verktøy driver"
       },
       "clubProfileNew": {
         "title": "Lage en egen aktivitetsprofil",
@@ -10695,7 +10722,7 @@
       },
       "clubAccounting": {
         "title": "Regnskap",
-        "words": "bokføring årsoppgjør kontoplan regnskapsår økonomi mva"
+        "words": "bokføring årsoppgjør kontoplan regnskapsår økonomi mva starte slå på"
       },
       "clubVouchers": {
         "title": "Bilag",

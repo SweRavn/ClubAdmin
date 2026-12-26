@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 export function GET(request: NextRequest): NextResponse {
   const returnTo = request.cookies.get(SECOND_FACTOR_COOKIE)?.value;
   if (returnTo === undefined) return redirectTo("/");
-  const response = redirectTo(secondFactorPage(safeReturnTo(returnTo, "/me")));
+  const response = redirectTo(secondFactorPage(safeReturnTo(returnTo, "/me/profile")));
   response.cookies.delete({ name: SECOND_FACTOR_COOKIE, path: "/", secure: true });
   return response;
 }

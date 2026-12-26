@@ -75,7 +75,7 @@ test("someone signed in sees the same page as everyone", async ({ page }) => {
   await expect(page.getByTestId("public-site")).toBeVisible();
   await expect(page.getByTestId("user-menu")).toHaveCount(0);
   // And is still signed in on the member pages.
-  await page.goto("/me");
+  await page.goto("/me/profile");
   await expect(page.getByTestId("user-menu")).toBeVisible();
 });
 

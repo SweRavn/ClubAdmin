@@ -91,6 +91,7 @@ test("privacy and protection are one page, and old links lead there", async ({ p
   expect(await serious(page)).toEqual([]);
 
   await page.getByTestId("user-menu").click();
+  await page.getByRole("menuitem", { name: "Min profil" }).click();
   await expect(page.getByRole("menuitem", { name: /^Integritet/ })).toHaveCount(1);
   await page.getByRole("menuitem", { name: "Om", exact: true }).click();
   await expect(page).toHaveURL(/\/about$/);

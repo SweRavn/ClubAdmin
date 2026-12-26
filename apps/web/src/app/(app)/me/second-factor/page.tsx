@@ -22,7 +22,7 @@ export default async function SecondFactorPage({
   const [t, me, search] = await Promise.all([getTranslations(), getMe(), searchParams]);
   const returnTo = safeReturnTo(
     typeof search.returnTo === "string" ? search.returnTo : null,
-    "/me",
+    "/me/profile",
   );
   const button = "inline-block rounded-md border border-border px-3 py-2";
   return (

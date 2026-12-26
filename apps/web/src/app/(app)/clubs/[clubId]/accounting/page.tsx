@@ -11,6 +11,7 @@ import {
   SIE_IMPORT_MAX_BYTES,
   YEAR_LOCK_RULES,
 } from "@laganda/shared";
+import { PersonName } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {
@@ -28,11 +29,15 @@ import {
 } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
+import { permissionName, roleName } from "../../../../../components/roles.ts";
 import {
   currentPath,
   getAccountingSettings,
   getClub,
+  getClubRoles,
   getFiscalYears,
+  getMyClubs,
+  getPermissionHolders,
   requireSession,
 } from "../../../../../server/data.ts";
 
@@ -115,7 +120,7 @@ async function Enable({
   canManage: boolean;
 }) {
   const t = await getTranslations();
-  if (!canManage) return <p data-testid="accounting-off">{t("accounting.off")}</p>;
+  if (!canManage) return <NotOn clubId={clubId} />;
   const year = new Date().getUTCFullYear();
   const { country } = settings;
   return (
@@ -157,6 +162,77 @@ async function Enable({
           </button>
         </div>
       </ActionForm>
+    </section>
+  );
+}
+
+/** What bookkeeping here is, who turns it on, and how somebody gets to; for those who may not. */
+async function NotOn({ clubId }: { clubId: string }) {
+  const permission = "club.accounting.manage";
+  const [t, locale, mine] = await Promise.all([getTranslations(), getLocale(), getMyClubs()]);
+  const permissions = mine.clubs.find((c) => c.club.id === clubId)?.permissions ?? [];
+  const givesRoles = permissions.includes("club.roles.manage");
+  // Who holds it is for those who read the club's roles.
+  const [holders, roles] = permissions.includes("club.roles.read")
+    ? await Promise.all([getPermissionHolders(clubId, permission, null), getClubRoles(clubId)])
+    : [null, null];
+  const giving = (roles?.items ?? []).filter(
+    (r) => r.scope === "club" && r.permissions.includes(permission),
+  );
+  const link = "inline-block text-accent underline";
+  return (
+    <section
+      className="max-w-prose space-y-3"
+      aria-labelledby="accounting-off"
+      data-testid="accounting-off"
+    >
+      <h2 id="accounting-off" className="text-lg font-semibold">
+        {t("accounting.off.title")}
+      </h2>
+      <p>{t("accounting.off.gives")}</p>
+      <p>{t("accounting.off.who", { permission: permissionName(t, permission) })}</p>
+      {holders && holders.items.length > 0 ? (
+        <div className="space-y-1">
+          <p>{t("accounting.off.holders")}</p>
+          <ul className="list-inside list-disc" data-testid="accounting-holders">
+            {holders.items.map((h) => (
+              <li key={h.person.id}>
+                <PersonName
+                  person={h.person}
+                  href={`/people/${h.person.id}?clubId=${clubId}`}
+                  protectedLabel={t("protected.tooltip")}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {holders?.items.length === 0 && giving.every((r) => r.holderCount === 0) ? (
+        <p data-testid="accounting-nobody">{t("accounting.off.nobody")}</p>
+      ) : null}
+      {roles ? (
+        <p data-testid="accounting-roles">
+          {giving.length > 0
+            ? t("accounting.off.roles", {
+                roles: giving.map((r) => roleName(t, locale, r)).join(", "),
+              })
+            : t("accounting.off.noRole")}
+        </p>
+      ) : null}
+      {givesRoles ? (
+        <>
+          {giving.length > 0 ? <p>{t("accounting.off.self")}</p> : null}
+          <a
+            href={`/clubs/${clubId}/roles${giving.length > 0 ? "/matrix" : ""}`}
+            className={link}
+            data-testid="accounting-give-role"
+          >
+            {t(giving.length > 0 ? "accounting.off.give" : "accounting.off.openRoles")}
+          </a>
+        </>
+      ) : (
+        <p>{t("accounting.off.ask")}</p>
+      )}
     </section>
   );
 }

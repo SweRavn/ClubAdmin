@@ -78,7 +78,7 @@ async function logIn(
   } else {
     await skipMfaPrompt(page);
   }
-  await page.waitForURL("**/me");
+  await page.waitForURL("**/me/profile");
 }
 
 test("sign up, verify the email in Mailpit, log in: the app knows the new person", async ({
@@ -96,7 +96,7 @@ test("sign up, verify the email in Mailpit, log in: the app knows the new person
   // Without a club: the home page with the onboarding placeholder.
   await page.waitForURL((url) => url.pathname === "/");
   await expect(page.getByTestId("onboarding")).toBeVisible();
-  await page.goto("/me");
+  await page.goto("/me/profile");
   await expect(page.getByTestId("me-name")).toHaveText("Inloggad som Emma Svensson");
   await expect(page.getByTestId("me-mfa")).toHaveText(/utan tvåstegsverifiering/);
 
@@ -215,7 +215,7 @@ test("adds an authenticator app by scanning the QR code, and logs in with its co
   // A phone whose clock is half a minute slow still works.
   await page.getByLabel(/^Kod/).fill(totp(secret, Date.now() - 30_000));
   await page.getByRole("button", { name: "Fortsätt" }).click();
-  await page.waitForURL("**/me");
+  await page.waitForURL("**/me/profile");
   await expect(page.getByTestId("me-mfa")).toHaveText(/med tvåstegsverifiering/);
 
   // A lost phone: an administrator removes the app, and the password is enough
@@ -256,7 +256,7 @@ test("adds a security key and logs in with it", async ({ page }) => {
   await page.waitForURL("**/me/second-factor");
   // The key answers by itself; the page asks for it at once.
   await logInAgain(page, address);
-  await page.waitForURL("**/me", { timeout: 30_000 });
+  await page.waitForURL("**/me/profile", { timeout: 30_000 });
   await expect(page.getByTestId("me-mfa")).toHaveText(/med tvåstegsverifiering/);
 });
 

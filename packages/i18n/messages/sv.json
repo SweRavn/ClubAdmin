@@ -67,7 +67,6 @@
   "userMenu": {
     "label": "Kontomeny",
     "profile": "Min profil",
-    "account": "Mitt konto",
     "language": "Språk och tidszon",
     "sessions": "Där jag är inloggad",
     "logout": "Logga ut",
@@ -133,13 +132,19 @@
     "otherAccount": "Logga in med ett annat konto"
   },
   "account": {
-    "title": "Mitt konto",
     "loggedInAs": "Inloggad som {name}",
     "mfa": {
       "on": "Du loggade in med tvåstegsverifiering.",
       "off": "Du loggade in utan tvåstegsverifiering."
     },
-    "backgroundChecks": "Registerutdrag"
+    "backgroundChecks": "Registerutdrag",
+    "groups": {
+      "me": "Om mig och familjen",
+      "settings": "Inställningar",
+      "security": "Integritet och säkerhet"
+    },
+    "pages": "Mer om mig",
+    "details": "Namn, bild och kontakt"
   },
   "secondFactor": {
     "title": "Tvåstegsverifiering",
@@ -3115,7 +3120,7 @@
       },
       "deletion": {
         "title": "Radera ditt konto",
-        "body": "I appen: Inställningar och sedan Radera mitt konto. På webben: Mitt konto, Integritet och skydd och sedan Radera mitt konto. Uppgifterna raderas normalt efter 14 dagar, och du kan ångra dig fram till dess. Föreningen behåller bara det lagen kräver, till exempel bokföring, utan ditt namn. Kan du inte logga in, skriv till kontaktadressen nedan."
+        "body": "I appen: Inställningar och sedan Radera mitt konto. På webben: Min profil, Integritet och skydd och sedan Radera mitt konto. Uppgifterna raderas normalt efter 14 dagar, och du kan ångra dig fram till dess. Föreningen behåller bara det lagen kräver, till exempel bokföring, utan ditt namn. Kan du inte logga in, skriv till kontaktadressen nedan."
       },
       "children": {
         "title": "Barn",
@@ -6343,7 +6348,11 @@
     "facilities": "Lokaler",
     "budget": "Budget",
     "publicPosts": "Nyheter och inlägg",
-    "setup": "Guide för nya föreningar"
+    "setup": "Guide för nya föreningar",
+    "activity": "Idrott och verksamhet",
+    "activities": "Aktiviteter och platser",
+    "money": "Ekonomi",
+    "tools": "Verktyg"
   },
   "roleMatrix": {
     "title": "Rollöversikt",
@@ -6760,7 +6769,19 @@
   "accounting": {
     "title": "Bokföring",
     "intro": "Föreningens bokföring: verifikationer, rapporter, bokslut och fastställelse.",
-    "off": "Föreningen bokför inte här.",
+    "off": {
+      "title": "Bokföringen är inte påslagen",
+      "gives": "När den är på kan föreningen bokföra här: verifikationer med kvitton, rapporter, bokslut och SIE-filer till revisorn eller ett annat bokföringsprogram.",
+      "who": "Den slås på här på sidan, genom att välja en kontoplan och det första räkenskapsåret. Det gör den som har behörigheten ”{permission}”. Du har inte den behörigheten.",
+      "holders": "De här kan slå på den:",
+      "nobody": "Ingen i föreningen har behörigheten ännu.",
+      "roles": "Behörigheten finns i: {roles}.",
+      "noRole": "Ingen roll har behörigheten. Lägg först till den i en roll.",
+      "self": "Du kan ge en sådan roll till någon annan eller till dig själv. Ger du den till dig själv får de andra administratörerna veta det. Både det och att slå på bokföringen kräver tvåstegsverifiering.",
+      "give": "Ge någon rollen",
+      "openRoles": "Öppna rollerna",
+      "ask": "Föreningens administratörer ger den till den som ska sköta bokföringen."
+    },
     "enabledNotice": "Bokföringen är påslagen.",
     "updatedNotice": "Sparat.",
     "yearCreatedNotice": "Räkenskapsåret är skapat.",
@@ -8765,11 +8786,10 @@
       "leaders": "Bara ledarna"
     },
     "admin": {
-      "title": "Verksamhetsprofiler",
+      "title": "Idrott och verksamhet",
       "intro": "En profil säger vad en grupp håller på med: vad medlemmarna kallas, vilka sorters aktiviteter som finns och vilka verktyg gruppen kan använda. Välj en för föreningen, och en annan för de grupper som gör något annat.",
       "clubDefault": "Föreningens profil",
       "clubDefaultHint": "Den gäller alla grupper som inte har valt en egen och inte ligger under en sektion som har det.",
-      "useForClub": "Använd för föreningen",
       "own": "Föreningens egna profiler",
       "noOwn": "Föreningen har inga egna profiler ännu. Kopiera en av de inbyggda och ändra den, eller börja från början.",
       "shipped": "Inbyggda profiler",
@@ -8815,7 +8835,14 @@
       "memberNoText": "Fri text om en person finns inte.",
       "addField": "Lägg till en uppgift",
       "remove": "Ta bort",
-      "save": "Spara profilen"
+      "save": "Spara profilen",
+      "choose": "Vad håller föreningen på med?",
+      "notChosen": "Inget är valt ännu. Tryck på det som de flesta hos er håller på med.",
+      "brings": "Det här får grupperna med {name}",
+      "several": "Har ni flera idrotter, eller något annat vid sidan av? Gör en sektion för var och en och välj verksamhet på sektionens sida.",
+      "all": "Alla profiler och deras verktyg",
+      "none": "Inte valt ännu",
+      "pick": "Välj"
     },
     "group": {
       "title": "Verksamhet",
@@ -10346,8 +10373,8 @@
         "words": "hem kalender vecka träningar matcher kommer svara kallelse"
       },
       "myAccount": {
-        "title": "Min sida: allt om mitt konto",
-        "words": "konto inställningar användare"
+        "title": "Min sida: allt om mig",
+        "words": "konto mitt konto inställningar användare"
       },
       "myProfile": {
         "title": "Ändra mina uppgifter",
@@ -10626,8 +10653,8 @@
         "words": "namn språk tidszon adress telefon e-post organisationsnummer landspaket land"
       },
       "clubProfiles": {
-        "title": "Välja vad föreningen sysslar med",
-        "words": "verksamhet idrott sport kör scouter aktivitetsprofil verktyg"
+        "title": "Välja föreningens idrott eller verksamhet",
+        "words": "verksamhet idrott sport volleyboll fotboll innebandy handboll ishockey basket kör orkester scouter aktivitet aktiviteter aktivitetspaket aktivitetsprofil verksamhetsprofil verktyg sysslar"
       },
       "clubProfileNew": {
         "title": "Skapa en egen verksamhetsprofil",
@@ -10695,7 +10722,7 @@
       },
       "clubAccounting": {
         "title": "Bokföring",
-        "words": "bokslut kontoplan räkenskapsår ekonomi sie moms"
+        "words": "bokslut kontoplan räkenskapsår ekonomi sie moms starta bokföra slå på"
       },
       "clubVouchers": {
         "title": "Verifikationer",

@@ -182,6 +182,11 @@ describe("searching", () => {
     ["skriva anslag", "clubAnnouncementNew"],
     ["ta bort konto", "myDeletion"],
     ["lok-stöd", "clubGrants"],
+    ["idrott", "clubProfiles"],
+    ["volleyboll", "clubProfiles"],
+    ["aktivitetspaket", "clubProfiles"],
+    ["verksamhet", "clubProfiles"],
+    ["starta bokföring", "clubAccounting"],
   ])("sv: %s → %s", (query, key) => {
     expect(first("sv", query)).toBe(key);
   });
@@ -191,11 +196,24 @@ describe("searching", () => {
     ["en", "how do I add a member", "clubMemberNew"],
     ["en", "langauge", "myLanguage"],
     ["en", "attendance", "groupAttendance"],
+    ["en", "sport", "clubProfiles"],
+    ["en", "volleyball", "clubProfiles"],
+    ["nb", "idrett", "clubProfiles"],
+    ["nb", "volleyball", "clubProfiles"],
+    ["nb", "aktivitetspakke", "clubProfiles"],
+    ["nb", "virksomhet", "clubProfiles"],
     ["nb", "inviter", "clubInvitations"],
     ["nb", "sprak", "myLanguage"],
     ["nb", "oppmote", "groupAttendance"],
   ] as const)("%s: %s → %s", (locale, query, key) => {
     expect(first(locale, query)).toBe(key);
+  });
+
+  it("shows what is looked for among the answers when others match as well", () => {
+    const answers = (query: string) => findFunctions(everything("sv"), query).map((h) => h.key);
+    expect(answers("sport")).toContain("clubProfiles");
+    expect(answers("aktivitet")).toContain("clubProfiles");
+    expect(answers("mitt konto")).toContain("myAccount");
   });
 
   it("has the person's own among the first, also for someone who runs the club", () => {

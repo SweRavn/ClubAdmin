@@ -6,7 +6,7 @@
 // which reopens the year (Sara and Anna signed in the seed). Sara closes the
 // year again, records the annual meeting's adoption, and asks to reopen it
 // once more; Anna and Mikael sign and the year opens. Kari sees FIL's books
-// in NOK.
+// in NOK. Karin, who runs a club without books, reads how to get them.
 import { expect, type Page, test } from "@playwright/test";
 
 import { CLUBS, loginAs, PERSONAS } from "./personas.ts";
@@ -155,4 +155,19 @@ test("a reopening signed by Anna and Mikael opens the adopted year", async ({ br
 test("Kari sees FIL's books in NOK", async ({ page }) => {
   await loginAs(page, PERSONAS.kari, { returnTo: `/clubs/${CLUBS.fil}/accounting/vouchers` });
   await expect(page.getByTestId("voucher-row").first()).toContainText("kr");
+});
+
+test("a club manager reads what bookkeeping is and who turns it on", async ({ page }) => {
+  await loginAs(page, PERSONAS.karin, { returnTo: `/clubs/${CLUBS.ikn}/administration` });
+  const entry = page.locator("li", { has: page.getByTestId("administration-link-accounting") });
+  // She reads the books, and does not keep them.
+  await expect(entry).toHaveAttribute("data-kind", "view");
+  await page.getByTestId("administration-link-accounting").click();
+  const off = page.getByTestId("accounting-off");
+  await expect(off).toContainText("Bokföringen är inte påslagen");
+  await expect(off).toContainText("”Bokföra”");
+  await expect(page.getByTestId("accounting-roles")).toContainText("Kassör");
+  await expect(page.getByTestId("accounting-enable-form")).toHaveCount(0);
+  await page.getByTestId("accounting-give-role").click();
+  await expect(page.getByTestId("role-matrix")).toBeVisible();
 });
