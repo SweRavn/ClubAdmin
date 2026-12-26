@@ -238,7 +238,7 @@
     };
     box.prepend(
       row("Länk för att titta (resultat och tabeller)", base),
-      row("Ledarlänk: ser allt, även rankinglistan. Bara till ledare.", base + "#key=" + creds.key),
+      row("Ledarlänk: ser och kan ändra allt. Bara till ledare.", base + "#key=" + creds.key),
     );
   });
 }
