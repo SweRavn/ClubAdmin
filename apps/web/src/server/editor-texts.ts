@@ -17,9 +17,16 @@ const UPLOAD_ERRORS = [
   "pictures_storage_unavailable",
 ] as const;
 
-export async function editorTexts(
-  locale: "sv" | "en" | "nb",
-): Promise<{ texts: EditorTexts; emoji: EmojiTexts }> {
+interface Words {
+  texts: EditorTexts;
+  emoji: EmojiTexts;
+}
+/** The same for everyone while the server runs: only the first request asks for the session's language. */
+const made = new Map<string, Words>();
+
+export async function editorTexts(locale: "sv" | "en" | "nb"): Promise<Words> {
+  const before = made.get(locale);
+  if (before) return before;
   const [t, errors, emoji] = await Promise.all([
     getTranslations({ locale, namespace: "editor" }),
     getTranslations({ locale, namespace: "joinErrors" }),
@@ -61,5 +68,6 @@ export async function editorTexts(
     cancel: t("cancel"),
     tooLong: t("tooLong", { max: "{max}" }),
   };
+  made.set(locale, { texts, emoji });
   return { texts, emoji };
 }
