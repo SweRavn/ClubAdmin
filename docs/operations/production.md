@@ -461,7 +461,23 @@ batches in the worker, not in a migration.
 
 The app is built for **one server**: its URLs are compiled in.
 
-**Android**, on a machine with the Android SDK and JDK 17 (as in CI) and
+**Android, without the Android SDK and without Google Play:** GitHub builds the
+test server's app as a file.
+1. Once: add the repository variables `TEST_DOMAIN` (the server's
+   `APP_DOMAIN`), `TEST_MOBILE_CLIENT_ID` (`AUTH_MOBILE_CLIENT_ID`) and
+   `TEST_PROJECT_ID` (`AUTH_PROJECT_ID`) under *Settings → Secrets and variables
+   → Actions → Variables*. The other hosts are taken as `api.` and `auth.` in
+   front of that domain. None of it is secret, but in a public repository
+   everybody can read the build's log, and the app, for 14 days.
+2. *Actions → **Android test app** → Run workflow*. When it is done, the file
+   is under *Artifacts*: **laganda-test-apk**, a zip file.
+3. Unzip it, send `laganda-test.apk` to the phone and open it there. Android
+   asks for permission to install apps from that source the first time.
+
+A newer build installs over the old one and keeps the login. The app is called
+"Laganda Preview" and can stand beside the one from the store.
+
+**Android, on your own machine:** one with the Android SDK and JDK 17 (as in CI) and
 a copy of the server's `.env` (only its domains and Zitadel IDs are read,
 never its secrets):
 ```sh
