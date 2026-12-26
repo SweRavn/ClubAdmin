@@ -24,7 +24,7 @@ import {
 } from "../../../../../api/admin.ts";
 import { useMyPermissions } from "../../../../../api/queries.ts";
 import { ErrorView } from "../../../../../components/error-view.tsx";
-import { FormError, formErrorsOf, useOnline } from "../../../../../components/form.tsx";
+import { FormError, formErrorsOf, SaveButton, useOnline } from "../../../../../components/form.tsx";
 import { PersonName } from "../../../../../components/person-name.tsx";
 import { PersonSearch } from "../../../../../components/person-search.tsx";
 import { RoleBadge } from "../../../../../components/role-badge.tsx";
@@ -280,8 +280,10 @@ function RoleEditor({
               </ActionError>
             </View>
           ) : (
-            <Button
+            <SaveButton
               label={t("rolesAdmin.preview")}
+              changed={changed}
+              saved={saved || (justSaved && !touched)}
               onPress={review}
               busy={previewing.isPending}
               disabled={!online || !changed}

@@ -2,7 +2,7 @@
 import { SUPPORTED_LOCALES } from "@laganda/i18n";
 import { describe, expect, it } from "vitest";
 
-import { memoryMailProvider, render, restrictedMailProvider } from "./mail.ts";
+import { bilingual, memoryMailProvider, render, restrictedMailProvider } from "./mail.ts";
 
 const VALUES = {
   club: "Sjöviks VK",
@@ -52,6 +52,27 @@ describe("email templates", () => {
     for (const change of ["removed", "handed_over", "claimed", "reassigned"]) {
       expect(render("sv", "managers.body", { ...VALUES, change })).toContain("Sofie Dahl");
     }
+  });
+});
+
+describe("an invitation in two languages", () => {
+  const body = (locale: "sv" | "en" | "nb") =>
+    bilingual(locale, (l) => render(l, "invitation.body", VALUES));
+
+  it("has the club's language first and English below a line", () => {
+    for (const [locale, words] of [
+      ["sv", "Tacka ja till inbjudan"],
+      ["nb", "Godta invitasjonen"],
+    ] as const) {
+      const [own, english, ...rest] = body(locale).split("---------- In English ----------");
+      expect(own).toContain(words);
+      expect(english).toContain("Accept the invitation");
+      expect(rest).toEqual([]);
+    }
+  });
+
+  it("is written once for a club whose language is English", () => {
+    expect(body("en")).toBe(render("en", "invitation.body", VALUES));
   });
 });
 

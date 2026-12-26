@@ -5,11 +5,11 @@
 // protected person's is left out.
 
 import { type Locale } from "@laganda/i18n";
-import PDFDocument from "pdfkit";
 
 import { formatMoney } from "./billing-pdf.ts";
 import { formatDay } from "./fees-pdf.ts";
 import { render } from "./mail.ts";
+import { PdfDocument } from "./pdf-text.ts";
 
 export interface ReceiptDocument {
   kind: "payment" | "refund";
@@ -35,7 +35,7 @@ const label = (locale: Locale, key: string, values: Record<string, string> = {})
 /** Renders the PDF; resolves with its bytes. */
 export function renderReceiptPdf(doc: ReceiptDocument, locale: Locale): Promise<Buffer> {
   const title = label(locale, doc.kind === "payment" ? "receipt" : "refund");
-  const pdf = new PDFDocument({
+  const pdf = new PdfDocument({
     size: "A4",
     margin: 50,
     info: { Title: `${title} ${doc.number}`, Author: doc.club.name },

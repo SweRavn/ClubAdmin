@@ -37,6 +37,7 @@ import {
   GuardianshipParamsSchema,
   type GuardianshipResult,
   GuardianshipResultSchema,
+  type MailDelivery,
   OkSchema,
   PersonParamsSchema,
   type TrustedPeople,
@@ -62,6 +63,7 @@ import {
   resourceOf,
 } from "../authorization/index.ts";
 import {
+  type GuardianInvitation,
   type Guardianship,
   GuardianshipsService,
   type WardViewer,
@@ -77,9 +79,16 @@ export function asSelf(authz: RequestAuthorization): RequestAuthorization["conte
   return authz.context;
 }
 
-const created = (invitation: { invitationId: string; expiresAt: Date }) => ({
+const created = (invitation: {
+  invitationId: string;
+  expiresAt: Date;
+  delivery: MailDelivery;
+  url: string | null;
+}) => ({
   invitationId: invitation.invitationId,
   expiresAt: invitation.expiresAt.toISOString(),
+  delivery: invitation.delivery,
+  url: invitation.url,
 });
 
 const result = (g: Guardianship): GuardianshipResult => ({
@@ -151,8 +160,19 @@ export class FamilyController {
     return {
       ward: shownWard,
       guardians: await this.presentGuardians(authz, data.guardianships, data.viewer),
-      invitations: this.family.invitations(data.invitations, this.viewerOf(authz, data.viewer)),
+      invitations: this.pendingInvitations(authz, data),
     };
+  }
+
+  /** The pending invitations, each with its link when its email is not sent (ADR 0075). */
+  private pendingInvitations(
+    authz: RequestAuthorization,
+    data: { invitations: readonly GuardianInvitation[]; viewer: WardViewer },
+  ) {
+    return this.family.invitations(
+      data.invitations.map((i) => ({ ...i, ...this.guardianships.undelivered(i) })),
+      this.viewerOf(authz, data.viewer),
+    );
   }
 
   @Endpoint({
@@ -214,7 +234,7 @@ export class FamilyController {
     @Param("invitationId") invitationId: string,
   ): Promise<GuardianInvitationCreated> {
     const invitation = await this.guardianships.resendInvitation(asSelf(authz), invitationId);
-    return { invitationId, expiresAt: invitation.expiresAt.toISOString() };
+    return created({ ...invitation, invitationId, ...this.guardianships.undelivered(invitation) });
   }
 
   @Endpoint({
@@ -248,8 +268,9 @@ export class FamilyController {
     rateLimit: { max: 20, timeWindowMs: 60_000 },
   })
   async lookup(@Query() query: { token: string }): Promise<GuardianInvitationLookup> {
-    const invitation = await this.guardianships.lookupInvitation(query.token);
-    if (!invitation) throw new ProblemError("not-found");
+    const found = await this.guardianships.lookupInvitation(query.token);
+    if (!found) throw new ProblemError("not-found");
+    const { invitation, clubLocale } = found;
     const people = await this.people.invitationPeople([
       invitation.wardPersonId,
       invitation.invitedByPersonId,
@@ -263,6 +284,7 @@ export class FamilyController {
         byId.get(invitation.invitedByPersonId) ?? null,
       ),
       expiresAt: invitation.expiresAt.toISOString(),
+      clubLocale,
     };
   }
 
@@ -306,7 +328,7 @@ export class FamilyController {
     return {
       canLink: data.viewer.wardMayLink,
       people: await this.presentGuardians(authz, data.guardianships, data.viewer),
-      invitations: this.family.invitations(data.invitations, this.viewerOf(authz, data.viewer)),
+      invitations: this.pendingInvitations(authz, data),
     };
   }
 

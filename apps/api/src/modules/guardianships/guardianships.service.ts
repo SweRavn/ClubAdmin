@@ -20,7 +20,7 @@ import {
   type TenantContext,
   type Tx,
 } from "@laganda/db";
-import { guardianInvitationToken } from "@laganda/server-kit/invitations";
+import { guardianInvitationToken, guardianInvitationUrl } from "@laganda/server-kit/invitations";
 import {
   type CreatePersonInput,
   DEFAULT_GUARDIANSHIP_RIGHTS,
@@ -30,6 +30,7 @@ import {
   type GuardianshipRight,
   GuardianshipRightsSchema,
   isFullGuardianshipKind,
+  type MailDelivery,
   mayActOnBehalfKind,
   NewLinkedPersonSchema,
   SignUpPersonSchema,
@@ -110,6 +111,8 @@ export class GuardianshipsService {
   private readonly accounts: AccountsService;
   private readonly memberships: MembershipsService;
   private readonly tokenKey: string | undefined;
+  private readonly webUrl: string | undefined;
+  private readonly mailDelivery: (address: string) => MailDelivery;
 
   constructor(
     db: Database,
@@ -119,6 +122,10 @@ export class GuardianshipsService {
       memberships: MembershipsService;
       /** INVITATION_TOKEN_KEY: invitation links are derived from it (the worker emails them). */
       tokenKey: string | undefined;
+      /** With mailDelivery: the links of invitations whose email is not sent (ADR 0075). */
+      webUrl?: string | undefined;
+      /** Whether the worker sends email to an address; default: it does. */
+      mailDelivery?: ((address: string) => MailDelivery) | undefined;
     },
   ) {
     this.db = db;
@@ -126,6 +133,30 @@ export class GuardianshipsService {
     this.accounts = deps.accounts;
     this.memberships = deps.memberships;
     this.tokenKey = deps.tokenKey;
+    this.webUrl = deps.webUrl;
+    this.mailDelivery = deps.mailDelivery ?? (() => "sent");
+  }
+
+  /**
+   * Whether an invitation's email is sent, and else its link for the one who
+   * manages it to pass on. Derived again from the ID; it works only for the
+   * invited address.
+   */
+  undelivered(invitation: { id: string; email: string; resentAt: Date | null }): {
+    delivery: MailDelivery;
+    url: string | null;
+  } {
+    const delivery = this.mailDelivery(invitation.email);
+    return {
+      delivery,
+      url:
+        delivery !== "sent" && this.tokenKey && this.webUrl
+          ? guardianInvitationUrl(
+              this.webUrl,
+              guardianInvitationToken(this.tokenKey, invitation.id, invitation.resentAt),
+            )
+          : null,
+    };
   }
 
   /** "Add child": a new person without account or email, with the actor as parent. `id`: fixed (demo seed). */
@@ -212,7 +243,13 @@ export class GuardianshipsService {
       kind?: GuardianshipKind;
       rights?: readonly GuardianshipRight[] | undefined;
     },
-  ): Promise<{ invitationId: string; token: string; expiresAt: Date }> {
+  ): Promise<{
+    invitationId: string;
+    token: string;
+    expiresAt: Date;
+    delivery: MailDelivery;
+    url: string | null;
+  }> {
     const key = this.tokenKey;
     if (!key) throw new DomainError("invitation_email_unavailable");
     return runAs(this.db, context, async (tx) => {
@@ -246,7 +283,8 @@ export class GuardianshipsService {
         invitationId: id,
         wardPersonId: input.wardPersonId,
       });
-      return { invitationId: id, token, expiresAt };
+      const sent = this.undelivered({ id, email, resentAt: null });
+      return { invitationId: id, token, expiresAt, ...sent };
     });
   }
 
@@ -330,10 +368,15 @@ export class GuardianshipsService {
    * (unknown, expired, revoked and used ones look the same). Read without an
    * actor: the holder is not related to the ward yet; the token is the proof.
    */
-  lookupInvitation(token: string): Promise<GuardianInvitation | null> {
+  lookupInvitation(
+    token: string,
+  ): Promise<{ invitation: GuardianInvitation; clubLocale: string | null } | null> {
     return this.db.withSystem("guardianships:invitation_lookup", {}, async (tx) => {
       const invitation = await repo.findInvitationByTokenHash(tx, hashToken(token));
-      return invitation && guardianInvitationPending(invitation) ? invitation : null;
+      if (!invitation || !guardianInvitationPending(invitation)) return null;
+      // Written in the language of the child's club, as its email is.
+      const clubLocale = await this.memberships.clubLocaleInTx(tx, invitation.wardPersonId);
+      return { invitation, clubLocale };
     });
   }
 
@@ -685,7 +728,12 @@ export class GuardianshipsService {
       consentNote?: string | null | undefined;
     },
     options: { actorChecked?: boolean; wardChecked?: boolean } = {},
-  ): Promise<{ invitationId: string; expiresAt: Date }> {
+  ): Promise<{
+    invitationId: string;
+    expiresAt: Date;
+    delivery: MailDelivery;
+    url: string | null;
+  }> {
     const key = this.tokenKey;
     if (!key) throw new DomainError("invitation_email_unavailable");
     const actor = actorPersonId(context);
@@ -729,7 +777,11 @@ export class GuardianshipsService {
       invitationId: id,
       wardPersonId: input.wardPersonId,
     });
-    return { invitationId: id, expiresAt };
+    return {
+      invitationId: id,
+      expiresAt,
+      ...this.undelivered({ id, email, resentAt: null }),
+    };
   }
 
   /** A member's open guardianships as the club sees them (club administrators). */

@@ -44,6 +44,12 @@ export default defineConfig({
         },
         // The public help and the "?" (P3.14): reads only.
         { name: "help", testMatch: /help\.spec\.ts/, dependencies: ["dev-auth"] },
+        // The search in the top bar: reads only.
+        {
+          name: "function-search",
+          testMatch: /function-search\.spec\.ts/,
+          dependencies: ["dev-auth"],
+        },
         // Reads the seeded inboxes before other specs create notices (P1.7).
         {
           name: "notifications",
@@ -199,11 +205,19 @@ export default defineConfig({
         { name: "profile", testMatch: /profile\.spec\.ts/, dependencies: ["cleanup"] },
         // The footer, About, the one privacy page and Erik's name; put back at the end.
         { name: "about", testMatch: /about\.spec\.ts/, dependencies: ["profile"] },
+        // Saving in place, the copy button and emoji (ADR 0055): tidies up after itself.
+        { name: "saving", testMatch: /saving\.spec\.ts/, dependencies: ["about"] },
         // Pages and a form without client JavaScript (ADR 0055): Erik changes his phone and back.
         {
           name: "no-javascript",
           testMatch: /no-javascript\.spec\.ts/,
-          dependencies: ["about"],
+          dependencies: ["saving"],
+        },
+        // New clubs, several administrators and the guide (ADR 0087): clubs of its own.
+        {
+          name: "club-setup",
+          testMatch: /club-setup\.spec\.ts/,
+          dependencies: ["no-javascript"],
         },
       ],
 });

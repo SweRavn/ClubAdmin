@@ -569,6 +569,9 @@ export const POLICIES: readonly Policy[] = [
     actor.hasClubRelationship(resource.clubId),
   ),
   definePolicy("club.settings.update", "club", holdsInClub("club.settings.update"), { mfa: true }),
+  // The guide for new clubs (ADR 0087): whoever may change the settings, without
+  // a second factor, since it holds only which steps are done.
+  definePolicy("club.setup.manage", "club", holdsInClub("club.settings.update")),
   definePolicy("club.roles.manage", "club", holdsInClub("club.roles.manage"), { mfa: true }),
   // The roles page and who holds what (P1.15 A2): club managers, registrars, the chair.
   definePolicy("club.roles.read", "club", holdsInClub("club.roles.read")),
@@ -1822,6 +1825,14 @@ export function clubPermissions(actor: Actor, clubId: string): Permission[] {
   return POLICIES.filter(
     (p): p is Policy<"club"> =>
       p.resource === "club" && (p as Policy<"club">).allows({ actor, resource }),
+  ).map((p) => p.permission);
+}
+
+/** What the actor may do in a group, for showing functions; the API still checks each request. */
+export function groupPermissions(actor: Actor, resource: Resources["group"]): Permission[] {
+  return POLICIES.filter(
+    (p): p is Policy<"group"> =>
+      p.resource === "group" && (p as Policy<"group">).allows({ actor, resource }),
   ).map((p) => p.permission);
 }
 

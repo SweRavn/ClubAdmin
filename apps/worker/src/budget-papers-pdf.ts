@@ -5,10 +5,10 @@
 
 import { type Locale, productName } from "@laganda/i18n";
 import type { BudgetPaperContent, BudgetPaperLabel } from "@laganda/shared";
-import PDFDocument from "pdfkit";
 
 import { formatDay } from "./fees-pdf.ts";
 import { render } from "./mail.ts";
+import { PdfDocument, pdfText as plain } from "./pdf-text.ts";
 
 const label = (locale: Locale, key: string, values: Record<string, string> = {}) =>
   render(locale, key, values, "budgetPapers.");
@@ -25,9 +25,6 @@ const RIGHT = 545;
 const BOTTOM = 770;
 const COLUMN = 90;
 
-/** Characters the PDF's built-in fonts lack: the true minus and the narrow space of some locales. */
-const plain = (text: string) => text.replaceAll("\u2212", "-").replaceAll("\u202f", "\u00a0");
-
 export function renderBudgetPaper(
   locale: Locale,
   clubName: string,
@@ -36,7 +33,7 @@ export function renderBudgetPaper(
   madeOn: string,
 ): Promise<Buffer> {
   const what = label(locale, `kind.${NAMES[paper.kind]}`);
-  const pdf = new PDFDocument({
+  const pdf = new PdfDocument({
     size: "A4",
     margins: { top: 50, left: LEFT, right: 50, bottom: 20 },
     bufferPages: true,

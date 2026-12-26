@@ -20,6 +20,7 @@ import { PersonName, RoleBadge } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./action-form.tsx";
+import { EmailNotSent } from "./undelivered-emails.tsx";
 
 const LINK_KINDS = LINKED_GUARDIANSHIP_KINDS;
 
@@ -164,6 +165,7 @@ export async function PendingInvitations({
           <RoleBadge label={t(enumKey("guardianKinds", i.kind))} />
           {i.email ? <span>{i.email}</span> : null}
           <span className="text-muted">{t("family.expires", { date: new Date(i.expiresAt) })}</span>
+          {i.email ? <EmailNotSent email={i.email} delivery={i.delivery} url={i.url} /> : null}
           {i.canManage ? (
             <>
               <ActionForm action="resend-guardian-invitation">

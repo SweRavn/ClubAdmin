@@ -9,6 +9,7 @@ import { Linking } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { useCalendarFeeds, useCreateCalendarFeed } from "../../../api/queries.ts";
+import { Copyable } from "../../../components/copy-button.tsx";
 import { DateTime } from "../../../components/date-time.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
 import {
@@ -66,6 +67,12 @@ export default function CalendarSubscriptionScreen() {
           }
         />
       )}
+      {create.data ? (
+        // Shown now only, as on the web: the link is a key to the calendar.
+        <Copyable text={create.data.httpsUrl} what={t("forms.link")}>
+          <Muted testID="calendar-created-link">{create.data.httpsUrl}</Muted>
+        </Copyable>
+      ) : null}
       {create.isError ? <Body>{t("joinErrors.failed")}</Body> : null}
       <Section title={t("calendar.ui.list")}>
         {list.length === 0 ? (

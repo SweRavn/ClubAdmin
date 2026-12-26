@@ -6,10 +6,12 @@ import { PUBLIC_INTRODUCTION_MAX, PUBLIC_SHOWS } from "@laganda/shared";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../../components/action-form.tsx";
+import { Copy } from "../../../../../components/copy.tsx";
 import { FormError } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { TapChoice } from "../../../../../components/tap-choice.tsx";
 import { getGroupPublicPage } from "../../../../../server/data.ts";
+import { siteUrl } from "../../../../../server/http.ts";
 import { isAvailableGroupItem } from "../../../../../server/public-items.ts";
 import { publicPath } from "../../../../../server/public-path.ts";
 
@@ -24,8 +26,9 @@ export async function generateMetadata() {
 
 export default async function GroupPublicPageSettings({ params, searchParams }: Props) {
   const [{ groupId }, query] = await Promise.all([params, searchParams]);
-  const [t, page] = await Promise.all([
+  const [t, tAll, page] = await Promise.all([
     getTranslations("publicSiteAdmin"),
+    getTranslations(),
     getGroupPublicPage(groupId),
   ]);
   const items = page.items.flatMap((i) =>
@@ -43,9 +46,12 @@ export default async function GroupPublicPageSettings({ params, searchParams }: 
         <FormError code={query.error} />
         <p data-testid="team-page-state">
           {visible ? (
-            <a href={address} className="break-all text-accent underline">
-              {address}
-            </a>
+            <>
+              <a href={address} className="break-all text-accent underline">
+                {address}
+              </a>{" "}
+              <Copy text={siteUrl(address)} what={tAll("forms.address")} />
+            </>
           ) : page.siteOn ? (
             t("team.hidden")
           ) : (

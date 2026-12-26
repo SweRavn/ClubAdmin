@@ -7828,6 +7828,15 @@
               },
               "club": {
                 "$ref": "#/components/schemas/Club"
+              },
+              "invitationsSent": {
+                "type": "integer"
+              },
+              "undelivered": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UndeliveredEmail"
+                }
               }
             },
             "required": [
@@ -7935,6 +7944,33 @@
           "slug",
           "country",
           "logo"
+        ]
+      },
+      "UndeliveredEmail": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "delivery": {
+            "type": "string",
+            "enum": [
+              "sent",
+              "withheld",
+              "off"
+            ]
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "email",
+          "delivery",
+          "url"
         ]
       },
       "ClubCreationRequest": {
@@ -8064,8 +8100,15 @@
           },
           "secondAdministratorEmail": {
             "type": "string",
-            "maxLength": 254,
-            "format": "email"
+            "maxLength": 254
+          },
+          "administratorEmails": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 254
+            },
+            "maxItems": 20
           },
           "clubTypeId": {
             "type": "string",
@@ -26355,6 +26398,24 @@
                 ]
               }
             ]
+          },
+          "delivery": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "sent",
+              "withheld",
+              "off",
+              null
+            ]
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -29096,6 +29157,12 @@
           },
           "invitationsSent": {
             "type": "integer"
+          },
+          "undelivered": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UndeliveredEmail"
+            }
           }
         },
         "required": [
@@ -36045,6 +36112,67 @@
         ],
         "additionalProperties": false
       },
+      "ClubSetup": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "none",
+              "open",
+              "finished",
+              "dismissed"
+            ]
+          },
+          "done": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "language",
+                "activity",
+                "year",
+                "groups",
+                "organisation",
+                "tools",
+                "invite",
+                "help"
+              ]
+            }
+          }
+        },
+        "required": [
+          "state",
+          "done"
+        ]
+      },
+      "UpdateClubSetupRequest": {
+        "type": "object",
+        "properties": {
+          "done": {
+            "type": "string",
+            "enum": [
+              "language",
+              "activity",
+              "year",
+              "groups",
+              "organisation",
+              "tools",
+              "invite",
+              "help"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "finished",
+              "dismissed"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "SizesList": {
         "type": "object",
         "properties": {
@@ -41488,6 +41616,20 @@
           "expiresAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "delivery": {
+            "type": "string",
+            "enum": [
+              "sent",
+              "withheld",
+              "off"
+            ]
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -41569,6 +41711,12 @@
           "expiresAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "clubLocale": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -41668,6 +41816,9 @@
             "format": "uuid"
           },
           "clubName": {
+            "type": "string"
+          },
+          "clubLocale": {
             "type": "string"
           },
           "kind": {
@@ -42666,6 +42817,7 @@
                     "enum": [
                       "club.read",
                       "club.settings.update",
+                      "club.setup.manage",
                       "club.roles.manage",
                       "club.roles.read",
                       "club.members.read",
@@ -43972,6 +44124,14 @@
               "expiresAt": {
                 "type": "string",
                 "format": "date-time"
+              },
+              "delivery": {
+                "type": "string",
+                "enum": [
+                  "sent",
+                  "withheld",
+                  "off"
+                ]
               }
             },
             "required": [
@@ -44369,6 +44529,70 @@
           "payer",
           "amountMinor",
           "currency"
+        ]
+      },
+      "MyGroupPermissions": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "groupId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "section",
+                    "team",
+                    "training_group",
+                    "age_group",
+                    "committee",
+                    "board",
+                    "volunteers",
+                    "other",
+                    "collection"
+                  ]
+                },
+                "permissions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "tools": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "groupId",
+                "name",
+                "kind",
+                "permissions",
+                "tools"
+              ]
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
         ]
       },
       "MyGroups": {
@@ -46363,6 +46587,20 @@
           },
           "canManage": {
             "type": "boolean"
+          },
+          "delivery": {
+            "type": "string",
+            "enum": [
+              "sent",
+              "withheld",
+              "off"
+            ]
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -48651,6 +48889,20 @@
           "expiresAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "delivery": {
+            "type": "string",
+            "enum": [
+              "sent",
+              "withheld",
+              "off"
+            ]
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -106497,6 +106749,210 @@
         }
       }
     },
+    "/api/v1/clubs/{clubId}/setup": {
+      "get": {
+        "operationId": "ClubSetup_get",
+        "summary": "How far the club has come in the guide for new clubs",
+        "tags": [
+          "clubs"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `club.setup.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClubSetup"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "ClubSetup_update",
+        "summary": "Mark a step of the guide as done, or finish, dismiss or reopen it",
+        "tags": [
+          "clubs"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `club.setup.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateClubSetupRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClubSetup"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/clubs/{clubId}/sizes": {
       "get": {
         "operationId": "Sizes_clubSizes",
@@ -125519,6 +125975,113 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MyFees"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/group-permissions": {
+      "get": {
+        "operationId": "Groups_myGroupPermissions",
+        "summary": "What I may do in each open group of a club, by the groups' names (menus and search)",
+        "tags": [
+          "groups"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyGroupPermissions"
                 }
               }
             }

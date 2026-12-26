@@ -14,6 +14,7 @@ import {
   PersonalIdentityNumberInputSchema,
   PhoneSchema,
   PostalAddressSchema,
+  UndeliveredEmailSchema,
 } from "./schemas.ts";
 
 const name = z.string().trim().min(1).max(100);
@@ -76,6 +77,8 @@ export const AddMemberResultSchema = z
     member: RegisterMemberSchema,
     /** Invitations sent (own login and guardians); emails are not echoed. */
     invitationsSent: z.number().int(),
+    /** Invitations whose email this installation does not send (ADR 0075), with their links. */
+    undelivered: z.array(UndeliveredEmailSchema).optional(),
   })
   .openapi("AddMemberResult");
 export type AddMemberResult = z.infer<typeof AddMemberResultSchema>;

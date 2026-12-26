@@ -28,6 +28,25 @@ const countryCode = z.string().regex(/^[A-Z]{2}$/, "ISO 3166-1 alpha-2 country c
 /** Normalised login email: trimmed and lower-cased (ADR 0020). */
 export const EmailSchema = z.string().trim().toLowerCase().max(254).pipe(z.email());
 
+/**
+ * What happens to an email this installation is asked to send (ADR 0075):
+ * `withheld`: a test server that does not send to the address; `off`: no
+ * mail server is configured. In both cases the API also returns the link the
+ * email would have carried, to pass on by hand.
+ */
+export const MAIL_DELIVERIES = ["sent", "withheld", "off"] as const;
+export type MailDelivery = (typeof MAIL_DELIVERIES)[number];
+
+/** An email that is not sent, with its link when there is one; only for the person who caused it. */
+export const UndeliveredEmailSchema = z
+  .object({
+    email: z.string(),
+    delivery: z.enum(MAIL_DELIVERIES),
+    url: z.string().nullable(),
+  })
+  .openapi("UndeliveredEmail");
+export type UndeliveredEmail = z.infer<typeof UndeliveredEmailSchema>;
+
 export const PostalAddressSchema = z.object({
   street: z.string().trim().min(1).max(200),
   postalCode: z.string().trim().min(1).max(20),
@@ -67,6 +86,9 @@ export const UpdatePersonSchema = CreatePersonSchema.omit({ protectedIdentity: t
   .strict();
 export type UpdatePersonInput = z.input<typeof UpdatePersonSchema>;
 
+/** At most this many administrators are invited when a club is created. */
+export const CLUB_ADMINISTRATORS_MAX = 20;
+
 const slug = z
   .string()
   .trim()
@@ -93,7 +115,13 @@ export const CreateClubSchema = z.object({
    * The second administrator (P1.15 A3): invited to the club manager role
    * when the club is created. A club opens for members when it has two.
    */
-  secondAdministratorEmail: z.email().max(254).optional(),
+  secondAdministratorEmail: EmailSchema.optional(),
+  /**
+   * More administrators, invited in the same way (the newer form of
+   * `secondAdministratorEmail`; both may be given, each address is invited
+   * once). parseEmailList reads the text a person types.
+   */
+  administratorEmails: z.array(EmailSchema).max(CLUB_ADMINISTRATORS_MAX).optional(),
   /**
    * The club type whose roles the club gets (P1.15 B); without it the
    * country pack's default type, else the built-in one.

@@ -23,6 +23,7 @@ import {
 } from "../../../server/http.ts";
 import { safeReturnTo } from "../../../server/return-to.ts";
 import { freshSession, loadSession } from "../../../server/sessions.ts";
+import { saveUndelivered, UNDELIVERED_PARAM, undeliveredIn } from "../../../server/undelivered.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -87,6 +88,9 @@ const DOMAIN_CODE_FIELDS: Record<string, string> = {
   role_names_required: "names",
 };
 
+const withParam = (path: string, key: string, value: string) =>
+  `${path}${path.includes("?") ? "&" : "?"}${key}=${encodeURIComponent(value)}`;
+
 /** One more row of a list (`more` = its query parameter, e.g. "qrows"), counted from the form. */
 function withMoreRows(path: string, form: FormData): string {
   const more = formText(form, "more");
@@ -104,9 +108,13 @@ export async function POST(
   const enhanced = request.headers.get(ENHANCED_HEADER) === "1";
   // Where to go next: a 303 for a plain form post, JSON for the enhanced form,
   // which updates the page in place or navigates without a reload (ADR 0055).
-  const redirectTo = (path: string) =>
+  // `unfinished`: the API answered without saving, so the form stays as it is.
+  const redirectTo = (path: string, unfinished = false) =>
     enhanced
-      ? NextResponse.json({ redirect: path }, { headers: { "cache-control": "no-store" } })
+      ? NextResponse.json(
+          { redirect: path, ...(unfinished ? { unfinished } : {}) },
+          { headers: { "cache-control": "no-store" } },
+        )
       : redirectToPage(path);
   const name = (await params).action;
   const action = FORM_ACTIONS[name];
@@ -177,8 +185,9 @@ export async function POST(
   // Nothing was changed (P3.10: a budget's rows): done, without a call.
   if (!res) return redirectTo(safeReturnTo(action.done(form, null)));
   if (res.ok) {
+    const unfinished = action.unfinished?.(body) ?? false;
     if (keepValues) {
-      if (action.unfinished?.(body)) await saveFormDraft(session.id, name, form);
+      if (unfinished) await saveFormDraft(session.id, name, form);
       else await clearFormDraft(session.id, name);
     }
     // A payment provider's hosted page (P1.13): only to an allowed origin.
@@ -190,7 +199,14 @@ export async function POST(
       response.headers.set("referrer-policy", "no-referrer");
       return response;
     }
-    return redirectTo(safeReturnTo(action.done(form, body)));
+    // Invitations whose email is not sent here: their links, on the next page (ADR 0075).
+    const undelivered = undeliveredIn(body, formText(form, "email"));
+    if (undelivered.length > 0) await saveUndelivered(session.id, undelivered);
+    const next = action.done(form, body);
+    return redirectTo(
+      safeReturnTo(undelivered.length > 0 ? withParam(next, UNDELIVERED_PARAM, "1") : next),
+      unfinished,
+    );
   }
   const puzzle = enhanced && !solution ? challengeOf(body) : null;
   if (puzzle) {

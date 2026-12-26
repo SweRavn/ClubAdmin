@@ -21,7 +21,7 @@ Det unga skriver läses alltid av en vuxen innan det publiceras. Ingen vuxen kan
 
 1. Öppna laget och välj ”Matchreferat och inlägg”.
 2. Välj ”Skriv ett matchreferat” eller ”Skriv ett inlägg”. Ett matchreferat börjar du enklast på matchens sida. Resultatet kommer med av sig självt, om laget visar sina resultat.
-3. Skriv en rubrik och en text. Välj ”Spara och gå vidare”.
+3. Skriv en rubrik och en text. Med smileyn vid fältet lägger du in en emoji. Välj ”Spara och gå vidare”.
 4. Lägg till bilder om du vill.
 5. Välj ”Publicera” eller ”Skicka för godkännande”. Vilken knapp du ser beror på vad du får göra.
 

@@ -17,6 +17,7 @@ import { useFormatter, useTranslations } from "use-intl";
 import { type EventQuestion, useEvent, useRegistration } from "../../../api/queries.ts";
 import { useOnline } from "../../../components/banners.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
+import { EditButton } from "../../../components/form.tsx";
 import { NoticeDocuments } from "../../../components/notice-documents.tsx";
 import { useMoney } from "../../../components/payments.ts";
 import { PersonName } from "../../../components/person-name.tsx";
@@ -119,6 +120,7 @@ function Person({
   const reg = mine.registration;
   const open = reg !== null && OPEN.includes(reg.status);
   const [editing, setEditing] = useState(false);
+  const [saved, setSaved] = useState(false);
   const status = reg
     ? reg.status === "waitlisted" && reg.position !== null
       ? t("events.position", { position: reg.position })
@@ -194,17 +196,26 @@ function Person({
             onSubmit={(answers) =>
               change.mutate(
                 { action: "register", personId: mine.person.id, answers },
-                { onSuccess: () => setEditing(false) },
+                {
+                  onSuccess: () => {
+                    setEditing(false);
+                    setSaved(true);
+                  },
+                },
               )
             }
           />
         ) : null}
         {open && mine.canRegister && !editing ? (
-          <Button
+          <EditButton
             label={t("events.changeAnswers")}
-            kind="secondary"
+            saved={saved}
             disabled={disabled}
-            onPress={() => setEditing(true)}
+            onPress={() => {
+              setSaved(false);
+              setEditing(true);
+            }}
+            testID="registration-edit"
           />
         ) : null}
         {open ? (

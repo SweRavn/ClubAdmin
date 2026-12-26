@@ -6,6 +6,7 @@ import {
   envList,
   parseConfig,
 } from "@laganda/server-kit";
+import { mailConfigShape } from "@laganda/server-kit/mail";
 import { notificationsConfigShape } from "@laganda/server-kit/notifications";
 import {
   objectStorageConfigIssues,
@@ -31,6 +32,8 @@ export const apiConfigSchema = z
     ...baseConfigShape,
     ...objectStorageConfigShape,
     ...notificationsConfigShape,
+    // What the worker sends email with: the API only says which addresses get none.
+    ...mailConfigShape,
     ...paymentsConfigShape,
     API_HOST: z.string().default("0.0.0.0"),
     API_PORT: z.coerce.number().int().min(1).max(65_535).default(4000),

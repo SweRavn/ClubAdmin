@@ -211,6 +211,30 @@ export class GroupsService {
     });
   }
 
+  /** A page of the club's open groups by name, with the tools of their profiles. */
+  groupsWithTools(
+    context: TenantContext,
+    page: { cursor?: string | undefined; limit: number },
+  ): Promise<{ items: (Group & { tools: string[] })[]; nextCursor: string | null }> {
+    return this.db.withTenant(context, async (tx) => {
+      const { rows, cursorFound } = await repo.listGroupsPage(tx, context.clubId, {
+        cursor: page.cursor ?? null,
+        limit: page.limit + 1,
+        includeArchived: false,
+      });
+      if (!cursorFound) throw new DomainError("invalid_cursor");
+      const items = rows.slice(0, page.limit);
+      const profiles = await this.profiles.forGroupsInTx(
+        tx,
+        items.map((g) => g.id),
+      );
+      return {
+        items: items.map((g) => ({ ...g, tools: profiles.get(g.id)?.tools ?? [] })),
+        nextCursor: rows.length > page.limit ? items.at(-1)!.id : null,
+      };
+    });
+  }
+
   /** The club's active groups by name (id, name, kind), all of them (invitations, P1.15 A4). */
   activeGroups(
     context: TenantContext,

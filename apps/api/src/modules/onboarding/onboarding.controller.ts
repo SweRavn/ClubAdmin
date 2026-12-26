@@ -191,7 +191,12 @@ export class OnboardingController {
         )
       : await create();
     return "club" in result
-      ? { outcome: "created", club: toClubResponse(result.club) }
+      ? {
+          outcome: "created",
+          club: toClubResponse(result.club),
+          invitationsSent: result.invitationsSent,
+          undelivered: result.undelivered,
+        }
       : { outcome: "requested", request: toRequest(result.request) };
   }
 
@@ -292,7 +297,11 @@ export class OnboardingController {
       email: account?.email ?? null,
       pendingEmail:
         account?.pendingEmail && account.pendingEmailExpiresAt
-          ? { email: account.pendingEmail, expiresAt: account.pendingEmailExpiresAt.toISOString() }
+          ? {
+              email: account.pendingEmail,
+              expiresAt: account.pendingEmailExpiresAt.toISOString(),
+              delivery: this.accounts.mailDelivery(account.pendingEmail),
+            }
           : null,
     };
   }

@@ -40,6 +40,9 @@ test("pages show their heading and forms without JavaScript", async ({ page }) =
   await item.getByRole("link").first().click();
   await page.waitForURL(/\/activities\//);
   await expectWhole(page, "an activity");
+  // What only a script can do is not offered (ADR 0055, rule 11).
+  await page.goto(`/clubs/${CLUBS.svk}`);
+  await expect(page.getByTestId("copy-button").first()).toBeHidden();
 });
 
 test("a page that does not exist, or has moved, answers so", async ({ page }) => {

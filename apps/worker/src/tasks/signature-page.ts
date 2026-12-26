@@ -12,9 +12,9 @@ import { type Locale, localeOf } from "@laganda/i18n";
 import type { ObjectStorage } from "@laganda/server-kit/object-storage";
 import { DOMAIN_EVENTS } from "@laganda/shared";
 import type { Task } from "graphile-worker";
-import PDFDocument from "pdfkit";
 
 import { render } from "../mail.ts";
+import { PdfDocument } from "../pdf-text.ts";
 import { visibleName } from "../presenters/mail-names.ts";
 
 export interface SignaturePageInput {
@@ -31,7 +31,7 @@ const label = (locale: Locale, key: string, values: Record<string, string> = {})
 
 /** The page as a PDF. */
 export function renderSignaturePage(locale: Locale, page: SignaturePageInput): Promise<Buffer> {
-  const pdf = new PDFDocument({ size: "A4", margin: 56, info: { Title: page.documentName } });
+  const pdf = new PdfDocument({ size: "A4", margin: 56, info: { Title: page.documentName } });
   const chunks: Buffer[] = [];
   pdf.on("data", (chunk: Buffer) => chunks.push(chunk));
   const done = new Promise<Buffer>((resolve) =>

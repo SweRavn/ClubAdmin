@@ -93,6 +93,7 @@ import {
   ClubPrivacySchema,
   ClubProfileViewsSchema,
   ClubSearchResultSchema,
+  ClubSetupSchema,
   ClubTypeListSchema,
   ClubTypeSchema,
   ClubWaitlistsSchema,
@@ -198,6 +199,7 @@ import {
   MyDutiesSchema,
   MyEventsSchema,
   MyFeesSchema,
+  MyGroupPermissionsSchema,
   MyGroupsSchema,
   MyHandoversSchema,
   MyJoinRequestsSchema,
@@ -714,6 +716,13 @@ export const getPermissionCatalogue = cache(() =>
 );
 export const getMyPermissions = cache((clubId: string) =>
   required(`/api/v1/me/permissions?clubId=${requireId(clubId)}`, MyPermissionsSchema),
+);
+/** What I may do in each group of a club, 200 at a time (the function search). */
+export const getMyGroupPermissions = cache((clubId: string, cursor: string | null) =>
+  required(
+    `/api/v1/me/group-permissions?clubId=${requireId(clubId)}&limit=200${cursor ? `&cursor=${cursor}` : ""}`,
+    MyGroupPermissionsSchema,
+  ),
 );
 export const getPermissionHolders = cache(
   (clubId: string, permission: string, cursor: string | null) =>
@@ -1439,6 +1448,10 @@ export const getOpenGroups = cache((clubId: string) =>
 // --- Billing (P1.13; BILLING_ENABLED only) --------------------------------------------------
 
 /** The club's entitlements and access state (banners); null when unreadable. */
+/** The guide for new clubs (ADR 0087); null for those who do not run the club. */
+export const getClubSetup = cache((clubId: string) =>
+  apiGet(`/api/v1/clubs/${requireId(clubId)}/setup`, ClubSetupSchema, { nullOn: [403, 404] }),
+);
 export const getEntitlements = cache((clubId: string) =>
   apiGet(`/api/v1/clubs/${requireId(clubId)}/entitlements`, EntitlementsResponseSchema, {
     nullOn: [403, 404],

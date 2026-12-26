@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { mailDelivery } from "@laganda/server-kit/mail";
 import { Module } from "@nestjs/common";
 
 import { API_CONFIG, type ApiConfig } from "../../config.ts";
@@ -36,6 +37,8 @@ function zitadelEmails(config: ApiConfig) {
           clubs,
           defaultCountry: config.DEFAULT_COUNTRY,
           invitationTokenKey: config.INVITATION_TOKEN_KEY,
+          webUrl: config.PUBLIC_WEB_URL,
+          mailDelivery: mailDelivery(config),
           identityProvider: zitadelEmails(config),
         }),
     },

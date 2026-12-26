@@ -10,6 +10,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { money } from "../../../../../../../components/billing.tsx";
 import { calendarDate } from "../../../../../../../components/cash-desks.tsx";
+import { Copy } from "../../../../../../../components/copy.tsx";
 import { FormError } from "../../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../../components/page-heading.tsx";
 import { payoutAccess } from "../../../../../../../components/payouts.tsx";
@@ -66,8 +67,14 @@ export default async function PayoutPaymentListPage({ params }: Props) {
                       <dt className="text-muted">
                         {t(enumKey("expenses.account.kinds", p.account.kind))}
                       </dt>
-                      <dd className="font-mono select-all" data-testid="payout-list-number">
-                        {p.account.number}
+                      <dd>
+                        <span className="font-mono select-all" data-testid="payout-list-number">
+                          {p.account.number}
+                        </span>{" "}
+                        <Copy
+                          text={p.account.number}
+                          what={t(enumKey("expenses.account.kinds", p.account.kind))}
+                        />
                       </dd>
                       <dt className="text-muted">{t("expenses.account.holder")}</dt>
                       <dd>{p.account.holder}</dd>
@@ -83,7 +90,10 @@ export default async function PayoutPaymentListPage({ params }: Props) {
                     {money(locale, p.amountMinor, list.value.currency)}
                   </dd>
                   <dt className="text-muted">{t("payouts.message")}</dt>
-                  <dd className="font-mono select-all">{p.reference}</dd>
+                  <dd>
+                    <span className="font-mono select-all">{p.reference}</span>{" "}
+                    <Copy text={p.reference} what={t("payouts.message")} />
+                  </dd>
                 </dl>
               </li>
             ))}

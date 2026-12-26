@@ -3,6 +3,7 @@ import { createDatabase } from "@laganda/db";
 import { setProductName } from "@laganda/i18n";
 import { createLogger, loadEnvFiles, onShutdown } from "@laganda/server-kit";
 import { auditStreamConfig } from "@laganda/server-kit/audit-stream";
+import { mailIsRestricted } from "@laganda/server-kit/mail";
 import {
   FILE_EXPIRY_RULES,
   ObjectStorage,
@@ -16,9 +17,9 @@ import { Redis } from "ioredis";
 import { billingSettings } from "./billing.ts";
 import { loadWorkerConfig } from "./config.ts";
 import { graphileLogger } from "./graphile-logger.ts";
-import { restrictedMailProvider, smtpMailProvider } from "./mail.ts";
 import { expoPushProvider, fakePushProvider } from "./notifications/push.ts";
 import { createOutboxHandlers } from "./outbox-handlers.ts";
+import { observedMailProvider, restrictedMailProvider, smtpMailProvider } from "./smtp.ts";
 import { BILLING_CRONTAB, createTaskList, crontab } from "./tasks/index.ts";
 
 loadEnvFiles();
@@ -57,10 +58,16 @@ if (!auditStreamBucket && config.NODE_ENV === "production") {
 valkey?.on("error", () => undefined);
 
 const smtp = config.SMTP_URL
-  ? smtpMailProvider({ url: config.SMTP_URL, from: config.MAIL_FROM_ADDRESS })
+  ? observedMailProvider(
+      smtpMailProvider({ url: config.SMTP_URL, from: config.MAIL_FROM_ADDRESS }),
+      logger,
+    )
   : null;
+if (!smtp && config.NODE_ENV === "production") {
+  logger.warn("SMTP_URL is not set: no email is sent, invitations neither");
+}
 const mailProvider =
-  smtp && (config.TEST_SERVER || config.MAIL_ALLOWED_RECIPIENTS.length > 0)
+  smtp && mailIsRestricted(config)
     ? restrictedMailProvider(smtp, config.MAIL_ALLOWED_RECIPIENTS, (messageId) =>
         logger.info({ messageId }, "email withheld: not to an allowed recipient"),
       )
@@ -142,7 +149,7 @@ const runner = await run({
 logger.info(
   {
     concurrency: config.WORKER_CONCURRENCY,
-    mail: config.SMTP_URL ? "smtp" : "off",
+    mail: config.SMTP_URL ? (mailIsRestricted(config) ? "smtp (some recipients)" : "smtp") : "off",
     push: pushProvider?.name ?? "off",
     objectStorage: storage ? "s3" : "off",
     auditStream: auditStreamBucket ? "s3" : "off",

@@ -2,11 +2,12 @@
 // Login page: the real login (Zitadel) and, with DEV_AUTH, the persona
 // picker grouped by club with the personas' descriptions and tags from
 // docs/demodata (GET /api/v1/dev/personas).
-import { enumKey } from "@laganda/i18n";
+import { enumKey, localeOf } from "@laganda/i18n";
 import { type PersonaList, PersonaListSchema } from "@laganda/shared";
 import { personLabel, RoleBadge } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 
+import { WithEnglish } from "../../components/in-club-language.tsx";
 import { apiFetch } from "../../server/api.ts";
 import { oidcConfigured, webConfig } from "../../server/config.ts";
 import { safeReturnTo } from "../../server/return-to.ts";
@@ -42,11 +43,15 @@ export default async function LoginPage({
   const returnTo = safeReturnTo(one(params.returnTo));
   const invitation = one(params.invitation);
   const error = one(params.error);
+  // From an invitation (JoinActions, the email of a first login): its club's
+  // language, with English on the buttons.
+  const lang = localeOf(one(params.lang));
   const config = webConfig();
   const t = await getTranslations();
   const start = `/auth/login/start?${new URLSearchParams({
     returnTo,
     ...(invitation ? { invitation } : {}),
+    ...(lang ? { lang } : {}),
     ...(one(params.reauthenticate) === "1" ? { reauthenticate: "1" } : {}),
   })}`;
 
@@ -68,12 +73,15 @@ export default async function LoginPage({
           <a
             href={start}
             data-testid="real-login"
-            className="rounded-md bg-accent px-4 py-2 text-accent-fg"
+            className="inline-block rounded-md bg-accent px-4 py-2 text-accent-fg"
           >
-            {t("login.email")}
+            {lang ? <WithEnglish text={(tr) => tr("login.email")} /> : t("login.email")}
           </a>
-          <a href={`${start}&signup=1`} className="rounded-md border border-border px-4 py-2">
-            {t("login.signUp")}
+          <a
+            href={`${start}&signup=1`}
+            className="inline-block rounded-md border border-border px-4 py-2"
+          >
+            {lang ? <WithEnglish text={(tr) => tr("login.signUp")} /> : t("login.signUp")}
           </a>
           <a
             href={`${start}&account=other`}

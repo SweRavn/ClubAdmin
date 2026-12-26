@@ -33,6 +33,7 @@ import { Notice } from "../../../../../components/form-error.tsx";
 import { LazyRegisterList } from "../../../../../components/lazy-register-list.tsx";
 import { RegisterEntry, type RegisterTexts } from "../../../../../components/register-entry.tsx";
 import { RegisterSearch } from "../../../../../components/register-search.tsx";
+import { UndeliveredEmails } from "../../../../../components/undelivered-emails.tsx";
 import { getClub, getMyClubs, getRegister, getRegisterFacets } from "../../../../../server/data.ts";
 import { registerParams, toQueryString } from "../../../../../server/register-query.ts";
 
@@ -149,6 +150,7 @@ export default async function MembersPage({ params, searchParams }: Props) {
       </div>
       {!full ? <p className="text-muted">{t("members.limited")}</p> : null}
       {search.added ? <Notice>{t("members.added")}</Notice> : null}
+      <UndeliveredEmails flag={search.undelivered} />
 
       <form method="get" role="search" className="space-y-4" data-testid="register-filters">
         <RegisterSearch name="q" defaultValue={filter.q ?? ""} label={t("members.searchLabel")} />

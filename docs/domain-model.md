@@ -1866,6 +1866,7 @@ each role the permissions listed here.
 |---|---|---|
 | `club.read` | club | insiders |
 | `club.settings.update` | club | club managers, with MFA |
+| `club.setup.manage` | club | whoever may change the club's settings, without MFA: the guide for new clubs remembers which steps are done, nothing else (ADR 0087) |
 | `club.roles.manage` | club | club managers, with MFA |
 | `club.members.read` | club | the member register (P1.2): club managers and registrars (full), the board roles (limited); see "The member register" |
 | `club.members.manage` | club | registrars; club managers with MFA (pause, resume, end, change type) |
@@ -1978,7 +1979,9 @@ caller or a ward with `act_on_behalf`) and accepting an invitation; looking
 up an invitation by its link or code is public. Appointing, removing and
 handing over managers use `club.roles.manage`. `GET /me/clubs` lists, per club, the
 club-level permissions the caller holds (for navigation; permissions that need
-a second factor are listed without one, the endpoints still ask for it).
+a second factor are listed without one, the endpoints still ask for it);
+`GET /me/group-permissions?clubId=` lists the same per group of the club the
+caller may see, with the tools the group uses (for the function search).
 A guardian acting for a ward (`X-On-Behalf-Of`) is evaluated as the ward,
 with the ward's memberships only (never their roles, ownerships, leader
 functions or employments); history and audit record both.

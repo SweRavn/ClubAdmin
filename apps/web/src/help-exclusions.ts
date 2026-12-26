@@ -14,6 +14,7 @@ export const HELP_EXCLUSIONS: Record<string, string> = {
   "/about/*": "public: is an explanation itself",
   "/privacy": "public: is an explanation itself",
   "/unavailable": "an error page that says what to do",
+  "/[...unknown]": "an address that is no page: the 404",
   "/unsubscribe": "public: opened from an email, one button",
   "/answer/[token]": "public: opened from a calendar, one question",
   "/join": "public: one field, for people who have no account yet",

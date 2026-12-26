@@ -133,6 +133,14 @@ export default async function AdministrationPage({ params }: Props) {
           label: t("administration.settings"),
           show: has("club.settings.update"),
         },
+        // The guide for new clubs (ADR 0087), also when it was finished or hidden.
+        {
+          key: "setup",
+          kind: "manage",
+          href: `${base}/setup`,
+          label: t("administration.setup"),
+          show: has("club.settings.update"),
+        },
         {
           key: "locations",
           kind: "manage",

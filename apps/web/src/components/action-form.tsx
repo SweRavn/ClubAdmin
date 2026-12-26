@@ -8,6 +8,7 @@ import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import { currentPath, requireSession } from "../server/data.ts";
+import { EDIT_ACTIONS } from "../server/edit-forms.ts";
 import { EnhancedForm } from "./enhanced-form.tsx";
 import { fieldCodesOf } from "./field-errors.ts";
 
@@ -70,6 +71,8 @@ export async function ActionForm({
   const url = new URL(back ?? path, "https://internal.invalid");
   for (const key of NOTICE_PARAMS) url.searchParams.delete(key);
   const guarded = Boolean(guard || draft);
+  // Whether the save button rests until something is changed (ADR 0055, rule 10).
+  const edits = EDIT_ACTIONS.has(action);
   return (
     <EnhancedForm
       action={to ?? `/actions/${action}`}
@@ -77,6 +80,8 @@ export async function ActionForm({
       testId={testId}
       multipart={multipart}
       id={id}
+      edits={edits}
+      savedText={tAll(edits ? "forms.saved" : "forms.done")}
       fieldErrors={fieldErrors.length > 0 ? fieldErrors : undefined}
       guard={
         guarded
@@ -107,6 +112,7 @@ export async function ActionForm({
 
 /** Result flags the actions add to the return path (shown once as a notice). */
 const NOTICE_PARAMS = [
+  "undelivered",
   "error",
   "invalid",
   "fields",
