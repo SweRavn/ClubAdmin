@@ -193,6 +193,50 @@ export function createConfig({ tsconfigRootDir }) {
       rules: { "laganda/no-jsx-literal-strings": "error" },
     },
     {
+      // The app's texts have the app's typeface (docs/graphic-profile.md):
+      // React Native's own components would show the phone's font.
+      files: ["apps/mobile/src/**/*.{ts,tsx}"],
+      ignores: ["**/*.test.{ts,tsx}"],
+      rules: {
+        "no-restricted-imports": [
+          "error",
+          {
+            paths: [
+              {
+                name: "react-native",
+                importNames: ["Text", "TextInput"],
+                message: "Use Text and TextInput from src/components/text.tsx.",
+              },
+              {
+                name: "react-native",
+                importNames: ["Button"],
+                message: "Use Button from src/components/ui.tsx.",
+              },
+              {
+                name: "react-native-gesture-handler",
+                importNames: ["Text", "TextInput"],
+                message: "Use Text and TextInput from src/components/text.tsx.",
+              },
+              {
+                name: "react-native-svg",
+                importNames: ["Text", "TSpan", "TextPath"],
+                message: "Put a Text from src/components/text.tsx over the drawing.",
+              },
+            ],
+          },
+        ],
+        "no-restricted-properties": [
+          "error",
+          {
+            object: "Animated",
+            property: "Text",
+            message:
+              "Use Animated.createAnimatedComponent(Text) with Text from src/components/text.tsx.",
+          },
+        ],
+      },
+    },
+    {
       // A hook after an early return crashes the screen when the return stops
       // happening, such as when data that was not cached arrives.
       files: [

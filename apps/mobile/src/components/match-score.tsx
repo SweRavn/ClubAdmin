@@ -15,7 +15,7 @@ import {
   scorePoints,
 } from "@laganda/shared";
 import { useMemo } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import type { Match, NewMatchEvent } from "../api/matches.ts";
@@ -24,6 +24,7 @@ import { claim, formatName, rulesLink } from "./match-logic.ts";
 import { MatchBar } from "./match-notes.tsx";
 import { FollowsBanner } from "./match-parts.tsx";
 import { ClockBar, Conflicts, UndoBar, useMatchActions } from "./match-run.tsx";
+import { Text } from "./text.tsx";
 import { Banner, Body, Button, LinkButton, Muted, Row, Section } from "./ui.tsx";
 
 const NOBODY = new Map<string, never>();

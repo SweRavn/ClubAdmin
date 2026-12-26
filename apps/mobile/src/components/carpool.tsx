@@ -13,7 +13,7 @@
 import { enumKey } from "@laganda/i18n";
 import { personLabel } from "@laganda/shared";
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";
 
 import {
@@ -42,6 +42,7 @@ import {
 } from "./form.tsx";
 import { PersonName } from "./person-name.tsx";
 import { RoleBadge } from "./role-badge.tsx";
+import { Text } from "./text.tsx";
 import { Body, Button, Muted, Row, Section } from "./ui.tsx";
 
 const DIRECTIONS = ["out", "back"] as const;

@@ -4,12 +4,13 @@
 // them.
 import { personLabel } from "@laganda/shared";
 import { useState } from "react";
-import { TextInput, View } from "react-native";
+import { View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { useMemberSearch } from "../api/admin.ts";
 import { useTheme } from "../theme.ts";
 import { PersonName } from "./person-name.tsx";
+import { TextInput } from "./text.tsx";
 import { Muted, Row } from "./ui.tsx";
 
 type Person = {

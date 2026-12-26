@@ -13,7 +13,6 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
-  Text,
   type TextStyle,
   View,
   type ViewStyle,
@@ -27,6 +26,7 @@ import { useTranslations } from "use-intl";
 
 import { appSettings } from "../cache/settings.ts";
 import { useTheme } from "../theme.ts";
+import { Text } from "./text.tsx";
 
 export function Screen({
   children,
@@ -73,6 +73,20 @@ export function Heading({ children, level = 1 }: { children: ReactNode; level?: 
       }}
     >
       {children}
+    </Text>
+  );
+}
+
+/** The product's name where it stands beside the mark (docs/graphic-profile.md). */
+export function ProductName() {
+  const t = useTranslations();
+  const theme = useTheme();
+  return (
+    <Text
+      accessibilityRole="header"
+      style={{ color: theme.colors.fg, fontSize: theme.type.h1, fontWeight: "800" }}
+    >
+      {t("common.appName")}
     </Text>
   );
 }

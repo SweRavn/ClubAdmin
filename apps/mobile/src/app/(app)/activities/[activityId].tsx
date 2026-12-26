@@ -12,7 +12,7 @@ import { personLabel } from "@laganda/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { router, Stack } from "expo-router";
 import { useState } from "react";
-import { Linking, TextInput, View } from "react-native";
+import { Linking, View } from "react-native";
 import { useFormatter, useLocale, useTranslations } from "use-intl";
 
 import { documentsMatch } from "../../../api/matches.ts";
@@ -41,6 +41,7 @@ import { ActivityProgramme } from "../../../components/repertoire.tsx";
 import { ResponseButtons, ResponseNote, useAnswer } from "../../../components/response-buttons.tsx";
 import { RoleBadge } from "../../../components/role-badge.tsx";
 import { useIdParam } from "../../../components/route-id.ts";
+import { TextInput } from "../../../components/text.tsx";
 import { ActivityPlan } from "../../../components/training-plan.tsx";
 import { Body, Button, Loading, Muted, Row, Screen, Section } from "../../../components/ui.tsx";
 import { useSession } from "../../../state/session.tsx";

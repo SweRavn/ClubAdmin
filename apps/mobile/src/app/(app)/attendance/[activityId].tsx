@@ -14,7 +14,7 @@ import { personLabel, type PersonSummary } from "@laganda/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { useEffect, useState } from "react";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { useOutbox, usePendingWrites } from "../../../api/outbox.ts";
@@ -32,6 +32,7 @@ import { OutboxBanner } from "../../../components/outbox-banner.tsx";
 import { PersonName } from "../../../components/person-name.tsx";
 import { useProtectScreen } from "../../../components/protect-screen.ts";
 import { useIdParam } from "../../../components/route-id.ts";
+import { Text, TextInput } from "../../../components/text.tsx";
 import { Body, Button, Loading, Muted, Row, Screen, Section } from "../../../components/ui.tsx";
 import { useSession } from "../../../state/session.tsx";
 import { useTheme } from "../../../theme.ts";

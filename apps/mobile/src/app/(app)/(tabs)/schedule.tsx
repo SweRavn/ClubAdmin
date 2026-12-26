@@ -12,7 +12,7 @@ import { activityKindName } from "@laganda/i18n";
 import { personLabel } from "@laganda/shared";
 import { router, Stack } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";
 
 import { useRunningMatch } from "../../../api/matches.ts";
@@ -30,6 +30,7 @@ import { ResponseButtons, useAnswer } from "../../../components/response-buttons
 import { carsFor, RideChoices, useRideText } from "../../../components/ride-choices.tsx";
 import { RoleBadge } from "../../../components/role-badge.tsx";
 import { scheduleDays } from "../../../components/schedule-days.ts";
+import { Text } from "../../../components/text.tsx";
 import {
   Banner,
   Body,

@@ -191,3 +191,13 @@ server that this ADR left out is built (`apps/updates`), without EAS.
 - The app in the stores connects to the hosted service only
   ([#12](https://github.com/SweRavn/ClubAdmin/issues/12)). Those who run their
   own server build their own app, with their own key, or without updates.
+
+**Amendment (2026-12-26): the app's typeface.** Figtree (OFL-1.1,
+`apps/mobile/assets/fonts`) is built into the app by `expo-font`'s config
+plugin as one family, so `fontWeight` chooses the file and nothing is loaded
+by JavaScript at start. Every text goes through `Text` and `TextInput` in
+`src/components/text.tsx` (lint stops React Native's own), and the
+navigation's titles and tabs take the font from its theme (`src/theme.ts`).
+The phone's own fonts show the letters Figtree lacks. The iPhone's "Bold
+Text" changes only iOS' own font, so the app takes the next weight itself. A
+changed font file is native code: it gives a new runtime version.

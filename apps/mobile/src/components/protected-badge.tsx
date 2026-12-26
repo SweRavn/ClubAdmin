@@ -4,11 +4,12 @@
 // screen readers get the explanation as the label.
 
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 import Svg, { Line, Path, Rect } from "react-native-svg";
 import { useTranslations } from "use-intl";
 
 import { useTheme } from "../theme.ts";
+import { Text } from "./text.tsx";
 
 export function CrossedCamera({ size = 16, color }: { size?: number; color: string }) {
   return (

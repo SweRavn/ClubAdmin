@@ -4,7 +4,6 @@
 
 import { router, Stack } from "expo-router";
 import { useEffect } from "react";
-import { Text } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { useFolder, useMarkDocumentsSeen } from "../../../../api/queries.ts";
@@ -12,6 +11,7 @@ import { DataAge } from "../../../../components/data-age.tsx";
 import { DocumentRow } from "../../../../components/documents.tsx";
 import { ErrorView } from "../../../../components/error-view.tsx";
 import { useIdParam } from "../../../../components/route-id.ts";
+import { Text } from "../../../../components/text.tsx";
 import { EmptyState, Loading, Muted, Row, Screen, Section } from "../../../../components/ui.tsx";
 import { useTheme } from "../../../../theme.ts";
 import NotFound from "../../../+not-found.tsx";

@@ -7,7 +7,6 @@ import type { MatchFormationCopy } from "@laganda/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
-import { TextInput } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { useMatch, useMatchFormats } from "../../../api/matches.ts";
@@ -17,6 +16,7 @@ import { positionTexts } from "../../../components/match-logic.ts";
 import { FormationList, referTo } from "../../../components/match-parts.tsx";
 import { MatchPitch, PositionButton } from "../../../components/match-pitch.tsx";
 import { useIdParam } from "../../../components/route-id.ts";
+import { TextInput } from "../../../components/text.tsx";
 import { Button, Loading, Muted, Screen } from "../../../components/ui.tsx";
 import { useSession } from "../../../state/session.tsx";
 import { useTheme } from "../../../theme.ts";
