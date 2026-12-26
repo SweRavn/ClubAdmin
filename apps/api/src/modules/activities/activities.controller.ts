@@ -5,6 +5,10 @@
 
 import {
   type Activity,
+  type ActivityCancellation,
+  ActivityCancellationSchema,
+  type ActivityDefaults,
+  ActivityDefaultsSchema,
   type ActivityDetail,
   ActivityDetailSchema,
   type ActivityPage,
@@ -449,6 +453,20 @@ export class ActivitiesController {
 
   @Endpoint({
     method: "GET",
+    path: "groups/:groupId/activity-defaults",
+    summary: "What a new activity starts with: the kind the group added last, else practice",
+    tags: ["activities"],
+    access: { permission: "group.activities.manage", resource: "group" },
+    request: { params: GroupParamsSchema },
+    response: ActivityDefaultsSchema,
+  })
+  activityDefaults(@CurrentAuthorization() authz: RequestAuthorization): Promise<ActivityDefaults> {
+    const group = resourceOf(authz, "group");
+    return this.activities.activityDefaults(tenantContext(authz, group.clubId), group.groupId);
+  }
+
+  @Endpoint({
+    method: "GET",
     path: "activities/:activityId",
     summary: "An activity with the leaders of its groups (never its participants)",
     tags: ["activities"],
@@ -532,6 +550,23 @@ export class ActivitiesController {
       body,
     );
     return toActivityResponse(view, true);
+  }
+
+  @Endpoint({
+    method: "GET",
+    path: "activities/:activityId/cancellation",
+    summary: "How many people are told if the activity is cancelled now (a count, never who)",
+    tags: ["activities"],
+    access: { permission: "activity.manage", resource: "activity" },
+    request: { params: ActivityParamsSchema },
+    response: ActivityCancellationSchema,
+  })
+  cancellation(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof ActivityParamsSchema>,
+  ): Promise<ActivityCancellation> {
+    const { clubId } = resourceOf(authz, "activity");
+    return this.attendance.cancellation(tenantContext(authz, clubId), params.activityId);
   }
 
   @Endpoint({

@@ -53,6 +53,9 @@ export function AttendanceForm({
   const formRef = useRef<HTMLFormElement | null>(null);
   const queue = useRef<AttendanceQueue | null>(null);
   const refresh = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** "Done", pressed while marks are on their way: sent after them. */
+  const done = useRef<HTMLElement | null>(null);
+  const finishing = useRef(false);
   const [ready, setReady] = useState(false);
   const { onSending, onSaved, onFailed, release } = useUnsavedGuard({
     formRef,
@@ -141,6 +144,8 @@ export function AttendanceForm({
         );
       },
       onIdle: (failed) => {
+        const pressed = done.current;
+        done.current = null;
         if (failed) {
           onFailed();
           if (why?.pathname === pathname) readAgain(why);
@@ -151,11 +156,8 @@ export function AttendanceForm({
         if (typeof next === "function") return next();
         if (next) return window.location.assign(next);
         clearFailure();
-        readAgain(
-          window.location.search.includes("error=")
-            ? new URL(back, window.location.origin)
-            : undefined,
-        );
+        if (pressed) return formRef.current?.requestSubmit(pressed);
+        readAgain(window.location.search ? new URL(back, window.location.origin) : undefined);
       },
     });
   };
@@ -215,14 +217,24 @@ export function AttendanceForm({
       for (const { personId, status } of marks) show(form, personId, status);
       return save(marks);
     }
-    const guest = form.elements.namedItem("guestId");
-    if (!(guest instanceof HTMLSelectElement) || guest.value === "") return;
-    void post([["guestId", guest.value]]).then((target) => {
+    const finish = button?.getAttribute("name") === "done";
+    if (finish) {
+      if (finishing.current) return;
+      if (queue.current?.busy) {
+        done.current = button;
+        return;
+      }
+      finishing.current = true;
+    }
+    const guest = form.elements.namedItem("guestId") as HTMLSelectElement | null;
+    if (!finish && !guest?.value) return;
+    void post([finish ? ["done", "1"] : ["guestId", guest!.value]]).then((target) => {
+      finishing.current = false;
       if (target && target.pathname !== pathname) return window.location.assign(target.toString());
       if (!target || target.searchParams.has("error")) {
         failedAt(form, button, target ? undefined : notSaved);
-      } else {
-        guest.value = "";
+      } else if (!finish) {
+        guest!.value = "";
         target = new URL(back, window.location.origin);
       }
       if (target) readAgain(target);

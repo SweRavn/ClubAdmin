@@ -62,6 +62,7 @@ test("the group has its words, its kind and its details", async ({ page }) => {
 
   await page.goto(`${F2015}/activities/new`);
   await page.locator('[name="kind"]').selectOption({ label: "Fikaturnering" });
+  await page.getByTestId("activity-more").locator("summary").first().click();
   await page.locator('[name="field.own_underlag"]').selectOption({ label: "Gräs" });
   await page.locator('[name="title"]').fill(`Fika ${RUN}`);
   await page

@@ -18,6 +18,8 @@ updated: 2026-12-24
 
 En grupproll gäller i gruppen där den ges, inte i dess undergrupper. Ge rollen i varje grupp där personen ska ha den. Gruppansvariga har dock alltid sina rättigheter även i undergrupperna.
 
+Får någon en ny uppgift i gruppen? Öppna gruppens medlemmar och välj ”Ändra roll” vid namnet. Den gamla rollen slutar när den nya börjar. Andra roller som personen har i gruppen är kvar.
+
 ## Föreningsansvariga och skyddad identitet {#managers}
 
 Föreningsansvariga ser alltid vilka medlemmar som har skyddad identitet, men inte deras uppgifter, om de inte också har en roll som ger det. Det behövs för att kunna hitta alla medlemmar och ge dem roller.

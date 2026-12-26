@@ -99,6 +99,8 @@ export const ClubDetailSchema = ClubSchema.extend({
   pictureSettings: z.object({ hideMinorPictures: z.boolean() }).optional(),
   /** Chat (P3.33): members and parents write to a group's leaders in one chat. */
   chatSettings: z.object({ writeToLeaders: z.boolean() }).optional(),
+  /** Attendance (P3.33): "Done" tells the parents of a child who did not come. */
+  attendanceSettings: z.object({ absenceNotices: z.boolean() }).optional(),
   /** Match documentation (P3.22): which tools the club uses. */
   matchSettings: z
     .object({ matchPlayingTime: z.boolean(), matchNotes: z.boolean(), matchScore: z.boolean() })

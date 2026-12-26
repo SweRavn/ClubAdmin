@@ -862,6 +862,13 @@
       "when": 1802044800000,
       "tag": "0149_platform_messages",
       "breakpoints": true
+    },
+    {
+      "idx": 150,
+      "version": "7",
+      "when": 1802131200000,
+      "tag": "0150_short_forms",
+      "breakpoints": true
     }
   ]
 }

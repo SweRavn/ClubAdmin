@@ -5,7 +5,8 @@
 // is saved at once (P3.33, attendance-form.tsx), and one button marks
 // everyone who answered yes. After the club's lock the list is read-only for
 // leaders; club managers and registrars correct it with a reason, in a form
-// that is saved. Works without client JavaScript (one form, radio buttons
+// that is saved. Where the club has turned it on, "Done" tells the parents of
+// a child who was expected and did not come (ADR 0035). Works without client JavaScript (one form, radio buttons
 // and a save button).
 import { enumKey } from "@laganda/i18n";
 import { ATTENDANCE_STATUSES, type AttendanceMark } from "@laganda/shared";
@@ -144,6 +145,66 @@ export default async function AttendancePage({ params, searchParams }: Props) {
   const saidYes = [...sheet.participants, ...sheet.leaders].filter(
     (m) => m.suggested === "present",
   );
+  // "Done" (P3.33, ADR 0035): what the parents hear, before it is pressed.
+  const absence = sheet.canRecord ? sheet.absenceNotices : undefined;
+  const all = [...sheet.participants, ...sheet.leaders];
+  const unmarked = all.filter((m) => m.status === null).length;
+  const notReached = all.filter((m) => absence?.notReached.includes(m.person.id));
+  const done = absence ? (
+    <section
+      aria-label={t("attendance.absence.done")}
+      className="space-y-2 rounded-lg border border-border p-3"
+      data-testid="attendance-done-part"
+    >
+      {absence.open ? (
+        <>
+          <p data-testid="attendance-done-tells">
+            {absence.toTell > 0
+              ? t("attendance.absence.tells", { count: absence.toTell })
+              : t("attendance.absence.tellsNobody")}
+            {absence.toCorrect > 0
+              ? ` ${t("attendance.absence.corrects", { count: absence.toCorrect })}`
+              : null}
+            {absence.told > 0
+              ? ` ${t("attendance.absence.alreadyTold", { count: absence.told })}`
+              : null}
+          </p>
+          {unmarked > 0 ? (
+            <p className="text-sm text-muted">
+              {t("attendance.absence.unmarked", { count: unmarked })}
+            </p>
+          ) : null}
+          {notReached.length > 0 ? (
+            <div className="text-sm" data-testid="attendance-not-reached">
+              <p>{t("attendance.absence.notReached")}</p>
+              <ul className="flex flex-wrap gap-x-4 gap-y-1">
+                {notReached.map((m) => (
+                  <li key={m.person.id}>
+                    <PersonName
+                      person={m.person}
+                      href={`/people/${m.person.id}?clubId=${activity.clubId}`}
+                      protectedLabel={protectedLabel}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          <button
+            type="submit"
+            name="done"
+            value="1"
+            className={buttonClass}
+            data-testid="attendance-done"
+          >
+            {t("attendance.absence.done")}
+          </button>
+        </>
+      ) : (
+        <p className="text-sm text-muted">{t("attendance.absence.closed")}</p>
+      )}
+    </section>
+  ) : null;
   const content = (
     <>
       {sheet.canRecord ? (
@@ -224,6 +285,18 @@ export default async function AttendancePage({ params, searchParams }: Props) {
       </p>
       <PageHeading helpTopic="attendance.take">{t("attendance.title")}</PageHeading>
       {query.saved ? <Notice>{t("attendance.saved")}</Notice> : null}
+      {typeof query.told === "string" ? (
+        <Notice>
+          {[
+            Number(query.told) > 0
+              ? t("attendance.absence.told", { count: Number(query.told) })
+              : t("attendance.absence.toldNobody"),
+            ...(Number(query.arrived) > 0
+              ? [t("attendance.absence.toldArrived", { count: Number(query.arrived) })]
+              : []),
+          ].join(" ")}
+        </Notice>
+      ) : null}
       {typeof query.stale === "string" ? (
         <p role="status" className="rounded-md bg-protected-soft px-3 py-2">
           {t("attendance.stale", { count: Number(query.stale) })}
@@ -263,6 +336,7 @@ export default async function AttendancePage({ params, searchParams }: Props) {
           >
             {t("attendance.save")}
           </button>
+          {done}
         </AttendanceForm>
       ) : sheet.canCorrect ? (
         // After the lock: a correction with its reason, saved with the button.

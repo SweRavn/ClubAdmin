@@ -18,6 +18,7 @@ import {
   type Tx,
 } from "@laganda/db";
 import {
+  type ActivityDefaults,
   type ActivityKind,
   CALENDAR_MAX_DAYS,
   type CancelActivityInput,
@@ -339,6 +340,22 @@ export class ActivitiesService {
     return this.db.withTenant(context, (tx) =>
       this.createActivityInTx(tx, context, groupId, input, options),
     );
+  }
+
+  /** What a new activity starts with (P3.33): the kind the group added last, else practice. */
+  activityDefaults(context: TenantContext, groupId: string): Promise<ActivityDefaults> {
+    return this.db.withTenant(context, async (tx) => {
+      const last = await repo.lastKind(tx, context.clubId, groupId);
+      if (!last?.profileKind) return { kind: last?.kind ?? "training", profileKind: null };
+      try {
+        await this.profiles.kindInTx(tx, context.clubId, [groupId], last.profileKind);
+        return last;
+      } catch (error) {
+        // The club has taken the kind away since.
+        if (error instanceof DomainError) return { kind: "training", profileKind: null };
+        throw error;
+      }
+    });
   }
 
   /** As createActivity, in the caller's transaction (events, P1.6). */

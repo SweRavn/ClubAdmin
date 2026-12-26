@@ -405,6 +405,70 @@ describe("the daily email", () => {
   });
 });
 
+describe("Done in attendance (P3.33)", () => {
+  const doneIn = (x: Awaited<ReturnType<typeof team>>, id: string, by: string, change = "absent") =>
+    publish(x.club, "attendance.done", {
+      clubId: x.club,
+      activityId: id,
+      byPersonId: by,
+      absent: change === "absent" ? [x.elsa] : [],
+      arrived: change === "arrived" ? [x.elsa] : [],
+    });
+
+  it("reaches the guardians with the rights to it, never the child or who pressed", async () => {
+    const x = await team();
+    const id = await activity(x, -HOUR / 2);
+    const noon = new Date();
+    noon.setUTCHours(11, 0, 0, 0);
+    await outbox.dispatch(t.db, await doneIn(x, id, x.mikael), [handler(noon)]);
+    for (const p of [x.anna, x.nils]) {
+      expect((await noticesOf(p)).map((n) => [n.type, n.about_person_ids])).toEqual([
+        ["attendance.absent", [x.elsa]],
+      ]);
+    }
+    for (const p of [x.elsa, x.mikael, x.gunilla, x.coach]) expect(await noticesOf(p)).toEqual([]);
+    // Without the app: by email at once, not in the daily email.
+    expect(await deliveriesOf(x.nils)).toEqual([
+      { channel: "email", status: "queued", digest: false },
+    ]);
+    const { deps, push } = delivery();
+    await deliverPush(deps, noon);
+    const toAnna = push.sent.filter((m) => m.to === x.annaToken);
+    expect(toAnna).toHaveLength(1);
+    // No name on a locked phone.
+    expect(JSON.stringify(toAnna[0])).not.toMatch(/Elsa|Lindqvist/);
+    expect(toAnna[0]!.title).toContain("Kom inte: Träning");
+
+    await outbox.dispatch(t.db, await doneIn(x, id, x.coach, "arrived"), [handler(noon)]);
+    expect((await noticesOf(x.anna)).map((n) => n.type)).toEqual([
+      "attendance.absent",
+      "attendance.arrived",
+    ]);
+  });
+
+  it("waits for the morning once the activity is over, and is sent then", async () => {
+    const x = await team();
+    const night = new Date();
+    night.setUTCHours(22, 0, 0, 0); // 23:00 in Stockholm
+    const over = await activity(x, night.getTime() - Date.now() - 3 * HOUR);
+    await outbox.dispatch(t.db, await doneIn(x, over, x.coach), [handler(night)]);
+    expect(await deliveriesOf(x.anna)).toEqual([
+      { channel: "push", status: "held", digest: false },
+    ]);
+    const { deps, push } = delivery();
+    await deliverPush(deps, new Date(night.getTime() + 12 * HOUR));
+    expect(push.sent.filter((m) => m.to === x.annaToken)).toHaveLength(1);
+
+    // Still going on: at once, also at night.
+    const y = await team();
+    const now = await activity(y, night.getTime() - Date.now() - HOUR / 2);
+    await outbox.dispatch(t.db, await doneIn(y, now, y.coach), [handler(night)]);
+    expect(await deliveriesOf(y.anna)).toEqual([
+      { channel: "push", status: "queued", digest: false },
+    ]);
+  });
+});
+
 describe("quiet hours", () => {
   it("hold a push until morning, and drop it when it was read meanwhile", async () => {
     const x = await team();

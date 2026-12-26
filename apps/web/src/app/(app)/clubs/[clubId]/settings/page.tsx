@@ -15,6 +15,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
 import {
+  ClubAttendanceSettings,
   ClubChatSettings,
   ClubMatchSettings,
   ClubPictureSettings,
@@ -235,6 +236,7 @@ export default async function ClubSettingsPage({ params, searchParams }: Props) 
       <ClubMatchSettings club={club} back={`/clubs/${club.id}/settings`} />
       <ClubPictureSettings club={club} back={`/clubs/${club.id}/settings`} />
       <ClubChatSettings club={club} back={`/clubs/${club.id}/settings`} />
+      <ClubAttendanceSettings club={club} back={`/clubs/${club.id}/settings`} />
     </div>
   );
 }

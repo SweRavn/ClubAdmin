@@ -1459,7 +1459,9 @@
     "platform_message_language_missing": "There is no text in a language that one of the recipients has.",
     "platform_message_members_only_if_concerned": "Tick that it is about something that concerns the members, or send it to the managers only.",
     "platform_message_other_operator": "Another operator must approve the message.",
-    "platform_message_unfinished": "The text still has something from the template in square brackets. Finish it or take it out."
+    "platform_message_unfinished": "The text still has something from the template in square brackets. Finish it or take it out.",
+    "absence_notices_off": "The club has not chosen to tell parents.",
+    "absence_notices_closed": "Parents can be told from when the activity starts until a day after it has ended."
   },
   "memberExport": {
     "columns": {
@@ -1915,7 +1917,16 @@
     "notGiven": "Not given",
     "jointGroups": "Joint with",
     "jointHint": "You must manage the activities of every group you choose.",
-    "kindLabel": "What is it? (e.g. Lunch)"
+    "kindLabel": "What is it? (e.g. Lunch)",
+    "more": "More choices",
+    "cancelOpen": "Cancel…",
+    "cancelTitle": "Cancel the activity",
+    "cancelTold": "{count, plural, =0 {Nobody is told: none of the participants has an account.} one {# person is told that the activity is cancelled.} other {# people are told that the activity is cancelled.}}",
+    "cancelStarted": "Nobody is told: the activity has already started.",
+    "cancelFarAhead": "Nobody is told now: it is more than {days} days away. The activity is shown as cancelled in the calendar.",
+    "cancelKeep": "Do not cancel it",
+    "anotherPlace": "Another place",
+    "whichPlace": "Which place or address?"
   },
   "series": {
     "newTitle": "New training series",
@@ -1959,7 +1970,7 @@
     },
     "interval": "How often",
     "intervalHint": "1 = every, 2 = every other, 3 = every third …",
-    "slotsHint": "Weekly: weekdays and times.",
+    "slotsHint": "Weekdays and times. The next row comes when you have chosen a day.",
     "monthlyBy": "Monthly on",
     "monthlyByPosition": "A weekday of the month (e.g. the first Wednesday)",
     "monthlyByDay": "A day of the month (e.g. the 15th)",
@@ -1973,7 +1984,7 @@
     },
     "monthDays": "Day of the month",
     "monthDaysHint": "E.g. 15, or 1, 15. Months without the day are skipped.",
-    "ruleTime": "Start time (daily and monthly)",
+    "ruleTime": "Start time",
     "ends": "Ends",
     "endsNever": "Until further notice",
     "endsOnDate": "On an end date",
@@ -2124,7 +2135,24 @@
     "presentCount": "{present} present, {leaders} leaders",
     "noSessions": "No sessions held in this period.",
     "protectedNotice": "Some people here have protected identity: do not photograph or share this list.",
-    "markSummary": "{present} here · {absent} away · {open} not marked"
+    "markSummary": "{present} here · {absent} away · {open} not marked",
+    "absence": {
+      "done": "Done",
+      "tells": "When you press Done, the parents of {count, plural, one {# child} other {# children}} are told that the child did not come.",
+      "tellsNobody": "No parent needs to be told anything now.",
+      "corrects": "The parents of {count, plural, one {# child} other {# children}} are told that the child came after all.",
+      "alreadyTold": "The parents of {count, plural, one {# child} other {# children}} have already been told.",
+      "unmarked": "{count, plural, one {# person is not marked} other {# people are not marked}}. Nobody is told anything about them.",
+      "notReached": "They did not come, and no parent is told here. Call them yourself:",
+      "closed": "Parents are told that a child did not come from when the activity starts until a day after it has ended.",
+      "told": "Done. The parents of {count, plural, one {# child} other {# children}} are told that the child did not come.",
+      "toldNobody": "Done. No parent was told anything new about a child who did not come.",
+      "toldArrived": "The parents of {count, plural, one {# child} other {# children}} are told that the child came after all.",
+      "settingTitle": "Tell parents when a child did not come",
+      "settingIntro": "When the leader takes attendance and presses Done, the parents are told if the child was expected but did not come. Expected is anyone who has answered yes, or was asked to answer and has not said no. Nobody is told anything before the leader presses Done.",
+      "on": "On",
+      "off": "Off"
+    }
   },
   "invitees": {
     "title": "Call-up",
@@ -3021,7 +3049,17 @@
         }
       }
     },
-    "platformMessageConfirm": "Open the message and confirm that you have read it. It is enough that one manager of the club does."
+    "platformMessageConfirm": "Open the message and confirm that you have read it. It is enough that one manager of the club does.",
+    "attendance": {
+      "absent": {
+        "title": "Did not come: {title} {when}",
+        "body": "A child you are a parent of or follow has been marked as absent. Open to see who. {club}"
+      },
+      "arrived": {
+        "title": "Came after all: {title} {when}",
+        "body": "The child who was marked as absent has come. {club}"
+      }
+    }
   },
   "notifyCategories": {
     "schedule": "Schedule",
@@ -4171,7 +4209,8 @@
       "platform_message_approval_requested": "{actor} asked another operator to approve a message to the members",
       "platform_message_sent": "{actor} sent a message to the clubs",
       "platform_message_received": "The club got a message from the operators",
-      "platform_message_confirmed": "{actor} confirmed a message from the operators"
+      "platform_message_confirmed": "{actor} confirmed a message from the operators",
+      "attendance_guardians_told": "{actor} told parents about the attendance"
     },
     "explanation": "The operators’ explanation: {text}"
   },
@@ -4231,7 +4270,10 @@
     "ownersAdmit": "Group owners admit new club members from their waiting lists",
     "saveSettings": "Save",
     "settingsSaved": "The group settings were saved.",
-    "typeMore": "More than ten matches: type more letters."
+    "typeMore": "More than ten matches: type more letters.",
+    "changeRole": "Change role",
+    "newRole": "New role for {name}",
+    "roleChanged": "The role is changed."
   },
   "waitlist": {
     "tab": "Waiting list",
@@ -10566,7 +10608,9 @@
   },
   "helpTopics": {
     "activities": {
-      "answer": "Answer whether you or your child is coming. You can change the answer until the deadline."
+      "answer": "Answer whether you or your child is coming. You can change the answer until the deadline.",
+      "create": "What it is, the day, the time and the place are enough. The rest is under More choices.",
+      "series": "A series is the same session every day, week or month. Each one can be changed or cancelled on its own."
     },
     "attendance": {
       "take": "Tap what applies to each person. Every tap is saved at once. Choose “Everyone who answered Coming is here” first, and then change those who did not come."

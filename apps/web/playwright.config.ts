@@ -233,11 +233,17 @@ export default defineConfig({
         { name: "saving", testMatch: /saving\.spec\.ts/, dependencies: ["about"] },
         // Taps and errors on a phone (P3.33): attendance, answers, writing to the leaders.
         { name: "easier-web", testMatch: /easier-web\.spec\.ts/, dependencies: ["saving"] },
+        // Short forms (P3.33 part D): a new activity, a role, "Done" in IKN P2012's attendance.
+        {
+          name: "short-forms",
+          testMatch: /short-forms\.spec\.ts/,
+          dependencies: ["easier-web"],
+        },
         // Pages and a form without client JavaScript (ADR 0055): Erik changes his phone and back.
         {
           name: "no-javascript",
           testMatch: /no-javascript\.spec\.ts/,
-          dependencies: ["easier-web"],
+          dependencies: ["short-forms"],
         },
         // New clubs, several administrators and the guide (ADR 0087): clubs of its own.
         {

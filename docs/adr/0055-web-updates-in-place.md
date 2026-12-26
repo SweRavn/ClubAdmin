@@ -187,3 +187,24 @@ answers and not kept on the web. Now:
   in, to whoever has logged in without one. The API's document marks such
   endpoints (`x-second-factor`); the web's list is
   `server/second-factor-actions.ts`, compared with it by a unit test.
+
+**Short forms (P3.33 part D, 2026-12-26).** A form shows first what nearly
+everyone fills in, and only what the choices made need:
+- The rest is in one `<details>`, "More choices" (`ActivityFields`). It is
+  open from the server when something in it is not the default, and opens by
+  itself when a field in it is refused, by the browser or the server.
+- Fields for one choice only (a match, one kind of repetition, "another
+  place") are hidden with CSS `:has()`, written so that a browser without it
+  shows them all. They stay in the form, and the server action, not the
+  browser, drops what the choice does not use. No script, no new requests.
+- A new activity starts with the kind the group added last by itself (not a
+  series or a programme), else practice (`GET
+  /groups/{id}/activity-defaults`).
+- What one comes to a page to do is in the menu by its heading; for an
+  activity "Change" and "Cancel". They open at the top of the page
+  (`?edit=1`, `?cancel=1`), so they work without JavaScript. While one
+  changes the activity, the page's other forms are left out.
+- An action that tells others says so before it is done: cancelling says how
+  many people are told (`GET /activities/{id}/cancellation`), a count and
+  never who, by the rule the notice itself follows.
+- "Change role" stands by the member's name and opens where it is pressed.

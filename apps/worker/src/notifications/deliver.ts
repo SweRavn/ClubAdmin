@@ -82,9 +82,11 @@ type DueRow = {
 const pickLocale = (...tags: (string | null | undefined)[]): Locale =>
   tags.map(localeOf).find((l): l is Locale => l !== null) ?? DEFAULT_LOCALE;
 
-/** What it is about has started: a held notice is no longer worth sending. */
+/** What it is about has started: a held notice is no longer worth sending (but a child's absence is). */
 const started = (row: DueRow, now: Date) =>
-  typeof row.params.startsAt === "string" && Date.parse(row.params.startsAt) <= now.getTime();
+  !(isNotificationType(row.type) && notificationTypeInfo(row.type).afterStart) &&
+  typeof row.params.startsAt === "string" &&
+  Date.parse(row.params.startsAt) <= now.getTime();
 
 /** Due deliveries of a channel, oldest first, locked (the partial index `notification_deliveries_due_idx`). */
 export const dueQuery = (

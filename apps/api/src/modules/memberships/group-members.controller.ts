@@ -4,6 +4,8 @@ import {
   AddGroupMemberSchema,
   type AddGroupOwnerInput,
   AddGroupOwnerSchema,
+  type ChangeGroupRoleInput,
+  ChangeGroupRoleSchema,
   fieldValues,
   GROUP_KINDS_WITH_REACH,
   type GroupArchivePreview,
@@ -250,6 +252,47 @@ export class GroupMembersController {
         participates: role.permissions.includes("group.participate") && !role.guest,
       },
     });
+    return { id: row.id, personId: row.personId, function: row.function, roleId: role.id };
+  }
+
+  @Endpoint({
+    method: "PUT",
+    path: ":groupId/memberships/:membershipId/role",
+    summary: "Give a member another role in the group (the old one ends as the new one starts)",
+    tags: ["groups"],
+    access: { permission: "group.members.manage", resource: "group" },
+    request: { params: GroupMembershipParamsSchema, body: ChangeGroupRoleSchema },
+    response: GroupMembershipSchema,
+  })
+  async changeRole(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof GroupMembershipParamsSchema>,
+    @Body() body: ChangeGroupRoleInput,
+  ): Promise<GroupMembershipResponse> {
+    const group = resourceOf(authz, "group");
+    const context = tenantContext(authz, group.clubId);
+    const role = await this.roles.groupRole(context, {
+      roleId: body.roleId,
+      templateKey: "member",
+    });
+    // No escalation (P1.15 A2), as when adding.
+    if (!mayAssignGroupRole(authz.actor, group, role.permissions)) {
+      throw new DomainError("role_not_allowed");
+    }
+    const row = await this.memberships.changeGroupRole(
+      context,
+      group.groupId,
+      params.membershipId,
+      {
+        id: role.id,
+        participates: role.permissions.includes("group.participate"),
+        guest: role.guest,
+      },
+      {
+        overCapacity: body.overCapacity === true,
+        ...(body.queueBypassReason ? { queueBypassReason: body.queueBypassReason } : {}),
+      },
+    );
     return { id: row.id, personId: row.personId, function: row.function, roleId: role.id };
   }
 

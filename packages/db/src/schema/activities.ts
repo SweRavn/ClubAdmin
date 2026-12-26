@@ -299,7 +299,7 @@ export const activityGroups = pgTable(
       foreignColumns: [groups.clubId, groups.id],
     }),
     unique("activity_groups_unique").on(t.activityId, t.groupId),
-    index("activity_groups_group_idx").on(t.clubId, t.groupId),
+    index("activity_groups_group_activity_idx").on(t.clubId, t.groupId, t.activityId),
   ],
 );
 

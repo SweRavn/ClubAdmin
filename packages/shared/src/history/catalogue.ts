@@ -204,6 +204,7 @@ export const auditActionsOf = (category: AuditCategory): AuditAction[] =>
  * underscores>`), where "verb: resource" would read wrongly.
  */
 export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
+  "attendance.guardians_told",
   "members.exported",
   "members.export.downloaded",
   "event.registrations.exported",

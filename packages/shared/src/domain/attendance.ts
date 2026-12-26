@@ -19,6 +19,10 @@ export type ResponseStatus = (typeof RESPONSE_STATUSES)[number];
 export const ATTENDANCE_STATUSES = ["present", "absent", "excused"] as const;
 export type AttendanceStatus = (typeof ATTENDANCE_STATUSES)[number];
 
+/** What a child's guardians were told last (P3.33): the child did not come, or came after all. */
+export const GUARDIANS_TOLD = ["absent", "present"] as const;
+export type GuardiansTold = (typeof GUARDIANS_TOLD)[number];
+
 /** Leaders count separately in grant reports. */
 export const ATTENDANCE_ROLES = ["participant", "leader"] as const;
 export type AttendanceRole = (typeof ATTENDANCE_ROLES)[number];
@@ -383,9 +387,41 @@ export const AttendanceSchema = z
         mayCorrect: z.boolean(),
       })
       .optional(),
+    /**
+     * What "Done" tells the parents (P3.33, ADR 0035): only where the club has
+     * turned it on, for those who record attendance.
+     */
+    absenceNotices: z
+      .object({
+        /** From the start until a day after the end. */
+        open: z.boolean(),
+        /** Children whose parents would hear that they did not come. */
+        toTell: z.number().int(),
+        /** Children whose parents heard that, and would hear that they came after all. */
+        toCorrect: z.number().int(),
+        /** Children whose parents have heard that they did not come. */
+        told: z.number().int(),
+        /** People on the list who did not come and about whom no parent hears. */
+        notReached: z.array(z.uuid()),
+      })
+      .optional(),
   })
   .openapi("Attendance");
 export type Attendance = z.infer<typeof AttendanceSchema>;
+
+/** Parents are told of an absence until this many hours after the end (P3.33). */
+export const ABSENCE_NOTICE_HOURS = 24;
+
+export const AttendanceDoneSchema = z
+  .object({
+    attendance: AttendanceSchema,
+    /** Children whose parents are told now that they did not come. */
+    told: z.number().int(),
+    /** Children whose parents are told now that they came after all. */
+    arrived: z.number().int(),
+  })
+  .openapi("AttendanceDone");
+export type AttendanceDone = z.infer<typeof AttendanceDoneSchema>;
 
 export const RecordAttendanceSchema = z
   .object({

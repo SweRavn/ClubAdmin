@@ -39,6 +39,18 @@ Der er det ingen lagreknapp. Hvert trykk lagres på telefonen med en gang og sen
 - Har appen hatt kontakt de siste dagene, ligger listene for de neste øktene dine allerede på telefonen.
 - Har noen andre markert den samme personen senere, gjelder den markeringen.
 
+## Si fra til foreldre når et barn ikke kom {#absent}
+
+Klubben kan slå på dette i innstillingene sine. Da finnes «Ferdig» under listen på nettet.
+
+1. Merk av alle.
+2. Les hvor mange barns foreldre som får vite det.
+3. Trykk på «Ferdig».
+
+Det gjelder barn som var ventet, men er markert som «Fraværende»: de som har svart «Kommer», eller som skulle svare og ikke har sagt nei. Om den som er markert «Meldt forfall», eller ikke er markert, sier vi ingenting. Ingen får vite noe før du trykker på «Ferdig», og ingen får den samme beskjeden to ganger.
+
+Kom barnet likevel? Endre til «Til stede» og trykk på «Ferdig» igjen, så får foreldrene vite det. Kan ingen foreldre få beskjed, står barnets navn der, så du kan ringe.
+
 ## Legg til en gjest {#guests}
 
 Er noen med som ikke står i listen? På nettet velger du personen under «Legg til en gjest (medlem i klubben)» og så «Legg til gjesten». Der finner du medlemmene i de andre gruppene som du er leder for.

@@ -179,6 +179,8 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "activity.invitees.changed",
       // A call-up taken back (P2.10).
       "activity.callup.revoked",
+      // "Done" in attendance (P3.33).
+      "attendance.done",
       "activity.response.changed",
       "event.changed",
       "event.registration.changed",
@@ -405,6 +407,33 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
               dueAt: first.startsAt,
             })),
           );
+          return;
+        }
+        case "attendance.done": {
+          // To the guardians only (never the child, nor the leader who said
+          // so), each for themselves: nothing says who else was told. Held
+          // over the night only once the activity is over.
+          const p = DOMAIN_EVENTS["attendance.done"].parse(event.payload);
+          const a = await activityFacts(tx, p.clubId, p.activityId);
+          if (!a) return;
+          const notices: Notice[] = [];
+          for (const change of ["absent", "arrived"] as const) {
+            for (const [recipient, about] of await withGuardians(tx, p[change], RIGHTS.schedule)) {
+              if (about.length === 0 || recipient === p.byPersonId) continue;
+              notices.push({
+                recipientPersonId: recipient,
+                clubId: p.clubId,
+                type: `attendance.${change}`,
+                subjectType: "activity",
+                subjectId: a.id,
+                about,
+                params: activityParams(a),
+                dedupeKey: `attendance:${a.id}:${change}:${event.idempotencyKey}`,
+                dueAt: a.endsAt.getTime() > at.getTime() ? a.endsAt : null,
+              });
+            }
+          }
+          await notify(tx, notices);
           return;
         }
         case "activity.response.changed": {

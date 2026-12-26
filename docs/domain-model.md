@@ -157,7 +157,8 @@ No password data (that lives in Zitadel).
 `address`, `logo`, `status` (active, suspended, archived), `join_policy`,
 `next_member_number` (for the per-club running member number),
 `owners_can_appoint_co_owners` (default off), `group_owners_admit_to_club`
-(default on), `email` (the club's contact address, P1.6b). The organisation
+(default on), `absence_notices` (default off: "Done" in attendance tells the
+guardians of a child who did not come, ADR 0035), `email` (the club's contact address, P1.6b). The organisation
 number is checked and formatted by the country pack (`se`: 10 digits, Luhn,
 `NNNNNN-NNNN`; `no`: 9 digits, mod 11). `club_phone_numbers` (club-owned,
 P1.6b): `label` ("Kansli"), `number`, `sort_order`; at most ten per club,
@@ -1229,7 +1230,9 @@ managers and registrars get the notice `membership.left`.
   `status` (`present`, `absent`, `excused`), `role` (`participant`,
   `leader`), `guest` (a club member not on the roster),
   `recorded_by_person_id`, `recorded_at` (the device's time; the newer mark
-  wins), `corrected_reason`. Leaders record from an hour before the start
+  wins), `corrected_reason`, `guardians_told` (`absent`, `present`:
+  what the guardians were last told by "Done", P3.33) and
+  `guardians_told_at`. Leaders record from an hour before the start
   until `clubs.attendance_lock_days` (default 30) after it; then club
   managers and registrars correct, with a reason. Never deleted, except by
   the retention job.
