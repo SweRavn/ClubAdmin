@@ -2169,6 +2169,14 @@ const CASES: Record<Permission, Case[]> = {
     { name: "club manager", actor: manager, resource: platformR, allowed: false },
     { name: "outsider", actor: outsider, resource: platformR, allowed: false },
   ],
+  "group.automations.manage": [
+    { name: "head coach", actor: coach, resource: teamR, allowed: true },
+    { name: "team manager", actor: teamManager, resource: teamR, allowed: true },
+    { name: "club manager", actor: manager, resource: teamR, allowed: true },
+    { name: "teammate", actor: teammate, resource: teamR, allowed: false },
+    { name: "coach of another team", actor: otherTeamCoach, resource: teamR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: teamR, allowed: false },
+  ],
   "club.automations.manage": [
     { name: "club manager", actor: manager, resource: clubR, allowed: true },
     { name: "registrar", actor: registrar, resource: clubR, allowed: false },

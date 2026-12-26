@@ -16,6 +16,7 @@ import {
   MANDATORY_EMAIL_CATEGORIES,
   type MarkNotificationsReadInput,
   MarkNotificationsReadSchema,
+  type MessageAutomations,
   NOTIFICATION_CATEGORIES,
   NOTIFICATION_TYPES,
   type NotificationCategory,
@@ -126,6 +127,13 @@ export class NotificationsService {
       if (!account) throw new DomainError("not_found");
       return this.present(account.settings);
     });
+  }
+
+  /** What clubs' automations send me or my children: apart from the settings, which never wait for it. */
+  messageAutomations(context: ActorContext): Promise<MessageAutomations> {
+    return this.db.withActor(context, async (tx) => ({
+      clubs: await repo.messageAutomations(tx),
+    }));
   }
 
   updateSettings(

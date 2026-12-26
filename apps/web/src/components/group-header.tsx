@@ -67,6 +67,7 @@ const TAB_OF: Record<string, string> = {
   settings: "settings",
   edit: "settings",
   profile: "settings",
+  automations: "settings",
   "public-page": "settings",
   "public-posts": "activities",
   move: "settings",
@@ -233,6 +234,9 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
         ...when(group.canManage, () => row("edit", t("groupForm.editTitle"), t("group.rows.edit"))),
         ...when(group.canManage, () =>
           row("profile", t("profiles.group.title"), t("group.rows.profile")),
+        ),
+        ...when(group.canManageAutomations && !group.archived, () =>
+          row("automations", t("automations.title"), t("group.rows.automations")),
         ),
         ...when(
           onSite &&

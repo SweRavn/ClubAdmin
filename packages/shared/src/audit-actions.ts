@@ -230,6 +230,13 @@ export const AUDIT_ACTIONS = [
   "fee_exemption.removed",
   "fee_payer.changed",
   "invoice_run.sent",
+  // P3.10 (ADR 0065): a run computed and sent by a job, and the fee export.
+  "fee.run.queued",
+  "fee.run.previewed",
+  "fee.run.confirmed",
+  "fee.run.failed",
+  "fee.run.cancelled",
+  "fee.exported",
   "invoice.issued",
   "invoice.paid",
   "invoice.payment_registered",
@@ -386,6 +393,8 @@ export const AUDIT_ACTIONS = [
   "programme.deleted",
   // Automations (P3.18): applets, installations, runs, reviews; the club's posts in chats.
   "applet.created",
+  "applet.imported",
+  "applet.import_reviewed",
   "applet.version_created",
   "applet.submitted",
   "applet.withdrawn",

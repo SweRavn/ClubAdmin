@@ -5,3 +5,5 @@ export { AutomationsModule } from "./automations.module.ts";
 export { AUTOMATION_PERSON_REFERENCES } from "./automations.references.ts";
 export { AutomationsRunner } from "./automations.runner.ts";
 export { AutomationsService } from "./automations.service.ts";
+export { clubHolds, groupScopeOf } from "./automations.steps.ts";
+export { AutomationsTriggers } from "./automations.triggers.ts";

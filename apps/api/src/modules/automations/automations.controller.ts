@@ -12,6 +12,8 @@ import {
   type Applet,
   type AppletList,
   AppletListSchema,
+  type AppletManifest,
+  AppletManifestSchema,
   type AppletPage,
   AppletPageSchema,
   AppletParamsSchema,
@@ -19,6 +21,9 @@ import {
   AppletReviewDecisionSchema,
   AppletSchema,
   type AppletSummary,
+  AppletVersionParamsSchema,
+  type ApproveAppletInput,
+  ApproveAppletSchema,
   AUTOMATION_LOCALES,
   AUTOMATION_REASONS,
   AUTOMATION_TRIGGERS,
@@ -41,28 +46,42 @@ import {
   AutomationRunParamsSchema,
   type AutomationTestResult,
   AutomationTestResultSchema,
+  automationTrigger,
   type AutomationTriggerList,
   AutomationTriggerListSchema,
   ClubAppletParamsSchema,
   ClubParamsSchema,
   type CreateAppletInput,
   CreateAppletSchema,
+  type GroupAppletList,
+  GroupAppletListSchema,
+  GroupAutomationParamsSchema,
+  GroupAutomationRunParamsSchema,
+  GroupParamsSchema,
+  type ImportAppletInput,
+  ImportAppletSchema,
   type InstallAutomationInput,
   InstallAutomationSchema,
+  type InstallGroupAutomationInput,
+  InstallGroupAutomationSchema,
   PageQuerySchema,
   type PersonSummary,
   type UpdateAutomationInput,
   UpdateAutomationSchema,
   z,
 } from "@laganda/shared";
-import { Body, Controller, Param, Query } from "@nestjs/common";
+import { Body, Controller, Param, Query, Res } from "@nestjs/common";
+import type { FastifyReply } from "fastify";
 
+import { DomainError } from "../../platform/domain/domain-error.ts";
 import { Endpoint } from "../../platform/http/endpoint.ts";
 import {
+  AuthorizationService,
   CurrentAuthorization,
   operatorActor,
   PersonPresenter,
   type RequestAuthorization,
+  resourceOf,
   tenantContext,
 } from "../authorization/index.ts";
 import { RequiresEntitlement } from "../entitlements/index.ts";
@@ -70,11 +89,13 @@ import { PeopleService } from "../people/index.ts";
 import {
   type AppletRow,
   AutomationsService,
+  type GroupScope,
   type Holds,
   type InstallationRow,
   parsedManifest,
   type RunRow,
 } from "./automations.service.ts";
+import { clubHolds, groupScopeOf } from "./automations.steps.ts";
 import { personVariables } from "./presenters/person-variables.presenter.ts";
 
 const TAGS = ["automations"];
@@ -106,6 +127,7 @@ function toSummary(row: AppletRow): AppletSummary {
     name: manifest.name,
     description: manifest.description,
     trigger: row.triggerKey,
+    needsReview: row.needsReview,
   };
 }
 
@@ -114,15 +136,34 @@ export class AutomationsController {
   private readonly automations: AutomationsService;
   private readonly people: PeopleService;
   private readonly presenter: PersonPresenter;
+  private readonly authorization: AuthorizationService;
 
-  constructor(automations: AutomationsService, people: PeopleService, presenter: PersonPresenter) {
+  constructor(
+    automations: AutomationsService,
+    people: PeopleService,
+    presenter: PersonPresenter,
+    authorization: AuthorizationService,
+  ) {
     this.automations = automations;
     this.people = people;
     this.presenter = presenter;
+    this.authorization = authorization;
   }
 
   private holds(authz: RequestAuthorization, clubId: string): Holds {
-    return (permission) => !authz.actor.onBehalfOf && authz.actor.holds(permission, clubId);
+    return clubHolds(authz.actor, clubId);
+  }
+
+  /** What the caller holds in a group of the club (P3.10), or null for none; not_found outside it. */
+  private async scopeOf(
+    authz: RequestAuthorization,
+    clubId: string,
+    groupId: string | null | undefined,
+  ): Promise<GroupScope | null> {
+    if (!groupId) return null;
+    const [ref] = await this.authorization.groupRefs(authz, clubId, [groupId]);
+    if (!ref) throw new DomainError("not_found");
+    return groupScopeOf(authz.actor, groupId, ref);
   }
 
   // --- Catalogues --------------------------------------------------------------------
@@ -146,6 +187,7 @@ export class AutomationsController {
         variables: [...t.variables],
         filters: [...t.filters],
         repeats: t.repeats,
+        groupScope: t.groupPermission !== undefined,
       })),
     };
   }
@@ -255,6 +297,83 @@ export class AutomationsController {
     return this.toApplet(await this.automations.applet(context, params.appletId));
   }
 
+  // --- Applets as files (P3.10) --------------------------------------------------------
+
+  @Endpoint({
+    method: "GET",
+    path: "clubs/:clubId/applets/:appletId/versions/:versionId/manifest",
+    summary: "A version's manifest, as a JSON file",
+    tags: TAGS,
+    access: { permission: "club.automations.manage", resource: "club" },
+    request: { params: AppletVersionParamsSchema },
+    response: AppletManifestSchema,
+  })
+  @RequiresEntitlement("automations")
+  async manifestFile(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof AppletVersionParamsSchema>,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ): Promise<AppletManifest> {
+    const manifest = await this.automations.manifestFile(
+      tenantContext(authz, params.clubId),
+      params.appletId,
+      params.versionId,
+    );
+    // The key and version have a checked form (letters, digits, dots, dashes).
+    void reply.header(
+      "content-disposition",
+      `attachment; filename="${manifest.key}-${manifest.version}.json"`,
+    );
+    return manifest;
+  }
+
+  @Endpoint({
+    method: "POST",
+    path: "clubs/:clubId/applets/import",
+    summary: "An applet from a file: the club's own, to be reviewed before anyone installs it",
+    tags: TAGS,
+    access: { permission: "club.automations.manage", resource: "club" },
+    request: { params: ClubParamsSchema, body: ImportAppletSchema },
+    response: AppletSchema,
+    status: 201,
+    rateLimit: { max: 30, timeWindowMs: 60_000 },
+  })
+  @RequiresEntitlement("automations")
+  async importApplet(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof ClubParamsSchema>,
+    @Body() body: ImportAppletInput,
+  ): Promise<Applet> {
+    const context = tenantContext(authz, params.clubId);
+    const id = await this.automations.importApplet(context, body.manifest);
+    return this.toApplet(await this.automations.applet(context, id));
+  }
+
+  @Endpoint({
+    method: "POST",
+    path: "clubs/:clubId/applets/:appletId/approval",
+    summary: "Approve an imported applet after reading it: it can be installed",
+    tags: TAGS,
+    access: { permission: "club.automations.manage", resource: "club" },
+    request: { params: ClubAppletParamsSchema, body: ApproveAppletSchema },
+    response: z.null(),
+    status: 204,
+  })
+  @RequiresEntitlement("automations")
+  async approveImport(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof ClubAppletParamsSchema>,
+    @Body() body: ApproveAppletInput,
+  ): Promise<null> {
+    await this.automations.approveImport(
+      tenantContext(authz, params.clubId),
+      this.holds(authz, params.clubId),
+      params.appletId,
+      body.versionId,
+    );
+    return null;
+  }
+
   @Endpoint({
     method: "POST",
     path: "clubs/:clubId/applets/:appletId/submit",
@@ -355,6 +474,7 @@ export class AutomationsController {
       tenantContext(authz, params.clubId),
       this.holds(authz, params.clubId),
       body,
+      await this.scopeOf(authz, params.clubId, body.groupId),
     );
     return this.installationOut(authz, params.clubId, id);
   }
@@ -374,12 +494,17 @@ export class AutomationsController {
     @Param() params: z.infer<typeof AutomationParamsSchema>,
     @Body() body: UpdateAutomationInput,
   ): Promise<AutomationInstallation> {
-    await this.automations.update(
-      tenantContext(authz, params.clubId),
-      this.holds(authz, params.clubId),
-      params.automationId,
-      body,
-    );
+    const context = tenantContext(authz, params.clubId);
+    const change = (group: GroupScope | null) =>
+      this.automations.update(
+        context,
+        this.holds(authz, params.clubId),
+        params.automationId,
+        body,
+        group,
+      );
+    const its = await change(null);
+    if (its) await change(await this.scopeOf(authz, params.clubId, its.groupId));
     return this.installationOut(authz, params.clubId, params.automationId);
   }
 
@@ -470,17 +595,7 @@ export class AutomationsController {
     @Param() params: z.infer<typeof AutomationParamsSchema>,
     @Query() query: z.infer<typeof PageQuery>,
   ): Promise<AutomationRunPage> {
-    const page = await this.automations.runs(
-      tenantContext(authz, params.clubId),
-      params.automationId,
-      query,
-    );
-    const people = await this.present(
-      authz,
-      params.clubId,
-      page.rows.map((r) => r.subjectPersonId),
-    );
-    return { items: page.rows.map((r) => toRun(r, people)), nextCursor: page.nextCursor };
+    return this.runsOut(authz, params.clubId, params.automationId, query);
   }
 
   @Endpoint({
@@ -502,6 +617,215 @@ export class AutomationsController {
       tenantContext(authz, params.clubId),
       params.automationId,
       params.runId,
+    );
+    return null;
+  }
+
+  // --- One group's automations (P3.10) --------------------------------------------------
+
+  @Endpoint({
+    method: "GET",
+    path: "groups/:groupId/applets",
+    summary: "The applets the caller may install for the group, with their manifests",
+    tags: TAGS,
+    access: { permission: "group.automations.manage", resource: "group" },
+    request: { params: GroupParamsSchema },
+    response: GroupAppletListSchema,
+  })
+  @RequiresEntitlement("automations")
+  async groupApplets(
+    @CurrentAuthorization() authz: RequestAuthorization,
+  ): Promise<GroupAppletList> {
+    const ref = resourceOf(authz, "group");
+    const rows = await this.automations.groupApplets(
+      tenantContext(authz, ref.clubId),
+      this.holds(authz, ref.clubId),
+      groupScopeOf(authz.actor, ref.groupId, ref),
+    );
+    return {
+      items: rows.map((r) => ({
+        ...toSummary(r),
+        versionId: r.versionId,
+        manifest: parsedManifest(r.manifest),
+      })),
+    };
+  }
+
+  @Endpoint({
+    method: "GET",
+    path: "groups/:groupId/automations",
+    summary: "The group's automations",
+    tags: TAGS,
+    access: { permission: "group.automations.manage", resource: "group" },
+    request: { params: GroupParamsSchema },
+    response: AutomationInstallationListSchema,
+  })
+  @RequiresEntitlement("automations")
+  async groupList(
+    @CurrentAuthorization() authz: RequestAuthorization,
+  ): Promise<AutomationInstallationList> {
+    const { clubId, groupId } = resourceOf(authz, "group");
+    const rows = await this.automations.installations(tenantContext(authz, clubId), { groupId });
+    const people = await this.present(
+      authz,
+      clubId,
+      rows.map((r) => r.runAsPersonId),
+    );
+    return { items: rows.map((r) => toInstallation(r, people)) };
+  }
+
+  @Endpoint({
+    method: "POST",
+    path: "groups/:groupId/automations",
+    summary: "Install an applet for the group; it acts as the caller, within the group",
+    tags: TAGS,
+    access: { permission: "group.automations.manage", resource: "group" },
+    request: { params: GroupParamsSchema, body: InstallGroupAutomationSchema },
+    response: AutomationInstallationSchema,
+    status: 201,
+  })
+  @RequiresEntitlement("automations")
+  async groupInstall(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Body() body: InstallGroupAutomationInput,
+  ): Promise<AutomationInstallation> {
+    const ref = resourceOf(authz, "group");
+    const id = await this.automations.install(
+      tenantContext(authz, ref.clubId),
+      this.holds(authz, ref.clubId),
+      body,
+      groupScopeOf(authz.actor, ref.groupId, ref),
+    );
+    return this.installationOut(authz, ref.clubId, id);
+  }
+
+  @Endpoint({
+    method: "GET",
+    path: "groups/:groupId/automations/:automationId",
+    summary: "One of the group's automations",
+    tags: TAGS,
+    access: { permission: "group.automations.manage", resource: "group" },
+    request: { params: GroupAutomationParamsSchema },
+    response: AutomationInstallationSchema,
+  })
+  @RequiresEntitlement("automations")
+  async groupOne(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof GroupAutomationParamsSchema>,
+  ): Promise<AutomationInstallation> {
+    const { clubId, groupId } = resourceOf(authz, "group");
+    return this.installationOut(authz, clubId, params.automationId, groupId);
+  }
+
+  @Endpoint({
+    method: "PATCH",
+    path: "groups/:groupId/automations/:automationId",
+    summary: "Change one of the group's automations: name, parameters, on or off, version",
+    tags: TAGS,
+    access: { permission: "group.automations.manage", resource: "group" },
+    request: { params: GroupAutomationParamsSchema, body: UpdateAutomationSchema },
+    response: AutomationInstallationSchema,
+  })
+  @RequiresEntitlement("automations")
+  async groupUpdate(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof GroupAutomationParamsSchema>,
+    @Body() body: UpdateAutomationInput,
+  ): Promise<AutomationInstallation> {
+    const ref = resourceOf(authz, "group");
+    await this.automations.update(
+      tenantContext(authz, ref.clubId),
+      this.holds(authz, ref.clubId),
+      params.automationId,
+      body,
+      groupScopeOf(authz.actor, ref.groupId, ref),
+    );
+    return this.installationOut(authz, ref.clubId, params.automationId, ref.groupId);
+  }
+
+  @Endpoint({
+    method: "DELETE",
+    path: "groups/:groupId/automations/:automationId",
+    summary: "Remove one of the group's automations (its run log goes with it)",
+    tags: TAGS,
+    access: { permission: "group.automations.manage", resource: "group" },
+    request: { params: GroupAutomationParamsSchema },
+    response: z.null(),
+    status: 204,
+  })
+  @RequiresEntitlement("automations")
+  async groupRemove(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof GroupAutomationParamsSchema>,
+  ): Promise<null> {
+    const { clubId, groupId } = resourceOf(authz, "group");
+    await this.automations.remove(tenantContext(authz, clubId), params.automationId, { groupId });
+    return null;
+  }
+
+  @Endpoint({
+    method: "POST",
+    path: "groups/:groupId/automations/:automationId/test",
+    summary: "Send the messages of the group's automation to the caller only",
+    tags: TAGS,
+    access: { permission: "group.automations.manage", resource: "group" },
+    request: { params: GroupAutomationParamsSchema },
+    response: AutomationTestResultSchema,
+    status: 200,
+  })
+  @RequiresEntitlement("automations")
+  async groupTest(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof GroupAutomationParamsSchema>,
+  ): Promise<AutomationTestResult> {
+    const { clubId, groupId } = resourceOf(authz, "group");
+    return {
+      sent: await this.automations.test(tenantContext(authz, clubId), params.automationId, {
+        groupId,
+      }),
+    };
+  }
+
+  @Endpoint({
+    method: "GET",
+    path: "groups/:groupId/automations/:automationId/runs",
+    summary: "The run log of the group's automation, newest first (kept 90 days)",
+    tags: TAGS,
+    access: { permission: "group.automations.manage", resource: "group" },
+    request: { params: GroupAutomationParamsSchema, query: PageQuery },
+    response: AutomationRunPageSchema,
+  })
+  @RequiresEntitlement("automations")
+  async groupRuns(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof GroupAutomationParamsSchema>,
+    @Query() query: z.infer<typeof PageQuery>,
+  ): Promise<AutomationRunPage> {
+    const { clubId, groupId } = resourceOf(authz, "group");
+    return this.runsOut(authz, clubId, params.automationId, query, groupId);
+  }
+
+  @Endpoint({
+    method: "POST",
+    path: "groups/:groupId/automations/:automationId/runs/:runId/confirm",
+    summary: "Let a run of the group's automation that reaches many people go ahead",
+    tags: TAGS,
+    access: { permission: "group.automations.manage", resource: "group" },
+    request: { params: GroupAutomationRunParamsSchema },
+    response: z.null(),
+    status: 204,
+  })
+  @RequiresEntitlement("automations")
+  async groupConfirm(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof GroupAutomationRunParamsSchema>,
+  ): Promise<null> {
+    const { clubId, groupId } = resourceOf(authz, "group");
+    await this.automations.confirm(
+      tenantContext(authz, clubId),
+      params.automationId,
+      params.runId,
+      { groupId },
     );
     return null;
   }
@@ -611,10 +935,34 @@ export class AutomationsController {
     authz: RequestAuthorization,
     clubId: string,
     id: string,
+    groupId?: string,
   ): Promise<AutomationInstallation> {
-    const row = await this.automations.installation(tenantContext(authz, clubId), id);
+    const row = await this.automations.installation(tenantContext(authz, clubId), id, { groupId });
     const people = await this.present(authz, clubId, [row.runAsPersonId]);
     return toInstallation(row, people);
+  }
+
+  /**
+   * The run log with the people it was about. Whose background check is
+   * missing is for those who follow checks up: others see that it ran.
+   */
+  private async runsOut(
+    authz: RequestAuthorization,
+    clubId: string,
+    id: string,
+    query: z.infer<typeof PageQuery>,
+    groupId?: string,
+  ): Promise<AutomationRunPage> {
+    const page = await this.automations.runs(tenantContext(authz, clubId), id, query, { groupId });
+    const hidden =
+      automationTrigger(page.triggerKey)?.category === "safety" &&
+      !this.holds(authz, clubId)("club.background_checks.read");
+    const people = await this.present(
+      authz,
+      clubId,
+      hidden ? [] : page.rows.map((r) => r.subjectPersonId),
+    );
+    return { items: page.rows.map((r) => toRun(r, people)), nextCursor: page.nextCursor };
   }
 
   private toApplet(found: Awaited<ReturnType<AutomationsService["applet"]>>): Applet {
@@ -659,6 +1007,7 @@ function toInstallation(row: InstallationRow, people: People): AutomationInstall
       official: row.official,
     },
     trigger: row.triggerKey,
+    group: row.group,
     updateAvailable: row.latestVersionId !== row.versionId ? row.latestVersion : null,
     parameters: row.parameters,
     runAs: people.get(row.runAsPersonId) ?? null,

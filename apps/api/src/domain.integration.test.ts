@@ -449,6 +449,8 @@ describe("tenant isolation of club-owned tables", () => {
                  issue_date, invoice_count, total_minor, currency)
                SELECT ${a.id}, 'Fixture', ARRAY[id], '2030-03-01', 'per_payer', '2030-03-01', 1,
                  30000, 'SEK' FROM pl RETURNING id),
+        rd AS (INSERT INTO fee_run_drafts (club_id, run_id, position, lines)
+               SELECT ${a.id}, id, -1, '[]' FROM ru),
         iv AS (INSERT INTO fee_invoices (club_id, kind, number, run_id, payer_person_id,
                  issue_date, due_date, reference, currency, total_minor, paid_minor, status)
                SELECT ${a.id}, 'invoice', 1, id, ${member.id}, '2030-03-01', '2030-03-31',

@@ -331,6 +331,11 @@ export const FUNCTIONS = {
     kinds: "teams",
   },
   groupEdit: { href: "/groups/[groupId]/edit", any: ["group.update"] },
+  groupAutomations: {
+    href: "/groups/[groupId]/automations",
+    any: ["group.automations.manage"],
+    feature: "automations",
+  },
   groupMove: { href: "/groups/[groupId]/move", any: ["group.move"], kinds: "tree" },
   groupArchive: { href: "/groups/[groupId]/archive", any: ["group.update"] },
   groupProfile: {
@@ -469,6 +474,7 @@ export const NOT_FUNCTIONS: Readonly<Record<string, string>> = {
   "/clubs/[clubId]/documents/[documentId]": "one document",
   "/clubs/[clubId]/facilities/[locationId]/settings": "one place, from the places",
   "/clubs/[clubId]/fees/invoices/[invoiceId]": "one invoice",
+  "/clubs/[clubId]/fees/runs/[runId]": "one sending of invoices",
   "/clubs/[clubId]/folders/[folderId]": "one folder",
   "/clubs/[clubId]/governing/[documentId]": "one document",
   "/clubs/[clubId]/match-formats/formation": "a formation of one format, from the formats",
@@ -490,6 +496,8 @@ export const NOT_FUNCTIONS: Readonly<Record<string, string>> = {
   "/groups/[groupId]/members": "a group's tab: its pages are listed",
   "/groups/[groupId]/match": "a group's tab: its pages are listed",
   "/groups/[groupId]/settings": "a group's tab: its pages are listed",
+  "/groups/[groupId]/automations/[automationId]": "one automation",
+  "/groups/[groupId]/automations/new/[appletId]": "one applet",
   "/groups/[groupId]/cash-desk/contributions/[contributionId]": "one contribution",
   "/groups/[groupId]/cash-desk/contributions/new": "from the cash desk, which must exist",
   "/groups/[groupId]/works/[workId]": "one work",

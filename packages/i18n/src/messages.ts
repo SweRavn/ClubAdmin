@@ -181,6 +181,8 @@ export type EnumNamespace =
   | "automations.languages"
   | "automations.examples"
   | "fees.status"
+  | "fees.runStatus"
+  | "fees.exportKinds"
   | "fees.invoiceKinds"
   | "fees.kinds"
   | "fees.periods"

@@ -420,6 +420,22 @@ export const NotificationSettingsResponseSchema = z
   .openapi("NotificationSettingsResponse");
 export type NotificationSettingsResponse = z.infer<typeof NotificationSettingsResponseSchema>;
 
+/**
+ * What the clubs' automations send me or my children by themselves (P3.10):
+ * the automations' names per club, for those with any (at most 100 a club).
+ */
+export const MessageAutomationsSchema = z
+  .object({
+    clubs: z.array(
+      z.object({
+        club: z.object({ id: z.uuid(), name: z.string() }),
+        automations: z.array(z.object({ name: z.string(), group: z.string().nullable() })),
+      }),
+    ),
+  })
+  .openapi("MessageAutomations");
+export type MessageAutomations = z.infer<typeof MessageAutomationsSchema>;
+
 export const UpdateNotificationSettingsSchema = z
   .object({
     categories: z.array(

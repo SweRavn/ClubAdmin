@@ -226,6 +226,8 @@ export const GroupDetailSchema = GroupSchema.extend({
   canManageCashDesk: z.boolean().optional(),
   /** The viewer follows up the group's budget (group.budget.read), and fills in its lines (P3.10). */
   canReadBudget: z.boolean().optional(),
+  /** May install automations for this group alone (P3.10). */
+  canManageAutomations: z.boolean().optional(),
   canManageBudget: z.boolean().optional(),
   /** The viewer documents the team's matches and sees playing time (group.playing_time.manage, P3.22). */
   canManagePlayingTime: z.boolean().optional(),

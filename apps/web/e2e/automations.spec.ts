@@ -4,10 +4,14 @@
 // sees the preview, tests it and reads the letter in her own inbox; Johan
 // adds a member and the letter goes out (the run log shows it). Sara then
 // builds an automation of her own and sends it for review; the platform
-// operator approves it and Sara installs it.
+// operator approves it and Sara installs it. She takes an applet out as a
+// file and reads it in again: it waits until she has approved it. Erik adds
+// a welcome for his team alone (P3.10), which Sara sees.
+import { readFile } from "node:fs/promises";
+
 import { expect, test } from "@playwright/test";
 
-import { CLUBS, loginAs, PERSONAS } from "./personas.ts";
+import { CLUBS, GROUPS, loginAs, PERSONAS } from "./personas.ts";
 
 test.describe.configure({ mode: "serial" });
 
@@ -33,13 +37,16 @@ test("the club manager edits, previews and tests the welcome letter", async ({ p
   await expect(page.getByTestId("notice")).toBeVisible();
 
   // The test letter came to Sara herself.
-  await page.goto("/me/notifications");
-  await page
+  const letter = page
     .getByTestId("notifications")
     .locator("li", { hasText: "Välkommen till" })
-    .first()
-    .getByRole("button")
-    .click();
+    .first();
+  // The worker sends it within seconds.
+  await expect(async () => {
+    await page.goto("/me/notifications");
+    await expect(letter).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
+  await letter.getByRole("button").click();
   await page.waitForURL(/\/me\/messages\/[0-9a-f-]{36}\/[0-9a-f-]{36}$/);
   await expect(page.getByTestId("automation-message-title")).toContainText("Välkommen till");
   await expect(page.getByTestId("automation-message-body")).toContainText(TEXT);
@@ -108,4 +115,60 @@ test("the club manager builds an automation, the operator approves it", async ({
   await page.getByTestId("install-submit").click();
   await page.waitForURL(/\/automations\/[0-9a-f-]{36}/);
   await expect(page.getByTestId("automation-title")).toContainText(name);
+});
+
+test("an applet from a file waits until someone has read it", async ({ page }) => {
+  await loginAs(page, PERSONAS.sara, { returnTo: `/clubs/${CLUBS.svk}/automations/applets` });
+  await page.getByTestId("own-applet").getByRole("link").first().click();
+  await page.waitForURL(/\/applets\/[0-9a-f-]{36}/);
+  const download = page.waitForEvent("download");
+  await page.getByTestId("applet-download").click();
+  const text = await readFile(await (await download).path(), "utf8");
+  const manifest = JSON.parse(text) as { name: Record<string, string> };
+  const name = `Inläst ${Date.now()}`;
+
+  const upload = async (body: string) => {
+    await page.goto(`/clubs/${CLUBS.svk}/automations/applets`);
+    await page.getByTestId("applet-file").setInputFiles({
+      name: "applet.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(body),
+    });
+    await page.getByTestId("applet-import").click();
+  };
+  await upload('{"schemaVersion":1,"steps":[{"action":"run_script"}]}');
+  await expect(page.getByTestId("form-error")).toBeVisible();
+
+  await upload(JSON.stringify({ ...manifest, name: { sv: name } }));
+  await page.waitForURL(/\/applets\/[0-9a-f-]{36}\?imported=1/);
+  await expect(page.getByTestId("applet-review")).toBeVisible();
+  await expect(page.getByTestId("own-applet-install")).toHaveCount(0);
+  await expect(page.getByTestId("applet-submit")).toHaveCount(0);
+  await expect(page.getByTestId("manifest-view")).toBeVisible();
+  await page.getByTestId("applet-approve").click();
+  await expect(page.getByTestId("own-applet-install")).toBeVisible();
+  await expect(page.getByTestId("applet-review")).toHaveCount(0);
+});
+
+test("a coach adds a welcome for the team, and the club sees it", async ({ page }) => {
+  await loginAs(page, PERSONAS.erik, { returnTo: `/groups/${GROUPS.svkF2017}/settings` });
+  await page.getByTestId("group-row-automations").click();
+  await page
+    .locator('[data-testid="group-applet"][data-applet-key="laganda.welcome-group"]')
+    .getByRole("link")
+    .click();
+  await expect(page.getByTestId("manifest-view")).toBeVisible();
+  await page.getByTestId("install-submit").click();
+  await page.waitForURL(/\/groups\/[0-9a-f-]{36}\/automations\/[0-9a-f-]{36}/);
+  await expect(page.getByTestId("automation-toggle")).toHaveAttribute("aria-checked", "true");
+
+  await loginAs(page, PERSONAS.sara, { returnTo: `/clubs/${CLUBS.svk}/automations` });
+  const forTeam = page
+    .getByTestId("automation")
+    .filter({ has: page.getByTestId("automation-group") });
+  await expect(forTeam.first()).toContainText("F2017");
+
+  // Elsa's mother sees in her settings what the team sends by itself.
+  await loginAs(page, PERSONAS.anna, { returnTo: "/me/notifications/settings" });
+  await expect(page.getByTestId("from-clubs")).toContainText("F2017");
 });

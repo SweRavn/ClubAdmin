@@ -6,6 +6,11 @@
 //   installation and occurrence (a unique key: a retried event never acts
 //   twice). Events written by an automation's run never trigger automations
 //   (depth 1), and bulk changes (imports) only where the installer said so.
+// - An installation for a group (P3.10) takes only what happened in the group
+//   or below it.
+// - A new role in a group asks the API whether the person lacks a check it
+//   needs (`automations:leader_added`), where a club has an automation of it:
+//   the rules live with the plugins, in the API process.
 // - `automations:timed` (every 15 minutes): date triggers ("N days before or
 //   after") and schedules, per club in its time zone, from the date
 //   column's index.
@@ -33,6 +38,7 @@ import { useClub } from "../notifications/recipients.ts";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const RUN_JOB = "automations:run";
+export const LEADER_JOB = "automations:leader_added";
 
 /** What happened, about whom, with the IDs and values the variables come from. */
 export interface Occurrence {
@@ -43,6 +49,8 @@ export interface Occurrence {
   subjectId: string | null;
   subjectPersonId: string | null;
   context: Record<string, string | number>;
+  /** Every group it concerns, when there are more than `context.groupId` (P3.10). */
+  groupIds?: readonly string[];
   /** When the first step is due (schedules: the chosen time). */
   at?: Date;
   /** A watched item's texts, for the keyword filter (never stored with the run). */
@@ -51,6 +59,9 @@ export interface Occurrence {
 
 type InstallationRow = {
   id: string;
+  group_id: string | null;
+  /** The occurrence's groups that are the installation's group or below it. */
+  within: string[] | null;
   parameters: AutomationParameterValues;
   manifest: unknown;
 };
@@ -75,8 +86,15 @@ async function ageOn(tx: Tx, personId: string, today: string): Promise<number | 
  */
 export async function addRuns(tx: Tx, occurrence: Occurrence, now: Date): Promise<number> {
   await useClub(tx, occurrence.clubId);
+  const groupIds =
+    occurrence.groupIds ??
+    (typeof occurrence.context.groupId === "string" ? [occurrence.context.groupId] : []);
   const { rows: installations } = await tx.execute<InstallationRow>(sql`
-    SELECT i.id, i.parameters, v.manifest
+    SELECT i.id, i.group_id, i.parameters, v.manifest,
+      CASE WHEN i.group_id IS NOT NULL THEN (SELECT array_agg(ga.group_id::text)
+        FROM public.group_ancestors ga
+        WHERE ga.club_id = i.club_id AND ga.ancestor_id = i.group_id
+          AND ga.group_id = ANY (${`{${groupIds.join(",")}}`}::uuid[])) END AS within
     FROM public.automation_installations i
     JOIN public.applet_versions v ON v.id = i.applet_version_id
     WHERE i.club_id = ${occurrence.clubId} AND i.trigger_key = ${occurrence.trigger} AND i.enabled`);
@@ -99,7 +117,17 @@ export async function addRuns(tx: Tx, occurrence: Occurrence, now: Date): Promis
       automationValue(v, manifest, installation.parameters);
     const filters = manifest.trigger;
     const group = value(filters.group);
-    if (group && occurrence.context.groupId !== group) continue;
+    // The group it is about: one the filter names, within the group the
+    // automation is for (which the filter then usually names too).
+    const matching = groupIds.filter(
+      (id) =>
+        (installation.group_id === null || (installation.within ?? []).includes(id)) &&
+        (!group || id === group || group === installation.group_id),
+    );
+    if ((group || installation.group_id) && matching.length === 0) continue;
+    const context = matching[0]
+      ? { ...occurrence.context, groupId: matching[0] }
+      : occurrence.context;
     const role = value(filters.role);
     if (role && occurrence.context.roleId !== role) continue;
     const source = value(filters.source);
@@ -132,7 +160,7 @@ export async function addRuns(tx: Tx, occurrence: Occurrence, now: Date): Promis
       INSERT INTO public.automation_runs (club_id, installation_id, occurrence_key, subject_type,
         subject_id, subject_person_id, context, status, reason_code, next_step_at)
       VALUES (${occurrence.clubId}, ${installation.id}, ${occurrence.key}, ${occurrence.subjectType},
-        ${occurrence.subjectId}, ${occurrence.subjectPersonId}, ${JSON.stringify(occurrence.context)}::jsonb,
+        ${occurrence.subjectId}, ${occurrence.subjectPersonId}, ${JSON.stringify(context)}::jsonb,
         ${overLimit ? "skipped" : "scheduled"}, ${overLimit ? "daily_limit" : null},
         ${overLimit ? null : (occurrence.at ?? now).toISOString()}::timestamptz)
       ON CONFLICT (installation_id, occurrence_key) DO NOTHING`);
@@ -307,9 +335,9 @@ export async function occurrencesOf(tx: Tx, event: OutboxEvent): Promise<Occurre
       const p = DOMAIN_EVENTS["activity.changed"].parse(event.payload);
       if (p.change !== "cancelled") return [];
       await useClub(tx, p.clubId);
-      const { rows } = await tx.execute<{ group_id: string | null; starts_at: string }>(sql`
-        SELECT (SELECT ag.group_id FROM public.activity_groups ag
-                WHERE ag.activity_id = a.id ORDER BY ag.group_id LIMIT 1) AS group_id,
+      const { rows } = await tx.execute<{ group_ids: string[] | null; starts_at: string }>(sql`
+        SELECT (SELECT array_agg(ag.group_id::text ORDER BY ag.group_id)
+                FROM public.activity_groups ag WHERE ag.activity_id = a.id) AS group_ids,
           a.starts_at::text AS starts_at
         FROM public.activities a WHERE a.id = ${p.activityId}`);
       return rows.map((r) => ({
@@ -321,9 +349,10 @@ export async function occurrencesOf(tx: Tx, event: OutboxEvent): Promise<Occurre
         subjectPersonId: null,
         context: {
           activityId: p.activityId,
-          ...(r.group_id ? { groupId: r.group_id } : {}),
+          ...(r.group_ids?.[0] ? { groupId: r.group_ids[0] } : {}),
           startsAt: r.starts_at,
         },
+        groupIds: r.group_ids ?? [],
       }));
     }
     case "document.published": {
@@ -384,6 +413,54 @@ export async function occurrencesOf(tx: Tx, event: OutboxEvent): Promise<Occurre
         },
       ];
     }
+    case "group.leader.added_without_check": {
+      const p = DOMAIN_EVENTS["group.leader.added_without_check"].parse(event.payload);
+      return [
+        person(
+          p.clubId,
+          "group.leader.added_without_check",
+          `leader_without_check:${p.membershipId}`,
+          p.personId,
+          { groupId: p.groupId },
+        ),
+      ];
+    }
+    case "background_check.missing_before_season": {
+      // Once per leader, whatever number of the club's groups they lead.
+      const p = DOMAIN_EVENTS["background_check.missing_before_season"].parse(event.payload);
+      const groups = new Map<string, string[]>();
+      for (const l of p.leaders)
+        groups.set(l.personId, [...(groups.get(l.personId) ?? []), l.groupId]);
+      return [...groups].map(([personId, groupIds]) => ({
+        ...person(
+          p.clubId,
+          "background_check.missing_before_season",
+          `season_check:${p.seasonId}:${p.days}:${personId}`,
+          personId,
+          { groupId: groupIds[0]!, offsetDays: p.days, date: p.startsOn },
+        ),
+        groupIds,
+      }));
+    }
+    case "grant.deadline.upcoming": {
+      const p = DOMAIN_EVENTS["grant.deadline.upcoming"].parse(event.payload);
+      return [
+        {
+          clubId: p.clubId,
+          trigger: "grant.deadline",
+          key: `grant:${p.pluginId}:${p.scheme}:${p.period}:${p.days}`,
+          subjectType: "club",
+          subjectId: null,
+          subjectPersonId: null,
+          context: {
+            pluginId: p.pluginId,
+            scheme: p.scheme,
+            offsetDays: p.days,
+            date: p.deadline,
+          },
+        },
+      ];
+    }
     default:
       return [];
   }
@@ -406,7 +483,24 @@ const TYPES = [
   "document.published",
   "document.signature_requested",
   "watch.item.new",
+  "group.leader.added_without_check",
+  "background_check.missing_before_season",
+  "grant.deadline.upcoming",
 ] as const satisfies readonly DomainEventType[];
+
+/** Asks the API's job about the new role's check, where an automation wants to know (P3.10). */
+async function checkNewLeader(tx: Tx, event: OutboxEvent, bulk: boolean): Promise<void> {
+  const trigger = "group.leader.added_without_check";
+  const p = DOMAIN_EVENTS["group.member.added"].parse(event.payload);
+  await useClub(tx, p.clubId);
+  if (bulk && !(await takesBulk(tx, p.clubId, trigger))) return;
+  await tx.execute(sql`
+    SELECT graphile_worker.add_job(${LEADER_JOB},
+      json_build_object('clubId', ${p.clubId}::text, 'membershipId', ${p.membershipId}::text),
+      job_key := ${`${LEADER_JOB}:${p.membershipId}`}, max_attempts := 5)
+    WHERE EXISTS (SELECT 1 FROM public.automation_installations i
+      WHERE i.club_id = ${p.clubId} AND i.trigger_key = ${trigger} AND i.enabled)`);
+}
 
 export function automationsHandler(now: () => Date = () => new Date()): OutboxHandler {
   return {
@@ -420,12 +514,14 @@ export function automationsHandler(now: () => Date = () => new Date()): OutboxHa
         if (bulk && !(await takesBulk(tx, occurrence.clubId, occurrence.trigger))) continue;
         await addRuns(tx, occurrence, now());
       }
+      if (event.type === "group.member.added") await checkNewLeader(tx, event, bulk);
       await tx.execute(sql`SELECT set_config('app.club_id', '', true)`);
     },
   };
 }
 
-// --- Dates and schedules -----------------------------------------------------
+// --- Dates and schedules (two more date triggers come from the API's daily
+// job as events, P3.10: a season's start and a grant's deadline) -----------------------------------------------------
 
 type TimedInstallation = {
   club_id: string;

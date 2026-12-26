@@ -16,6 +16,7 @@ describe("the official applets", () => {
       "laganda.background-check-expiring",
       "laganda.cash-desk-contribution-reminder",
       "laganda.forward-federation-news",
+      "laganda.grant-deadline-reminder",
       "laganda.new-board-member",
       "laganda.overdue-fee-reminder",
       "laganda.weekly-letter",

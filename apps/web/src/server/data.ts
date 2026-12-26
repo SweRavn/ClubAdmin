@@ -120,11 +120,12 @@ import {
   FeeExemptionListSchema,
   FeeInvoicePageSchema,
   FeeInvoiceRunListSchema,
-  FeeInvoiceRunPreviewSchema,
+  FeeInvoiceRunSchema,
   FeeInvoiceSchema,
   FeePayerSchema,
   FeePlanListSchema,
   FeeReminderRunSchema,
+  FeeRunDraftPageSchema,
   FeeSettingsSchema,
   FeeSummarySchema,
   FiscalYearAdoptionListSchema,
@@ -135,6 +136,7 @@ import {
   GoverningVersionTextSchema,
   GrantReportSchema,
   GrantSchemeListSchema,
+  GroupAppletListSchema,
   GroupArchivePreviewSchema,
   GroupAttendanceSchema,
   GroupBadgesSchema,
@@ -187,6 +189,7 @@ import {
   MemberImportRowPageSchema,
   MemberImportSchema,
   MeResponseSchema,
+  MessageAutomationsSchema,
   MoneySummarySchema,
   MyBackgroundChecksSchema,
   MyCarpoolListSchema,
@@ -421,6 +424,10 @@ export const getNotifications = cache((cursor: string | null, unread: boolean) =
 });
 export const getNotificationSettings = cache(() =>
   required("/api/v1/me/notification-settings", NotificationSettingsResponseSchema),
+);
+/** What clubs' automations send the reader and their children, beside the settings (P3.10). */
+export const getMessageAutomations = cache(() =>
+  required("/api/v1/me/message-automations", MessageAutomationsSchema),
 );
 export const getPushDevices = cache(() =>
   required("/api/v1/me/push-devices", PushDeviceListSchema),
@@ -1626,6 +1633,28 @@ export const getFeeExemptions = cache((clubId: string, query: string) =>
 export const getFeeRuns = cache((clubId: string) =>
   required(`/api/v1/clubs/${requireId(clubId)}/invoice-runs?limit=50`, FeeInvoiceRunListSchema),
 );
+/** Runs being worked out, waiting to be sent or being sent (P3.10). */
+export const getOpenFeeRuns = cache((clubId: string) =>
+  required(
+    `/api/v1/clubs/${requireId(clubId)}/invoice-runs?state=open&limit=50`,
+    FeeInvoiceRunListSchema,
+  ),
+);
+export const getFeeRun = cache((clubId: string, runId: string) =>
+  required(
+    `/api/v1/clubs/${requireId(clubId)}/invoice-runs/${requireId(runId)}`,
+    FeeInvoiceRunSchema,
+  ),
+);
+export const getFeeRunDrafts = cache(
+  (clubId: string, runId: string, kind: "invoices" | "without_payer", cursor: string | null) =>
+    required(
+      `/api/v1/clubs/${requireId(clubId)}/invoice-runs/${requireId(runId)}/drafts?kind=${kind}&limit=50${
+        cursor && isUuid(cursor) ? `&cursor=${cursor}` : ""
+      }`,
+      FeeRunDraftPageSchema,
+    ),
+);
 export const getClubFeeInvoices = cache((clubId: string, query: string) =>
   required(`/api/v1/clubs/${requireId(clubId)}/fee-invoices?${query}`, FeeInvoicePageSchema),
 );
@@ -1702,6 +1731,28 @@ export const getAutomationRuns = cache(
   (clubId: string, automationId: string, cursor: string | null) =>
     required(
       `/api/v1/clubs/${requireId(clubId)}/automations/${requireId(automationId)}/runs?limit=50${
+        cursor && isUuid(cursor) ? `&cursor=${cursor}` : ""
+      }`,
+      AutomationRunPageSchema,
+    ),
+);
+// One group's automations (P3.10), for those who lead it.
+export const getGroupApplets = cache((groupId: string) =>
+  required(`/api/v1/groups/${requireId(groupId)}/applets`, GroupAppletListSchema),
+);
+export const getGroupAutomations = cache((groupId: string) =>
+  required(`/api/v1/groups/${requireId(groupId)}/automations`, AutomationInstallationListSchema),
+);
+export const getGroupAutomation = cache((groupId: string, automationId: string) =>
+  required(
+    `/api/v1/groups/${requireId(groupId)}/automations/${requireId(automationId)}`,
+    AutomationInstallationSchema,
+  ),
+);
+export const getGroupAutomationRuns = cache(
+  (groupId: string, automationId: string, cursor: string | null) =>
+    required(
+      `/api/v1/groups/${requireId(groupId)}/automations/${requireId(automationId)}/runs?limit=50${
         cursor && isUuid(cursor) ? `&cursor=${cursor}` : ""
       }`,
       AutomationRunPageSchema,
@@ -1788,17 +1839,6 @@ export function getAutomationPreview(
     `/api/v1/clubs/${requireId(clubId)}/automations/${requireId(automationId)}/preview`,
     input,
     AutomationPreviewSchema,
-  );
-}
-/** What a run would invoice (nothing is written). */
-export function getFeeRunPreview(
-  clubId: string,
-  input: { name: string; planIds: string[]; onDate: string; grouping: string },
-) {
-  return previewPost(
-    `/api/v1/clubs/${requireId(clubId)}/invoice-runs`,
-    { ...input, confirm: false },
-    FeeInvoiceRunPreviewSchema,
   );
 }
 /** Which overdue invoices are due a reminder now (nothing is sent). */

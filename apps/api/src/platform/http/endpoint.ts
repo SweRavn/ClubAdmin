@@ -102,6 +102,8 @@ export interface EndpointOptions {
    * the restriction itself.
    */
   clubAccess?: "export" | "exempt";
+  /** Replaced by another endpoint; still works (ADR 0029). Marked in the OpenAPI document. */
+  deprecated?: true;
   /** Leave out of the OpenAPI document. */
   hidden?: boolean;
 }

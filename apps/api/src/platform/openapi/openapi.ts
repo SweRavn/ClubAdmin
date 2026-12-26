@@ -43,6 +43,7 @@ export function buildOpenApiDocument(
       path: toOpenApiPath(endpoint.fullPath),
       operationId: `${endpoint.controller.replace(/Controller$/, "")}_${endpoint.handler}`,
       summary: endpoint.summary,
+      ...(endpoint.deprecated ? { deprecated: true } : {}),
       tags: endpoint.tags ?? [],
       request: {
         ...(endpoint.request?.params ? { params: endpoint.request.params } : {}),
