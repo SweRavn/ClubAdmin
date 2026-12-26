@@ -11,7 +11,9 @@
 //   t/clock     the shared clock
 //   t/logo      the tournament's logo (a small image as a data URL)
 //   names/<id>  a team's own name
-//   scores/<tid>~<match>~<home>~<away>   one result per document
+//   pictures/<id>  a team's picture of itself (leaders and teams, not viewers)
+//   scores/<tid>~<match>~<home>~<away>   one result per document; a leader
+//                  can lock it (locked: true), and then nobody changes it
 // Knockout rounds after the first are derived from results. On the
 // server (server/) online.js gives the page its database and tells it its
 // role. Without a database the page runs in this tab only.
@@ -51,6 +53,8 @@
   let P = blankPrivate(); // leaders only
   let names = new Map(); // team id -> name the team or a leader gave
   let scores = new Map(); // "match~home~away" -> sets
+  let locks = new Set(); // the keys of results a leader has locked
+  let pictures = new Map(); // team id -> data URL
   let clockDoc = { running: false, endsAt: 0, left: null, tid: "" };
   let mode = "connecting"; // connecting | shared | local | offline
   let role = "leader"; // leader | team | viewer
@@ -120,8 +124,11 @@
 
   const scoreKey = (mid, home, away) => `${mid}~${home}~${away}`;
 
-  function saveScore(m, sets) {
+  /** `locked` only when a leader locks or unlocks the result. */
+  function saveScore(m, sets, locked) {
     const key = scoreKey(m.id, m.home, m.away);
+    if (locked) locks.add(key);
+    else locks.delete(key);
     if (sets) scores.set(key, sets);
     else scores.delete(key);
     if (S.tid)
@@ -131,6 +138,7 @@
         home: m.home,
         away: m.away,
         sets: sets ?? null,
+        ...(locked === undefined ? {} : { locked }),
       });
     scheduleRender();
   }
@@ -142,16 +150,31 @@
     scheduleRender();
   }
 
+  function savePicture(teamId, dataUrl) {
+    if (dataUrl) pictures.set(teamId, dataUrl);
+    else pictures.delete(teamId);
+    write("pictures/" + teamId, { kind: "picture", team: teamId, dataUrl });
+    scheduleRender();
+  }
+
+  /** New teams are other people: their pictures go. */
+  function clearPictures() {
+    for (const id of [...pictures.keys()]) savePicture(id, null);
+  }
+
   function saveClock() {
     write("t/clock", { ...clockDoc });
     tick();
   }
+
+  const isImage = (v) => typeof v === "string" && /^data:image\/(png|jpeg|webp);base64,/.test(v);
 
   let unsubScores = null;
   function watchScores(tid) {
     unsubScores?.();
     unsubScores = null;
     scores = new Map();
+    locks = new Set();
     if (!db || !tid) return;
     unsubScores = db
       .collection("scores")
@@ -159,8 +182,10 @@
       .onSnapshot(
         (snap) => {
           const next = new Map();
+          locks = new Set();
           for (const d of snap.docs) {
             const v = d.data();
+            if (v?.locked) locks.add(scoreKey(v.mid, v.home, v.away));
             if (v?.sets) next.set(scoreKey(v.mid, v.home, v.away), v.sets);
           }
           scores = next;
@@ -227,7 +252,7 @@
     }
     db.doc("t/logo").onSnapshot((snap) => {
       const v = snap.exists ? snap.data()?.dataUrl : null;
-      logo = typeof v === "string" && /^data:image\/(png|jpeg|webp);base64,/.test(v) ? v : null;
+      logo = isImage(v) ? v : null;
       scheduleRender();
     });
     db.collection("names")
@@ -239,6 +264,17 @@
           if (v?.name) next.set(v.team, v.name);
         }
         names = next;
+        scheduleRender();
+      });
+    db.collection("pictures")
+      .where("kind", "==", "picture")
+      .onSnapshot((snap) => {
+        const next = new Map();
+        for (const d of snap.docs) {
+          const v = d.data();
+          if (isImage(v?.dataUrl)) next.set(v.team, v.dataUrl);
+        }
+        pictures = next;
         scheduleRender();
       });
     db.doc("t/clock").onSnapshot((snap) => {
@@ -327,6 +363,7 @@
     message = "";
     const count = Number(P.teamCount) || T.defaultTeamCount(players.length, P.teamSize);
     if (reshuffle) P.seed++;
+    clearPictures();
     const teams = T.makeTeams(players, count, reshuffle ? P.seed : undefined);
     P.teams = teams.map((t) => ({ id: t.id, players: t.players, strength: t.strength }));
     S.teams = teams.map((t, i) => ({ id: t.id, name: t.name, rank: i + 1 }));
@@ -420,7 +457,10 @@
     saveState();
   }
 
+  const isLocked = (m) => locks.has(scoreKey(m.id, m.home, m.away));
+
   function setScore(m, index, home, away) {
+    if (isLocked(m)) return render();
     const parse = (v) => (v.trim() === "" ? null : Number(v));
     const a = parse(home);
     const b = parse(away);
@@ -447,6 +487,7 @@
 
   function restart() {
     for (const t of S.teams) if (names.has(t.id)) saveName(t.id, "");
+    clearPictures();
     // A new draw keeps the tournament's title and who may report.
     const keep = { title: S.title, teamsReport: S.settings.teamsReport };
     S = blankState();
@@ -454,6 +495,7 @@
     S.settings.teamsReport = keep.teamsReport !== false;
     P = { ...P, teams: [], seed: 0 };
     scores = new Map();
+    locks = new Set();
     unsubScores?.();
     confirmRestart = false;
     savePrivate();
@@ -494,11 +536,41 @@
     }
   }
 
+  /**
+   * A team's photo of itself, at most 800 px. Drawing it anew also removes
+   * what the camera wrote in the file, such as the place it was taken.
+   */
+  async function uploadPicture(teamId, file) {
+    message = "";
+    try {
+      const bitmap = await createImageBitmap(file);
+      let url = "";
+      for (const size of [800, 640, 480, 320]) {
+        const scale = Math.min(1, size / Math.max(bitmap.width, bitmap.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#fff"; // JPEG has no transparency
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        url = canvas.toDataURL("image/jpeg", 0.8);
+        if (url.length <= 150000) break;
+      }
+      if (url.length > 190000) throw new Error("för stor");
+      savePicture(teamId, url);
+    } catch {
+      message = "Bilden gick inte att använda. Prova en annan bild.";
+      scheduleRender();
+    }
+  }
+
   const mayReport = (m) =>
-    isLeader() ||
-    (role === "team" &&
-      S.settings.teamsReport !== false &&
-      (m.home === myTeam || m.away === myTeam));
+    !isLocked(m) &&
+    (isLeader() ||
+      (role === "team" &&
+        S.settings.teamsReport !== false &&
+        (m.home === myTeam || m.away === myTeam)));
 
   // --- rendering -------------------------------------------------------------
 
@@ -608,7 +680,8 @@
     if (keep) {
       const el = document.getElementById(keep.id);
       if (el) {
-        if ("value" in el && el.tagName !== "SELECT" && el.type !== "file") el.value = keep.value;
+        if (!el.disabled && "value" in el && el.tagName !== "SELECT" && el.type !== "file")
+          el.value = keep.value;
         el.focus({ preventScroll: true });
         safe(() => el.setSelectionRange(keep.s, keep.e));
       }
@@ -622,7 +695,7 @@
   const introEl = document.querySelector("header p");
   let logoImg = null;
   function updateHeader() {
-    const title = S.title || "Volleybollturnering";
+    const title = S.title || "Turnering";
     if (titleEl.textContent !== title) titleEl.textContent = title;
     document.title = title;
     if (introEl && !isLeader() && mode !== "connecting") {
@@ -658,7 +731,7 @@
             id: "title",
             value: S.title ?? "",
             maxlength: 60,
-            placeholder: "Volleybollturnering",
+            placeholder: "Turnering",
             disabled: !editable,
             onchange: (e) => {
               S.title = e.target.value.trim().slice(0, 60);
@@ -826,6 +899,16 @@
               disabled: !editable,
               onchange: (e) => renameTeam(t.id, e.target.value),
             }),
+            pictures.has(t.id)
+              ? [
+                  picture(t.id, "teampic"),
+                  h(
+                    "button",
+                    { disabled: !editable, onclick: () => savePicture(t.id, null) },
+                    "Ta bort bilden",
+                  ),
+                ]
+              : null,
             pt
               ? [
                   h(
@@ -1215,11 +1298,31 @@
     );
   }
 
+  function picture(teamId, cls) {
+    const src = pictures.get(teamId);
+    return src ? h("img", { class: cls, src, alt: "", decoding: "sync" }) : null;
+  }
+
+  // One field for the whole visit: a redraw while the phone's camera or
+  // picture chooser is open must not lose what comes back.
+  const pictureInput = h("input", {
+    id: "mypicture",
+    type: "file",
+    accept: "image/*",
+    onchange: () => {
+      const file = pictureInput.files?.[0];
+      pictureInput.value = "";
+      if (file) uploadPicture(myTeam, file);
+    },
+  });
+
   function myTeamSection(editable) {
+    pictureInput.disabled = !editable;
     return h(
       "section",
       { class: "myteam" },
       h("h2", {}, teamName(myTeam)),
+      picture(myTeam, "teampic"),
       myMembers.length
         ? h("p", {}, h("span", { class: "muted" }, "I laget: "), myMembers.join(", "))
         : null,
@@ -1241,6 +1344,24 @@
             onchange: (e) => renameTeam(myTeam, e.target.value),
           }),
         ),
+        h(
+          "label",
+          {},
+          pictures.has(myTeam) ? "Byt bild på laget" : "Lägg upp en bild på laget",
+          pictureInput,
+        ),
+        pictures.has(myTeam)
+          ? h(
+              "button",
+              { disabled: !editable, onclick: () => savePicture(myTeam, null) },
+              "Ta bort bilden",
+            )
+          : null,
+      ),
+      h(
+        "p",
+        { class: "muted" },
+        "Bilden syns för ledarna och de andra lagen, inte för dem som bara tittar. Den raderas tillsammans med turneringen.",
       ),
     );
   }
@@ -1256,7 +1377,7 @@
             h(
               "ul",
               {},
-              S.teams.map((t) => h("li", {}, teamName(t.id))),
+              S.teams.map((t) => h("li", {}, picture(t.id, "thumb"), teamName(t.id))),
             ),
           ]
         : h("p", { class: "muted" }, "Ledarna gör lagen just nu."),
@@ -1267,13 +1388,15 @@
     m.phase === "group" ? `Grupp ${m.poolId}` : m.phase === "ko" ? m.poolId : `${m.phase}-slutspel`;
   const half = (n) => String(n).replace(".5", "½").replace(/^0½$/, "½");
 
-  function matchRow(m, editable) {
+  /** `lockable`: a leader's row, whose result can be locked and unlocked. */
+  function matchRow(m, editable, lockable) {
     const done = T.played(m);
+    const locked = isLocked(m);
     const w = done ? T.winner(m) : null;
     const r = T.result(m);
     const sets = m.sets.map((set, i) => {
       const label = m.sets.length > 1 ? ` set ${i + 1}` : "";
-      const d = drafts.get(m.id + "-" + i) ?? set;
+      const d = (locked ? null : drafts.get(m.id + "-" + i)) ?? set;
       const mk = (side, v) =>
         h("input", {
           id: `s-${m.id}-${i}-${side}`,
@@ -1295,8 +1418,28 @@
     return h(
       "div",
       { class: "match" + (done ? " done" : "") + (mine ? " mine" : "") },
-      h("span", { class: "tag" }, `${phaseLabel(m)} · plan ${m.court}`),
-      h("span", { class: "home" + (w === m.home ? " won" : "") }, teamName(m.home)),
+      h(
+        "span",
+        { class: "tag" },
+        `${phaseLabel(m)} · plan ${m.court}`,
+        locked ? h("span", { class: "locked" }, " · 🔒 låst") : null,
+        lockable && (locked || done)
+          ? h(
+              "button",
+              {
+                "aria-label": `${locked ? "Lås upp" : "Lås"} resultatet ${teamName(m.home)} – ${teamName(m.away)}`,
+                onclick: () => saveScore(m, m.sets, !locked),
+              },
+              locked ? "Lås upp" : "Lås",
+            )
+          : null,
+      ),
+      h(
+        "span",
+        { class: "home" + (w === m.home ? " won" : "") },
+        teamName(m.home),
+        picture(m.home, "thumb"),
+      ),
       h(
         "span",
         { class: "sets" },
@@ -1307,7 +1450,12 @@
           done && m.sets.length > 1 ? `${half(r.home)}–${half(r.away)}` : "",
         ),
       ),
-      h("span", { class: "away" + (w === m.away ? " won" : "") }, teamName(m.away)),
+      h(
+        "span",
+        { class: "away" + (w === m.away ? " won" : "") },
+        picture(m.away, "thumb"),
+        teamName(m.away),
+      ),
     );
   }
 
@@ -1340,6 +1488,25 @@
           : "",
       ),
     ];
+    const lockable = isLeader() && editable;
+    const open = sorted.filter((m) => T.played(m) && !isLocked(m));
+    if (lockable && open.length)
+      children.push(
+        h(
+          "div",
+          { class: "row noprint" },
+          h(
+            "button",
+            { id: "lockall", onclick: () => open.forEach((m) => saveScore(m, m.sets, true)) },
+            "Lås alla spelade resultat",
+          ),
+          h(
+            "span",
+            { class: "muted" },
+            "Ett låst resultat kan ingen ändra förrän en ledare låser upp det.",
+          ),
+        ),
+      );
     let slot = null;
     for (const m of sorted) {
       if (m.slot !== slot) {
@@ -1353,7 +1520,7 @@
           ),
         );
       }
-      children.push(matchRow(m, editable && mayReport(m)));
+      children.push(matchRow(m, editable && mayReport(m), lockable));
     }
     if (!sorted.length) children.push(h("p", { class: "muted" }, "Inga matcher än."));
     return h("section", {}, children);
@@ -1504,7 +1671,7 @@
         ? h(
             "span",
             { class: "warn" },
-            " (lika i set och poäng: ändra resultatet med en avgörande boll)",
+            " (lika i set och poäng: ändra resultatet med ett avgörande poäng)",
           )
         : "",
     );
@@ -1517,7 +1684,7 @@
       h(
         "p",
         { class: "muted" },
-        "M matcher, V vunna, O oavgjorda, F förlorade (efter setpoäng), P poäng: vunnet set 1, oavgjort set ½. Lika poäng avgörs av +/− (bollpoäng), gjorda poäng och inbördes möte.",
+        "M matcher, V vunna, O oavgjorda, F förlorade (efter setpoäng), P poäng: vunnet set 1, oavgjort set ½. Lika poäng avgörs av +/− (poängskillnad), gjorda poäng och inbördes möte.",
       ),
     ];
     const places = finalPlaces(list, rounds, bronze);
@@ -1530,7 +1697,9 @@
           h(
             "ol",
             { class: "places" },
-            places.map((id, i) => h("li", { class: i === 0 ? "first" : "" }, teamName(id))),
+            places.map((id, i) =>
+              h("li", { class: i === 0 ? "first" : "" }, picture(id, "thumb"), teamName(id)),
+            ),
           ),
         ),
       );

@@ -72,8 +72,17 @@
     doc: (path) => ({
       path,
       async set(body) {
-        docs.set(path, structuredClone(body));
+        const before = docs.get(path);
+        const mine = structuredClone(body);
+        docs.set(path, mine);
         fire(path);
+        // Refused: show what the server has again, unless it has sent something newer.
+        const undo = () => {
+          if (docs.get(path) !== mine) return;
+          if (before === undefined) docs.delete(path);
+          else docs.set(path, before);
+          fire(path);
+        };
         let res;
         try {
           res = await fetch(api + "/docs/" + path, {
@@ -84,11 +93,21 @@
         } catch {
           throw { code: "unavailable", message: "Ingen anslutning" };
         }
-        if (res.status === 403)
-          throw { code: "invalid_argument", message: "inte tillåtet för den här länken" };
+        if (res.status === 403) {
+          undo();
+          throw {
+            code: "invalid_argument",
+            message: path.startsWith("scores/")
+              ? "resultatet är låst, eller så får bara ledare skriva in det"
+              : "inte tillåtet för den här länken",
+          };
+        }
         if (res.status === 429 || res.status >= 500)
           throw { code: "unavailable", message: "Servern svarar inte" };
-        if (!res.ok) throw { code: "invalid_argument", message: "fel " + res.status };
+        if (!res.ok) {
+          undo();
+          throw { code: "invalid_argument", message: "fel " + res.status };
+        }
       },
       onSnapshot(fn) {
         const set = docListeners.get(path) ?? new Set();
