@@ -769,6 +769,7 @@ export class PayoutsService {
         receiptStatus: c.receiptStatus,
         explanation: c.explanation,
         lines: c.lines,
+        projectId: c.projectId,
       });
       if (!charged) notCharged.push(c.id);
     }
@@ -820,7 +821,9 @@ export class PayoutsService {
         const categories =
           unposted.length > 0 ? await cashDesks.categoriesInTx(tx) : new Map<string, never>();
         const centres = new Map<string, string | null>();
-        for (const groupId of new Set(unposted.flatMap((c) => c.groupId ?? []))) {
+        // The claim's own cost centre, else its group's.
+        const byGroup = unposted.filter((c) => c.costCentreId === null);
+        for (const groupId of new Set(byGroup.flatMap((c) => c.groupId ?? []))) {
           centres.set(groupId, await accounting.costCentreForGroupInTx(tx, groupId));
         }
         const owed = new Map<string, number>();
@@ -830,7 +833,12 @@ export class PayoutsService {
             owed.set(c.claimantPersonId, (owed.get(c.claimantPersonId) ?? 0) + c.amountMinor);
           } else {
             costs.push(
-              ...costLines(c, categories, country, (c.groupId && centres.get(c.groupId)) || null),
+              ...costLines(
+                c,
+                categories,
+                country,
+                c.costCentreId ?? ((c.groupId && centres.get(c.groupId)) || null),
+              ),
             );
           }
         }

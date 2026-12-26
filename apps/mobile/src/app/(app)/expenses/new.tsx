@@ -14,7 +14,7 @@ import { useOutbox } from "../../../api/outbox.ts";
 import { useMyGroups } from "../../../api/queries.ts";
 import { categoryLabel, parseAmountInput, todayDate } from "../../../components/cash-desks.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
-import { claimErrors, type TypedLine } from "../../../components/expenses.tsx";
+import { claimErrors, ProjectChoice, type TypedLine } from "../../../components/expenses.tsx";
 import { Choice, DateTimeField, FormError, TextField } from "../../../components/form.tsx";
 import { ReceiptPhotos, useReceiptPhotos } from "../../../components/receipt-photos.tsx";
 import { useIdParam } from "../../../components/route-id.ts";
@@ -48,6 +48,7 @@ function NewExpense({ clubId }: { clubId: string }) {
   });
   const [lines, setLines] = useState<TypedLine[]>([empty()]);
   const [chosenGroup, setGroup] = useState<string | null>(null);
+  const [projectId, setProject] = useState<string | null>(null);
   const [explanation, setExplanation] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -96,6 +97,7 @@ function NewExpense({ clubId }: { clubId: string }) {
         categoryId: l.categoryId,
       })),
       explanation: photos.receipts.length === 0 ? explanation.trim() : null,
+      ...(projectId ? { projectId } : {}),
       currency,
       receipts: photos.receipts,
     });
@@ -118,6 +120,7 @@ function NewExpense({ clubId }: { clubId: string }) {
           { value: CLUB, label: t("expenses.purchase.club") },
         ]}
       />
+      <ProjectChoice projects={claimable.data.projects} value={projectId} onChange={setProject} />
       {lines.map((l, i) => (
         <View key={i} style={{ gap: theme.space(2) }}>
           {lines.length > 1 ? (

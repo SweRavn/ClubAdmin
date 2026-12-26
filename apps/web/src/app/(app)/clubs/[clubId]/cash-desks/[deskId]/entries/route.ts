@@ -86,12 +86,15 @@ export async function POST(
   const text = formText(form, "text").slice(0, 200);
   const payee = formText(form, "payee").slice(0, 100);
   const explanation = formText(form, "explanation").slice(0, 1000);
+  // Optional; the field is only there when the club has projects.
+  const projectId = formText(form, "projectId");
   if (!attaching) {
     if (kind !== "deposit" && kind !== "cost") return fail("invalid_input");
     if (amountMinor === null || amountMinor <= 0) return fail("invalid_input", "amount");
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail("invalid_input", "date");
     if (!isUuid(categoryId)) return fail("invalid_input", "categoryId");
     if (!text) return fail("invalid_input", "text");
+    if (projectId && !isUuid(projectId)) return fail("invalid_input", "projectId");
   }
   const files = form
     .getAll("receipt")
@@ -153,6 +156,7 @@ export async function POST(
         categoryId,
         text,
         ...(payee ? { payee } : {}),
+        ...(projectId ? { projectId } : {}),
         ...(documentIds.length > 0 ? { receiptDocumentIds: documentIds } : {}),
         ...(explanation && documentIds.length === 0 ? { explanation } : {}),
         // A repeated post of the same form records once.

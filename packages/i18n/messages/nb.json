@@ -1358,7 +1358,10 @@
     "hosting_url_invalid": "Skriv en adresse som begynner med https://",
     "emails_invalid": "Ikke alle e-postadressene kunne leses. Rett dem som står under feltet, og prøv igjen; ingenting annet du skrev er borte.",
     "emails_too_many": "Det er for mange e-postadresser på en gang. Fjern noen; de andre kan dere invitere etterpå.",
-    "account_kind_unknown": "Nummeret sier ikke hvilken type konto det er. Velg type."
+    "account_kind_unknown": "Nummeret sier ikke hvilken type konto det er. Velg type.",
+    "project_invalid": "Velg et av klubbens aktive prosjekter.",
+    "cost_centre_invalid": "Velg et av klubbens aktive kostnadssteder.",
+    "claim_booked": "Utlegget er allerede bokført. Lag et bilag som flytter kostnaden i stedet."
   },
   "memberExport": {
     "columns": {
@@ -3985,7 +3988,8 @@
       "public_picture_reviewed": "{actor} godkjente et bilde i et innlegg",
       "public_picture_face_hidden": "{actor} skjulte et ansikt på et bilde",
       "public_picture_reported": "En besøkende meldte fra om et bilde på nettsiden",
-      "public_picture_removed": "{actor} fjernet et bilde fra et innlegg"
+      "public_picture_removed": "{actor} fjernet et bilde fra et innlegg",
+      "expense_claim_accounting_changed": "{actor} endret hva et utlegg bokføres på"
     }
   },
   "groupAdmin": {
@@ -6043,6 +6047,23 @@
       "addLine": "Legg til en linje",
       "removeLine": "Fjern linjen",
       "accountOnWeb": "Kontoen klubben betaler til, oppgir du på nettet, under Mine utlegg."
+    },
+    "project": {
+      "label": "Prosjekt",
+      "hint": "Valgfritt. Velg ett bare hvis det hører til noe spesielt, som en cup eller en leir.",
+      "none": "Ikke noe prosjekt",
+      "is": "Prosjekt: {name}",
+      "all": "Alle prosjekter",
+      "show": "Vis"
+    },
+    "booking": {
+      "change": "Endre kostnadssted og prosjekt",
+      "costCentre": "Kostnadssted",
+      "groupOwn": "Gruppens eget ({group})",
+      "none": "Ikke noe kostnadssted",
+      "costCentreIs": "Kostnadssted: {name}",
+      "save": "Lagre",
+      "saved": "Utlegget bokføres på det du valgte."
     }
   },
   "duties": {

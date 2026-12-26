@@ -51,4 +51,4 @@ Välj ”Intäkter och kostnader” vid projektet eller kostnadsstället. Ett ko
 
 ## Det som bokförs automatiskt {#automatic}
 
-Avgifter, lagkassor och utlägg får gruppens kostnadsställe av sig själva, men inget projekt. Anmälningsavgifter till evenemang får inget av dem. Vill du ha med en sådan kostnad i ett projekt gör du en verifikation som flyttar den: samma konto och samma kostnadsställe i både kredit och debet, med projektet bara på debetraden.
+Utlägg får gruppens kostnadsställe av sig själva, och projektet om medlemmen eller den som attesterar väljer ett. Detsamma gäller lagkassans insättningar och utgifter, där den som skriver in posten kan välja projektet. Avgifter får gruppens kostnadsställe, men inget projekt. Anmälningsavgifter till evenemang får inget av dem. Vill du ha med en sådan kostnad i ett projekt gör du en verifikation som flyttar den: samma konto och samma kostnadsställe i både kredit och debet, med projektet bara på debetraden.

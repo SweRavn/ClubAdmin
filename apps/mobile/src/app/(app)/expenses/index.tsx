@@ -16,7 +16,12 @@ import { useMyGroups } from "../../../api/queries.ts";
 import { useCalendarDate, useCashMoney } from "../../../components/cash-desks.tsx";
 import { DataAge } from "../../../components/data-age.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
-import { ClaimLines, ClaimReceipts, PendingClaimRow } from "../../../components/expenses.tsx";
+import {
+  ClaimLines,
+  ClaimReceipts,
+  PendingClaimRow,
+  ProjectChoice,
+} from "../../../components/expenses.tsx";
 import { FormError, formErrorsOf, useOnline } from "../../../components/form.tsx";
 import { useFamilyClubs } from "../../../components/my-clubs.ts";
 import {
@@ -102,6 +107,7 @@ export default function MyExpensesScreen() {
               {[
                 c.clubName,
                 c.groupName ?? t("expenses.forClub"),
+                c.project ? t("expenses.project.is", { name: c.project.name }) : null,
                 format.dateTime(new Date(c.createdAt), { dateStyle: "medium" }),
                 c.decidedBy ? t("expenses.decidedBy", { name: personLabel(c.decidedBy) }) : null,
               ]
@@ -135,6 +141,7 @@ function NewClaim({ clubId, onAdd }: { clubId: string; onAdd: (camera: boolean) 
   const claimable = useClaimable(clubId);
   const groups = useMyGroups();
   const claim = useClaimMileage();
+  const [projectId, setProject] = useState<string | null>(null);
   if (!claimable.data) {
     if (!claimable.isError) return null;
     const plan = formErrorsOf(claimable.error).form === "finance";
@@ -173,6 +180,9 @@ function NewClaim({ clubId, onAdd }: { clubId: string; onAdd: (camera: boolean) 
       />
       {claim.isSuccess ? <Banner testID="mileage-sent">{t("expenses.submitted")}</Banner> : null}
       <FormError errors={formErrorsOf(claim.error)} />
+      {byGroup.size > 0 ? (
+        <ProjectChoice projects={claimable.data.projects} value={projectId} onChange={setProject} />
+      ) : null}
       {[...byGroup].map(([groupId, list]) => (
         <Section key={groupId} title={`${t("expenses.new")}: ${names.get(groupId) ?? ""}`}>
           <Muted>{t("expenses.rate", { rate: money((mileageRate ?? 0) * 10, currency) })}</Muted>
@@ -196,6 +206,7 @@ function NewClaim({ clubId, onAdd }: { clubId: string; onAdd: (camera: boolean) 
                 clubId,
                 groupId,
                 offerIds: list.filter((d) => d.distanceKm !== null).map((d) => d.offerId),
+                ...(projectId ? { projectId } : {}),
               })
             }
             testID={`claim-drives-${groupId}`}

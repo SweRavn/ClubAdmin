@@ -51,4 +51,4 @@ Choose “Income and costs” beside the project or the cost centre. A cost cent
 
 ## What is posted automatically {#automatic}
 
-Fees, team cash desks and expense claims get the group's cost centre by themselves, but no project. Sign-up fees for events get neither. To include such a cost in a project, register a voucher that moves it: the same account and cost centre in both credit and debit, with the project on the debit line only.
+Expense claims get the group's cost centre by themselves, and a project if the member or whoever approves the claim chooses one. The same goes for a team cash desk's deposits and costs, where whoever records the entry can choose the project. Fees get the group's cost centre, but no project. Sign-up fees for events get neither. To include such a cost in a project, register a voucher that moves it: the same account and cost centre in both credit and debit, with the project on the debit line only.

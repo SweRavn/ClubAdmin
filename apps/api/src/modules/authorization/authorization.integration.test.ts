@@ -1761,6 +1761,11 @@ describe("permission matrix", () => {
       expected: { ...CLUB_FORBIDDEN, coach: 404, owner: 404 },
       body: { decision: "approve" },
     },
+    "PATCH /api/v1/clubs/:clubId/expense-claims/:claimId/accounting": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/expense-claims/${SOME_ID}/accounting`,
+      expected: { ...CLUB_FORBIDDEN, coach: 404, owner: 404 },
+      body: { projectId: null },
+    },
     "GET /api/v1/clubs/:clubId/expense-claims/export": {
       url: () => `/api/v1/clubs/${m.clubA.id}/expense-claims/export?from=2026-01-01&to=2026-01-31`,
       expected: CLUB_FORBIDDEN,

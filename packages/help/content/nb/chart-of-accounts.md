@@ -51,4 +51,4 @@ Velg «Inntekter og kostnader» ved prosjektet eller kostnadsstedet. Et kostnads
 
 ## Det som bokføres automatisk {#automatic}
 
-Avgifter, lagkasser og utlegg får gruppens kostnadssted av seg selv, men ikke noe prosjekt. Påmeldingsavgifter til arrangementer får ingen av delene. Vil du ha en slik kostnad med i et prosjekt, lager du et bilag som flytter den: samme konto og samme kostnadssted i både kredit og debet, med prosjektet bare på debetlinjen.
+Utlegg får gruppens kostnadssted av seg selv, og prosjektet hvis medlemmet eller den som attesterer velger et. Det samme gjelder lagkassens innskudd og utgifter, der den som fører posten kan velge prosjektet. Avgifter får gruppens kostnadssted, men ikke noe prosjekt. Påmeldingsavgifter til arrangementer får ingen av delene. Vil du ha en slik kostnad med i et prosjekt, lager du et bilag som flytter den: samme konto og samme kostnadssted i både kredit og debet, med prosjektet bare på debetlinjen.

@@ -1358,7 +1358,10 @@
     "hosting_url_invalid": "Enter an address that begins with https://",
     "emails_invalid": "Not all email addresses could be read. Correct those named under the field and try again; nothing else you wrote is lost.",
     "emails_too_many": "That is too many email addresses at once. Remove some; you can invite the others afterwards.",
-    "account_kind_unknown": "The number does not say what type of account it is. Choose the type."
+    "account_kind_unknown": "The number does not say what type of account it is. Choose the type.",
+    "project_invalid": "Choose one of the club’s active projects.",
+    "cost_centre_invalid": "Choose one of the club’s active cost centres.",
+    "claim_booked": "The claim is already in the books. Register a voucher that moves the cost instead."
   },
   "memberExport": {
     "columns": {
@@ -3985,7 +3988,8 @@
       "public_picture_reviewed": "{actor} approved a picture in a post",
       "public_picture_face_hidden": "{actor} hid a face in a picture",
       "public_picture_reported": "A visitor reported a picture on the website",
-      "public_picture_removed": "{actor} removed a picture from a post"
+      "public_picture_removed": "{actor} removed a picture from a post",
+      "expense_claim_accounting_changed": "{actor} changed what a claim is booked on"
     }
   },
   "groupAdmin": {
@@ -6043,6 +6047,23 @@
       "addLine": "Add a line",
       "removeLine": "Remove the line",
       "accountOnWeb": "You give the account the club pays to on the web, under My expenses."
+    },
+    "project": {
+      "label": "Project",
+      "hint": "Optional. Choose one only if it belongs to something in particular, such as a cup or a camp.",
+      "none": "No project",
+      "is": "Project: {name}",
+      "all": "All projects",
+      "show": "Show"
+    },
+    "booking": {
+      "change": "Change cost centre and project",
+      "costCentre": "Cost centre",
+      "groupOwn": "The group’s own ({group})",
+      "none": "No cost centre",
+      "costCentreIs": "Cost centre: {name}",
+      "save": "Save",
+      "saved": "The claim is booked on what you chose."
     }
   },
   "duties": {

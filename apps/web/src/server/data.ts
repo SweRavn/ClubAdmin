@@ -1927,9 +1927,10 @@ export const getClaimableDrives = cache((clubId: string) =>
 );
 /** Claims to attest, or null for those who attest none (or without the finance feature). */
 export const getExpenseClaimQueue = cache(
-  (clubId: string, status: string, cursor: string | null) => {
+  (clubId: string, status: string, cursor: string | null, projectId: string | null) => {
     const query = new URLSearchParams({ status, limit: "50" });
     if (cursor && isUuid(cursor)) query.set("cursor", cursor);
+    if (projectId) query.set("projectId", projectId);
     return apiGet(
       `/api/v1/clubs/${requireId(clubId)}/expense-claims?${query}`,
       ExpenseClaimPageSchema,

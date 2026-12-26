@@ -13,6 +13,7 @@
 
 import { PersonSummarySchema } from "../auth/schemas.ts";
 import { z } from "../zod.ts";
+import { AccountingObjectNameSchema } from "./accounting.ts";
 import {
   CASH_DESK_RECEIPT_EXTENSIONS,
   CASH_DESK_RECEIPT_MAX_BYTES,
@@ -93,6 +94,8 @@ export const CreateExpenseClaimSchema = z
     receiptDocumentIds: z.array(z.uuid()).max(EXPENSE_CLAIM_MAX_RECEIPTS).optional(),
     /** An own voucher instead of a receipt: what was bought, why there is none. */
     explanation: z.string().trim().min(1).max(1000).nullish(),
+    /** One of the club's active projects (`ClaimableDrives.projects`), if any. */
+    projectId: z.uuid().nullish(),
     /** From the app: a repeat with the same key returns the claim already made. */
     idempotencyKey: z.uuid().optional(),
   })
@@ -178,18 +181,39 @@ export const ExpenseClaimSchema = z
     payoutBatchId: z.uuid().nullable(),
     /** The day the bank paid (or it was paid by hand). */
     paidOn: z.iso.date().nullable(),
+    /** The project it is booked on, if any. */
+    project: AccountingObjectNameSchema.nullable(),
+    /**
+     * The cost centre chosen for it instead of its group's; none: the
+     * group's. Only in the attesters' list.
+     */
+    costCentre: AccountingObjectNameSchema.nullable(),
+    /** The caller may choose its project and cost centre now (until it is booked). */
+    canSetAccounting: z.boolean(),
   })
   .openapi("ExpenseClaim");
 export type ExpenseClaim = z.infer<typeof ExpenseClaimSchema>;
 
 export const ExpenseClaimPageSchema = z
-  .object({ items: z.array(ExpenseClaimSchema), nextCursor: z.uuid().nullable() })
+  .object({
+    items: z.array(ExpenseClaimSchema),
+    nextCursor: z.uuid().nullable(),
+    /** In the attesters' list, when the club keeps its books here: what a claim may be booked on. */
+    accounting: z
+      .object({
+        projects: z.array(AccountingObjectNameSchema),
+        costCentres: z.array(AccountingObjectNameSchema),
+      })
+      .nullish(),
+  })
   .openapi("ExpenseClaimPage");
 export type ExpenseClaimPage = z.infer<typeof ExpenseClaimPageSchema>;
 
 export const ExpenseClaimQuerySchema = z.object({
   /** Default: those waiting for a decision. */
   status: z.enum(EXPENSE_CLAIM_STATUSES).default("submitted"),
+  /** Only claims of this project. */
+  projectId: z.uuid().optional(),
   cursor: z.uuid().optional(),
   limit: z.coerce.number().int().min(1).max(100).default(50),
 });
@@ -219,10 +243,22 @@ export const DecideExpenseClaimSchema = z
   .openapi("DecideExpenseClaim");
 export type DecideExpenseClaimInput = z.infer<typeof DecideExpenseClaimSchema>;
 
+/** Changes what is named; null: no project, or the group's own cost centre. */
+export const SetClaimAccountingSchema = z
+  .object({ projectId: z.uuid().nullish(), costCentreId: z.uuid().nullish() })
+  .strict()
+  .refine((v) => v.projectId !== undefined || v.costCentreId !== undefined, {
+    message: "a project or a cost centre",
+  })
+  .openapi("SetClaimAccounting");
+export type SetClaimAccountingInput = z.infer<typeof SetClaimAccountingSchema>;
+
 export const ExpenseExportQuerySchema = z.object({
   /** Claims decided in [from, to] (dates in the club's time zone). */
   from: z.iso.date(),
   to: z.iso.date(),
+  /** Only claims of this project. */
+  projectId: z.uuid().optional(),
 });
 export type ExpenseExportQuery = z.infer<typeof ExpenseExportQuerySchema>;
 
@@ -240,6 +276,8 @@ export const ClaimableDrivesSchema = z
         names: z.object({ sv: z.string(), en: z.string(), nb: z.string() }),
       }),
     ),
+    /** The club's active projects, by name; none when it keeps no books here. */
+    projects: z.array(AccountingObjectNameSchema),
     drives: z.array(
       z.object({
         offerId: z.uuid(),

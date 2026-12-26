@@ -279,6 +279,7 @@ Maintainer's decision: **notify, then delete**.
   `groupId`) now also gets its place in the tree. A collection has none.
 - **A line takes a cost centre and a project at once**, as before; the
   voucher shows both and leads to the income statement for each.
-- Postings by other modules carry the group's cost centre, never a project;
-  sign-up fees for events (P3.6) carry neither. A posted voucher never
+- Postings by other modules carry the group's cost centre. Expense claims and
+  team cash desk entries can carry a project too (ADR 0048 and 0068,
+  2026-12-26); fees and duties bought out never do, and sign-up fees for events (P3.6) carry neither. A posted voucher never
   changes, so such a cost is moved to a project with a voucher of its own.

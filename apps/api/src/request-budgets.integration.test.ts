@@ -605,8 +605,9 @@ const CASES: Case[] = [
     url: () => `/api/v1/clubs/${key("ikn")}/expense-claims?status=submitted&limit=50`,
     // Anna's claim waiting for attest with its lines. P3.9: receipts and the
     // desks a claim may be charged to: 4 statements, 19→38 pages.
-    statements: 4,
-    pages: 60,
+    // The projects and cost centres to choose from: 5 statements, 41 pages.
+    statements: 5,
+    pages: 65,
   },
   // Car pools (P2.5): Saturday's away match of IK Norrbacka P2012 with two
   // cars there and back; Ahmed drives one and his son has seats in Anna's.
@@ -3274,7 +3275,8 @@ const CASES: Case[] = [
     persona: "ahmed",
     method: "GET",
     url: () => `/api/v1/clubs/${key("ikn")}/groups/${key("ikn-p2012")}/cash-desk`,
-    statements: 8,
+    // And the club's projects: 9 statements, 38 pages.
+    statements: 9,
     pages: 50,
   },
   {
@@ -3502,7 +3504,8 @@ const CASES: Case[] = [
     method: "GET",
     url: () => `/api/v1/me/expense-claims/claimable?clubId=${key("ikn")}`,
     // 40→72 pages.
-    statements: 5,
+    // And the club's projects: 6 statements, 72 pages.
+    statements: 6,
     pages: 100,
   },
   {
@@ -3528,6 +3531,21 @@ const CASES: Case[] = [
     // 126→150 pages.
     statements: 8,
     pages: 220,
+  },
+  {
+    route: "PATCH /api/v1/clubs/{clubId}/expense-claims/{claimId}/accounting",
+    persona: "sara",
+    method: "PATCH",
+    url: () => `/api/v1/clubs/${key("svk")}/expense-claims/${payouts.svkClaim}/accounting`,
+    body: () => ({ projectId: payouts.hostcup }),
+    reset: async () => {
+      await t.query("admin", "UPDATE expense_claims SET project_id = NULL WHERE id = $1", [
+        payouts.svkClaim,
+      ]);
+    },
+    // The claim locked, the objects by club, one update, audit: 71→91 pages.
+    statements: 9,
+    pages: 130,
   },
   {
     route: "GET /api/v1/me/payout-accounts/{clubId}",
@@ -4381,6 +4399,8 @@ async function addClubBudgets(): Promise<void> {
 
 /** Paying claims (P3.9): IKN's sent batch and P2012's season with a quota. */
 const payouts = {
+  svkClaim: "",
+  hostcup: "",
   batch: "",
   season: "",
   player: "",
@@ -4455,6 +4475,27 @@ async function addPayouts(): Promise<void> {
     { kind: "bankgiro", number: "5805-6201", holder: "Anna Testsson" },
     true,
   );
+  // Erik's claim in SVK, which keeps its books here: what it is booked on.
+  const { projects, categories } = await asPersona<{
+    projects: { id: string; name: string }[];
+    categories: { id: string }[];
+  }>("erik", "GET", `/api/v1/me/expense-claims/claimable?clubId=${key("svk")}`);
+  payouts.hostcup = projects[0]!.id;
+  const svkClaim = await asPersona<{ id: string }>("erik", "POST", "/api/v1/me/expense-claims", {
+    kind: "purchase",
+    clubId: key("svk"),
+    groupId: key("svk-f2017"),
+    lines: [
+      {
+        spentOn: budgetDay(-1),
+        description: "Koner",
+        amountMinor: 12_000,
+        categoryId: categories[0]!.id,
+      },
+    ],
+    explanation: "Kvittot försvann",
+  });
+  payouts.svkClaim = svkClaim.id;
   const claims: string[] = [];
   for (let n = 1; n <= 3; n++) {
     const { id } = await asPersona<{ id: string }>("anna", "POST", "/api/v1/me/expense-claims", {

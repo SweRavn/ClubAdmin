@@ -1358,7 +1358,10 @@
     "hosting_url_invalid": "Skriv en adress som börjar med https://",
     "emails_invalid": "Alla e-postadresser gick inte att läsa. Rätta dem som står under fältet och försök igen; inget annat du skrev har försvunnit.",
     "emails_too_many": "Det är för många e-postadresser på en gång. Ta bort några; de andra kan ni bjuda in efteråt.",
-    "account_kind_unknown": "Numret säger inte vilken typ av konto det är. Välj typ."
+    "account_kind_unknown": "Numret säger inte vilken typ av konto det är. Välj typ.",
+    "project_invalid": "Välj ett av föreningens aktiva projekt.",
+    "cost_centre_invalid": "Välj ett av föreningens aktiva kostnadsställen.",
+    "claim_booked": "Utlägget är redan bokfört. Gör en verifikation som flyttar kostnaden i stället."
   },
   "memberExport": {
     "columns": {
@@ -3985,7 +3988,8 @@
       "public_picture_reviewed": "{actor} godkände en bild i ett inlägg",
       "public_picture_face_hidden": "{actor} dolde ett ansikte på en bild",
       "public_picture_reported": "En besökare anmälde en bild på webbsidan",
-      "public_picture_removed": "{actor} tog bort en bild ur ett inlägg"
+      "public_picture_removed": "{actor} tog bort en bild ur ett inlägg",
+      "expense_claim_accounting_changed": "{actor} ändrade vad ett utlägg bokförs på"
     }
   },
   "groupAdmin": {
@@ -6043,6 +6047,23 @@
       "addLine": "Lägg till en rad",
       "removeLine": "Ta bort raden",
       "accountOnWeb": "Kontot som föreningen betalar till anger du på webben, under Mina utlägg."
+    },
+    "project": {
+      "label": "Projekt",
+      "hint": "Frivilligt. Välj ett bara om det hör till något särskilt, som en cup eller ett läger.",
+      "none": "Inget projekt",
+      "is": "Projekt: {name}",
+      "all": "Alla projekt",
+      "show": "Visa"
+    },
+    "booking": {
+      "change": "Ändra kostnadsställe och projekt",
+      "costCentre": "Kostnadsställe",
+      "groupOwn": "Gruppens eget ({group})",
+      "none": "Inget kostnadsställe",
+      "costCentreIs": "Kostnadsställe: {name}",
+      "save": "Spara",
+      "saved": "Utlägget bokförs på det du valde."
     }
   },
   "duties": {

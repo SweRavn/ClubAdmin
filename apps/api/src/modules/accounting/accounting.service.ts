@@ -25,6 +25,7 @@ import {
   type Tx,
 } from "@laganda/db";
 import {
+  type AccountingDimension,
   type AccountingMethod,
   type AccountListQuery,
   type CreateAccountingObjectInput,
@@ -157,6 +158,27 @@ function addMonths(date: string, months: number): string {
 /** ISO date `days` after `date`. */
 function addDays(date: string, days: number): string {
   return new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+/** The active objects of a dimension by name: what claimants and desk keepers choose from. */
+export const activeObjects = (
+  objects: readonly repo.ObjectRow[] | null,
+  dimension: AccountingDimension,
+): { id: string; name: string }[] =>
+  (objects ?? [])
+    .filter((o) => o.dimension === dimension && o.active)
+    .map((o) => ({ id: o.id, name: o.name }))
+    .sort((a, b) => a.name.localeCompare(b.name, "sv"));
+
+/** Refuses what is not one of `activeObjects` (also when the club keeps no books here). */
+export function assertActiveObject(
+  objects: readonly repo.ObjectRow[] | null,
+  dimension: AccountingDimension,
+  id: string | null | undefined,
+): void {
+  if (id && !activeObjects(objects, dimension).some((o) => o.id === id)) {
+    throw new DomainError(dimension === "project" ? "project_invalid" : "cost_centre_invalid");
+  }
 }
 
 export class AccountingService {
@@ -1310,6 +1332,16 @@ export class AccountingService {
     }
     await this.postInTxById(tx, settings, id, null);
     return id;
+  }
+
+  /**
+   * The projects and cost centres of a club that keeps its books here, for
+   * the modules whose money is booked on them (expense claims, team cash
+   * desks); the choices are `activeObjects`, the inactive ones are only
+   * there to be named. Null without books.
+   */
+  async objectsInTx(tx: Tx): Promise<repo.ObjectRow[] | null> {
+    return repo.objectsOfBooks(tx);
   }
 
   /** Adds documents (receipts) to a voucher, posted or not, in the caller's transaction. */

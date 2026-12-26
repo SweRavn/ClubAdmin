@@ -24,6 +24,8 @@ export interface PurchaseClaimWrite {
   groupId: string | null;
   lines: PurchaseClaimLine[];
   explanation: string | null;
+  /** The club's project it belongs to; missing in claims an older app left waiting. */
+  projectId?: string | null;
   /** For the list while it waits: the club's currency. */
   currency: string;
   /** Prepared photos in the app's files (file:// URIs). */
@@ -62,6 +64,7 @@ export async function sendPurchaseClaim(
       groupId: write.groupId,
       lines: write.lines,
       ...(documentIds.length > 0 ? { receiptDocumentIds: documentIds } : {}),
+      ...(write.projectId ? { projectId: write.projectId } : {}),
       ...(write.explanation ? { explanation: write.explanation } : {}),
       idempotencyKey: write.key,
     },

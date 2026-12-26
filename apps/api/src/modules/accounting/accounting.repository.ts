@@ -610,6 +610,17 @@ export async function objects(tx: Tx): Promise<ObjectRow[]> {
   return rows;
 }
 
+/** `objects` of a club that keeps its books here, null in one that does not; one statement. */
+export async function objectsOfBooks(tx: Tx): Promise<ObjectRow[] | null> {
+  const { rows } = await tx.execute<ObjectRow | { id: null }>(sql`
+    SELECT o.id, o.dimension, o.code, o.name, o.group_id AS "groupId", o.event_id AS "eventId",
+      o.parent_id AS "parentId", o.active
+    FROM public.accounting_settings s
+    LEFT JOIN public.accounting_objects o ON o.club_id = s.club_id
+    WHERE s.club_id = app.current_club_id() ORDER BY o.dimension, o.code`);
+  return rows.length === 0 ? null : rows.filter((r): r is ObjectRow => r.id !== null);
+}
+
 export async function object(tx: Tx, id: string): Promise<ObjectRow | null> {
   const { rows } = await tx.execute<ObjectRow>(sql`
     SELECT ${objectColumns} FROM public.accounting_objects

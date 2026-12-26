@@ -303,6 +303,14 @@ export const ACCOUNTING_DIMENSIONS = ["cost_centre", "project"] as const;
 export type AccountingDimension = (typeof ACCOUNTING_DIMENSIONS)[number];
 
 /** A cost centre (optionally a group's) or a project (optionally an event's). */
+/**
+ * A project or cost centre by name, for those who choose one without reading
+ * the books. Inline in OpenAPI: as a component it would be nullable everywhere
+ * because it is in some fields.
+ */
+export const AccountingObjectNameSchema = z.object({ id: z.uuid(), name: z.string() });
+export type AccountingObjectName = z.infer<typeof AccountingObjectNameSchema>;
+
 export const AccountingObjectSchema = z
   .object({
     id: z.uuid(),
