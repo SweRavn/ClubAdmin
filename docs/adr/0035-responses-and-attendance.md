@@ -181,3 +181,48 @@ pressed: going back, a killed app or a phone put away lost them. Now
   their reason by a button, only those changed.
 - After signing out nothing is sent any more, also not from timers and
   retries already running: the marks are erased with the account's store.
+
+## Attendance without a fresh list (decided 2026-12-26, P3.34)
+
+**An activity waits for attendance until everyone on its sheet has a mark or
+it is locked.** `GET /groups/{id}/attendance` gives each session `unmarked`:
+how many people on the roster, leaders too, that the viewer may see have no
+mark; null once locked. `recorded` still means "any mark", so older apps are
+unchanged, and an app whose server lacks the field uses the sheet it has, or
+`recorded`. The app counts marks that wait on the phone as made and takes the
+newer of the list and the sheet. A session that opened after the list was read
+comes from the schedule. The list goes back as far as the club's lock
+(`lockDays`).
+
+**When attendance opens is one function**, `attendanceWindow` in
+`packages/shared` (an hour before the start, until the club's lock). The API
+decides with it. The sheet carries what the rule needs in `window` (start, lock
+days, cancelled, and whether the viewer may record and correct), so the app
+computes "open" by the time now instead of the answer it stored. Without
+`window` (an older server) the stored answer is believed.
+
+**The sheets are on the phone beforehand**: with the schedule, the app fetches
+in the background those of at most 6 scheduled activities in the next 3 days
+in the groups the person leads, at most hourly, and at once if the schedule
+says that the activity moved. More would keep more names on the phone than are
+needed. Someone who does not open the app in those days has no sheet.
+
+**The server stays the judge.** What happens when the phone is wrong:
+
+- *The clock is ahead or behind.* Each answer of the API carries the server's
+  time (`Date`). A difference of more than ten seconds corrects when the sheet
+  opens and the marks' `recordedAt`. A mark is never sent with a time later
+  than now. If marks are refused for their times before the phone knew this,
+  they are sent once more, corrected. The phone knows it only since the app
+  started: without network its own clock is all there is, so the sheet may
+  open too early or too late until then.
+- *Not open yet* (`activity_not_started`: the clock, or the activity was
+  moved later). The marks stay on the phone, the screen says so, and they are
+  tried again every five minutes, at the next tap, when the app is opened and
+  when the sheet opens. They keep the time they were made; if that is more than
+  7 days ago when it opens, they are refused as today.
+- *Moved earlier.* The phone opens the sheet by the old time until it has the
+  new one; the marks are accepted.
+- *Cancelled meanwhile.* The marks are refused with that reason, shown and
+  removed: a cancelled activity has no attendance.
+- *Locked meanwhile.* As before: refused with its reason.

@@ -33,6 +33,8 @@ Där finns ingen knapp för att spara. Varje tryck sparas direkt i telefonen och
 
 - Tryck på ”Alla som svarat Kommer är här” och ändra sedan bara dem som inte stämmer. Den som redan är markerad ändras inte.
 - Du kan ta närvaro även utan täckning. Den skickas när telefonen får kontakt igen.
+- Under ”Närvaro” ligger passet kvar tills alla har en markering, med hur många som är kvar.
+- Har appen haft kontakt under de senaste dagarna finns listan för dina närmaste pass redan i telefonen.
 - Har någon annan markerat samma person senare, gäller den markeringen.
 
 ## Lägg till en gäst {#guests}

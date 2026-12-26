@@ -34,6 +34,21 @@ export function defaultResponseMode(kind: string): ResponseMode {
 export const DEFAULT_ATTENDANCE_LOCK_DAYS = 30;
 /** Leaders may start taking attendance this long before the start. */
 export const ATTENDANCE_OPENS_BEFORE_MINUTES = 60;
+/**
+ * When attendance may be recorded: from an hour before the start until the
+ * club's lock, days after it. The one place with the rule: the API decides
+ * with it, and the app knows with it, by its own clock, that a sheet it
+ * fetched the day before is open now (P3.34).
+ */
+export function attendanceWindow(
+  startsAt: Date | string,
+  lockDays: number,
+  now: number,
+): { opensAt: number; open: boolean; locked: boolean } {
+  const start = new Date(startsAt).getTime();
+  const opensAt = start - ATTENDANCE_OPENS_BEFORE_MINUTES * 60_000;
+  return { opensAt, open: now >= opensAt, locked: now > start + lockDays * 86_400_000 };
+}
 /** Offline writes: how old a device's recordedAt may be, and how far ahead of the server. */
 export const OFFLINE_MAX_AGE_DAYS = 7;
 export const CLOCK_SKEW_MINUTES = 5;
@@ -352,6 +367,22 @@ export const AttendanceSchema = z
     hasProtected: z.boolean(),
     /** Grant rules the session does not meet, for the leaders (empty when none apply). */
     hints: z.array(GrantHintSchema),
+    /**
+     * What `open`, `locked`, `canRecord` and `canCorrect` come from
+     * (`attendanceWindow`), for a phone that shows the sheet later without a
+     * network (P3.34). The API still decides.
+     */
+    window: z
+      .object({
+        startsAt: z.iso.datetime({ offset: true }),
+        lockDays: z.number().int(),
+        cancelled: z.boolean(),
+        /** The viewer records while it is open. */
+        mayRecord: z.boolean(),
+        /** The viewer corrects once it is locked. */
+        mayCorrect: z.boolean(),
+      })
+      .optional(),
   })
   .openapi("Attendance");
 export type Attendance = z.infer<typeof AttendanceSchema>;
@@ -399,6 +430,8 @@ export type GroupAttendanceQuery = z.infer<typeof GroupAttendanceQuerySchema>;
 export const GroupAttendanceSchema = z
   .object({
     timeZone: z.string(),
+    /** Days after the start until attendance is locked (P3.34). */
+    lockDays: z.number().int().optional(),
     /** Sessions held in the range (not cancelled), with the number present. */
     sessions: z.array(
       z.object({
@@ -411,6 +444,11 @@ export const GroupAttendanceSchema = z
         present: z.number().int(),
         leadersPresent: z.number().int(),
         hints: z.array(GrantHintSchema),
+        /**
+         * How many on the sheet (participants and leaders the viewer may
+         * see) have no mark yet (P3.34); null once attendance is locked.
+         */
+        unmarked: z.number().int().nullable().optional(),
       }),
     ),
     /** Per member of the period (keyset by person). */

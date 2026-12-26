@@ -563,7 +563,7 @@
     "carpoolAdultsOnly": "Only adults can set car-pool defaults.",
     "newAnnouncement": "New announcement",
     "coming": "Coming up",
-    "attendanceWaitingIntro": "Sessions of your groups that have started but have no attendance yet.",
+    "attendanceWaitingIntro": "Sessions of your groups where someone has no attendance yet.",
     "attendanceWaiting": "Waiting for attendance",
     "attendanceNoneWaiting": "No sessions are waiting for attendance.",
     "addGuest": "Add a guest",
@@ -6833,7 +6833,9 @@
     "onPhone": "Saved on the phone. Will be sent shortly.",
     "sent": "Everything is sent.",
     "refused": "The marks were not accepted and have been removed. {reason}",
-    "newer": "Someone else marked this person later. Their mark is the one that counts."
+    "newer": "Someone else marked this person later. Their mark is the one that counts.",
+    "left": "{count, plural, one {# left to mark} other {# left to mark}}",
+    "early": "Attendance is not open yet. The marks stay on the phone and are sent when it opens."
   },
   "pictures": {
     "title": "Profile picture",

@@ -30,6 +30,7 @@ import { useCallback, useMemo } from "react";
 import { AppState } from "react-native";
 
 import { dropWrite, keepWrite } from "../cache/account-cache.ts";
+import { clockOffset } from "./server-clock.ts";
 
 export const OUTBOX_KEY = ["outbox"] as const;
 const WAITING_KEY = ["outbox", "attendance"] as const;
@@ -38,6 +39,8 @@ const STALE_KEY = ["outbox", "attendanceStale"] as const;
 /** How long after the last tap the marks are sent, and when a failed try is repeated. */
 export const SEND_AFTER_MS = 4000;
 export const RETRY_AFTER_MS = 60_000;
+/** Attendance is not open yet, says the server: seldom, as it may be days (the activity was moved). */
+export const NOT_OPEN_RETRY_MS = 5 * 60_000;
 
 export interface NewMark {
   personId: string;
@@ -187,9 +190,27 @@ export function startAttendance(client: QueryClient): () => void {
 
 // --- When it is answered -------------------------------------------------------------------
 
-/** Not the server's no: no coverage, a server that is down or busy, a login being renewed. */
+/** The clock's correction each write was last sent with. */
+const sentWith = new Map<string, number>();
+export function noteSentWith(write: AttendanceWrite): number {
+  const offset = clockOffset();
+  sentWith.set(write.key, offset);
+  return offset;
+}
+/** Refused for its times, sent before the phone knew that its clock is wrong. */
+const wrongClock = (write: AttendanceWrite, error: unknown): boolean =>
+  codeOf(error) === "recorded_at_out_of_range" && sentWith.get(write.key) !== clockOffset();
+const codeOf = (error: unknown) => (error instanceof ApiError ? error.problem?.detail : undefined);
+const NOT_OPEN = "activity_not_started";
+
+/**
+ * Not the server's no: no coverage, a server that is down or busy, a login
+ * being renewed, attendance that is not open yet (a phone whose clock is
+ * ahead, an activity moved meanwhile), a clock that was wrong.
+ */
 export function staysOnPhone(write: { kind: string }, error: unknown): boolean {
   if (write.kind !== "attendance" || (write as AttendanceWrite).correctedReason) return false;
+  if (codeOf(error) === NOT_OPEN || wrongClock(write as AttendanceWrite, error)) return true;
   return (
     !(error instanceof ApiError) || error.status >= 500 || [401, 408, 429].includes(error.status)
   );
@@ -238,10 +259,16 @@ export function settleAttendance(
     const again = meanwhile ? joined(write, meanwhile) : write;
     replaceKept(again, meanwhile ? [write, meanwhile] : []);
     setWaiting(client, activityId, again);
-    if (!timersOf(client).has(activityId)) sendIn(client, activityId, RETRY_AFTER_MS);
+    const after = wrongClock(write, error)
+      ? 0
+      : codeOf(error) === NOT_OPEN
+        ? NOT_OPEN_RETRY_MS
+        : RETRY_AFTER_MS;
+    if (!timersOf(client).has(activityId)) sendIn(client, activityId, after);
     return;
   }
   dropWrite(write.key);
+  sentWith.delete(write.key);
   // Its turn came while this one was on its way.
   if (meanwhile && !timersOf(client).has(activityId)) {
     flushAttendance(client, activityId, write.key);
@@ -282,20 +309,25 @@ export function useWaitingAttendance(): AttendanceWrite[] {
   return useMemo(() => Object.values(data ?? {}), [data]);
 }
 
-/** An activity's marks that the server does not have yet, and how to add to them. */
-export function useAttendanceMarks(activityId: string) {
-  const client = useQueryClient();
+/** Every write the server has not answered for, the later last. */
+export function useUnsentAttendance(): AttendanceWrite[] {
   const waiting = useWaitingAttendance();
   const sending = useMutationState({
     filters: { mutationKey: OUTBOX_KEY, exact: true, status: "pending" },
     select: (m) => m.state.variables as AttendanceWrite,
   });
+  // What waits was tapped after what is on its way.
+  return [...sending.filter((write) => write.kind === "attendance"), ...waiting];
+}
+
+/** An activity's marks that the server does not have yet, and how to add to them. */
+export function useAttendanceMarks(activityId: string) {
+  const client = useQueryClient();
+  const writes = useUnsentAttendance();
   const stale = useQuery<Stale>({ queryKey: STALE_KEY, queryFn: skipToken }).data?.[activityId];
   const unsent: Record<string, AttendanceStatus> = {};
-  // What waits was tapped after what is on its way.
-  for (const write of [...sending, ...waiting])
-    if (write.kind === "attendance" && write.activityId === activityId)
-      for (const m of write.marks) unsent[m.personId] = m.status;
+  for (const write of writes)
+    if (write.activityId === activityId) for (const m of write.marks) unsent[m.personId] = m.status;
   return {
     unsent,
     /** Whose marks gave way to a newer one, until dismissed. */

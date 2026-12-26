@@ -9,9 +9,9 @@
 
 import { audit, type Database, outbox, type TenantContext, type Tx } from "@laganda/db";
 import {
-  ATTENDANCE_OPENS_BEFORE_MINUTES,
   type AttendanceRole,
   type AttendanceStatus,
+  attendanceWindow,
   CALENDAR_MAX_DAYS,
   CLOCK_SKEW_MINUTES,
   type GrantHint,
@@ -106,6 +106,7 @@ export interface AttendanceView {
   activity: repo.ActivityRow;
   locked: boolean;
   open: boolean;
+  lockDays: number;
   participants: AttendanceEntry[];
   leaders: AttendanceEntry[];
   /** The groups' parts in order (P3.23), with who is in them. */
@@ -131,9 +132,12 @@ export interface AttendanceRights {
 
 export interface GroupAttendanceView {
   timeZone: string;
+  lockDays: number;
   sessions: {
     session: records.SessionRow;
     recorded: boolean;
+    /** On the roster without a mark (P3.34); null once locked. */
+    unmarked: string[] | null;
     present: number;
     leadersPresent: number;
     hints: GrantHint[];
@@ -481,7 +485,11 @@ export class AttendanceService {
       if (!activity) throw new DomainError("not_found");
       const club = await this.clubs.getClubInTx(tx, context.clubId);
       const now = this.now();
-      const { open, locked } = attendanceWindow(activity, club.attendanceLockDays, now);
+      const { open, locked } = attendanceWindow(
+        activity.startsAt,
+        club.attendanceLockDays,
+        now.getTime(),
+      );
       if (activity.status === "cancelled") throw new DomainError("activity_cancelled");
       if (!open) throw new DomainError("activity_not_started");
       if (locked ? !rights.corrects : !rights.leads) throw new DomainError("attendance_locked");
@@ -588,9 +596,20 @@ export class AttendanceService {
       const sessions = await records.groupSessions(tx, groupId, { from, to });
       const ids = sessions.map((s) => s.activityId);
       const present = await records.presentIn(tx, context.clubId, ids);
-      const recorded = await records.recordedSessions(tx, context.clubId, ids);
+      const now = this.now().getTime();
+      const locked = new Set(
+        sessions
+          .filter((x) => attendanceWindow(x.startsAt, club.attendanceLockDays, now).locked)
+          .map((x) => x.activityId),
+      );
+      const recorded = await records.recordedSessions(
+        tx,
+        context.clubId,
+        ids,
+        ids.filter((id) => !locked.has(id)),
+      );
       const inputs = hintInputs(
-        sessions.map((s) => ({ ...s, recorded: recorded.has(s.activityId) })),
+        sessions.map((s) => ({ ...s, recorded: recorded.get(s.activityId)?.recorded === true })),
         present,
       );
       const rows = await records.memberSummary(
@@ -603,11 +622,15 @@ export class AttendanceService {
       const members = rows.slice(0, query.limit);
       return {
         timeZone: club.timeZone,
+        lockDays: club.attendanceLockDays,
         sessions: sessions.map((session) => {
           const here = present.filter((p) => p.activityId === session.activityId);
           return {
             session,
-            recorded: recorded.has(session.activityId),
+            recorded: recorded.get(session.activityId)?.recorded === true,
+            unmarked: locked.has(session.activityId)
+              ? null
+              : (recorded.get(session.activityId)?.unmarked ?? []),
             present: here.filter((p) => p.role === "participant").length,
             leadersPresent: here.filter((p) => p.role === "leader").length,
             hints: [] as GrantHint[],
@@ -1040,7 +1063,11 @@ export class AttendanceService {
     activity: repo.ActivityRow,
   ): Promise<{ view: AttendanceView; inputs: HintInput[] }> {
     const club = await this.clubs.getClubInTx(tx, activity.clubId);
-    const { open, locked } = attendanceWindow(activity, club.attendanceLockDays, this.now());
+    const { open, locked } = attendanceWindow(
+      activity.startsAt,
+      club.attendanceLockDays,
+      this.now().getTime(),
+    );
     const roster = await records.roster(tx, activity.id);
     const marks = new Map((await records.marks(tx, activity.id)).map((m) => [m.personId, m]));
     const answers = new Map(
@@ -1080,6 +1107,7 @@ export class AttendanceService {
         activity,
         locked,
         open: open && activity.status === "scheduled",
+        lockDays: club.attendanceLockDays,
         participants: entries.filter((e) => e.role === "participant"),
         leaders: entries.filter((e) => e.role === "leader"),
         parts: await this.partsOfInTx(tx, activity.id),
@@ -1107,19 +1135,6 @@ function hintInputs(
         leaderIds: here.filter((p) => p.role === "leader").map((p) => p.personId),
       };
     });
-}
-
-/** When leaders may record: from an hour before the start until the lock (days after the start). */
-export function attendanceWindow(
-  activity: { startsAt: Date },
-  lockDays: number,
-  now: Date,
-): { open: boolean; locked: boolean } {
-  const start = activity.startsAt.getTime();
-  return {
-    open: now.getTime() >= start - ATTENDANCE_OPENS_BEFORE_MINUTES * MINUTE_MS,
-    locked: now.getTime() > start + lockDays * DAY_MS,
-  };
 }
 
 function countsOf(row: records.ResponseCountRow | undefined): ResponseSummaryView["counts"] {

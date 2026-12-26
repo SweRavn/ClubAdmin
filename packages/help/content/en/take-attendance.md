@@ -33,6 +33,8 @@ There is no save button. Every tap is saved on the phone at once and sent after 
 
 - Tap “Everyone who answered Coming is here” and then change only those who are not right. Anyone already marked is left as they are.
 - You can take attendance even without coverage. It is sent when the phone is connected again.
+- Under “Attendance” the session stays until everyone has a mark, with how many are left.
+- If the app has been connected in the last few days, the lists for your next sessions are already on the phone.
 - If someone else marked the same person later, their mark counts.
 
 ## Add a guest {#guests}

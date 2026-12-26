@@ -418,13 +418,14 @@ export class AttendanceController {
       group.groupId,
       query,
     );
-    const shown = await this.presented(
-      authz,
-      group.clubId,
-      view.members.map((m) => m.personId),
-    );
+    // Counted as the sheet shows them: a hidden person has no row to mark.
+    const shown = await this.presented(authz, group.clubId, [
+      ...view.members.map((m) => m.personId),
+      ...view.sessions.flatMap((s) => s.unmarked ?? []),
+    ]);
     return {
       timeZone: view.timeZone,
+      lockDays: view.lockDays,
       sessions: view.sessions.map((s) => ({
         activityId: s.session.activityId,
         title: s.session.title,
@@ -435,6 +436,7 @@ export class AttendanceController {
         present: s.present,
         leadersPresent: s.leadersPresent,
         hints: s.hints,
+        unmarked: s.unmarked && s.unmarked.filter((id) => shown.has(id)).length,
       })),
       members: view.members.flatMap((m) => {
         const person = shown.get(m.personId);
@@ -602,6 +604,13 @@ export class AttendanceController {
       parts: view.parts.map(({ id, name }) => ({ id, name })),
       hasProtected: [...participants, ...leadersList].some((m) => m.person.protected),
       hints: view.hints,
+      window: {
+        startsAt: iso(view.activity.startsAt),
+        lockDays: view.lockDays,
+        cancelled: view.activity.status !== "scheduled",
+        mayRecord: rights.leads,
+        mayCorrect: rights.corrects,
+      },
     };
   }
 

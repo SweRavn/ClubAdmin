@@ -5,7 +5,9 @@
 # button: the mark is there after going back, after the app was in the
 # background and after it was killed, and is sent when the phone is online
 # again. Then one more mark with coverage, left at once with "back", is on
-# the server's list. The activity's own page leads to the same screen.
+# the server's list. The session stays under "Närvaro", with how many are
+# left, as the others have no mark. The activity's own page leads to the
+# same screen.
 appId: ${APP_ID}
 name: Offline attendance
 ---
@@ -132,8 +134,12 @@ name: Offline attendance
     visible:
       id: "attendance-list-screen"
     timeout: 20000
-# By its link: a session with marks is no longer in the list.
-- openLink: ${APP_SCHEME}://attendance/0199a000-0000-7000-8015-000000000001
+# Half marked: still in the list, with how many are left.
+- extendedWaitUntil:
+    visible:
+      id: "left-0199a000-0000-7000-8015-000000000001"
+    timeout: 20000
+- tapOn: "Extrapass inför matchen"
 - extendedWaitUntil:
     visible:
       id: "attendance-state-sent"

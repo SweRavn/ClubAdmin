@@ -563,7 +563,7 @@
     "carpoolAdultsOnly": "Bare voksne kan angi standardvalg for samkjøring.",
     "newAnnouncement": "Ny kunngjøring",
     "coming": "Kommende",
-    "attendanceWaitingIntro": "Økter i gruppene dine som har startet, men mangler oppmøte.",
+    "attendanceWaitingIntro": "Økter i gruppene dine der noen mangler oppmøte.",
     "attendanceWaiting": "Venter på oppmøte",
     "attendanceNoneWaiting": "Ingen økter venter på oppmøte.",
     "addGuest": "Legg til gjest",
@@ -6833,7 +6833,9 @@
     "onPhone": "Lagret på telefonen. Sendes straks.",
     "sent": "Alt er sendt.",
     "refused": "Markeringene ble ikke godtatt og er fjernet. {reason}",
-    "newer": "Noen andre har markert senere. Det er den markeringen som gjelder."
+    "newer": "Noen andre har markert senere. Det er den markeringen som gjelder.",
+    "left": "{count, plural, one {# igjen å markere} other {# igjen å markere}}",
+    "early": "Oppmøtet har ikke åpnet ennå. Markeringene er på telefonen og sendes når det åpner."
   },
   "pictures": {
     "title": "Profilbilde",

@@ -7,7 +7,8 @@
 // activity with that day of it, P2.9), the
 // programme of a concert with its sheet music (P3.23), the
 // training plans of those who lead (P3.13) with the pictures of today's and tomorrow's, the
-// matches a coach documents (P3.22), the events on the schedule, the inbox and its count. Prefetched data is kept
+// matches a coach documents (P3.22), the attendance sheets of the sessions one
+// leads in the next days (P3.34), the events on the schedule, the inbox and its count. Prefetched data is kept
 // fresh for PREFETCH_FRESH_MS, so reopening the app does not fetch it again.
 
 import { onlineManager, useQueryClient } from "@tanstack/react-query";
@@ -17,8 +18,11 @@ import { teamFormsQuery } from "../api/match-rules.ts";
 import { documentsMatch, matchFormatsQuery, matchQuery } from "../api/matches.ts";
 import {
   activityQuery,
+  type Attendance,
+  attendanceQuery,
   carpoolQuery,
   eventQuery,
+  myGroupsQuery,
   myPermissionsQuery,
   programmeQuery,
   programmeTimelineQuery,
@@ -31,11 +35,40 @@ import { type ActivityWorks, activityWorksQuery, worksFiles } from "../api/reper
 import { type ActivityTrainingPlans, planPictures, trainingPlansQuery } from "../api/training.ts";
 import { keepSheetMusic } from "../cache/sheet-music.ts";
 import { keepTrainingPictures } from "../cache/training-pictures.ts";
+import { isLeaderFunction } from "../components/attendance-logic.ts";
 import { useSession } from "./session.tsx";
 
 export const PREFETCH_ACTIVITIES = 12;
 export const PREFETCH_DAYS = 7;
 export const PREFETCH_FRESH_MS = 10 * 60_000;
+/** Attendance sheets: a weekend away from the network, no more names on the phone than that. */
+export const PREFETCH_SHEETS = 6;
+export const PREFETCH_SHEET_DAYS = 3;
+const SHEET_FRESH_MS = 60 * 60_000;
+
+/** The sessions to have the attendance sheet of: those I lead, soonest first. */
+export function sheetTargets(
+  entries: readonly Pick<
+    ScheduleEntry,
+    "activityId" | "startsAt" | "endsAt" | "status" | "groups"
+  >[],
+  groups: readonly { group: { id: string }; functions: readonly string[] }[],
+  now: number,
+) {
+  const led = new Set(
+    groups.filter((g) => g.functions.some(isLeaderFunction)).map((g) => g.group.id),
+  );
+  return entries
+    .filter(
+      (e) =>
+        e.status === "scheduled" &&
+        Date.parse(e.endsAt) > now &&
+        Date.parse(e.startsAt) < now + PREFETCH_SHEET_DAYS * 86_400_000 &&
+        e.groups.some((g) => led.has(g.id)),
+    )
+    .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))
+    .slice(0, PREFETCH_SHEETS);
+}
 
 /** The schedule entries worth having before they are opened: the coming week, soonest first. */
 export function prefetchTargets(
@@ -153,6 +186,20 @@ export function usePrefetch(entries: readonly ScheduleEntry[] | undefined): void
         if (!documentsMatch(client.getQueryData(permissions.queryKey), match)) return;
         void client.prefetchQuery({ ...matchQuery(api, scope, match.activityId), ...options });
         void client.prefetchQuery({ ...matchFormatsQuery(api, scope, match.clubId), ...options });
+      });
+    }
+    // As oneself only: a ward's view takes no attendance.
+    if (viewing === "self") {
+      const groups = myGroupsQuery(api, scope);
+      void client.prefetchQuery({ ...groups, ...options }).then(() => {
+        const led = client.getQueryData<Schemas["MyGroups"]>(groups.queryKey)?.groups ?? [];
+        for (const entry of sheetTargets(entries, led, Date.now())) {
+          const sheet = attendanceQuery(api, scope, entry.activityId);
+          const start = client.getQueryData<Attendance>(sheet.queryKey)?.window?.startsAt;
+          // Moved since the sheet was fetched: the phone would open it at the wrong time.
+          const moved = start !== undefined && Date.parse(start) !== Date.parse(entry.startsAt);
+          void client.prefetchQuery({ ...sheet, staleTime: moved ? 0 : SHEET_FRESH_MS });
+        }
       });
     }
     for (const id of targets.answers) {
