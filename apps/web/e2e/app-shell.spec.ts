@@ -6,6 +6,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { type Browser, type Cookie, expect, type Page, test } from "@playwright/test";
 
+import { axe } from "./helpers.ts";
 import { CLUBS, GROUPS, loginAs, PERSONAS } from "./personas.ts";
 
 /** Session cookies per persona: logging in once each keeps the suite under the login rate limit. */
@@ -407,7 +408,7 @@ test("no serious accessibility violations (axe)", async ({ browser }) => {
   const context = await browser.newContext({ ignoreHTTPSErrors: true });
   const login = await context.newPage();
   await login.goto("/login");
-  const results = await new AxeBuilder({ page: login }).analyze();
+  const results = await axe(login);
   expect(
     results.violations.filter((v) => v.impact === "serious" || v.impact === "critical"),
   ).toEqual([]);
@@ -447,7 +448,7 @@ test("the privacy page is public and says how an account is deleted (Google Play
   await page.waitForURL("**/privacy");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Integritet i Laganda");
   await expect(page.locator("#deletion")).toContainText("Radera mitt konto");
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  const { violations } = await axe(page);
   expect(violations.filter((v) => ["serious", "critical"].includes(v.impact ?? ""))).toEqual([]);
   await page.context().close();
 });

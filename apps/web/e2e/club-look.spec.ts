@@ -2,9 +2,9 @@
 // The club's own look (P3.32, ADR 0092) on the demo data: Lars tries colours
 // for Fjordvik, saves them, sees the club's pages change and the other club's
 // not, and goes back to the variant. Fjordvik's wine red is put back.
-import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
+import { axe } from "./helpers.ts";
 import { CLUBS, loginAs, PERSONAS } from "./personas.ts";
 
 test.describe.configure({ mode: "serial" });
@@ -85,7 +85,7 @@ test("no accessibility violations with a dark, a light and a red colour, in both
       await page.emulateMedia({ colorScheme });
       for (const path of [LOOK, `/clubs/${CLUBS.fil}`]) {
         await page.goto(path);
-        const { violations } = await new AxeBuilder({ page }).analyze();
+        const { violations } = await axe(page);
         expect(
           violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`),
           `${colour} ${colorScheme} ${path}`,

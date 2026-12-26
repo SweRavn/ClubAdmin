@@ -3,13 +3,13 @@
 // someone who is logged in; the old addresses; the search; the reader's own
 // guides; the "?" with and without JavaScript. Reads only.
 
-import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
+import { axe } from "./helpers.ts";
 import { CLUBS, GROUPS, loginAs, PERSONAS } from "./personas.ts";
 
 const accessible = async (page: Page) => {
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  const { violations } = await axe(page);
   expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
 };
 
