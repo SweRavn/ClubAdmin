@@ -92,7 +92,7 @@ substitutions. Sports halls and pitches often have no network.
    Filming records on the device without a network and uploads on Wi-Fi
    afterwards; its storage cost, the consents of those filmed (mostly
    children), opponents and players with protected identity need an ADR of
-   their own (Phase 4, with streaming).
+   their own: ADR 0090 (P4.1).
 
 **Consequences.**
 - The app gets native modules (microphone, keep the screen on), which need a
