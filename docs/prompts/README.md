@@ -129,6 +129,8 @@ prompt (like P1.14) before Phase 2 starts.
 | [P3.30 Maps from our own server](P3.30-maps.md) (parts A–C) | —; before P3.25 |
 | [P3.31 The club's data protection contact](P3.31-data-protection-contact.md) (parts A–D) | —; part D: P3.26 |
 | [P3.32 The club's own look](P3.32-club-look.md) (parts A–C) | P3.11 A |
+| [P3.33 Easier to use: the web](P3.33-easier-web.md) (parts A–F) | —; try with five people before B and C |
+| [P3.34 Easier to use: the app](P3.34-easier-app.md) (parts A–E) | part A: —; B, C and E: P3.33 parts A–C |
 | [P4.1 Live video and recordings](P4.1-live-video.md) (parts A–D) | P3.22, P3.31 parts A–B; part A (DPIA and trial) can start earlier |
 | [P4.2 The app on iPhone](P4.2-ios.md) (parts A–C) | the app in use on Android; an Apple Developer account |
 
