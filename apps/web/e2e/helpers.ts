@@ -148,3 +148,12 @@ export async function axe(page: Page) {
   await expect(page).toHaveTitle(/\S/);
   return new AxeBuilder({ page }).analyze();
 }
+
+/** A tap that is saved: the choice shows as made at once, before the server has it. */
+export async function tap(page: Page, testId: string): Promise<void> {
+  const saved = page.waitForResponse(
+    (r) => r.request().method() === "POST" && r.url().includes("/actions/"),
+  );
+  await page.getByTestId(testId).click();
+  await saved;
+}

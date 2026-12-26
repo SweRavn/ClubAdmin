@@ -6,6 +6,7 @@
 // and the worker's task list. Rules of modules that do not exist yet are
 // `planned`.
 
+import { TEST_SERVER_USER_RETENTION_MONTHS } from "../ops/test-users.ts";
 import type { ClubSettingKey } from "./club-settings.ts";
 
 export interface RetentionRule {
@@ -97,6 +98,13 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
     key: "erasure_requests",
     period: { value: 24, unit: "months" },
     task: "privacy:retention",
+    status: "implemented",
+  },
+  {
+    // The right to switch the app to the test server (S.4, ADR 0086).
+    key: "test_server_users",
+    period: { value: TEST_SERVER_USER_RETENTION_MONTHS, unit: "months" },
+    task: "test_server:retention",
     status: "implemented",
   },
   {

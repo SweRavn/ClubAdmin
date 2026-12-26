@@ -1179,7 +1179,7 @@
     for (const key of [...photos.keys()]) dropPhoto(key);
     drafts.clear();
     document.body.className = "";
-    document.title = "Feedback";
+    document.title = "Laganda Feedback";
     $("head").replaceChildren(h("h1", {}, "Feedback"));
     $("status").replaceChildren();
     app.replaceChildren(
@@ -1232,7 +1232,7 @@
   }
   function drawTitle() {
     const n = leader() ? players().reduce((sum, p) => sum + unread(p), 0) : 0;
-    document.title = (n ? `(${n}) ` : "") + F.session.name + " · Feedback";
+    document.title = (n ? `(${n}) ` : "") + F.session.name + " · Laganda Feedback";
   }
 
   F.onchange = (e) => {

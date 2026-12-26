@@ -4,7 +4,7 @@
 // not, and goes back to the variant. Fjordvik's wine red is put back.
 import { expect, type Page, test } from "@playwright/test";
 
-import { axe } from "./helpers.ts";
+import { axe, tap } from "./helpers.ts";
 import { CLUBS, loginAs, PERSONAS } from "./personas.ts";
 
 test.describe.configure({ mode: "serial" });
@@ -116,9 +116,10 @@ test("back to the variant of what the club does, and another one with one tap", 
   // Handball: the variant for sport.
   await expect(page.locator("html")).toContainClass("cl-2f74a8");
   await expect(page.getByTestId("variant-activity")).toHaveAttribute("aria-pressed", "true");
-  await page.getByTestId("variant-water").click();
+  await tap(page, "variant-water");
   await expect(page.getByTestId("variant-water")).toHaveAttribute("aria-pressed", "true");
-  await page.getByTestId("variant-activity").click();
+  await expect(page.locator("html")).not.toContainClass("cl-2f74a8");
+  await tap(page, "variant-activity");
   await expect(page.locator("html")).toContainClass("cl-2f74a8");
   await save(page, "#8c1d40", null);
   await expect(page.locator("html")).toContainClass("cl-8c1d40");
