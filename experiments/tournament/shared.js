@@ -710,7 +710,7 @@
   function updateHeader() {
     const title = S.title || "Turnering";
     if (titleEl.textContent !== title) titleEl.textContent = title;
-    document.title = title;
+    document.title = S.title ? `${S.title} · Laganda Turnering` : "Laganda Turnering";
     if (introEl && !isLeader() && mode !== "connecting") {
       const intro = "Matcher, resultat och tabeller. Sidan uppdateras av sig själv.";
       if (introEl.textContent !== intro) introEl.textContent = intro;
