@@ -2155,19 +2155,35 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
           const { rows } = await tx.execute<{ person_id: string }>(
             clubHolders(clubId, "club.automations.manage"),
           );
-          await notify(
-            tx,
-            rows.map((r) => ({
-              recipientPersonId: r.person_id,
-              clubId,
-              type: "automation.paused" as const,
+          const notice = {
+            clubId,
+            type: "automation.paused" as const,
+            about: [],
+            params: {},
+            dedupeKey: `automation.paused:${event.id}`,
+          };
+          const managers = rows.map((r) => r.person_id);
+          // A group's automation (P3.10): also the leader who installed it,
+          // whose page is the group's.
+          const { rows: leaders } = await tx.execute<{ person_id: string; group_id: string }>(sql`
+            SELECT run_as_person_id AS person_id, group_id FROM public.automation_installations
+            WHERE id = ${installationId}::uuid AND group_id IS NOT NULL`);
+          await notify(tx, [
+            ...managers.map((id) => ({
+              ...notice,
+              recipientPersonId: id,
               subjectType: "club_automations",
               subjectId: installationId,
-              about: [],
-              params: {},
-              dedupeKey: `automation.paused:${event.id}`,
             })),
-          );
+            ...leaders
+              .filter((l) => !managers.includes(l.person_id))
+              .map((l) => ({
+                ...notice,
+                recipientPersonId: l.person_id,
+                subjectType: "group_automations",
+                subjectId: l.group_id,
+              })),
+          ]);
           return;
         }
         default:

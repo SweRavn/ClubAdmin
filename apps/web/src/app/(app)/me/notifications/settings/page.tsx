@@ -13,7 +13,11 @@ import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 import { ActionForm, buttonClass } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
-import { getNotificationSettings, getPushDevices } from "../../../../../server/data.ts";
+import {
+  getMessageAutomations,
+  getNotificationSettings,
+  getPushDevices,
+} from "../../../../../server/data.ts";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -22,13 +26,15 @@ export async function generateMetadata() {
 }
 
 export default async function NotificationSettingsPage({ searchParams }: Props) {
-  const [t, locale, timeZone, query, settings, devices] = await Promise.all([
+  const [t, locale, timeZone, query, settings, devices, fromClubs] = await Promise.all([
     getTranslations(),
     getLocale(),
     getTimeZone(),
     searchParams,
     getNotificationSettings(),
     getPushDevices(),
+    // For information: without it the settings are shown all the same.
+    getMessageAutomations().catch(() => null),
   ]);
   const push = settings.channels.includes("push");
   return (
@@ -154,6 +160,26 @@ export default async function NotificationSettingsPage({ searchParams }: Props) 
           {t("common.save")}
         </button>
       </ActionForm>
+      {fromClubs && fromClubs.clubs.length > 0 ? (
+        <section className="space-y-2" data-testid="from-clubs">
+          <h2 className="text-lg font-semibold">{t("notifications.settings.fromClubs")}</h2>
+          <p className="text-sm text-muted">{t("notifications.settings.fromClubsHint")}</p>
+          {fromClubs.clubs.map((c) => (
+            <div key={c.club.id} className="space-y-1">
+              <h3 className="font-medium">{c.club.name}</h3>
+              <ul className="list-disc pl-5 text-sm">
+                {c.automations.map((a, i) => (
+                  <li key={i} data-testid="from-club-automation">
+                    {a.group
+                      ? t("notifications.settings.fromClubsGroup", { name: a.name, group: a.group })
+                      : a.name}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
+      ) : null}
       {push ? (
         <section className="space-y-2">
           <h2 className="text-lg font-semibold">{t("notifications.settings.devices")}</h2>

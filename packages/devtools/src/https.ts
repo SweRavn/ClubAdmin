@@ -14,7 +14,7 @@ export interface HttpsOptions {
   timeoutMs?: number;
   method?: string;
   headers?: Record<string, string>;
-  body?: string;
+  body?: string | Buffer;
 }
 
 /**
@@ -51,14 +51,24 @@ export function httpsRequest(url: string, options: HttpsOptions) {
 export const httpsGet = (url: string, options: Omit<HttpsOptions, "method" | "body">) =>
   httpsRequest(url, options);
 
-/** A minimal `fetch` over httpsRequest (string bodies), for API clients in the dev tools. */
+/** A minimal `fetch` over httpsRequest (text and forms), for API clients in the dev tools. */
 export function fetchWithCa(ca: string): typeof fetch {
   return (async (input: string | URL, init: RequestInit = {}) => {
+    const headers = new Headers(init.headers);
+    let body: string | Buffer | undefined;
+    if (typeof init.body === "string") body = init.body;
+    else if (init.body instanceof FormData) {
+      // The form as bytes, and the content type with its boundary.
+      const form = new Response(init.body);
+      headers.set("content-type", form.headers.get("content-type") ?? "");
+      body = Buffer.from(await form.arrayBuffer());
+      headers.set("content-length", String(body.length));
+    }
     const res = await httpsRequest(String(input), {
       ca,
       method: init.method ?? "GET",
-      headers: Object.fromEntries(new Headers(init.headers).entries()),
-      ...(typeof init.body === "string" ? { body: init.body } : {}),
+      headers: Object.fromEntries(headers.entries()),
+      ...(body === undefined ? {} : { body }),
     });
     return new Response(res.status === 204 ? null : res.body, { status: res.status });
   }) as typeof fetch;

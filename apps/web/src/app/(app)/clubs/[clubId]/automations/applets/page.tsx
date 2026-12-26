@@ -8,22 +8,34 @@ import { RowLink } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { ActionForm, secondaryButtonClass } from "../../../../../../components/action-form.tsx";
 import {
   automationAccess,
   localized,
   triggerName,
 } from "../../../../../../components/automations.tsx";
+import { FormError } from "../../../../../../components/form-error.tsx";
+import { HelpButton } from "../../../../../../components/help-button.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { getClubApplets } from "../../../../../../server/data.ts";
+import { FILE_AS_TEXT } from "../../../../../../server/file-fields.ts";
 
-type Props = { params: Promise<{ clubId: string }> };
+type Props = {
+  params: Promise<{ clubId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
 export async function generateMetadata() {
   return { title: (await getTranslations())("automations.own.title") };
 }
 
-export default async function OwnAppletsPage({ params }: Props) {
-  const [{ clubId }, t, locale] = await Promise.all([params, getTranslations(), getLocale()]);
+export default async function OwnAppletsPage({ params, searchParams }: Props) {
+  const [{ clubId }, query, t, locale] = await Promise.all([
+    params,
+    searchParams,
+    getTranslations(),
+    getLocale(),
+  ]);
   const { club, manage } = await automationAccess(clubId);
   if (!manage) notFound();
   const { items } = await getClubApplets(club.id);
@@ -34,6 +46,7 @@ export default async function OwnAppletsPage({ params }: Props) {
         <PageHeading helpTopic="automations.build">{t("automations.own.title")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("automations.own.intro")}</p>
       </div>
+      <FormError code={query.error} />
       <LinkButton href={`/clubs/${club.id}/automations/applets/new`} data-testid="applet-new">
         {t("automations.own.new")}
       </LinkButton>
@@ -49,12 +62,40 @@ export default async function OwnAppletsPage({ params }: Props) {
               <p className="text-sm text-muted">
                 {triggerName(t, a.trigger)} ·{" "}
                 {t("automations.version", { version: a.latestVersion })} ·{" "}
-                {t(enumKey("automations.appletStatus", a.status))}
+                {a.needsReview
+                  ? t("automations.own.needsReview")
+                  : t(enumKey("automations.appletStatus", a.status))}
               </p>
             </li>
           ))}
         </ul>
       )}
+      <section className="space-y-2" aria-labelledby="applet-import">
+        <h2 id="applet-import" className="text-lg font-semibold">
+          {t("automations.own.importTitle")} <HelpButton topic="automations.files" />
+        </h2>
+        <p className="max-w-prose text-sm text-muted">{t("automations.own.importHelp")}</p>
+        <ActionForm
+          action="import-applet"
+          className="flex flex-wrap items-end gap-3"
+          testId="applet-import-form"
+        >
+          <input type="hidden" name="clubId" value={club.id} />
+          <label className="space-y-1">
+            <span className="block text-sm font-medium">{t("automations.own.importFile")}</span>
+            <input
+              type="file"
+              name={`${FILE_AS_TEXT}manifest`}
+              accept="application/json,.json"
+              required
+              data-testid="applet-file"
+            />
+          </label>
+          <button type="submit" className={secondaryButtonClass} data-testid="applet-import">
+            {t("automations.own.importButton")}
+          </button>
+        </ActionForm>
+      </section>
     </div>
   );
 }

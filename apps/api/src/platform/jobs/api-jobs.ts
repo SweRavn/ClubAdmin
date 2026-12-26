@@ -18,12 +18,13 @@ import {
 } from "graphile-worker";
 
 import type { ActivitiesService } from "../../modules/activities/index.ts";
-import type { AutomationsRunner } from "../../modules/automations/index.ts";
+import type { AutomationsRunner, AutomationsTriggers } from "../../modules/automations/index.ts";
 import type { BackgroundChecksService } from "../../modules/background-checks/index.ts";
 import type { BookingsService } from "../../modules/bookings/index.ts";
 import type { CashDesksService } from "../../modules/cash-desks/index.ts";
 import type { EventsService } from "../../modules/events/index.ts";
 import type { PayoutsService } from "../../modules/expenses/index.ts";
+import type { FeeRunsService } from "../../modules/fees/index.ts";
 import type { GrantsService } from "../../modules/grants/index.ts";
 import type { MemberImportsService } from "../../modules/members/index.ts";
 import type { PaymentsService } from "../../modules/payments/index.ts";
@@ -121,6 +122,19 @@ export function paymentTasks(payments: PaymentsService): TaskList {
   };
 }
 
+const FeeRunPayload = z.object({ clubId: z.uuid(), runId: z.uuid() });
+
+export function feeRunTasks(runs: FeeRunsService): TaskList {
+  return {
+    // Fee runs (P3.10, ADR 0065): one computed into drafts, or a confirmed
+    // one sent in batches. The worker's `fees:runs` wakes interrupted ones.
+    "fees:run": async (payload, helpers) => {
+      const { clubId, runId } = FeeRunPayload.parse(payload);
+      await runs.runJob(clubId, runId, helpers.job.attempts >= helpers.job.max_attempts);
+    },
+  };
+}
+
 export function payoutTasks(payouts: PayoutsService): TaskList {
   return {
     // Claims paid out through a payment plugin (P3.9): payouts not started
@@ -144,11 +158,25 @@ export function cashDeskTasks(desks: CashDesksService): TaskList {
   };
 }
 
-export function automationTasks(runner: AutomationsRunner): TaskList {
+const LeaderPayload = z.object({ clubId: z.uuid(), membershipId: z.uuid() });
+
+export function automationTasks(
+  runner: AutomationsRunner,
+  triggers: AutomationsTriggers,
+): TaskList {
   return {
     // Automations (P3.18): the runs the worker added, and those whose wait has passed.
     "automations:run": async () => {
       await runner.runDue();
+    },
+    // P3.10: a new leader without a check (enqueued by the worker), and the
+    // seasons and grant deadlines some automation waits for.
+    "automations:leader_added": async (payload) => {
+      const { clubId, membershipId } = LeaderPayload.parse(payload);
+      await triggers.leaderAdded(clubId, membershipId);
+    },
+    "automations:dates": async () => {
+      await triggers.publishDates();
     },
   };
 }
@@ -183,7 +211,8 @@ export function privacyTasks(exports: DataExportJobDeps, erasure: ErasureJobDeps
  * payments and refunds are asked about (P3.6), as are claims paid out
  * through a plugin (P3.9); automations' runs whose
  * wait has passed (P3.18; the worker wakes it for new runs). Every 15
- * minutes: watched sources that are due (P3.19). Every ten minutes: erasures whose grace period has passed. Daily: series extended
+ * minutes: watched sources that are due (P3.19). Every six hours: the
+ * automations' seasons and grant deadlines (P3.10). Every ten minutes: erasures whose grace period has passed. Daily: series extended
  * to the horizon (P1.14), grant deadline reminders (P2.7), background-check
  * reminders (P2.8).
  */
@@ -195,6 +224,7 @@ export const API_CRONTAB = [
   "*/10 * * * * privacy:erase ?max=1",
   "*/15 * * * * watches:fetch ?max=1",
   "*/15 * * * * bookings:due ?max=1",
+  "17 3,9,15,21 * * * automations:dates ?max=1",
   "23 2 * * * activities:extend_series ?max=1",
   "41 6 * * * grants:deadline_reminders ?max=1",
   "53 6 * * * background_checks:reminders ?max=1",
@@ -223,7 +253,9 @@ export function startApiJobs(options: {
   payments: PaymentsService;
   cashDesks: CashDesksService;
   payouts: PayoutsService;
+  feeRuns: FeeRunsService;
   automations: AutomationsRunner;
+  automationTriggers: AutomationsTriggers;
   watches: WatchesFetcher;
   exports: DataExportJobDeps;
   erasure: ErasureJobDeps;
@@ -244,7 +276,8 @@ export function startApiJobs(options: {
       ...paymentTasks(options.payments),
       ...cashDeskTasks(options.cashDesks),
       ...payoutTasks(options.payouts),
-      ...automationTasks(options.automations),
+      ...feeRunTasks(options.feeRuns),
+      ...automationTasks(options.automations, options.automationTriggers),
       ...watchTasks(options.watches, options.logger),
       ...privacyTasks(options.exports, options.erasure),
     },

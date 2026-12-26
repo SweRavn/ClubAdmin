@@ -155,6 +155,12 @@ async function noticesOf(personId: string) {
   return rows;
 }
 
+const handler = () =>
+  notificationsHandler({
+    channels: { email: true, push: true },
+    mail: { webUrl: "https://laganda.test", invitationTokenKey: undefined },
+  });
+
 describe("events", () => {
   it("add one run per installation and occurrence, and wake the runner", async () => {
     const x = await club();
@@ -308,12 +314,6 @@ describe("watched items (P3.19)", () => {
 });
 
 describe("notices", () => {
-  const handler = () =>
-    notificationsHandler({
-      channels: { email: true, push: true },
-      mail: { webUrl: "https://laganda.test", invitationTokenKey: undefined },
-    });
-
   it("reach the guardians who receive messages about the child, never the relative", async () => {
     const x = await club();
     const runId = uuidv7();
@@ -360,5 +360,200 @@ describe("notices", () => {
     });
     await outbox.dispatch(t.db, event, [handler()]);
     expect((await noticesOf(x.manager)).map((n) => n.type)).toEqual(["automation.paused"]);
+  });
+});
+
+describe("groups, checks and grants (P3.10)", () => {
+  /** An installation of a one-step applet of the trigger, for a group or the club. */
+  async function install(clubId: string, runAs: string, trigger: object, groupId: string | null) {
+    const [applet, version, installation] = [uuidv7(), uuidv7(), uuidv7()];
+    const key = `laganda.test-p310-${installation.slice(-10)}`;
+    const triggerKey = (trigger as { key: string }).key;
+    await t.query(
+      "admin",
+      `INSERT INTO applets (id, key, status, trigger_key, listed_at) VALUES ($1, $2, 'approved', $3, now())`,
+      [applet, key, triggerKey],
+    );
+    await t.query(
+      "admin",
+      `INSERT INTO applet_versions (id, applet_id, version, manifest, checksum)
+       VALUES ($1, $2, '1.0.0', $3, repeat('0', 64))`,
+      [version, applet, JSON.stringify(welcome(key, trigger))],
+    );
+    await t.query(
+      "admin",
+      `INSERT INTO automation_installations (id, club_id, applet_version_id, trigger_key, name,
+         run_as_person_id, group_id) VALUES ($1, $2, $3, $4, 'Test', $5, $6)`,
+      [installation, clubId, version, triggerKey, runAs, groupId],
+    );
+    return installation;
+  }
+
+  const contexts = async (installationId: string) =>
+    (
+      await t.query<{ context: Record<string, unknown> }>(
+        "admin",
+        "SELECT context FROM automation_runs WHERE installation_id = $1 ORDER BY id",
+        [installationId],
+      )
+    ).rows.map((r) => r.context);
+
+  it("take only what happened in the group, or below it for a section", async () => {
+    const x = await club();
+    const section = uuidv7();
+    await t.query(
+      "admin",
+      "INSERT INTO groups (id, club_id, kind, name) VALUES ($1, $2, 'section', 'Fotboll')",
+      [section, x.club],
+    );
+    await t.query("admin", "UPDATE groups SET parent_group_id = $1 WHERE id = $2", [
+      section,
+      x.otherGroup,
+    ]);
+    const trigger = { key: "group.member.added" };
+    const own = await install(x.club, x.anna, trigger, x.group);
+    // The group left open was filled in with the section itself.
+    const sections = await install(x.club, x.anna, { ...trigger, group: section }, section);
+    for (const groupId of [x.group, x.otherGroup]) {
+      const event = await publish(x.club, "group.member.added", {
+        clubId: x.club,
+        groupId,
+        personId: x.elsa,
+        membershipId: uuidv7(),
+      });
+      await outbox.dispatch(t.db, event, [automationsHandler()]);
+    }
+    expect(await contexts(own)).toEqual([{ groupId: x.group }]);
+    expect(await contexts(sections)).toEqual([{ groupId: x.otherGroup }]);
+
+    // A joint activity concerns each of its groups.
+    const activity = uuidv7();
+    const cancelled = await install(x.club, x.anna, { key: "activity.cancelled" }, section);
+    await t.query(
+      "admin",
+      `WITH a AS (INSERT INTO activities (id, club_id, kind, title, starts_at, ends_at,
+           created_by_person_id)
+         VALUES ($1, $2, 'training', 'Träning', now(), now() + interval '1 hour', $4) RETURNING id)
+       INSERT INTO activity_groups (club_id, activity_id, group_id)
+       SELECT $2, a.id, g FROM a, unnest($3::uuid[]) AS g`,
+      [activity, x.club, `{${x.group},${x.otherGroup}}`, x.manager],
+    );
+    const event = await publish(x.club, "activity.changed", {
+      clubId: x.club,
+      activityId: activity,
+      change: "cancelled",
+    });
+    await outbox.dispatch(t.db, event, [automationsHandler()]);
+    expect(await contexts(cancelled)).toEqual([
+      expect.objectContaining({ groupId: x.otherGroup, activityId: activity }),
+    ]);
+  });
+
+  it("ask about a new leader's check only where an automation wants to know", async () => {
+    const x = await club();
+    const jobs = async () =>
+      (
+        await t.query<{ n: number }>(
+          "admin",
+          `SELECT count(*)::int AS n FROM graphile_worker.jobs
+           WHERE task_identifier = 'automations:leader_added'`,
+        )
+      ).rows[0]!.n;
+    const added = async () => {
+      const event = await publish(x.club, "group.member.added", {
+        clubId: x.club,
+        groupId: x.group,
+        personId: x.anna,
+        membershipId: uuidv7(),
+      });
+      await outbox.dispatch(t.db, event, [automationsHandler()]);
+    };
+    const before = await jobs();
+    await added();
+    expect(await jobs()).toBe(before);
+    const own = await install(
+      x.club,
+      x.manager,
+      { key: "group.leader.added_without_check" },
+      x.group,
+    );
+    await added();
+    expect(await jobs()).toBe(before + 1);
+    // The answer (the API's job) becomes a run.
+    const event = await publish(x.club, "group.leader.added_without_check", {
+      clubId: x.club,
+      groupId: x.group,
+      personId: x.anna,
+      membershipId: uuidv7(),
+    });
+    await outbox.dispatch(t.db, event, [automationsHandler()]);
+    expect((await runsOf(own)).map((r) => r.subject_person_id)).toEqual([x.anna]);
+  });
+
+  it("add one run per leader before a season, and one per grant, for the chosen days", async () => {
+    const x = await club();
+    const season = (days: number) => ({
+      key: "background_check.missing_before_season",
+      offsetDays: days,
+    });
+    const [month, week, team] = [
+      await install(x.club, x.manager, season(30), null),
+      await install(x.club, x.manager, season(7), null),
+      await install(x.club, x.manager, season(30), x.otherGroup),
+    ];
+    const missing = await publish(x.club, "background_check.missing_before_season", {
+      clubId: x.club,
+      seasonId: uuidv7(),
+      startsOn: "2027-01-10",
+      days: 30,
+      leaders: [
+        { groupId: x.group, personId: x.anna },
+        { groupId: x.otherGroup, personId: x.anna },
+        { groupId: x.group, personId: x.gunilla },
+      ],
+    });
+    await outbox.dispatch(t.db, missing, [automationsHandler()]);
+    expect((await runsOf(month)).map((r) => r.subject_person_id)).toEqual([x.anna, x.gunilla]);
+    expect(await runsOf(week)).toEqual([]);
+    expect((await runsOf(team)).map((r) => r.subject_person_id)).toEqual([x.anna]);
+    expect(await contexts(team)).toEqual([
+      { groupId: x.otherGroup, offsetDays: 30, date: "2027-01-10" },
+    ]);
+
+    const grant = await install(x.club, x.manager, { key: "grant.deadline", offsetDays: 14 }, null);
+    for (const days of [14, 14, 7]) {
+      const event = await publish(x.club, "grant.deadline.upcoming", {
+        clubId: x.club,
+        pluginId: "se.lok-stod",
+        scheme: "lok",
+        period: "2026h2",
+        deadline: "2027-02-25",
+        days,
+      });
+      await outbox.dispatch(t.db, event, [automationsHandler()]);
+    }
+    expect(await contexts(grant)).toEqual([
+      { pluginId: "se.lok-stod", scheme: "lok", offsetDays: 14, date: "2027-02-25" },
+    ]);
+  });
+
+  it("tell the leader who installed it when a group's is paused", async () => {
+    const x = await club();
+    const own = await install(x.club, x.anna, { key: "group.member.added" }, x.group);
+    const event = await publish(x.club, "automation.paused", {
+      clubId: x.club,
+      installationId: own,
+    });
+    await outbox.dispatch(t.db, event, [handler()]);
+    const { rows } = await t.query<{ person: string; subject_type: string; subject_id: string }>(
+      "admin",
+      `SELECT recipient_person_id AS person, subject_type, subject_id FROM notifications
+       WHERE club_id = $1 AND type = 'automation.paused' ORDER BY subject_type`,
+      [x.club],
+    );
+    expect(rows).toEqual([
+      { person: x.manager, subject_type: "club_automations", subject_id: own },
+      { person: x.anna, subject_type: "group_automations", subject_id: x.group },
+    ]);
   });
 });

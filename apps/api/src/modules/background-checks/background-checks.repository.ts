@@ -198,6 +198,39 @@ export async function overviewRows(tx: Tx, clubId: string): Promise<OverviewRow[
   }));
 }
 
+/**
+ * The open memberships with a group role that needs a check: the club's (from
+ * its roles that need one, by their index), or one membership.
+ */
+export async function groupLeaders(
+  tx: Tx,
+  clubId: string,
+  membershipId: string | null,
+): Promise<
+  { groupId: string; personId: string; membershipId: string; category: BackgroundCheckCategory }[]
+> {
+  const { rows } = await tx.execute<{
+    group_id: string;
+    person_id: string;
+    id: string;
+    category: BackgroundCheckCategory;
+  }>(sql`
+    SELECT gm.group_id, gm.person_id, gm.id, r.background_check_category AS category
+    FROM public.roles r
+    JOIN public.group_memberships gm ON gm.club_id = r.club_id AND gm.role_id = r.id
+      AND gm.valid_to IS NULL ${membershipId ? sql`AND gm.id = ${membershipId}::uuid` : sql``}
+    JOIN public.groups g ON g.id = gm.group_id AND g.archived_at IS NULL
+    WHERE r.club_id = ${clubId}::uuid AND r.archived_at IS NULL
+      AND r.background_check_category IS NOT NULL
+    ORDER BY gm.person_id, gm.group_id`);
+  return rows.map((r) => ({
+    groupId: r.group_id,
+    personId: r.person_id,
+    membershipId: r.id,
+    category: r.category,
+  }));
+}
+
 /** Whether the person is in the club (a membership, a role or a group). */
 export async function inClub(tx: Tx, clubId: string, personId: string): Promise<boolean> {
   const { rows } = await tx.execute<{ ok: boolean }>(sql`

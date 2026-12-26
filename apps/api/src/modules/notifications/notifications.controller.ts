@@ -10,6 +10,8 @@ import { renderNotice } from "@laganda/server-kit/notifications";
 import {
   type MarkNotificationsReadInput,
   MarkNotificationsReadSchema,
+  type MessageAutomations,
+  MessageAutomationsSchema,
   type NotificationItem,
   type NotificationList,
   type NotificationListQuery,
@@ -153,6 +155,20 @@ export class NotificationsController {
   ): Promise<{ count: number }> {
     await this.notifications.markRead(authz.context, body);
     return { count: await this.notifications.unreadCount(authz.context) };
+  }
+
+  @Endpoint({
+    method: "GET",
+    path: "message-automations",
+    summary: "What my clubs' automations send me or my children (names only)",
+    tags: ["notifications"],
+    access: { authenticated: true },
+    response: MessageAutomationsSchema,
+  })
+  messageAutomations(
+    @CurrentAuthorization() authz: RequestAuthorization,
+  ): Promise<MessageAutomations> {
+    return this.notifications.messageAutomations(authz.context);
   }
 
   @Endpoint({

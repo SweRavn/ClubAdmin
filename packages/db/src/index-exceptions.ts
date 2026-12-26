@@ -42,6 +42,7 @@ export const UNINDEXED_FOREIGN_KEYS: Record<string, string> = {
   "public.group_owners(person_id)": SMALL,
   "public.chat_mutes(person_id)": SMALL,
   "public.applets(created_by_person_id)": SMALL,
+  "public.applets(import_reviewed_by_person_id)": SMALL,
   "public.applet_versions(created_by_person_id)": SMALL,
   "public.applet_versions(reviewed_by_person_id)": SMALL,
 

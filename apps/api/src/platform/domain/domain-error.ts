@@ -708,6 +708,16 @@ export const DOMAIN_ERRORS = {
   fee_plan_inactive: "conflict",
   /** No fiscal year or season contains the date. */
   fee_period_unknown: "conflict",
+  /** As many runs as the club may have computed or under way at once. */
+  fee_runs_open: "conflict",
+  /** The run is not in a state for this (being computed or sent, or done). */
+  fee_run_state: "conflict",
+  /** The run has no invoices to send. */
+  fee_run_empty: "conflict",
+  /** Why a run waits again: what it would invoice changed since the preview. */
+  fee_run_changed: "conflict",
+  /** Why a run failed: an unexpected error, tried several times. */
+  fee_run_error: "conflict",
   /** The payer must be the person or a guardian who acts for them. */
   fee_payer_invalid: "validation",
   /** The person is already exempted from the fee for that period. */
@@ -733,6 +743,12 @@ export const DOMAIN_ERRORS = {
   automation_version_mismatch: "validation",
   /** The installer may not use the trigger or one of the actions. */
   automation_permission: "forbidden",
+  /** An automation for one group that would do something outside it (P3.10). */
+  automation_group_scope: "validation",
+  /** An applet from a file nobody has reviewed cannot be installed or offered (P3.10). */
+  applet_unreviewed: "conflict",
+  /** The file points at groups, roles or documents of another club (P3.10). */
+  applet_foreign_ids: "validation",
   /** Installations per club (AUTOMATION_INSTALLATIONS_MAX). */
   automation_limit: "conflict",
   /** The run does not wait for a confirmation. */

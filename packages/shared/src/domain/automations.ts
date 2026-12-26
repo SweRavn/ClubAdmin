@@ -8,6 +8,7 @@
 // checked by the API, which has the ICU parser.
 
 import { PersonSummarySchema } from "../auth/schemas.ts";
+import type { RolePermission } from "../authorization/permission-catalogue.ts";
 import type { Permission } from "../permissions.ts";
 import { z } from "../zod.ts";
 
@@ -35,6 +36,8 @@ export const AUTOMATION_VARIABLES = [
   "item.summary",
   "item.link",
   "source.name",
+  // A grant's name from its plugin (P3.10): public, in the reader's language.
+  "grant.name",
 ] as const;
 export type AutomationVariable = (typeof AUTOMATION_VARIABLES)[number];
 
@@ -109,6 +112,11 @@ export interface AutomationTriggerDefinition {
   filters: readonly AutomationFilter[];
   /** Needed, besides `club.automations.manage`, to install an applet using it. */
   permission: Permission;
+  /**
+   * What someone needs in a group to install it for that group alone
+   * (P3.10, ADR 0066); none: the trigger is the club's only.
+   */
+  groupPermission?: RolePermission;
   /** Whether the same subject can trigger it again (an event, not a once-only fact). */
   repeats: boolean;
 }
@@ -116,9 +124,8 @@ export interface AutomationTriggerDefinition {
 const t = (definition: AutomationTriggerDefinition) => definition;
 
 /**
- * The first catalogue (P3.18 decision 3), and P3.19's news from a watched
- * source. Later work adds to it (a leader lacking a check, grant
- * deadlines: #33).
+ * The first catalogue (P3.18 decision 3), P3.19's news from a watched
+ * source, and P3.10's leaders without a check and grant deadlines (#33).
  */
 export const AUTOMATION_TRIGGERS = [
   t({
@@ -152,6 +159,7 @@ export const AUTOMATION_TRIGGERS = [
     variables: ["person.givenName", "club.name", "group.name", "link"],
     filters: ["group", "age"],
     permission: "club.members.read",
+    groupPermission: "group.lead",
     repeats: true,
   }),
   t({
@@ -233,8 +241,7 @@ export const AUTOMATION_TRIGGERS = [
   }),
   // Team cash desks (P3.8): a share was paid; N days before or after a
   // contribution's due date, unpaid shares only. The treasurer installs
-  // them (club level, issue #39); keepers installing for their own desk is
-  // planned with group-scoped automations (P3.10).
+  // them for the club, a desk's keeper for their own group (P3.10).
   t({
     key: "cash_desk.contribution_paid",
     category: "money",
@@ -244,6 +251,7 @@ export const AUTOMATION_TRIGGERS = [
     variables: ["person.givenName", "club.name", "group.name", "link"],
     filters: ["group"],
     permission: "club.cash_desks.manage",
+    groupPermission: "group.cash_desk.manage",
     repeats: true,
   }),
   t({
@@ -255,6 +263,20 @@ export const AUTOMATION_TRIGGERS = [
     variables: ["person.givenName", "club.name", "group.name", "date", "link"],
     filters: ["group", "offset"],
     permission: "club.cash_desks.manage",
+    groupPermission: "group.cash_desk.manage",
+    repeats: true,
+  }),
+  // N days before a grant's last day to report, from the club's grant
+  // plugins, while the report is not locked (P3.10, #33).
+  t({
+    key: "grant.deadline",
+    category: "money",
+    kind: "date",
+    subject: "club",
+    personSubject: false,
+    variables: ["club.name", "grant.name", "date", "link"],
+    filters: ["offset"],
+    permission: "club.grants.read",
     repeats: true,
   }),
   t({
@@ -288,6 +310,7 @@ export const AUTOMATION_TRIGGERS = [
     variables: ["club.name", "group.name", "activity.title", "date", "link"],
     filters: ["group"],
     permission: "club.activities.read",
+    groupPermission: "group.lead",
     repeats: true,
   }),
   t({
@@ -300,6 +323,33 @@ export const AUTOMATION_TRIGGERS = [
     variables: ["person.givenName", "club.name", "date", "link"],
     filters: ["offset"],
     permission: "club.background_checks.read",
+    repeats: true,
+  }),
+  // P3.10 (#33): someone got a group role that needs a check under the
+  // club's rules and has no valid one; N days before a season, each leader
+  // still without one that lasts to its start. Never what a check said.
+  t({
+    key: "group.leader.added_without_check",
+    category: "safety",
+    kind: "event",
+    subject: "person",
+    personSubject: true,
+    variables: ["person.givenName", "club.name", "group.name", "link"],
+    filters: ["group"],
+    permission: "club.background_checks.read",
+    groupPermission: "group.lead",
+    repeats: true,
+  }),
+  t({
+    key: "background_check.missing_before_season",
+    category: "safety",
+    kind: "date",
+    subject: "person",
+    personSubject: true,
+    variables: ["person.givenName", "club.name", "group.name", "date", "link"],
+    filters: ["group", "offset"],
+    permission: "club.background_checks.read",
+    groupPermission: "group.lead",
     repeats: true,
   }),
   t({
@@ -426,6 +476,11 @@ export const AUTOMATION_LIMITS = {
 export const AUTOMATION_CONFIRM_ABOVE = 50;
 /** Runs per club and day, beyond which occurrences are skipped (`daily_limit`). */
 export const AUTOMATION_DAILY_RUNS = 500;
+/** Installations of the club, and of one of its groups (P3.10). */
+export const AUTOMATION_INSTALLATIONS_MAX = 50;
+export const AUTOMATION_GROUP_INSTALLATIONS_MAX = 10;
+/** The largest manifest taken from a file (P3.10), as JSON. */
+export const APPLET_FILE_BYTES = 128 * 1024;
 /** An installation is paused after this many failures in a row. */
 export const AUTOMATION_FAILURES_TO_PAUSE = 3;
 /** Days the run log is kept (maintainer decision 5). */
@@ -693,6 +748,8 @@ export const AutomationTriggerInfoSchema = z
     variables: z.array(z.enum(AUTOMATION_VARIABLES)),
     filters: z.array(z.enum(AUTOMATION_FILTERS)),
     repeats: z.boolean(),
+    /** Can be installed for one group, by those who lead it or keep its cash desk (P3.10). */
+    groupScope: z.boolean(),
   })
   .openapi("AutomationTrigger");
 
@@ -707,6 +764,8 @@ export const AppletSummarySchema = z
     name: LocalizedOut,
     description: LocalizedOut,
     trigger: z.string(),
+    /** It came from a file and nobody has reviewed it yet: it cannot be installed (P3.10). */
+    needsReview: z.boolean(),
   })
   .openapi("AppletSummary");
 export type AppletSummary = z.infer<typeof AppletSummarySchema>;
@@ -738,6 +797,8 @@ export const AutomationInstallationSchema = z
       official: z.boolean(),
     }),
     trigger: z.string(),
+    /** The group it is for (P3.10); null: the whole club. */
+    group: z.object({ id: z.uuid(), name: z.string() }).nullable(),
     /** A newer version is available to update to. */
     updateAvailable: z.string().nullable(),
     parameters: AutomationParameterValuesSchema,
@@ -754,8 +815,36 @@ export const InstallAutomationSchema = z
     name: z.string().trim().min(1).max(AUTOMATION_LIMITS.name).optional(),
     parameters: AutomationParameterValuesSchema.default({}),
     enabled: z.boolean().default(true),
+    /** Only for this group of the club, and what is below it (P3.10). */
+    groupId: z.uuid().optional(),
   })
   .openapi("InstallAutomation");
+
+/** Installing for a group (the group is the path's). */
+export const InstallGroupAutomationSchema = InstallAutomationSchema.omit({
+  groupId: true,
+}).openapi("InstallGroupAutomation");
+export type InstallGroupAutomationInput = z.infer<typeof InstallGroupAutomationSchema>;
+
+/** A manifest from a file (P3.10): the club's own applet, to review before it is used. */
+export const ImportAppletSchema = z
+  .object({ manifest: AppletManifestSchema })
+  .openapi("ImportApplet");
+export type ImportAppletInput = z.infer<typeof ImportAppletSchema>;
+
+/** The version that was read: a newer one has to be read too. */
+export const ApproveAppletSchema = z.object({ versionId: z.uuid() }).openapi("ApproveApplet");
+export type ApproveAppletInput = z.infer<typeof ApproveAppletSchema>;
+
+/** The applets that can be installed for a group, with what its leaders need to read them. */
+export const GroupAppletListSchema = z
+  .object({
+    items: z.array(
+      AppletSummarySchema.extend({ versionId: z.uuid(), manifest: AppletManifestSchema }),
+    ),
+  })
+  .openapi("GroupAppletList");
+export type GroupAppletList = z.infer<typeof GroupAppletListSchema>;
 
 export const UpdateAutomationSchema = z
   .object({
@@ -831,6 +920,10 @@ export const AutomationMessageSchema = z
   })
   .openapi("AutomationMessage");
 
+/** The start of the keys of a club's own applets (built in the editor or imported). */
+export const clubAppletPrefix = (clubId: string): string =>
+  `club${clubId.replaceAll("-", "").slice(-8)}`;
+
 // --- Parameter values --------------------------------------------------------
 
 type ParamRefValue = { param: string };
@@ -873,6 +966,14 @@ export const AUTOMATION_TIMED_TRIGGERS: readonly string[] = AUTOMATION_TRIGGERS.
 
 export const AppletParamsSchema = z.object({ appletId: z.uuid() });
 export const ClubAppletParamsSchema = z.object({ clubId: z.uuid(), appletId: z.uuid() });
+export const AppletVersionParamsSchema = ClubAppletParamsSchema.extend({ versionId: z.uuid() });
+export const GroupAutomationParamsSchema = z.object({
+  groupId: z.uuid(),
+  automationId: z.uuid(),
+});
+export const GroupAutomationRunParamsSchema = GroupAutomationParamsSchema.extend({
+  runId: z.uuid(),
+});
 export const AutomationParamsSchema = z.object({ clubId: z.uuid(), automationId: z.uuid() });
 export const AutomationRunParamsSchema = z.object({
   clubId: z.uuid(),

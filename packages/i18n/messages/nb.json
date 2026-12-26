@@ -297,6 +297,7 @@
       "fees": "Hva gruppens medlemmer betaler",
       "edit": "Navn, årskull, plasser og hvem som kan bli med",
       "profile": "Hva gruppen driver med",
+      "automations": "Det som skjer av seg selv i gruppen",
       "publicPage": "Hva alle ser på klubbens nettsted",
       "publicPosts": "Skriv om en kamp eller en reise",
       "subgroup": "En gruppe under denne",
@@ -1244,6 +1245,11 @@
     "fee_plan_targets_invalid": "En av gruppene finnes ikke i klubben.",
     "fee_plan_inactive": "Avgiften er ikke aktiv.",
     "fee_period_unknown": "Det finnes ikke noe regnskapsår eller sesong som inneholder datoen.",
+    "fee_runs_open": "Det finnes allerede flere avgiftskjøringer som venter. Send eller fjern en av dem først.",
+    "fee_run_state": "Kjøringen har endret seg i mellomtiden. Last siden på nytt og se hvordan den ligger an.",
+    "fee_run_empty": "Kjøringen har ingen fakturaer å sende.",
+    "fee_run_changed": "Medlemmer eller avgifter er endret siden du så forslaget, så ingenting ble sendt. Se gjennom det nye forslaget og send på nytt.",
+    "fee_run_error": "Noe gikk galt. Det som allerede er sendt, står fast og sendes ikke på nytt.",
     "fee_payer_invalid": "Den som betaler må være en foresatt som kan opptre på vegne av barnet.",
     "fee_exemption_exists": "Personen er allerede fritatt fra avgiften for den perioden.",
     "invoice_credited": "Fakturaen er allerede kreditert.",
@@ -1392,6 +1398,10 @@
     "budget_paper_kind_required": "Velg minst ett underlag.",
     "payout_nothing_chosen": "Velg minst ett utlegg å betale ut.",
     "claim_receipt_needed": "Legg ved en kvittering, eller skriv hvorfor den mangler.",
+    "automation_group_scope": "Denne automatiseringen kan ikke legges til for en gruppe: den ville nådd andre enn gruppens egne.",
+    "applet_unreviewed": "Appleten kommer fra en fil. Noen må lese og godkjenne den først.",
+    "applet_foreign_ids": "Filen peker på grupper eller roller i en annen klubb. Be om en versjon der de velges når den legges til.",
+    "applet_file_invalid": "Filen kan ikke leses som en applet.",
     "own_post_approval": "Noen andre må lese det du selv har skrevet.",
     "public_post_adult_needed": "En voksen på laget eller i klubben må godkjenne det.",
     "public_post_club_approves": "Klubben godkjenner alle innlegg selv.",
@@ -2990,7 +3000,10 @@
       "removeDevice": "Slå av push",
       "deviceRemoved": "Telefonen får ikke lenger pushvarsler.",
       "pushPermission": "Tillat varsler for å få vite om avlyste treninger og endringer med en gang.",
-      "pushDenied": "Varsler er slått av for appen i telefonens innstillinger."
+      "pushDenied": "Varsler er slått av for appen i telefonens innstillinger.",
+      "fromClubs": "Meldinger fra klubben",
+      "fromClubsHint": "Dette sender klubben automatisk til deg eller barna dine. Kategorien Fra klubben ovenfor bestemmer hvordan du får dem.",
+      "fromClubsGroup": "{name} ({group})"
     },
     "unsubscribe": {
       "title": "Avslutt abonnement",
@@ -3908,6 +3921,12 @@
       "payment_settled": "{actor} avgjorde en betaling som betalingstjenesten ikke hadde svart om",
       "fee_exemption_granted": "{actor} fritok en person fra en avgift",
       "invoice_run_sent": "{actor} sendte fakturaer",
+      "fee_run_queued": "{actor} startet en avgiftskjøring",
+      "fee_run_previewed": "Et forslag til avgiftskjøring ble klart",
+      "fee_run_confirmed": "{actor} godkjente en avgiftskjøring",
+      "fee_run_failed": "En avgiftskjøring stoppet",
+      "fee_run_cancelled": "{actor} fjernet en avgiftskjøring som ikke var sendt",
+      "fee_exported": "{actor} eksporterte avgifter til en CSV-fil",
       "invoice_issued": "{actor} utstedte en faktura",
       "invoice_paid": "En faktura ble betalt",
       "invoice_payment_registered": "{actor} registrerte en betaling av en faktura",
@@ -4026,6 +4045,8 @@
       "fee_credit_refunded": "{actor} betalte tilbake et tilgodebeløp",
       "activity_training_plans_changed": "{actor} endret treningsplanen for en aktivitet",
       "activity_series_training_plans_changed": "{actor} endret treningsplanen for en aktivitetsserie",
+      "applet_imported": "{actor} leste inn en applet fra en fil",
+      "applet_import_reviewed": "{actor} godkjente en innlest applet",
       "public_post_submitted": "{actor} sendte inn et innlegg til nettsiden",
       "public_post_published": "Et innlegg ble publisert på nettsiden",
       "public_post_approved": "{actor} godkjente et innlegg til nettsiden",
@@ -7614,16 +7635,11 @@
     "runPlans": "Avgifter",
     "runOnDate": "Perioder som omfatter dagen",
     "grouping": "Fakturaer",
-    "runPreview": "Forhåndsvis",
-    "runPreviewTitle": "Forhåndsvisning",
-    "runCounts": "{invoices, plural, one {# faktura} other {# fakturaer}} med {lines, plural, one {# linje} other {# linjer}}, totalt {total}.",
     "runAlready": "{count, plural, one {# linje er} other {# linjer er}} allerede fakturert.",
     "runExempted": "{count, plural, one {# person er fritatt} other {# personer er fritatt}}.",
-    "runWithoutPayer": "{count, plural, one {# person har} other {# personer har}} ingen som betaler (et barn uten foresatt som representerer det):",
-    "runTruncated": "Flere fakturaer sendes enn det som vises her.",
     "runSend": "Send {count, plural, one {# faktura} other {# fakturaer}}",
     "runNothing": "Det er ingenting nytt å fakturere.",
-    "runSent": "Fakturaene er laget og sendes.",
+    "runToInvoices": "Vis fakturaene",
     "runsSent": "Utsendelser",
     "runsEmpty": "Ingen utsendelser ennå.",
     "runSummary": "{invoices, plural, one {# faktura} other {# fakturaer}}, {total}",
@@ -7678,7 +7694,39 @@
       "refundLater": "Betal resten tilbake",
       "save": "Spar som til gode",
       "saveHint": "Det som allerede er betalt, trekkes fra på neste faktura i stedet for å betales tilbake."
-    }
+    },
+    "runStart": "Beregn forslag",
+    "runStartHint": "Ingenting sendes nå. Serveren beregner fakturaene, og du ser dem før de sendes.",
+    "runsOpen": "Pågår eller venter på deg",
+    "runStatus": {
+      "previewing": "Beregnes",
+      "previewed": "Venter på å bli sendt",
+      "confirming": "Sendes",
+      "confirmed": "Sendt",
+      "failed": "Avbrutt"
+    },
+    "runWorking": "Fakturaene beregnes. Du kan forlate siden, arbeidet fortsetter.",
+    "runProgress": "{done} av {total} fakturaer er laget. Du kan forlate siden, arbeidet fortsetter.",
+    "runProgressLabel": "Fakturaer laget",
+    "runDone": "Alle fakturaer er laget og sendes nå.",
+    "runResume": "Fortsett der det stoppet",
+    "runResumeHint": "{done} av {total} fakturaer ble laget. De sendes ikke på nytt.",
+    "runCancel": "Fjern forslaget",
+    "runCancelled": "Forslaget er fjernet. Ingenting ble sendt.",
+    "runWithoutPayerTitle": "Ingen kan betale for",
+    "runWithoutPayerHint": "Barna har ingen foresatt som representerer dem her, så de får ingen faktura.",
+    "runMore": "Vis flere",
+    "runHiddenPerson": "En person du ikke får se",
+    "exportTitle": "Eksporter CSV",
+    "exportHint": "En fil for regneark. Personene står med id, ikke med navn. Loggen viser at filen ble hentet.",
+    "exportFrom": "Fra",
+    "exportTo": "Til",
+    "exportKind": "Innhold",
+    "exportKinds": {
+      "invoices": "Fakturaer",
+      "payments": "Betalinger"
+    },
+    "exportSubmit": "Hent filen"
   },
   "automations": {
     "title": "Automatiseringer",
@@ -7833,7 +7881,8 @@
       "item_title": "Nyhetens tittel",
       "item_summary": "Nyhetens sammendrag",
       "item_link": "Lenke til nyheten",
-      "source_name": "Kildens navn"
+      "source_name": "Kildens navn",
+      "grant_name": "Tilskuddets navn"
     },
     "examples": {
       "person_givenName": "Alva",
@@ -7849,7 +7898,8 @@
       "item_title": "Nye regler for tilskudd",
       "item_summary": "Fra neste år endres reglene for aktivitetstilskudd.",
       "item_link": "https://www.example.org/nyheter/1",
-      "source_name": "Norges idrettsforbund"
+      "source_name": "Norges idrettsforbund",
+      "grant_name": "Aktivitetstilskudd"
     },
     "catalogue": {
       "title": "Katalog",
@@ -7879,8 +7929,19 @@
       "notices": {
         "saved": "Appleten er lagret.",
         "submitted": "Appleten er tilbudt og venter på gjennomgang.",
-        "withdrawn": "Appleten er trukket tilbake fra katalogen."
-      }
+        "withdrawn": "Appleten er trukket tilbake fra katalogen.",
+        "imported": "Appleten er lest inn. Gå gjennom den før den brukes.",
+        "approved": "Appleten er godkjent og kan legges til."
+      },
+      "importTitle": "Les inn fra en fil",
+      "importHelp": "En applet en annen klubb har lastet ned. Den blir et utkast: ingenting skjer før noen har lest og godkjent den.",
+      "importFile": "Fil (.json)",
+      "importButton": "Les inn",
+      "download": "Last ned som fil",
+      "needsReview": "Venter på at noen leser den",
+      "reviewTitle": "Les den før den brukes",
+      "reviewHelp": "Denne kommer fra en fil og er skrevet utenfor klubben. Les hva den gjør, hvem som får meldinger og hva som står i dem, også lenkene. Godkjenn bare hvis det er noe klubben vil sende.",
+      "approve": "Jeg har lest den: godkjenn"
     },
     "editor": {
       "newTitle": "Bygg en automatisering",
@@ -8008,7 +8069,10 @@
       "schedule_monthly": "Hver måned",
       "watch_item": "En overvåket kilde har en ny nyhet",
       "cash_desk_contribution_paid": "Et lagsbidrag er betalt",
-      "cash_desk_contribution_due": "Dager før eller etter et lagsbidrags forfallsdato"
+      "cash_desk_contribution_due": "Dager før eller etter et lagsbidrags forfallsdato",
+      "group_leader_added_without_check": "En ny leder mangler gyldig politiattest",
+      "background_check_missing_before_season": "Dager før sesongen: en leder mangler gyldig politiattest",
+      "grant_deadline": "Dager før siste dag for å søke et tilskudd"
     },
     "sentenceTriggers": {
       "member_joined": "et nytt medlem melder seg inn",
@@ -8031,9 +8095,20 @@
       "schedule_monthly": "det er tid hver måned",
       "watch_item": "en overvåket kilde har en ny nyhet",
       "cash_desk_contribution_paid": "et lagsbidrag er betalt",
-      "cash_desk_contribution_due": "et lagsbidrag ikke er betalt ved forfallsdatoen"
+      "cash_desk_contribution_due": "et lagsbidrag ikke er betalt ved forfallsdatoen",
+      "group_leader_added_without_check": "en ny leder mangler gyldig politiattest",
+      "background_check_missing_before_season": "sesongen snart begynner og en leder mangler gyldig politiattest",
+      "grant_deadline": "et tilskudd snart må være søkt"
     },
-    "noWatches": "Klubben overvåker ingen kilder ennå."
+    "noWatches": "Klubben overvåker ingen kilder ennå.",
+    "forGroup": "Bare for {group}",
+    "group": {
+      "intro": "Noe som skjer i gruppen, kan gi en melding til den det gjelder, et varsel til gruppens ansvarlige eller et utkast til en kunngjøring. En automatisering for gruppen når bare dem som hører til gruppen.",
+      "empty": "Gruppen har ingen automatiseringer ennå.",
+      "add": "Legg til for gruppen",
+      "nothing": "Det finnes ingenting du kan legge til for denne gruppen akkurat nå.",
+      "runAsYou": "Den sender i ditt navn og slutter hvis du ikke lenger har ansvar for gruppen. Klubben ser den og kan slå den av."
+    }
   },
   "watches": {
     "forward": {
@@ -10205,10 +10280,15 @@
       "attest": "Kontroller utlegg og kvitteringer, og attester eller avslå. Dine egne må noen andre ta."
     },
     "fees": {
-      "credits": "Når noen betaler for mye, spares pengene her og trekkes fra på neste faktura."
+      "credits": "Når noen betaler for mye, spares pengene her og trekkes fra på neste faktura.",
+      "runs": "Fakturaene beregnes først. De sendes når du har gått gjennom dem."
     },
     "duties": {
       "plan": "Her planlegger du gruppens vakter og hvor mange hver spiller skal ta. Du bestemmer også om de kan kjøpes fri, og til hvilken pris."
+    },
+    "automations": {
+      "files": "En fil fra en annen klubb blir et utkast. Ingenting skjer før noen har lest og godkjent den.",
+      "group": "Automatiseringer her gjelder bare denne gruppen og sender i ditt navn."
     },
     "search": {
       "functions": "Skriv hva du vil gjøre, så kommer du rett dit. Trykk / eller Ctrl+K for å begynne å søke."
@@ -11136,6 +11216,10 @@
       "groupEdit": {
         "title": "Endre en gruppes opplysninger",
         "words": "navn alder antall plasser redigere laget"
+      },
+      "groupAutomations": {
+        "title": "Automatiske utsendelser i en gruppe",
+        "words": "automatisering påminnelse lagbidrag velkomst"
       },
       "groupMove": {
         "title": "Flytte en gruppe til en annen seksjon",

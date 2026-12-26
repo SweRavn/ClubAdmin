@@ -14,6 +14,36 @@ export const DOMAIN_EVENTS = {
   "member.joined": z.object({ clubId: id, personId: id, membershipId: id }),
   /** A person was added to a group (P3.18). */
   "group.member.added": z.object({ clubId: id, groupId: id, personId: id, membershipId: id }),
+  /**
+   * Automations (P3.10, #33): someone got a group role that needs a
+   * background check and has no valid one; the leaders without one that
+   * lasts to a season's start; a grant's last day to report. Published by
+   * the API's jobs, for clubs with an automation of it only.
+   */
+  "group.leader.added_without_check": z.object({
+    clubId: id,
+    groupId: id,
+    personId: id,
+    membershipId: id,
+  }),
+  "background_check.missing_before_season": z.object({
+    clubId: id,
+    seasonId: id,
+    startsOn: z.iso.date(),
+    days: z.number().int().min(0),
+    leaders: z
+      .array(z.object({ groupId: id, personId: id }))
+      .min(1)
+      .max(500),
+  }),
+  "grant.deadline.upcoming": z.object({
+    clubId: id,
+    pluginId: z.string().regex(/^[a-z]{2,}(\.[a-z0-9-]+)+$/),
+    scheme: z.string().regex(/^[a-z][a-z0-9_-]{0,39}$/),
+    period: z.string().regex(/^[a-z0-9][a-z0-9_-]{0,39}$/),
+    deadline: z.iso.date(),
+    days: z.number().int().min(0),
+  }),
   /** A club role was assigned to a person (P3.18). */
   "role.assigned": z.object({ clubId: id, personId: id, roleId: id, assignmentId: id }),
   /** Automations (P3.18, ADR 0066): messages to send as notices (the worker finds the recipients). */

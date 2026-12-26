@@ -71,14 +71,25 @@ export async function ParameterFields({
   clubName,
   manifest,
   values,
+  group = false,
 }: {
   clubId: string;
   clubName: string;
   manifest: AppletManifest;
   values: AutomationParameterValues;
+  /**
+   * For one group (P3.10): its group settings are the group itself, and
+   * what only a club can choose (a role, its documents) is not asked for.
+   */
+  group?: boolean;
 }) {
   const [t, locale] = await Promise.all([runtimeTranslations(), getLocale()]);
-  const kinds = new Set(manifest.parameters.map((p) => p.kind));
+  const parameters = group
+    ? manifest.parameters.filter(
+        (p) => !["group", "role", "documents", "watch_source"].includes(p.kind),
+      )
+    : manifest.parameters;
+  const kinds = new Set(parameters.map((p) => p.kind));
   const [groups, roles, documents, watches] = await Promise.all([
     kinds.has("group") ? getClubGroups(clubId) : Promise.resolve([]),
     kinds.has("role") ? getClubRoles(clubId).then((r) => r.items) : Promise.resolve([]),
@@ -86,7 +97,7 @@ export async function ParameterFields({
     kinds.has("watch_source") ? getWatchesIfAllowed(clubId) : Promise.resolve([]),
   ]);
   const texts = await templateTexts(manifest.trigger.key, clubName);
-  if (manifest.parameters.length === 0) {
+  if (parameters.length === 0) {
     return <p className="text-sm text-muted">{t("automations.noParameters")}</p>;
   }
   return (
@@ -94,9 +105,9 @@ export async function ParameterFields({
       <input
         type="hidden"
         name="paramKeys"
-        value={manifest.parameters.map((p) => `${p.key}:${p.kind}`).join(",")}
+        value={parameters.map((p) => `${p.key}:${p.kind}`).join(",")}
       />
-      {manifest.parameters.map((p) => (
+      {parameters.map((p) => (
         <Field
           key={p.key}
           t={t}

@@ -11,7 +11,13 @@ import { uuidv7 } from "@laganda/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { notificationsHandler } from "../notifications/handler.ts";
-import { feesDocumentsHandler, renderFeeDocument, runFeesDaily, runFeesRetention } from "./fees.ts";
+import {
+  feesDocumentsHandler,
+  renderFeeDocument,
+  runFeeRuns,
+  runFeesDaily,
+  runFeesRetention,
+} from "./fees.ts";
 
 let t: TestDatabase;
 let retention: Database;
@@ -230,6 +236,62 @@ describe("notices", () => {
       [[justIssued, later, paid]],
     );
     expect(flags.every((f) => !f.overdue && !f.noticed)).toBe(true);
+  });
+});
+
+describe("fee runs (P3.10)", () => {
+  const run = async (status: string, ageMinutes: number, verified = false) => {
+    const id = uuidv7();
+    await admin(
+      `INSERT INTO fee_invoice_runs (id, club_id, name, plan_ids, on_date, grouping, issue_date,
+         currency, by_person_id, status, invoice_count,
+         total_minor, verified_at)
+       VALUES ($1, $2, 'Avgifter', $3, now(), 'per_payer', now(), 'SEK', $4, $5, 9, 90,
+         CASE WHEN $6 THEN now() END)`,
+      [id, club, [uuidv7()], parent, status, verified],
+    );
+    await admin(
+      `INSERT INTO fee_run_drafts (club_id, run_id, position, batch, payer_person_id, due_date, lines)
+       VALUES ($1, $2, 1, 0, $3, now(), '[]')`,
+      [club, id, parent],
+    );
+    // updated_at is the trigger's: set it back as the owner, past it.
+    await admin("ALTER TABLE fee_invoice_runs DISABLE TRIGGER USER");
+    await admin(
+      "UPDATE fee_invoice_runs SET updated_at = now() - make_interval(mins => $2) WHERE id = $1",
+      [id, ageMinutes],
+    );
+    await admin("ALTER TABLE fee_invoice_runs ENABLE TRIGGER USER");
+    return id;
+  };
+
+  it("takes up runs whose job was lost, and drops those nobody confirmed for a week", async () => {
+    const week = 7 * 24 * 60 + 5;
+    const [working, lost, shown, old, broken] = [
+      await run("confirming", 0, true),
+      await run("confirming", 10, true),
+      await run("previewed", 60),
+      await run("previewed", week),
+      await run("failed", week, true),
+    ];
+    expect(await runFeeRuns(t.db, new Date())).toEqual({ woken: 1, deleted: 1 });
+    const jobs = await admin<{ key: string }>(
+      "SELECT key FROM graphile_worker.jobs WHERE key LIKE 'fees:run:%'",
+    );
+    expect(jobs.map((j) => j.key)).toEqual([`fees:run:${lost}`]);
+    const left = await admin<{ id: string; status: string; drafts: number; n: number }>(
+      `SELECT r.id, r.status, r.invoice_count AS n,
+         (SELECT count(*)::int FROM fee_run_drafts d WHERE d.run_id = r.id) AS drafts
+       FROM fee_invoice_runs r WHERE r.id = ANY ($1) ORDER BY r.id`,
+      [[working, lost, shown, old, broken]],
+    );
+    expect(left).toEqual([
+      { id: working, status: "confirming", drafts: 1, n: 9 },
+      { id: lost, status: "confirming", drafts: 1, n: 9 },
+      { id: shown, status: "previewed", drafts: 1, n: 9 },
+      // What it sent (nothing here) is what it is; the rest is dropped.
+      { id: broken, status: "confirmed", drafts: 0, n: 0 },
+    ]);
   });
 });
 

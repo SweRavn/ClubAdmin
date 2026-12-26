@@ -14,6 +14,8 @@ import {
   CreateFeeCreditNoteSchema,
   type CreateFeeExemptionInput,
   CreateFeeExemptionSchema,
+  type CreateFeeInvoiceRunInput,
+  CreateFeeInvoiceRunSchema,
   type CreateFeePlanInput,
   CreateFeePlanSchema,
   FEE_BANK_ACCOUNT_KINDS,
@@ -28,15 +30,21 @@ import {
   type FeeExemptionList,
   FeeExemptionListSchema,
   FeeExemptionSchema,
+  type FeeExportQuery,
+  FeeExportQuerySchema,
   type FeeInvoice,
   type FeeInvoicePage,
   FeeInvoicePageSchema,
+  type FeeInvoiceRun,
   type FeeInvoiceRunInput,
   FeeInvoiceRunInputSchema,
   type FeeInvoiceRunList,
   FeeInvoiceRunListSchema,
   type FeeInvoiceRunPreview,
   FeeInvoiceRunPreviewSchema,
+  FeeInvoiceRunSchema,
+  type FeeInvoiceRunsQuery,
+  FeeInvoiceRunsQuerySchema,
   FeeInvoiceSchema,
   type FeeInvoiceSummary,
   type FeePayer,
@@ -49,6 +57,10 @@ import {
   type FeeReminderRunInput,
   FeeReminderRunInputSchema,
   FeeReminderRunSchema,
+  type FeeRunDraftPage,
+  FeeRunDraftPageSchema,
+  type FeeRunDraftsQuery,
+  FeeRunDraftsQuerySchema,
   type FeeSettings,
   type FeeSettingsInput,
   FeeSettingsInputSchema,
@@ -76,7 +88,8 @@ import {
   UpdateFeePlanSchema,
   z,
 } from "@laganda/shared";
-import { Body, Controller, Param, Query } from "@nestjs/common";
+import { Body, Controller, Param, Query, Res } from "@nestjs/common";
+import type { FastifyReply } from "fastify";
 
 import { Endpoint } from "../../platform/http/endpoint.ts";
 import { ProblemError } from "../../platform/http/problem-error.ts";
@@ -91,6 +104,8 @@ import { RequiresEntitlement } from "../entitlements/index.ts";
 import { RecentAuth, RequireMfa } from "../identity/index.ts";
 import { PeopleService } from "../people/index.ts";
 import type { CreditRow } from "./fee-credits.repository.ts";
+import { invoicesCsv, paymentsCsv } from "./fee-export.ts";
+import { FeeRunsService, resumable } from "./fee-runs.service.ts";
 import type { ExemptionRow, PlanRow, RunRow } from "./fees.repository.ts";
 import {
   balanceOf,
@@ -106,6 +121,7 @@ import {
 const TAGS = ["fees"];
 const PlanParamsSchema = ClubParamsSchema.extend({ planId: z.uuid() });
 const ExemptionParamsSchema = ClubParamsSchema.extend({ exemptionId: z.uuid() });
+const RunParamsSchema = ClubParamsSchema.extend({ runId: z.uuid() });
 const InvoiceParamsSchema = ClubParamsSchema.extend({ invoiceId: z.uuid() });
 const CreditParamsSchema = ClubParamsSchema.extend({ creditId: z.uuid() });
 const ReminderParamsSchema = InvoiceParamsSchema.extend({ reminderId: z.uuid() });
@@ -118,11 +134,18 @@ type People = Map<string, PersonSummary>;
 @Controller()
 export class FeesController {
   private readonly fees: FeesService;
+  private readonly feeRuns: FeeRunsService;
   private readonly people: PeopleService;
   private readonly presenter: PersonPresenter;
 
-  constructor(fees: FeesService, people: PeopleService, presenter: PersonPresenter) {
+  constructor(
+    fees: FeesService,
+    feeRuns: FeeRunsService,
+    people: PeopleService,
+    presenter: PersonPresenter,
+  ) {
     this.fees = fees;
+    this.feeRuns = feeRuns;
     this.people = people;
     this.presenter = presenter;
   }
@@ -357,8 +380,9 @@ export class FeesController {
   @Endpoint({
     method: "POST",
     path: "clubs/:clubId/invoice-runs",
-    summary: "Previews an invoice run, or writes it when confirmed",
+    summary: "Previews an invoice run, or writes it at once when confirmed (use previews)",
     tags: TAGS,
+    deprecated: true,
     access: { permission: "club.fees.manage", resource: "club" },
     request: { params: ClubParamsSchema, body: FeeInvoiceRunInputSchema },
     response: FeeInvoiceRunPreviewSchema,
@@ -378,29 +402,184 @@ export class FeesController {
   @Endpoint({
     method: "GET",
     path: "clubs/:clubId/invoice-runs",
-    summary: "The club's invoice runs, newest first",
+    summary: "The club's invoice runs, newest first: sent, or computed and under way",
     tags: TAGS,
     access: { permission: "club.fees.read", resource: "club" },
-    request: { params: ClubParamsSchema, query: PageQuerySchema },
+    request: { params: ClubParamsSchema, query: FeeInvoiceRunsQuerySchema },
     response: FeeInvoiceRunListSchema,
   })
   @RequiresEntitlement("member_fees")
   async runs(
     @CurrentAuthorization() authz: RequestAuthorization,
     @Param() params: z.infer<typeof ClubParamsSchema>,
-    @Query() query: z.infer<typeof PageQuerySchema>,
+    @Query() query: FeeInvoiceRunsQuery,
   ): Promise<FeeInvoiceRunList> {
-    const page = await this.fees.runs(
-      tenantContext(authz, params.clubId),
-      query.cursor ?? null,
-      query.limit,
-    );
+    const page = await this.fees.runs(tenantContext(authz, params.clubId), {
+      state: query.state,
+      cursor: query.cursor ?? null,
+      limit: query.limit,
+    });
     const people = await this.present(
       authz,
       params.clubId,
       page.items.map((r) => r.byPersonId),
     );
     return { items: page.items.map((r) => toRun(r, people)), nextCursor: page.nextCursor };
+  }
+
+  @Endpoint({
+    method: "POST",
+    path: "clubs/:clubId/invoice-runs/previews",
+    summary: "Asks for an invoice run: a job computes it, nothing is sent until it is confirmed",
+    tags: TAGS,
+    access: { permission: "club.fees.manage", resource: "club" },
+    request: { params: ClubParamsSchema, body: CreateFeeInvoiceRunSchema },
+    response: FeeInvoiceRunSchema,
+    status: 202,
+    rateLimit: { max: 30, timeWindowMs: 60_000 },
+  })
+  @RequiresEntitlement("member_fees")
+  async createRun(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof ClubParamsSchema>,
+    @Body() body: CreateFeeInvoiceRunInput,
+  ): Promise<FeeInvoiceRun> {
+    const row = await this.feeRuns.create(tenantContext(authz, params.clubId), body);
+    return this.toInvoiceRun(authz, params.clubId, row);
+  }
+
+  @Endpoint({
+    method: "GET",
+    path: "clubs/:clubId/invoice-runs/:runId",
+    summary: "An invoice run with its state and progress",
+    tags: TAGS,
+    access: { permission: "club.fees.read", resource: "club" },
+    request: { params: RunParamsSchema },
+    response: FeeInvoiceRunSchema,
+  })
+  @RequiresEntitlement("member_fees")
+  async invoiceRun(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof RunParamsSchema>,
+  ): Promise<FeeInvoiceRun> {
+    const row = await this.feeRuns.run(tenantContext(authz, params.clubId), params.runId);
+    return this.toInvoiceRun(authz, params.clubId, row);
+  }
+
+  @Endpoint({
+    method: "GET",
+    path: "clubs/:clubId/invoice-runs/:runId/drafts",
+    summary: "The invoices a run will send (or has left), or the people nobody can pay for",
+    tags: TAGS,
+    access: { permission: "club.fees.read", resource: "club" },
+    request: { params: RunParamsSchema, query: FeeRunDraftsQuerySchema },
+    response: FeeRunDraftPageSchema,
+  })
+  @RequiresEntitlement("member_fees")
+  async runDrafts(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof RunParamsSchema>,
+    @Query() query: FeeRunDraftsQuery,
+  ): Promise<FeeRunDraftPage> {
+    const page = await this.feeRuns.drafts(tenantContext(authz, params.clubId), params.runId, {
+      withoutPayer: query.kind === "without_payer",
+      cursor: query.cursor ?? null,
+      limit: query.limit,
+    });
+    const people = await this.present(
+      authz,
+      params.clubId,
+      page.items.flatMap((d) => [d.payerPersonId, ...d.lines.map((l) => l.personId)]),
+    );
+    return {
+      items: page.items.map((d) => ({
+        id: d.id,
+        payer: (d.payerPersonId && people.get(d.payerPersonId)) || null,
+        dueDate: d.dueDate,
+        totalMinor: d.totalMinor,
+        creditMinor: d.creditMinor,
+        lines: d.lines.map((l) => ({
+          person: people.get(l.personId) ?? null,
+          planId: l.planId,
+          description: page.planNames.get(l.planId) ?? "",
+          periodStart: l.periodStart ?? null,
+          periodEnd: l.periodEnd ?? null,
+          instalment: l.instalment ?? 1,
+          instalments: l.instalments ?? 1,
+          baseMinor: l.baseMinor ?? 0,
+          discountMinor: l.discountMinor ?? 0,
+          amountMinor: l.amountMinor ?? 0,
+          discounts: l.discounts ?? [],
+        })),
+      })),
+      nextCursor: page.nextCursor,
+    };
+  }
+
+  @Endpoint({
+    method: "POST",
+    path: "clubs/:clubId/invoice-runs/:runId/confirmation",
+    summary: "Sends a computed run as it was shown, or goes on with one that failed on the way",
+    tags: TAGS,
+    access: { permission: "club.fees.manage", resource: "club" },
+    request: { params: RunParamsSchema },
+    response: FeeInvoiceRunSchema,
+    status: 202,
+  })
+  @RequiresEntitlement("member_fees")
+  async confirmRun(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof RunParamsSchema>,
+  ): Promise<FeeInvoiceRun> {
+    const row = await this.feeRuns.confirm(tenantContext(authz, params.clubId), params.runId);
+    return this.toInvoiceRun(authz, params.clubId, row);
+  }
+
+  @Endpoint({
+    method: "DELETE",
+    path: "clubs/:clubId/invoice-runs/:runId",
+    summary: "Throws away a run that nothing has been sent of",
+    tags: TAGS,
+    access: { permission: "club.fees.manage", resource: "club" },
+    request: { params: RunParamsSchema },
+    response: z.null(),
+    status: 204,
+  })
+  @RequiresEntitlement("member_fees")
+  async cancelRun(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof RunParamsSchema>,
+  ): Promise<null> {
+    await this.feeRuns.cancel(tenantContext(authz, params.clubId), params.runId);
+    return null;
+  }
+
+  @Endpoint({
+    method: "GET",
+    path: "clubs/:clubId/fees/export",
+    summary: "Invoices and credit notes, or payments, of a period as CSV, without names",
+    tags: TAGS,
+    access: { permission: "club.fees.read", resource: "club" },
+    request: { params: ClubParamsSchema, query: FeeExportQuerySchema },
+    response: z.string(),
+    responseType: "text/csv",
+    rateLimit: { max: 30, timeWindowMs: 60_000 },
+  })
+  @RequiresEntitlement("member_fees")
+  async export(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof ClubParamsSchema>,
+    @Query() query: FeeExportQuery,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ): Promise<string> {
+    const result = await this.feeRuns.export(tenantContext(authz, params.clubId), query);
+    void reply.header("content-type", "text/csv; charset=utf-8");
+    void reply.header(
+      "content-disposition",
+      `attachment; filename="fees-${query.kind}-${query.from}-${query.to}.csv"`,
+    );
+    void reply.header("cache-control", "no-store");
+    return result.kind === "invoices" ? invoicesCsv(result.rows) : paymentsCsv(result.rows);
   }
 
   // --- Invoices -------------------------------------------------------------------------
@@ -868,6 +1047,14 @@ export class FeesController {
     };
   }
 
+  private async toInvoiceRun(
+    authz: RequestAuthorization,
+    clubId: string,
+    row: RunRow,
+  ): Promise<FeeInvoiceRun> {
+    return toRun(row, await this.present(authz, clubId, [row.byPersonId]));
+  }
+
   private async toPreview(
     authz: RequestAuthorization,
     clubId: string,
@@ -1009,7 +1196,7 @@ function toExemption(e: ExemptionRow, people: People): FeeExemption | null {
   };
 }
 
-function toRun(r: RunRow, people: People) {
+function toRun(r: RunRow, people: People): FeeInvoiceRun {
   return {
     id: r.id,
     name: r.name,
@@ -1021,6 +1208,13 @@ function toRun(r: RunRow, people: People) {
     currency: r.currency,
     by: (r.byPersonId && people.get(r.byPersonId)) || null,
     createdAt: iso(r.createdAt),
+    issueDate: r.issueDate,
+    status: r.status,
+    progress: r.progress,
+    errorCode: r.errorCode,
+    resumable: resumable(r),
+    alreadyInvoiced: r.alreadyInvoiced,
+    exempted: r.exempted,
   };
 }
 

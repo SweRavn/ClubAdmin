@@ -14,6 +14,9 @@
 //   seven years after the end of the calendar year they were settled in
 //   (Bokföringslagen 7 kap. 2 §); runs left without invoices too. Open
 //   invoices are never deleted.
+// - fees:runs (every minute, P3.10): wakes the API's job for a run that
+//   stopped in the middle (a restart), and deletes runs nobody confirmed
+//   within a week.
 
 import { createHash } from "node:crypto";
 
@@ -21,10 +24,11 @@ import { getCountryPack, isSupportedCountry, normalizeBankAccount } from "@lagan
 import { type Database, outbox, type OutboxHandler, sql, type Tx } from "@laganda/db";
 import { DEFAULT_LOCALE, localeOf } from "@laganda/i18n";
 import type { ObjectStorage } from "@laganda/server-kit/object-storage";
-import { DOMAIN_EVENTS, localDate, z } from "@laganda/shared";
+import { DOMAIN_EVENTS, FEE_RUN_DRAFT_DAYS, localDate, z } from "@laganda/shared";
 import type { Task } from "graphile-worker";
 
 import { type FeeDocument, renderFeePdf } from "../fees-pdf.ts";
+import { useClub } from "../notifications/recipients.ts";
 import { visibleName } from "../presenters/mail-names.ts";
 
 const RENDER = "fees:render_pdf";
@@ -359,6 +363,70 @@ export function feesDailyTask(db: Database): Task {
   return async (_payload, helpers) => {
     const result = await runFeesDaily(db, new Date());
     if (result.notices + result.overdue > 0) helpers.logger.info("fees: daily", result);
+  };
+}
+
+const RUNS = "fees:runs";
+/** A run whose job has not said anything for this long has lost it. */
+const RUN_STALLED_MS = 3 * 60_000;
+
+/**
+ * Fee runs (P3.10, ADR 0065): the API's job computes and sends them; one
+ * that a restart interrupted is taken up again (its batches are written
+ * once whatever happens), and runs nobody confirmed are deleted with their
+ * drafts. A run that failed on the way keeps its invoices and ends with
+ * them; what was left of it is dropped, and the next run invoices those who
+ * are missing.
+ */
+export async function runFeeRuns(
+  db: Database,
+  now: Date,
+): Promise<{ woken: number; deleted: number }> {
+  const stalled = new Date(now.getTime() - RUN_STALLED_MS).toISOString();
+  const old = new Date(now.getTime() - FEE_RUN_DRAFT_DAYS * 86_400_000).toISOString();
+  return db.withSystem(RUNS, {}, async (tx) => {
+    const { rows } = await tx.execute<{ id: string; club_id: string; stalled: boolean }>(sql`
+      SELECT id, club_id, status IN ('previewing', 'confirming') AS stalled
+      FROM public.fee_invoice_runs
+      WHERE status <> 'confirmed' AND (
+        (status IN ('previewing', 'confirming') AND updated_at < ${stalled}::timestamptz)
+        OR (status IN ('previewed', 'failed') AND updated_at < ${old}::timestamptz))
+      ORDER BY club_id, id LIMIT 200`);
+    let deleted = 0;
+    for (const run of rows) {
+      if (run.stalled) {
+        await tx.execute(sql`
+          SELECT graphile_worker.add_job('fees:run',
+            json_build_object('clubId', ${run.club_id}::text, 'runId', ${run.id}::text),
+            job_key := ${`fees:run:${run.id}`}, max_attempts := 5)`);
+        continue;
+      }
+      await useClub(tx, run.club_id);
+      const { rowCount } = await tx.execute(sql`
+        DELETE FROM public.fee_invoice_runs
+        WHERE id = ${run.id}::uuid AND status IN ('previewed', 'failed') AND verified_at IS NULL`);
+      if (rowCount) deleted++;
+      else {
+        await tx.execute(sql`
+          DELETE FROM public.fee_run_drafts WHERE run_id = ${run.id}::uuid
+            AND club_id = ${run.club_id}::uuid`);
+        await tx.execute(sql`
+          UPDATE public.fee_invoice_runs r SET status = 'confirmed', invoice_count = x.n,
+            progress = x.n, total_minor = x.total
+          FROM (SELECT count(*)::int AS n, coalesce(sum(total_minor), 0) AS total
+                FROM public.fee_invoices WHERE run_id = ${run.id}::uuid AND kind = 'invoice') x
+          WHERE r.id = ${run.id}::uuid`);
+      }
+    }
+    await tx.execute(sql`SELECT set_config('app.club_id', '', true)`);
+    return { woken: rows.filter((r) => r.stalled).length, deleted };
+  });
+}
+
+export function feesRunsTask(db: Database): Task {
+  return async (_payload, helpers) => {
+    const result = await runFeeRuns(db, new Date());
+    if (result.woken + result.deleted > 0) helpers.logger.info("fees: runs", result);
   };
 }
 
