@@ -61,17 +61,27 @@ tournament, and sends every change to all open pages (server-sent events).
 `server/online.js` gives `shared.js` a small document database API on top
 of it and tells the page its role.
 
-- **Roles and links.** "Skapa ny turnering" on the start page makes a
+- **The front page** (`/`, `server/apps.html`) lists the small apps behind
+  the address; the tournament (`/turnering`) is the first. A new small app is
+  a container of its own in `compose.yml`, a `handle /<name>*` block for it in
+  the Caddyfile and one more `<li>` on the front page.
+- **The look** is Laganda's (`look/laganda.css`: colours, Figtree, the mark at
+  the top of every page, `docs/graphic-profile.md`), served from here and not
+  from a font company. New small apps link the same file.
+- **Roles and links.** "Skapa ny turnering" on the page `/turnering` makes a
   tournament and opens the leaders' page. Keys travel in the link's
   #fragment, so they never reach the server's or Caddy's logs, and the
   browser keeps them, so a reload keeps the role.
   - **Leaders** (`/t/<id>#key=<key>`) see and change everything, including
-    the ranking list and who is in which team. Under "Turnering" they set
+    the ranking list and who is in which team. Children may see a leader's
+    screen, so once the teams are made the ranking list and the teams'
+    strength are hidden behind "Visa spelarlistan", and members are listed
+    alphabetically without their rank. Under "Turnering" they set
     the title, upload a logo (made at most 256 px and re-encoded in the
     browser) and choose whether teams may report their own results.
   - **Teams** (`/t/<id>#team=<team>.<key>`) see their own members, their
     own matches and the tables, report their own results (unless leaders
-    turned that off) and rename their team. A team key is derived from the
+    turned that off), rename their team and add a picture of it. A team key is derived from the
     leaders' key (HMAC), so nothing more is stored and only leaders can make
     team links. The leaders' page has a QR code per team with its members
     (printable), an overview with only the big codes to show the children,
@@ -85,18 +95,27 @@ of it and tells the page its role.
   only its own members from it (alphabetically, no ranks); a team may write
   only `names/<its id>` and, while reporting is on, results whose path and
   body name it as home or away; watchers write nothing.
+
+- **Locked results.** Leaders lock a result ("Lås", or all played ones at
+  once). The server then refuses every change of it, also from a leader's
+  page that has not heard of the lock, until a leader unlocks it.
+- **Pictures of teams.** Made at most 800 px and re-encoded in the browser,
+  which removes the camera's data such as the place. The server sends them
+  to leaders and teams only, never to watchers. Leaders can remove one; a new
+  draw or "Börja om" removes all.
 - **Limits.** Documents only at `t/state`, `t/private`, `t/clock`,
-  `t/logo` (a PNG, JPEG or WebP data URL of at most 200 000 characters),
-  `names/<team>` and `scores/<tournament>~<match>~<home>~<away>`,
+  `t/logo` and `pictures/<team>` (a PNG, JPEG or WebP data URL of at most
+  200 000 characters), `names/<team>` and `scores/<tournament>~<match>~<home>~<away>`,
   256 KiB each, 2000 per tournament; new tournaments and writes are rate
   limited per address; a strict Content-Security-Policy.
-- **Personal data.** Player names are stored, nothing else about anyone.
+- **Personal data.** Player names and the pictures teams add are stored, nothing else about
+  anyone.
   The logs hold tournament IDs only. A tournament not changed for 30 days
   (`RETENTION_DAYS`) is deleted. The start page asks for first names or
   nicknames.
 
 Run it locally: `node experiments/tournament/server/server.mjs` (port 8080,
-data in `./data`), then open http://localhost:8080. Test:
+data in `./data`), then open http://localhost:8080/turnering. Test:
 `node --test experiments/tournament/server/server.test.mjs`.
 
 ### On a server
@@ -113,6 +132,7 @@ data in `./data`), then open http://localhost:8080. Test:
 
    Caddy gets the certificate by itself (ports 80 and 443 open in the
    firewall). Check with `curl https://turnering.example.se/healthz`.
+
 3. Update: `git pull && docker compose up -d --build`. Data stays in the
    `tournament_data` volume (back it up with the server if it matters).
 

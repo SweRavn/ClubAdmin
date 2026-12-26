@@ -1,39 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
+/* On top of look/laganda.css. */
 :root {
-  --bg: #f6f7f9;
-  --card: #ffffff;
-  --text: #1c2430;
-  --muted: #5b6676;
-  --border: #d9dee5;
-  --accent: #1f6feb;
-  --win: #e7f6ec;
-  --warn: #9a3412;
-  color-scheme: light dark;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #12161c;
-    --card: #1b2129;
-    --text: #e6ebf1;
-    --muted: #9aa6b5;
-    --border: #2d3642;
-    --accent: #58a6ff;
-    --win: #16301f;
-    --warn: #fdba74;
-  }
-}
-* {
-  box-sizing: border-box;
-}
-body {
-  margin: 0;
-  font:
-    16px/1.45 system-ui,
-    -apple-system,
-    "Segoe UI",
-    sans-serif;
-  background: var(--bg);
-  color: var(--text);
+  --border: var(--line);
+  --win: var(--accent-soft);
 }
 header,
 main {
@@ -88,7 +57,7 @@ button {
 button.primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
 }
 button:disabled {
   opacity: 0.5;

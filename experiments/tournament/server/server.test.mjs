@@ -3,7 +3,7 @@
 // live events, and data kept across a restart.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
@@ -39,8 +39,22 @@ after(async () => {
 
 test("a tournament: leaders, teams and watchers", async () => {
   let base = await start();
-  const page = await fetch(base + "/");
+  const front = await fetch(base + "/");
+  assert.equal(front.status, 200);
+  assert.match(await front.text(), /href="\/turnering"/);
+  assert.equal(
+    (await fetch(base + "/look/figtree.woff2")).headers.get("content-type"),
+    "font/woff2",
+  );
+  const page = await fetch(base + "/turnering");
   assert.equal(page.status, 200);
+  assert.match(await page.text(), /id="create"/);
+  // Laganda's look from this server: no page tells another company who visits.
+  for (const file of ["shared.html", "server/apps.html", "server/start.html"]) {
+    const html = readFileSync(new URL("../" + file, import.meta.url), "utf8");
+    assert.match(html, /look\/laganda\.css/);
+    assert.doesNotMatch(html, /https?:/);
+  }
   assert.match(page.headers.get("content-security-policy"), /default-src 'self'/);
   assert.equal((await fetch(base + "/qrcode.js")).status, 200);
 
@@ -132,6 +146,33 @@ test("a tournament: leaders, teams and watchers", async () => {
   assert.equal((await put("scores/abc~m2~t2~t3", score("t2", "t3"), t2)).status, 204);
   assert.equal((await put("scores/abc~m1~t1~t3", score("t1", "t3"), {})).status, 403);
 
+  // A leader locks a result: nobody changes it until a leader unlocks it.
+  const locked = { ...score("t1", "t3"), locked: true };
+  assert.equal((await put("scores/abc~m1~t1~t3", locked, t1)).status, 403);
+  assert.equal((await put("scores/abc~m1~t1~t3", locked, leader)).status, 204);
+  assert.equal((await put("scores/abc~m1~t1~t3", score("t1", "t3"), t1)).status, 403);
+  assert.equal((await put("scores/abc~m1~t1~t3", { ...locked, locked: false }, t1)).status, 403);
+  assert.equal((await put("scores/abc~m1~t1~t3", score("t1", "t3"), leader)).status, 403);
+  assert.equal(
+    (await put("scores/abc~m1~t1~t3", { ...locked, locked: false }, leader)).status,
+    204,
+  );
+  assert.equal((await put("scores/abc~m1~t1~t3", score("t1", "t3"), t1)).status, 204);
+
+  // A team's picture of itself: its own only, and a leader can remove it.
+  const picture = (team, dataUrl) => ({ kind: "picture", team, dataUrl });
+  const photo = "data:image/jpeg;base64,/9j/4AAQ";
+  assert.equal((await put("pictures/t1", picture("t1", photo), t1)).status, 204);
+  assert.equal((await put("pictures/t2", picture("t2", photo), t1)).status, 403);
+  assert.equal((await put("pictures/t1", picture("t2", photo), t1)).status, 403);
+  assert.equal(
+    (await put("pictures/t1", picture("t1", "https://x.example/a.png"), t1)).status,
+    400,
+  );
+  assert.equal((await put("pictures/t1", picture("t1", photo), {})).status, 403);
+  assert.equal((await put("pictures/t2", picture("t2", photo), t2)).status, 204);
+  assert.equal((await put("pictures/t2", picture("t2", null), leader)).status, 204);
+
   // Leaders can let only themselves report.
   const leadersOnly = { ...state, settings: { teamsReport: false } };
   assert.equal((await put("t/state", leadersOnly, leader)).status, 204);
@@ -179,6 +220,11 @@ test("a tournament: leaders, teams and watchers", async () => {
   assert.equal(forViewer["t/state"].playersText, undefined);
   assert.ok(forViewer["scores/abc~m1~t1~t3"]);
   assert.equal(forViewer["t/logo"].dataUrl, "data:image/png;base64,iVBORw0KGgo=");
+  // Pictures reach leaders and teams, not those who only watch.
+  assert.equal(forViewer["pictures/t1"], undefined);
+  assert.equal(forLeader["pictures/t1"].dataUrl, photo);
   const forTeam2 = await read(t2);
+  assert.equal(forTeam2["pictures/t1"].dataUrl, photo);
+  delete forTeam2["pictures/t1"];
   assert.deepEqual(forTeam2["t/private"], { team: { id: "t2", members: ["Bertil"] } });
 });

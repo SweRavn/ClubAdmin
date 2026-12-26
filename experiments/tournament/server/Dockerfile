@@ -8,6 +8,8 @@ WORKDIR /app
 COPY tournament.js shared.js shared.html ./
 COPY vendor/qrcode.js ./vendor/
 COPY server/server.mjs server/online.js server/start.js server/start.html ./server/
+COPY server/apps.html ./server/
+COPY look/ ./look/
 RUN mkdir /data && chown node:node /data
 USER node
 EXPOSE 8080
