@@ -380,6 +380,57 @@ const CASES: Case[] = [
     statements: 3,
     pages: 40,
   },
+  // The chart, cost centres and projects (2026-12-26): the club's rows by its
+  // indexes; writes repeat after a reset.
+  {
+    route: "GET /api/v1/clubs/{clubId}/accounting/accounts",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/accounting/accounts?limit=100&q=4`,
+    // 10→11 pages.
+    statements: 2,
+    pages: 20,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/accounting/objects",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/accounting/objects`,
+    // 2→2 pages.
+    statements: 2,
+    pages: 10,
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/accounting/accounts",
+    persona: "sara",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("svk")}/accounting/accounts`,
+    body: () => ({ number: "4999", name: "Budget" }),
+    // 56→52 pages.
+    statements: 6,
+    pages: 85,
+    reset: async () => {
+      await t.query(
+        "admin",
+        "DELETE FROM accounting_accounts WHERE number = '4999' AND name = 'Budget'",
+      );
+    },
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/accounting/group-cost-centres",
+    persona: "kari",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("fil")}/accounting/group-cost-centres`,
+    body: () => ({ groupIds: [key("fil-veteran"), key("fil-j2014")] }),
+    // Two groups at once: 64→68 pages.
+    statements: 6,
+    pages: 100,
+    reset: async () => {
+      await t.query("admin", "DELETE FROM accounting_objects WHERE group_id = $1", [
+        key("fil-veteran"),
+      ]);
+    },
+  },
   {
     route: "GET /api/v1/clubs/{clubId}/accounting/fiscal-years/{fiscalYearId}/reopenings",
     persona: "sara",

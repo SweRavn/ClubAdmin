@@ -1139,6 +1139,13 @@ export const getFiscalYears = cache((clubId: string, locale: string) =>
 export const getLedgerAccounts = cache((clubId: string) =>
   required(`${books(clubId)}/accounts?active=true&limit=3000`, LedgerAccountPageSchema),
 );
+/** A page of the whole chart, inactive accounts too, searched by number or name. */
+export const getChartOfAccounts = cache((clubId: string, q: string, cursor: string | null) => {
+  const query = new URLSearchParams({ limit: "100" });
+  if (q) query.set("q", q.slice(0, 100));
+  if (cursor && isUuid(cursor)) query.set("cursor", cursor);
+  return required(`${books(clubId)}/accounts?${query}`, LedgerAccountPageSchema);
+});
 export const getAccountingObjects = cache((clubId: string) =>
   required(`${books(clubId)}/objects`, AccountingObjectListSchema),
 );

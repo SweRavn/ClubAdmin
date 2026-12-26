@@ -1966,6 +1966,11 @@ describe("permission matrix", () => {
       expected: CLUB_FORBIDDEN,
       body: { dimension: "project", code: "M", name: "Matrix" },
     },
+    "POST /api/v1/clubs/:clubId/accounting/group-cost-centres": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/group-cost-centres`,
+      expected: CLUB_FORBIDDEN,
+      body: { groupIds: [SOME_ID] },
+    },
     "PATCH /api/v1/clubs/:clubId/accounting/objects/:objectId": {
       url: () => `/api/v1/clubs/${m.clubA.id}/accounting/objects/${SOME_ID}`,
       expected: CLUB_FORBIDDEN,

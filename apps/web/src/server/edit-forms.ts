@@ -93,6 +93,8 @@ export const EDIT_ACTIONS: ReadonlySet<string> = new Set([
   "budget-papers",
   "accounting-voucher-update",
   "accounting-locking",
+  "accounting-account-update",
+  "accounting-object-update",
   "save-billing-account",
   // Automations and the operators' pages.
   "save-applet",

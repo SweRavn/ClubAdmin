@@ -1518,6 +1518,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/clubs/{clubId}/accounting/group-cost-centres": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Create the cost centres that groups (and the groups above them) lack
+     * @description Requires permission `club.accounting.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Accounting_createGroupCostCentres"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/clubs/{clubId}/accounting/objects": {
     parameters: {
       query?: never;
@@ -15184,7 +15204,7 @@ export interface components {
       number: string;
       name: string;
       /** @enum {string} */
-      kind: "asset" | "liability" | "equity" | "income" | "expense";
+      kind?: "asset" | "liability" | "equity" | "income" | "expense";
       vatCode?: string | null;
       sruCode?: string | null;
       currency?: string | null;
@@ -15462,6 +15482,9 @@ export interface components {
       /** Format: uuid */
       parentId: string | null;
       active: boolean;
+    };
+    CreateGroupCostCentres: {
+      groupIds: string[];
     };
     CreateAccountingObject: {
       /** @enum {string} */
@@ -31765,6 +31788,7 @@ export interface operations {
         cursor?: string;
         limit?: number;
         active?: "true" | "false";
+        q?: string;
       };
       header?: never;
       path: {
@@ -33282,6 +33306,86 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Voucher"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Accounting_createGroupCostCentres: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateGroupCostCentres"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AccountingObjectList"];
         };
       };
       /** @description Invalid request */

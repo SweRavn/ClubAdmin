@@ -215,6 +215,16 @@ export const FUNCTIONS = {
     any: ["club.accounting.read"],
     feature: "accounting",
   },
+  clubAccounts: {
+    href: "/clubs/[clubId]/accounting/accounts",
+    any: ["club.accounting.read"],
+    feature: "accounting",
+  },
+  clubAccountingObjects: {
+    href: "/clubs/[clubId]/accounting/objects",
+    any: ["club.accounting.read"],
+    feature: "accounting",
+  },
   clubBudget: {
     href: "/clubs/[clubId]/budget",
     any: ["club.budget.read", "club.budget.manage"],

@@ -270,6 +270,8 @@ export const AccountListQuerySchema = z.object({
     .enum(["true", "false"])
     .transform((v) => v === "true")
     .optional(),
+  /** Accounts whose number starts with it or whose name contains it. */
+  q: z.string().trim().max(100).optional(),
 });
 export type AccountListQuery = z.infer<typeof AccountListQuerySchema>;
 
@@ -284,9 +286,10 @@ const accountFields = {
   currency: currency.nullable(),
 };
 
+/** Without a kind the account gets the one its number has in the country's chart. */
 export const CreateLedgerAccountSchema = z
   .object({ number: accountNumber, ...accountFields })
-  .partial({ vatCode: true, sruCode: true, currency: true })
+  .partial({ kind: true, vatCode: true, sruCode: true, currency: true })
   .openapi("CreateLedgerAccount");
 export type CreateLedgerAccountInput = z.infer<typeof CreateLedgerAccountSchema>;
 
@@ -344,6 +347,12 @@ export const CreateAccountingObjectSchema = z
   })
   .openapi("CreateAccountingObject");
 export type CreateAccountingObjectInput = z.infer<typeof CreateAccountingObjectSchema>;
+
+/** Cost centres for these groups (and the groups above them) that have none. */
+export const CreateGroupCostCentresSchema = z
+  .object({ groupIds: z.array(z.uuid()).min(1).max(200) })
+  .openapi("CreateGroupCostCentres");
+export type CreateGroupCostCentresInput = z.infer<typeof CreateGroupCostCentresSchema>;
 
 export const UpdateAccountingObjectSchema = z
   .object({ code: objectCode, name: objectName, active: z.boolean() })

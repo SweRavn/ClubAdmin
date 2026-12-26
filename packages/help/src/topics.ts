@@ -9,6 +9,8 @@
 // page it leads to if there is none yet (docs/development.md, "Help texts").
 
 export const HELP_TOPICS = {
+  "accounting.accounts": { page: "chart-of-accounts", section: "add-account" },
+  "accounting.objects": { page: "chart-of-accounts", section: "cost-centres" },
   "activities.answer": { page: "answer-activity", section: "answer" },
   "attendance.take": { page: "take-attendance", section: null },
   "bookings.calendar": { page: "book-facility", section: "ask" },

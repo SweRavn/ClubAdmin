@@ -618,6 +618,8 @@ export const DOMAIN_ERRORS = {
   accounting_period_locked: "conflict",
   /** The club's chart has this account number already. */
   account_number_taken: "conflict",
+  /** The number says nothing about the account's kind in this country: give it. */
+  account_kind_unknown: "validation",
   /** The account is used (or a posting rule names it): deactivate it instead. */
   account_in_use: "conflict",
   /** The account is deactivated. */
