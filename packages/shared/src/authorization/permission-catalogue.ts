@@ -298,6 +298,8 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "activity.match.use": derived("group.playing_time.manage"),
   "club.match_formats.read": derived("group.playing_time.manage"),
   "group.playing_time.manage": role("group", "activities", true),
+  // The forms are what the group does (ADR 0073): also for who changes the group.
+  "group.match_formats.choose": derived("group.update"),
   "group.match_score.record": role("group", "activities"),
   "club.match_formats.manage": role("club", "activities"),
   // Activity profiles (P3.23): everyone in the club reads what the groups can be.

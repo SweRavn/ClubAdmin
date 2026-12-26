@@ -89,10 +89,18 @@ beforeAll(async () => {
   await s.memberships.addMember(club.ctx, registrar.id);
   await s.roles.assignRole(club.ctx, registrar.id, "registrar");
 
+  // The team says nothing itself: the section above it does volleyball, and
+  // the report says so (migration 0144). An older app's text counts for nothing.
+  const section = await s.groups.createGroup(club.ctx, {
+    name: "Volleybollen",
+    kind: "section",
+    profile: { key: "volleyball" },
+  });
   const group = await s.groups.createGroup(club.ctx, {
     name: "P2014",
     kind: "team",
-    sport: "Fotboll",
+    parentGroupId: section.id,
+    sport: "Curling",
   });
   groupId = group.id;
   coach = await buildPerson(s);
@@ -240,7 +248,7 @@ describe("grant reports", () => {
     const [file] = exported.json<GrantFiles>().files;
     expect(file).toMatchObject({ name: `lok-${periodKey}.csv`, mediaType: "text/csv" });
     const csv = Buffer.from(file!.content, "base64").toString("utf8");
-    expect(csv).toContain("Fotboll");
+    expect(csv).toContain(";Volleyboll;90;");
     expect(csv).toContain("90");
     // Never the personal identity number (not stored for these people anyway).
     expect(csv).not.toMatch(/\d{8}-?\d{4}/);

@@ -1,16 +1,27 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What a group does (P3.23, ADR 0073): its activity profile, chosen with one
 // tap among the shipped ones and the club's own, or the same as the group
-// above it or the club. A club's own are made on the web.
-import { enumKey, profileName } from "@laganda/i18n";
-import { PROFILE_FAMILIES } from "@laganda/shared";
+// above it or the club; and for a sport the forms it plays, with a second
+// tap. A club's own are made on the web.
+import { activityName, enumKey, matchFormChoiceName, profileName } from "@laganda/i18n";
+import {
+  formSuits,
+  type GroupDetail,
+  isSport,
+  localDate,
+  type MatchFormatCopy,
+  offeredOn,
+  PROFILE_FAMILIES,
+} from "@laganda/shared";
 import { Stack } from "expo-router";
 import { useTranslations } from "use-intl";
 
+import { useFormsOfClub, useSetTeamForms, useTeamForms } from "../../../api/match-rules.ts";
 import { useActivityProfiles, useSetGroupProfile } from "../../../api/profiles.ts";
 import { useGroup } from "../../../api/queries.ts";
 import { ErrorView } from "../../../components/error-view.tsx";
 import { FormError, formErrorsOf, useOnline } from "../../../components/form.tsx";
+import { referTo } from "../../../components/match-parts.tsx";
 import { useIdParam } from "../../../components/route-id.ts";
 import { Body, Loading, Muted, Row, Screen, Section } from "../../../components/ui.tsx";
 import NotFound from "../../+not-found.tsx";
@@ -27,6 +38,8 @@ function GroupProfile({ groupId }: { groupId: string }) {
   const group = useGroup(groupId);
   const list = useActivityProfiles(group.data?.clubId);
   const save = useSetGroupProfile(groupId);
+  const sport = isSport(group.data?.profile);
+  const team = useTeamForms(groupId, sport);
   const failed = group.isError ? group : list.isError ? list : null;
   if (failed)
     return (
@@ -36,7 +49,13 @@ function GroupProfile({ groupId }: { groupId: string }) {
     );
   if (!group.data || !list.data) return <Loading label={t("common.loading")} />;
   const { profile } = group.data;
-  if (!profile || !group.data.canManage) return <NotFound />;
+  const canManage = group.data.canManage === true;
+  // Who may see the page is known when the team's forms are.
+  if (profile && !canManage && sport && team.isPending)
+    return <Loading label={t("common.loading")} />;
+  if (!profile || (!canManage && !team.data?.canManage)) return <NotFound />;
+  const forms = (sport && team.data?.items.map((i) => i.format)) || [];
+  const ownForms = team.data?.source === "group" ? forms : [];
   const own = profile.source === "group";
   const from =
     profile.source === "above" && profile.from
@@ -72,13 +91,23 @@ function GroupProfile({ groupId }: { groupId: string }) {
         {t("profiles.group.choose", { group: group.data.name })}
       </Body>
       <Body testID="group-profile-now">
-        {`${t("profiles.group.now", { name: profileName(t, profile) })}${from ? ` (${from})` : ""}`}
+        {`${t("profiles.group.now", { name: activityName(t, profile, forms) })}${from ? ` (${from})` : ""}`}
       </Body>
-      <Muted>{t("profiles.group.chooseHint")}</Muted>
+      {canManage ? <Muted>{t("profiles.group.chooseHint")}</Muted> : null}
       {online ? null : <Muted testID="needs-connection">{t("mobile.needsConnection")}</Muted>}
       <FormError errors={formErrorsOf(save.error)} />
-      {choice("inherit", t("profiles.group.inherit"), !own, true, null)}
-      {PROFILE_FAMILIES.map((family) => {
+      {sport && team.data?.canManage ? (
+        <Forms group={group.data} chosen={ownForms} online={online} />
+      ) : null}
+      {canManage && ownForms.length > 0 ? (
+        <Muted testID="group-forms-replaced">
+          {t("profiles.group.formsReplaced", {
+            forms: ownForms.map((f) => matchFormChoiceName(t, f, profile)).join(", "),
+          })}
+        </Muted>
+      ) : null}
+      {canManage ? choice("inherit", t("profiles.group.inherit"), !own, true, null) : null}
+      {(canManage ? PROFILE_FAMILIES : []).map((family) => {
         const items = list.data.items.filter((p) => p.content.family === family);
         return items.length === 0 ? null : (
           <Section key={family} title={t(enumKey("profiles.families", family))}>
@@ -95,5 +124,54 @@ function GroupProfile({ groupId }: { groupId: string }) {
         );
       })}
     </Screen>
+  );
+}
+
+/** The sport's forms: a tap adds one or takes it away; the first is suggested at a match. */
+function Forms({
+  group,
+  chosen,
+  online,
+}: {
+  group: GroupDetail;
+  chosen: readonly MatchFormatCopy[];
+  online: boolean;
+}) {
+  const t = useTranslations();
+  const list = useFormsOfClub(group.clubId, true);
+  const save = useSetTeamForms(group.id);
+  const { profile } = group;
+  // A form's dates are its federation's: all shipped ones are Swedish.
+  const today = localDate(new Date(), "Europe/Stockholm");
+  const offered = (list.data?.items ?? [])
+    .map((i) => i.format)
+    .filter((f) => profile && formSuits({ ...profile, sport: group.sport }, f))
+    .filter((f) => offeredOn(f, today));
+  if (!profile || offered.length === 0) return null;
+  const same = (a: MatchFormatCopy, b: MatchFormatCopy) => a.id === b.id && a.key === b.key;
+  return (
+    <Section title={t("profiles.group.forms")} testID="group-forms">
+      <Muted>{t("profiles.group.formsHint")}</Muted>
+      <FormError errors={formErrorsOf(save.error)} />
+      {offered.map((f, i) => {
+        const on = chosen.some((c) => same(c, f));
+        const label = matchFormChoiceName(t, f, profile);
+        const next = on ? chosen.filter((c) => !same(c, f)) : [...chosen, f];
+        return (
+          <Row
+            key={f.id ?? f.key}
+            last={i === offered.length - 1}
+            accessibilityLabel={label}
+            testID={`group-form-${f.key ?? f.id}`}
+            {...(online && !save.isPending
+              ? { onPress: () => save.mutate(next.map(referTo)) }
+              : {})}
+          >
+            <Body style={{ fontWeight: on ? "700" : "400" }}>{on ? `✓ ${label}` : label}</Body>
+            {chosen[0] && same(chosen[0], f) ? <Muted>{t("matchRules.suggested")}</Muted> : null}
+          </Row>
+        );
+      })}
+    </Section>
   );
 }

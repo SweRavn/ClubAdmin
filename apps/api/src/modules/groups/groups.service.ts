@@ -41,6 +41,7 @@ import { GroupWaitlist, type OwnEntryRow, type PositionRow } from "./group-waitl
 import * as repo from "./groups.repository.ts";
 
 export type Group = repo.GroupRow;
+export type GroupWithSport = repo.GroupWithSportRow;
 export type Season = repo.SeasonRow;
 
 /**
@@ -119,13 +120,16 @@ export class GroupsService {
     context: TenantContext,
     input: CreateGroupInput,
     options: { id?: string } = {},
-  ): Promise<Group> {
+  ): Promise<GroupWithSport> {
     return this.db.withTenant(context, async (tx) => {
-      const data = definedOnly(parseInput(CreateGroupSchema, input));
+      // `sport` comes from the profile (ADR 0073); older apps still send it.
+      const { profile, sport: _sport, ...data } = definedOnly(parseInput(CreateGroupSchema, input));
       if (data.parentGroupId) await this.requireVisibleGroup(tx, data.parentGroupId);
+      const choice = await this.profiles.choiceInTx(tx, context.clubId, profile ?? null);
       const group = await repo
         .insertGroup(tx, {
           ...data,
+          ...choice,
           name: data.name!,
           kind: data.kind!,
           id: options.id ?? uuidv7(),
@@ -136,7 +140,7 @@ export class GroupsService {
         action: "group.created",
         resourceType: "group",
         resourceId: group.id,
-        changedFields: Object.keys(data),
+        changedFields: [...Object.keys(data), ...(profile ? ["profile"] : [])],
       });
       if (group.parentGroupId) {
         await outbox.publish(tx, "group.parent.changed", {
@@ -144,12 +148,18 @@ export class GroupsService {
           groupId: group.id,
         });
       }
-      return group;
+      return this.groupWithSportInTx(tx, group.id);
     });
   }
 
-  getGroup(context: TenantContext, groupId: string): Promise<Group> {
-    return this.db.withTenant(context, (tx) => this.getGroupInTx(tx, groupId));
+  getGroup(context: TenantContext, groupId: string): Promise<GroupWithSport> {
+    return this.db.withTenant(context, (tx) => this.groupWithSportInTx(tx, groupId));
+  }
+
+  private async groupWithSportInTx(tx: Tx, groupId: string): Promise<GroupWithSport> {
+    const [group] = await repo.findGroupsWithSports(tx, [groupId]);
+    if (!group) throw new DomainError("not_found");
+    return group;
   }
 
   /**
@@ -173,7 +183,7 @@ export class GroupsService {
       group: await this.getGroupInTx(tx, groupId),
       ownerIds: await repo.activeOwners(tx, groupId),
       waitingCount: await repo.waitingCountOf(tx, groupId),
-      profile: await this.profiles.forGroupInTx(tx, groupId),
+      profile: await this.profiles.forGroupInTx(tx, groupId, { sport: true }),
       ...(options.manage
         ? {
             capacity: await repo.capacityOf(tx, groupId),
@@ -183,7 +193,15 @@ export class GroupsService {
     }));
   }
 
-  /** Groups of the club by ID (for "my groups"). */
+  /** Groups of the club by ID, with their sports (for "my groups"). */
+  findGroupsWithSports(
+    context: TenantContext,
+    groupIds: readonly string[],
+  ): Promise<GroupWithSport[]> {
+    return this.db.withTenant(context, (tx) => repo.findGroupsWithSports(tx, groupIds));
+  }
+
+  /** Groups of the club by ID. */
   findGroups(context: TenantContext, groupIds: readonly string[]): Promise<Group[]> {
     return this.db.withTenant(context, (tx) => repo.findGroups(tx, groupIds));
   }
@@ -198,7 +216,7 @@ export class GroupsService {
   listGroups(
     context: TenantContext,
     page: { cursor?: string | undefined; limit: number; includeArchived: boolean },
-  ): Promise<{ items: Group[]; nextCursor: string | null }> {
+  ): Promise<{ items: GroupWithSport[]; nextCursor: string | null }> {
     return this.db.withTenant(context, async (tx) => {
       const { rows, cursorFound } = await repo.listGroupsPage(tx, context.clubId, {
         cursor: page.cursor ?? null,
@@ -312,9 +330,13 @@ export class GroupsService {
     return ids.length;
   }
 
-  updateGroup(context: TenantContext, groupId: string, patch: UpdateGroupInput): Promise<Group> {
+  updateGroup(
+    context: TenantContext,
+    groupId: string,
+    patch: UpdateGroupInput,
+  ): Promise<GroupWithSport> {
     return this.db.withTenant(context, async (tx) => {
-      const { fields, ...data } = definedOnly(parseInput(UpdateGroupSchema, patch));
+      const { fields, sport: _sport, ...data } = definedOnly(parseInput(UpdateGroupSchema, patch));
       const current = await repo.lockGroup(tx, groupId);
       if (!current) throw new DomainError("not_found");
       if (current.archivedAt) throw new DomainError("group_archived");
@@ -329,7 +351,7 @@ export class GroupsService {
       if (JSON.stringify(profileFields) !== JSON.stringify(current.profileFields)) {
         changed.push("profileFields");
       }
-      if (changed.length === 0) return current;
+      if (changed.length === 0) return this.groupWithSportInTx(tx, groupId);
       // A new parent is a move (P3.20): the same checks, audit and reach events.
       const moved = changed.includes("parentGroupId");
       const reach = moved ? await this.checkMoveInTx(tx, current, data.parentGroupId ?? null) : [];
@@ -351,7 +373,7 @@ export class GroupsService {
       }
       // Guests join or leave the default channel at once (P2.10).
       if (changed.includes("guestsInChannel")) await repo.syncDefaultChannel(tx, groupId);
-      return this.getGroupInTx(tx, groupId);
+      return this.groupWithSportInTx(tx, groupId);
     });
   }
 
@@ -361,9 +383,9 @@ export class GroupsService {
   }
 
   /**
-   * Chooses the group's profile; null: as the group above it, or the club. A
-   * profile with a sport gives the group its name, which the grant reports,
-   * the collections and the club search read.
+   * Chooses the group's profile; null: as the group above it, or the club.
+   * The sport that grant reports, collections and the open waiting lists say
+   * is the profile's (`app.group_sport`).
    */
   setProfile(
     context: TenantContext,
@@ -375,19 +397,14 @@ export class GroupsService {
       const current = await repo.lockGroup(tx, groupId);
       if (!current) throw new DomainError("not_found");
       if (current.archivedAt) throw new DomainError("group_archived");
-      const { sport, ...choice } = await this.profiles.choiceInTx(tx, context.clubId, profile);
-      if (
-        choice.profileKey !== current.profileKey ||
-        choice.profileId !== current.profileId ||
-        (sport !== null && sport !== current.sport)
-      ) {
-        await repo.updateGroup(tx, groupId, { ...choice, ...(sport === null ? {} : { sport }) });
+      const choice = await this.profiles.choiceInTx(tx, context.clubId, profile);
+      if (choice.profileKey !== current.profileKey || choice.profileId !== current.profileId) {
+        await repo.updateGroup(tx, groupId, choice);
         await audit.record(tx, {
           action: "group.profile.changed",
           resourceType: "group",
           resourceId: groupId,
-          changedFields:
-            sport !== null && sport !== current.sport ? ["profile", "sport"] : ["profile"],
+          changedFields: ["profile"],
         });
       }
       return this.profiles.forGroupInTx(tx, groupId);
@@ -401,17 +418,21 @@ export class GroupsService {
    * who sections and collections reach follow in the same transaction; the
    * channels are re-synced by the worker (`group.reach.changed`).
    */
-  moveGroup(context: TenantContext, groupId: string, input: MoveGroupInput): Promise<Group> {
+  moveGroup(
+    context: TenantContext,
+    groupId: string,
+    input: MoveGroupInput,
+  ): Promise<GroupWithSport> {
     return this.db.withTenant(context, async (tx) => {
       const { parentGroupId } = parseInput(MoveGroupSchema, input);
       const current = await repo.lockGroup(tx, groupId);
       if (!current) throw new DomainError("not_found");
       if (current.archivedAt) throw new DomainError("group_archived");
-      if (current.parentGroupId === parentGroupId) return current;
+      if (current.parentGroupId === parentGroupId) return this.groupWithSportInTx(tx, groupId);
       const reach = await this.checkMoveInTx(tx, current, parentGroupId);
       await repo.updateGroup(tx, groupId, { parentGroupId }).catch(translateWriteError);
       await this.afterMoveInTx(tx, context, groupId, reach);
-      return this.getGroupInTx(tx, groupId);
+      return this.groupWithSportInTx(tx, groupId);
     });
   }
 
@@ -563,18 +584,18 @@ export class GroupsService {
   }
 
   /** Restores an archived group (the caller checked that a club manager asks). */
-  restoreGroup(context: TenantContext, groupId: string): Promise<Group> {
+  restoreGroup(context: TenantContext, groupId: string): Promise<GroupWithSport> {
     return this.db.withTenant(context, async (tx) => {
       const current = await repo.lockGroup(tx, groupId);
       if (!current) throw new DomainError("not_found");
-      if (!current.archivedAt) return current;
+      if (!current.archivedAt) return this.groupWithSportInTx(tx, groupId);
       await repo.updateGroup(tx, groupId, { archivedAt: null });
       await audit.record(tx, {
         action: "group.restored",
         resourceType: "group",
         resourceId: groupId,
       });
-      return this.getGroupInTx(tx, groupId);
+      return this.groupWithSportInTx(tx, groupId);
     });
   }
 

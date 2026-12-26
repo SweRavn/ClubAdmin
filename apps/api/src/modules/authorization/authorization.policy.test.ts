@@ -2338,6 +2338,18 @@ const CASES: Record<Permission, Case[]> = {
     { name: "coach on a ward's behalf", actor: onBehalf, resource: teamR, allowed: false },
     { name: "coach of another team", actor: otherTeamCoach, resource: teamR, allowed: false },
   ],
+  "group.match_formats.choose": [
+    { name: "head coach", actor: coach, resource: teamR, allowed: true },
+    { name: "assistant coach", actor: assistantCoach, resource: teamR, allowed: true },
+    { name: "club manager", actor: manager, resource: teamR, allowed: true },
+    { name: "owner of the parent group", actor: sectionOwner, resource: teamR, allowed: true },
+    { name: "team manager", actor: teamManager, resource: teamR, allowed: false },
+    { name: "other leader", actor: otherLeader, resource: teamR, allowed: false },
+    { name: "parent", actor: parent, resource: teamR, allowed: false },
+    { name: "player", actor: teammate, resource: teamR, allowed: false },
+    { name: "coach on a ward's behalf", actor: onBehalf, resource: teamR, allowed: false },
+    { name: "coach of another team", actor: otherTeamCoach, resource: teamR, allowed: false },
+  ],
   "group.match_score.record": [
     { name: "head coach", actor: coach, resource: teamR, allowed: true },
     { name: "assistant coach", actor: assistantCoach, resource: teamR, allowed: true },

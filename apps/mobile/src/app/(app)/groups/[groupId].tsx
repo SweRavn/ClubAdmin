@@ -11,14 +11,15 @@
 // announcements but not its roster.
 
 import { ApiError } from "@laganda/api-client";
-import { enumKey, profileName, profileWord } from "@laganda/i18n";
-import { GROUP_KINDS_WITHOUT_ACTIVITIES } from "@laganda/shared";
+import { activityName, enumKey, profileWord } from "@laganda/i18n";
+import { GROUP_KINDS_WITHOUT_ACTIVITIES, isSport } from "@laganda/shared";
 import { router, Stack } from "expo-router";
 import { View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";
 
 import { usePrefetchBudget } from "../../../api/budgets.ts";
 import { usePrefetchCashDesk } from "../../../api/cash-desks.ts";
+import { useTeamForms } from "../../../api/match-rules.ts";
 import {
   type RosterEntry,
   useCarpoolSummaries,
@@ -87,6 +88,8 @@ function Group({ groupId }: { groupId: string }) {
   const collection = useCollection(groupId, kind === "collection");
   // The coming four weeks (P2.7g): who manages them, "Skapa samåkning".
   const calendar = useGroupCalendar(groupId, !noActivities);
+  // The forms it plays (ADR 0073); hidden for those who may not see them.
+  const team = useTeamForms(groupId, isSport(group.data?.profile));
   const permissions = useMyPermissions(group.data?.clubId ?? "");
   const carpoolDefaults = useMyCarpoolSettings().data?.settings;
   const coming = (calendar.data?.items ?? []).filter(
@@ -202,7 +205,7 @@ function Group({ groupId }: { groupId: string }) {
         }
       : null,
     // P3.23: what the group does, and the details about its members.
-    group.data?.canManage && !group.data.archived && profile
+    (group.data?.canManage || team.data?.canManage) && !group.data.archived && profile
       ? {
           label: t("profiles.group.title"),
           href: `/group-profile/${groupId}`,
@@ -304,9 +307,9 @@ function Group({ groupId }: { groupId: string }) {
       <View style={{ flexDirection: "row", gap: theme.space(2), flexWrap: "wrap" }}>
         <RoleBadge label={t(enumKey("kinds", group.data.kind))} />
         {profile && profile.source !== "none" ? (
-          <RoleBadge label={profileName(t, profile)} />
-        ) : group.data.sport ? (
-          <RoleBadge label={group.data.sport} />
+          <RoleBadge
+            label={activityName(t, profile, team.data?.items.map((i) => i.format) ?? [])}
+          />
         ) : null}
       </View>
       {groupDetails.map((d) => (

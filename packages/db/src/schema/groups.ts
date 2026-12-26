@@ -46,6 +46,7 @@ export const groups = pgTable(
     parentGroupId: uuid(),
     kind: text().$type<GroupKind>().notNull(),
     name: text().notNull(),
+    /** Unused since migration 0144: the sport is the profile's (`app.group_sport`). Dropped later. */
     sport: text(),
     birthYearFrom: smallint(),
     birthYearTo: smallint(),

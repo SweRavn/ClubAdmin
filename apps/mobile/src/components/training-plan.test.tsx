@@ -30,7 +30,10 @@ jest.mock("expo-image-picker", () => ({
     Promise.resolve({ canceled: false, assets: [{ uri: "file:///p.jpg", width: 40, height: 30 }] }),
 }));
 let mockActivity: Record<string, unknown>;
-jest.mock("../api/queries.ts", () => ({ useActivity: () => ({ data: mockActivity }) }));
+jest.mock("../api/queries.ts", () => ({
+  useActivity: () => ({ data: mockActivity }),
+  useGroup: () => ({ data: { profile: { key: "volleyball" }, sport: "Volleyboll" } }),
+}));
 
 let mockPlans: ActivityTrainingPlans;
 const mockSave = jest.fn();
@@ -144,6 +147,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockPlans = plansOf({});
   mockActivity = {
+    groups: [],
     id: mockId,
     clubId: "c",
     title: "Träning",

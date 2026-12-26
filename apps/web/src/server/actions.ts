@@ -39,12 +39,14 @@ import {
   isLinkedGuardianshipKind,
   isUuid,
   linkedPersonInput,
+  type MatchFormatReference,
   MEMBER_EXPORT_COLUMNS,
   type MemberExportColumn,
   MEMBERSHIP_TYPES,
   NOTIFICATION_CATEGORIES,
   parseEmailList,
   PICTURE_REMOVAL_REASONS,
+  type ProfileReference,
   QUESTION_TYPES,
   RegisterFilterSchema,
   RESPONSE_MODES,
@@ -65,10 +67,10 @@ import { CASH_DESK_ACTIONS } from "./cash-desk-actions.ts";
 import { collectionInputOf } from "./collection-form.ts";
 import { FEE_ACTIONS } from "./fee-actions.ts";
 import { HOSTING_ACTIONS } from "./hosting-actions.ts";
-import { MATCH_ACTIONS } from "./match-actions.ts";
+import { formatReference, MATCH_ACTIONS } from "./match-actions.ts";
 import { PAYMENT_ACTIONS } from "./payment-actions.ts";
 import { PAYOUT_ACTIONS } from "./payout-actions.ts";
-import { detailsOf, PROFILE_ACTIONS } from "./profile-actions.ts";
+import { detailsOf, PROFILE_ACTIONS, profileReference } from "./profile-actions.ts";
 import { PUBLIC_POST_ACTIONS } from "./public-post-actions.ts";
 import { PUBLIC_SITE_ACTIONS } from "./public-site-actions.ts";
 import { safeReturnTo } from "./return-to.ts";
@@ -78,7 +80,7 @@ import { TRAINING_ACTIONS } from "./training-actions.ts";
 import { WATCH_ACTIONS } from "./watch-actions.ts";
 
 export type { ApiCall, FormAction, InvalidForm } from "./form-action.ts";
-import type { FormAction, InvalidForm } from "./form-action.ts";
+import type { ApiCall, FormAction, InvalidForm } from "./form-action.ts";
 
 const text = (form: FormData, name: string): string => {
   const value = form.get(name);
@@ -1408,7 +1410,6 @@ function groupFields(form: FormData) {
     name,
     kind,
     parentGroupId: id(form, "parentGroupId"),
-    sport: text(form, "sport") || null,
     level: text(form, "level") || null,
     genderCategory: oneOf(GENDER_CATEGORIES, text(form, "genderCategory")),
     ...numbers,
@@ -1424,17 +1425,45 @@ function groupFields(form: FormData) {
   };
 }
 
+/** What a new group does, as `ActivitySelect` writes it: a profile, and maybe a form of it. */
+export function groupActivity(
+  value: string,
+): { profile: ProfileReference | null; form: MatchFormatReference | null } | null {
+  if (!value) return { profile: null, form: null };
+  const [first = "", second, ...rest] = value.split(" ");
+  const profile = profileReference(first);
+  const form = second ? formatReference(second) : null;
+  return profile && (form || !second) && rest.length === 0 ? { profile, form } : null;
+}
+
+/** After the group is made: without its form it is still there, so the page to choose on follows. */
+const formOfNewGroup = (form: MatchFormatReference): ApiCall => ({
+  path: "",
+  pathFrom: (group) => {
+    const groupId = resultId(group);
+    return groupId && `/api/v1/groups/${groupId}/match-formats`;
+  },
+  method: "PUT",
+  body: { formats: [form] },
+  failedAt: (group) => `/groups/${resultId(group) ?? ""}/profile`,
+});
+
 const GROUP_ACTIONS: Record<string, FormAction> = {
   "create-group": {
     call: (form) => {
       const clubId = id(form, "clubId");
       const fields = groupFields(form);
-      return clubId && fields
-        ? { path: `/api/v1/clubs/${clubId}/groups`, method: "POST", body: fields }
-        : null;
+      const activity = groupActivity(text(form, "activity"));
+      if (!clubId || !fields || !activity) return null;
+      const created: ApiCall = {
+        path: `/api/v1/clubs/${clubId}/groups`,
+        method: "POST",
+        body: { ...fields, ...(activity.profile ? { profile: activity.profile } : {}) },
+      };
+      return activity.form ? [created, formOfNewGroup(activity.form)] : created;
     },
-    done: (form, result) => {
-      const created = resultId(result);
+    done: (form, _result, answers) => {
+      const created = resultId(answers?.[0]);
       if (!created) return back(form);
       // The guide for new clubs adds several, one after the other.
       if (text(form, "stay") === "1") return withParam(back(form), "added", "1");

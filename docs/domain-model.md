@@ -292,7 +292,8 @@ second factor; confirming needs a login within 15 minutes; ADR 0033):
 ### `groups` (ADR 0019)
 `id`, `club_id`, `parent_group_id` (optional hierarchy: section → team), `kind`
 (`section`, `team`, `training_group`, `age_group`, `committee`, `board`,
-`volunteers`, `other`, `collection`), `name`, `sport`, `birth_year_from/to`,
+`volunteers`, `other`, `collection`), `name`, `sport` (no longer used, to be
+dropped: the sport is the activity profile's), `birth_year_from/to`,
 `gender_category`, `level`, `capacity` (optional),
 `admission_mode` (`direct` | `waitlist` | `closed`), `waitlist_visible_publicly`,
 `offer_reply_days` (default 7), `archived_at`.
@@ -375,9 +376,11 @@ Everything common stays common.
 - **Which one applies** (`app.group_profiles(ids)`): the group's
   (`groups.profile_key` or `profile_id`), else that of the nearest group
   above it, else the club's (the same columns on `clubs`), else `general`.
-  `club_types.profile_key` is what new clubs of the type start with. A
-  profile with a sport writes its name in `groups.sport` when it is chosen;
-  grants and collections go on reading `sport`. Code asks what applies
+  `club_types.profile_key` is what new clubs of the type start with. The
+  group's sport is that profile's: `app.group_sport(group, club)` in SQL, for
+  the API's `sport`, grants, collections, waiting lists and public pages
+  (migration 0144). The column `groups.sport` is no longer read or written
+  and is dropped in a later migration. Code asks what applies
   (`ActivityProfilesService.forGroupsInTx`) and never which profile it is
   (lint rule `laganda/no-profile-keys`).
 - **Kinds.** `profile_kind` on activities, series and `schedule_entries` is
@@ -1112,7 +1115,9 @@ managers and registrars get the notice `membership.left`.
   rotation, the days it is valid and what replaces it); the shipped forms are
   files in `packages/shared/src/matches/formats`. A match's copy has the way
   that was chosen. `group_match_formats` (one row per group) is the forms it
-  plays, in order; the first is suggested at a match. Rule cards are files in
+  plays, in order; the first is suggested at a match. They count while they
+  suit the group's profile; a group without its own has those of the nearest
+  group above, or the sport's only form. Rule cards are files in
   `packages/shared/src/matches/rules` with their texts in the message
   catalogues; `match_rule_notes` is a club's own words on one, by the shipped
   form's key or its own format's ID. No personal data. Who serves (part B) is
@@ -1929,7 +1934,8 @@ each role the permissions listed here.
 | `ops.sources.manage` | platform | platform operators, with MFA: the watch sources' health and following counts, adding catalogue feeds, disabling a source (P3.19, ADR 0067) |
 | `club.watches.read` | club | the board roles and communications: the club's watch inbox, marking items read (P3.19) |
 | `club.watches.manage` | club | club manager, chair, secretary, communications, not on behalf of someone: the sources and keywords, marking items handled, forwarding as an announcement draft (with the announcement permission) |
-| `group.playing_time.manage` | group | head coaches and assistant coaches in the template, not on behalf of someone: line-ups and playing time of the team's matches, the forms the team plays (P3.24), the team's own formations (P3.22, ADR 0072). Owners do not derive it; club managers, team managers, players and guardians do not have it |
+| `group.playing_time.manage` | group | head coaches and assistant coaches in the template, not on behalf of someone: line-ups and playing time of the team's matches, the team's own formations (P3.22, ADR 0072). Owners do not derive it; club managers, team managers, players and guardians do not have it |
+| `group.match_formats.choose` | group | derived, given by no role: the forms the team plays (ADR 0073, amendment). From `group.playing_time.manage` in the group and from `group.update` |
 | `group.match_score.record` | group | head coaches, assistant coaches and team managers in the template, or a role of the club's own, not on behalf of someone: the match clock and the score, without line-ups, players or notes (P3.22 part C). Owners do not derive it but may give roles with it |
 | `activity.match.use` | activity | whoever may use at least one match tool in one of the activity's groups; the answer holds only those tools' events, and players only for who sees playing time. Given by no role |
 | `club.match_formats.manage` | club | club managers: the club's sports and formations, and its words on a form's rules (P3.24) |

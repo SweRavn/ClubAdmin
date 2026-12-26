@@ -20,6 +20,7 @@ import {
   CreateMatchFormationSchema,
   CreateMatchFormatSchema,
   deviceClockOffset,
+  formSuits,
   type GroupMatchFormats,
   happensInMatch,
   inWay,
@@ -39,6 +40,7 @@ import {
   type MatchFormatReference,
   matchScore,
   type MatchToolKey,
+  onlyFormOf,
   parseMatchEventBody,
   playingTime,
   type PlayingTimeQuery,
@@ -63,7 +65,7 @@ import {
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
 import type { ActivitiesService, AttendanceService } from "../activities/index.ts";
-import type { ActivityProfilesService } from "../activity-profiles/index.ts";
+import type { ActivityProfilesService, AppliedProfile } from "../activity-profiles/index.ts";
 import type { ClubsService } from "../clubs/index.ts";
 import type { GroupsService } from "../groups/index.ts";
 import type { MembershipsService } from "../memberships/index.ts";
@@ -482,23 +484,73 @@ export class MatchesService {
   }
 
   private async groupFormatsInTx(tx: Tx, clubId: string, groupId: string) {
-    const references = await repo.groupFormats(tx, groupId);
-    // The club's own are read together, and only when the team has one.
-    const own = references.some((r) => "id" in r)
-      ? await repo.formats(tx, clubId, { archived: false })
-      : [];
-    const formats = references.flatMap((r): MatchFormatCopy[] => {
-      if ("key" in r) {
-        const shipped = shippedMatchFormat(r.key);
-        return shipped ? [{ id: null, key: shipped.key, ...shipped.format }] : [];
-      }
-      const row = own.find((f) => f.id === r.id);
-      return row ? [{ id: row.id, key: null, ...row.content }] : [];
-    });
+    const profile = await this.deps.profiles.forGroupInTx(tx, groupId);
+    const { formats, source, from } = await this.formsOf(tx, clubId, groupId, profile);
     const notes = await repo.ruleNotes(tx, clubId, formats.map(formOf));
     return {
       items: formats.map((format) => ({ format, note: notes.get(formOf(format)) ?? null })),
+      source,
+      from,
     };
+  }
+
+  /**
+   * The forms the team plays: its own choice, that of the nearest group above
+   * it, or the only one its sport has. A form of another sport than the
+   * profile's does not count, so a change of sport, also in a section above
+   * or in the club, never leaves the old sport's forms on a team.
+   */
+  private async formsOf(
+    tx: Tx,
+    clubId: string,
+    groupId: string,
+    { content }: Pick<AppliedProfile, "content">,
+  ): Promise<{
+    formats: MatchFormatCopy[];
+    source: NonNullable<GroupMatchFormats["source"]>;
+    from: { id: string; name: string } | null;
+  }> {
+    const chosen =
+      (await this.firstThatSuits(tx, clubId, content, await repo.groupFormats(tx, groupId))) ??
+      (await this.firstThatSuits(tx, clubId, content, await repo.formatsAbove(tx, groupId)));
+    if (chosen) {
+      return {
+        formats: chosen.formats,
+        source: chosen.group ? "above" : "group",
+        from: chosen.group,
+      };
+    }
+    const only = onlyFormOf(content, SHIPPED_MATCH_FORMATS);
+    return only
+      ? { formats: [{ id: null, key: only.key, ...only.format }], source: "profile", from: null }
+      : { formats: [], source: "none", from: null };
+  }
+
+  /** The first of the choices that has forms of the profile's sport, with those forms. */
+  private async firstThatSuits(
+    tx: Tx,
+    clubId: string,
+    content: AppliedProfile["content"],
+    choices: readonly repo.ChosenFormats[],
+  ): Promise<{ formats: MatchFormatCopy[]; group: { id: string; name: string } | null } | null> {
+    // The club's own are read together, and only when somebody chose one.
+    const own = choices.some((c) => c.formats.some((r) => "id" in r))
+      ? await repo.formats(tx, clubId, { archived: false })
+      : [];
+    for (const { group, formats: references } of choices) {
+      const formats = references
+        .flatMap((r): MatchFormatCopy[] => {
+          if ("key" in r) {
+            const shipped = shippedMatchFormat(r.key);
+            return shipped ? [{ id: null, key: shipped.key, ...shipped.format }] : [];
+          }
+          const row = own.find((f) => f.id === r.id);
+          return row ? [{ id: row.id, key: null, ...row.content }] : [];
+        })
+        .filter((f) => formSuits(content, f));
+      if (formats.length > 0) return { formats, group };
+    }
+    return null;
   }
 
   setGroupFormats(
@@ -511,10 +563,15 @@ export class MatchesService {
     if (new Set(wanted).size !== wanted.length) throw new DomainError("match_format_unknown");
     return this.db.withTenant(context, async (tx) => {
       const own = formats.some((r) => "id" in r)
-        ? new Set((await repo.formats(tx, context.clubId, { archived: false })).map((f) => f.id))
-        : new Set<string>();
-      if (!formats.every((r) => ("key" in r ? shippedMatchFormat(r.key) : own.has(r.id)))) {
-        throw new DomainError("match_format_unknown");
+        ? await repo.formats(tx, context.clubId, { archived: false })
+        : [];
+      const found = formats.map((r) =>
+        "key" in r ? shippedMatchFormat(r.key)?.format : own.find((f) => f.id === r.id)?.content,
+      );
+      if (!found.every((f) => f !== undefined)) throw new DomainError("match_format_unknown");
+      const { content } = await this.deps.profiles.forGroupInTx(tx, groupId);
+      if (!found.every((f) => formSuits(content, f))) {
+        throw new DomainError("match_format_other_sport");
       }
       await repo.setGroupFormats(tx, context.clubId, groupId, formats);
       await audit.record(tx, {
@@ -564,13 +621,19 @@ export class MatchesService {
     tx: Tx,
     groupId: string,
     tools: readonly MatchToolKey[],
-  ): Promise<MatchToolKey[]> {
+  ): Promise<{ tools: MatchToolKey[]; profile: AppliedProfile }> {
     // What the team's profile offers and the club uses (P3.23).
-    const inUse: readonly string[] = (await this.deps.profiles.forGroupInTx(tx, groupId)).tools;
+    const profile = await this.deps.profiles.forGroupInTx(tx, groupId);
+    const inUse: readonly string[] = profile.tools;
     const own = tools.filter((t) => inUse.includes(t));
     // The clock is for the tools that write to the log; notes do without it.
     const logs = own.some((t) => MATCH_TOOLS[t].keeper);
-    return tools.filter((t) => (MATCH_TOOLS[t].permission === "any_tool" ? logs : own.includes(t)));
+    return {
+      tools: tools.filter((t) =>
+        MATCH_TOOLS[t].permission === "any_tool" ? logs : own.includes(t),
+      ),
+      profile,
+    };
   }
 
   /** The match, whose it is and what the caller may do in it. */
@@ -589,13 +652,18 @@ export class MatchesService {
     // The record's team decides; before there is one, the caller's own.
     const groupId = options.groupId ?? record?.groupId ?? usable[0];
     if (!groupId || !usable.includes(groupId)) throw new DomainError("not_allowed");
-    const tools = await this.enabledTools(tx, groupId, byGroup.get(groupId) ?? []);
-    return { activity, record, groupId, tools };
+    const { tools, profile } = await this.enabledTools(tx, groupId, byGroup.get(groupId) ?? []);
+    return { activity, record, groupId, tools, profile };
   }
 
   match(context: TenantContext, activityId: string, byGroup: ToolsByGroup): Promise<MatchView> {
     return this.db.withTenant(context, async (tx) => {
-      const { record, groupId, tools } = await this.openInTx(tx, context, activityId, byGroup);
+      const { record, groupId, tools, profile } = await this.openInTx(
+        tx,
+        context,
+        activityId,
+        byGroup,
+      );
       const seesPeople = tools.includes("playing_time");
       const events = record && tools.includes("clock") ? await repo.events(tx, record.id) : [];
       const people = record && seesPeople ? await repo.people(tx, record.id) : [];
@@ -653,7 +721,12 @@ export class MatchesService {
             ? null
             : await this.previous(tx, context.clubId, groupId, activityId),
         // Only to choose from: once the match has its form, nobody asks.
-        teamFormats: record || !tools.includes("clock") ? [] : await repo.groupFormats(tx, groupId),
+        teamFormats:
+          record || !tools.includes("clock")
+            ? []
+            : (await this.formsOf(tx, context.clubId, groupId, profile)).formats.map((f) =>
+                f.id ? { id: f.id } : { key: f.key ?? "" },
+              ),
         serverTime: this.now(),
       };
     });

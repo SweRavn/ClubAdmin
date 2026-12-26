@@ -820,6 +820,13 @@
       "when": 1801526400000,
       "tag": "0143_claim_and_cash_desk_projects",
       "breakpoints": true
+    },
+    {
+      "idx": 144,
+      "version": "7",
+      "when": 1801612800000,
+      "tag": "0144_group_sport_from_profile",
+      "breakpoints": true
     }
   ]
 }

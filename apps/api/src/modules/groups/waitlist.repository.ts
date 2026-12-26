@@ -511,12 +511,13 @@ export async function publicOpenGroups(tx: Tx, clubId: string): Promise<OpenGrou
  */
 export async function insiderOpenGroups(tx: Tx, clubId: string): Promise<OpenGroupRow[]> {
   const { rows } = await tx.execute<OpenGroupDbRow>(sql`
-    SELECT g.id, g.name, g.kind, p.name AS parent_name, g.sport, g.birth_year_from,
+    SELECT g.id, g.name, g.kind, p.name AS parent_name, app.group_sport(g, c) AS sport, g.birth_year_from,
       g.birth_year_to, g.gender_category, g.level, g.admission_mode,
       coalesce(pl.capacity IS NOT NULL AND pl.occupied >= pl.capacity, false) AS full_now,
       (SELECT count(*)::int FROM public.group_waitlist_entries w
        WHERE w.group_id = g.id AND w.status = 'waiting') AS waiting_count
     FROM public.groups g
+    JOIN public.clubs c ON c.id = g.club_id
     LEFT JOIN public.groups p ON p.club_id = g.club_id AND p.id = g.parent_group_id
     LEFT JOIN LATERAL app.group_places(g.id) pl ON true
     WHERE g.club_id = ${clubId} AND g.archived_at IS NULL

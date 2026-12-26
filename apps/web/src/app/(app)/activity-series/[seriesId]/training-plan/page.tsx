@@ -17,7 +17,11 @@ import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { type Query, stringOf } from "../../../../../components/history-filters.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { PlanEditor } from "../../../../../components/training-plans.tsx";
-import { getSeries, getSeriesTrainingPlans } from "../../../../../server/data.ts";
+import {
+  getGroupIfAllowed,
+  getSeries,
+  getSeriesTrainingPlans,
+} from "../../../../../server/data.ts";
 
 type Props = { params: Promise<{ seriesId: string }>; searchParams: Promise<Query> };
 
@@ -37,6 +41,7 @@ export default async function SeriesTrainingPlanPage({ params, searchParams }: P
     getSeriesTrainingPlans(seriesId),
   ]);
   if (!plans) notFound();
+  const group = series.groups[0] ? await getGroupIfAllowed(series.groups[0].id) : null;
   const page = `/activity-series/${seriesId}/training-plan`;
   const today = localDate(new Date(), series.timeZone);
   const first = series.startsOn > today ? series.startsOn : today;
@@ -121,6 +126,8 @@ export default async function SeriesTrainingPlanPage({ params, searchParams }: P
             fields={{ seriesId, fromDate: from }}
             keep={{ from }}
             q={stringOf(query.q)}
+            group={group}
+            all={stringOf(query.all) === "1"}
           />
         </section>
       ) : null}

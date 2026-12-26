@@ -333,7 +333,11 @@ export const FUNCTIONS = {
   groupEdit: { href: "/groups/[groupId]/edit", any: ["group.update"] },
   groupMove: { href: "/groups/[groupId]/move", any: ["group.move"], kinds: "tree" },
   groupArchive: { href: "/groups/[groupId]/archive", any: ["group.update"] },
-  groupProfile: { href: "/groups/[groupId]/profile", any: ["group.update"] },
+  groupProfile: {
+    href: "/groups/[groupId]/profile",
+    // The coaches choose the forms they play.
+    any: ["group.update", "group.playing_time.manage"],
+  },
   groupParts: { href: "/groups/[groupId]/parts", any: ["group.members.manage"], kinds: "teams" },
   groupMemberDetails: {
     href: "/groups/[groupId]/member-details",

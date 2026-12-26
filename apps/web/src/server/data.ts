@@ -520,6 +520,10 @@ export const getClub = cache((clubId: string) =>
 export const getGroup = cache((groupId: string) =>
   required(`/api/v1/groups/${requireId(groupId)}`, GroupDetailSchema),
 );
+/** The same for a page about something of the group's, which works without it. */
+export const getGroupIfAllowed = cache((groupId: string) =>
+  apiGet(`/api/v1/groups/${requireId(groupId)}`, GroupDetailSchema, { nullOn: [403, 404] }),
+);
 /** The first page of a roster, or null if the viewer may see the group but not who is in it. */
 // Sections and collections (P3.20, ADR 0069).
 /** The groups below a group (a collection: its groups), up to 200, by level and name. */

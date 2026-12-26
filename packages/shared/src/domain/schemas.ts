@@ -4,6 +4,7 @@
 // schemas, so validation and OpenAPI stay in one place.
 
 import { ProfileFieldPatchSchema } from "../profiles/fields.ts";
+import { ProfileReferenceSchema } from "../profiles/reference.ts";
 import { PUBLIC_POST_APPROVAL, PUBLIC_SQUADS } from "../public-pages/items.ts";
 import { z } from "../zod.ts";
 import {
@@ -219,7 +220,11 @@ const groupFields = {
   name: z.string().trim().min(1).max(100),
   kind: z.enum(GROUP_KINDS),
   parentGroupId: z.uuid().nullable(),
-  sport: z.string().trim().max(50).nullable(),
+  /** Accepted and ignored: the sport is the profile's (ADR 0073). Older apps send it. */
+  sport: z.string().trim().max(50).nullable().openapi({
+    deprecated: true,
+    description: "Ignored. The sport comes from the group's activity profile.",
+  }),
   birthYearFrom: year.nullable(),
   birthYearTo: year.nullable(),
   genderCategory: z.enum(GENDER_CATEGORIES).nullable(),
@@ -237,7 +242,11 @@ const groupFields = {
 };
 
 export const CreateGroupSchema = z
-  .object(groupFields)
+  .object({
+    ...groupFields,
+    /** What the group does (ADR 0073); left out or null: as the group above it, or the club. */
+    profile: ProfileReferenceSchema.nullable(),
+  })
   .partial()
   .required({ name: true, kind: true })
   .strict();

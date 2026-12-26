@@ -174,6 +174,12 @@ describe("which profile applies", () => {
     expect(detail.sport).toBe("Fotboll");
     expect(detail.profile?.words.member?.key).toBe("player");
 
+    // The free text of older apps is accepted and changes nothing.
+    const typed = await ok<{ sport: string }>(x.manager, "PATCH", `/groups/${x.team.id}`, {
+      sport: "Curling",
+    });
+    expect(typed.sport).toBe("Fotboll");
+
     expect(await x.choose(x.team.id, null)).toMatchObject({ key: "floorball", source: "above" });
     const list = await ok<ActivityProfileList>(
       x.coach,

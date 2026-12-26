@@ -241,6 +241,8 @@ export const PERMISSIONS = [
   // `activity.match.use` is whoever may use some tool of the match.
   "activity.match.use",
   "group.playing_time.manage",
+  // Which forms the team plays: its coaches, and those who decide what the group does.
+  "group.match_formats.choose",
   "group.match_score.record",
   "club.match_formats.read",
   "club.match_formats.manage",
