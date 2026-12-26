@@ -32,10 +32,16 @@ export function EditorProvider({ children, ...shared }: Shared & { children: Rea
 
 type Loaded = typeof Runtime & { words: Words };
 let runtime: Loaded | null = null;
-const fetchEditor = async (locale: string): Promise<Loaded> => {
-  const code = await import("./runtime.ts");
-  return (runtime ??= { ...code, words: await code.wordsIn(locale) });
-};
+let coming: Promise<Loaded> | null = null;
+/** Once for all fields of the page; a field tried later asks again if it failed. */
+const fetchEditor = (locale: string): Promise<Loaded> =>
+  (coming ??= (async () => {
+    const code = await import("./runtime.ts");
+    return (runtime = { ...code, words: await code.wordsIn(locale) });
+  })().catch((error: unknown) => {
+    coming = null;
+    throw error;
+  }));
 
 /** The toolbar's room, so that nothing moves when it comes: its buttons, without their faces. */
 function Room({ headings, buttons }: { headings: readonly string[]; buttons: number }) {
