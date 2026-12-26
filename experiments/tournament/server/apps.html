@@ -6,46 +6,23 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Småappar från Laganda</title>
-    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/look/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/look/laganda.css" />
     <style>
-      @font-face {
-        font-family: Figtree;
-        src: url("/figtree.woff2") format("woff2");
-        font-weight: 300 900;
-        font-display: swap;
-      }
       :root {
-        color-scheme: light dark;
-        --bg: light-dark(#faf8fd, #17141c);
-        --card: light-dark(#ffffff, #221d2a);
-        --line: light-dark(#ded6e8, #41384d);
-        --ink: light-dark(#1d1824, #f1edf6);
-        --muted: light-dark(#5d5568, #b9b0c5);
-        --accent: light-dark(#7650ad, #cbb2f0);
+        --page: 720px;
       }
-      body {
+      main {
+        box-sizing: content-box;
+        max-width: var(--page);
         margin: 0 auto;
-        max-width: 720px;
-        padding: 32px max(5vw, 16px);
-        background: var(--bg);
-        color: var(--ink);
-        font:
-          17px/1.5 Figtree,
-          system-ui,
-          sans-serif;
+        padding: 28px max(5vw, 16px);
       }
       h1 {
-        display: flex;
-        align-items: center;
-        gap: 12px;
         margin: 0;
         font-size: 32px;
         font-weight: 800;
         line-height: 1.1;
-      }
-      h1 img {
-        width: 48px;
-        height: 48px;
       }
       ul {
         display: grid;
@@ -79,14 +56,15 @@
     </style>
   </head>
   <body>
-    <header>
-      <h1><img src="/icon.svg" alt="" />Småappar från Laganda</h1>
+    <div class="brand noprint">
+      <a href="/"><img src="/look/icon.svg" alt="" />Laganda</a>
+    </div>
+    <main>
+      <h1>Småappar från Laganda</h1>
       <p>
         Små verktyg för föreningar, utan inloggning. De som visar sig användbara kan bli en del av
         Laganda längre fram.
       </p>
-    </header>
-    <main>
       <ul>
         <li>
           <a href="/turnering">

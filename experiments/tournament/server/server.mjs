@@ -126,7 +126,7 @@ const SECURITY_HEADERS = {
   "referrer-policy": "no-referrer",
   "x-frame-options": "DENY",
   "content-security-policy":
-    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
 };
 
 function send(res, status, body, type = "application/json; charset=utf-8", extra = {}) {
@@ -284,8 +284,9 @@ const files = {
   "/shared.js": ["shared.js", "text/javascript; charset=utf-8"],
   "/online.js": ["server/online.js", "text/javascript; charset=utf-8"],
   "/start.js": ["server/start.js", "text/javascript; charset=utf-8"],
-  "/icon.svg": ["server/icon.svg", "image/svg+xml"],
-  "/figtree.woff2": ["server/figtree.woff2", "font/woff2"],
+  "/look/laganda.css": ["look/laganda.css", "text/css; charset=utf-8"],
+  "/look/icon.svg": ["look/icon.svg", "image/svg+xml"],
+  "/look/figtree.woff2": ["look/figtree.woff2", "font/woff2"],
   "/qrcode.js": ["vendor/qrcode.js", "text/javascript; charset=utf-8"],
 };
 const assets = Object.fromEntries(
@@ -295,6 +296,7 @@ const assets = Object.fromEntries(
   ]),
 );
 const pageHtml = readFileSync(join(APP_DIR, "shared.html"), "utf8")
+  .replaceAll('="look/', '="/look/')
   .replaceAll('src="tournament.js"', 'src="/tournament.js"')
   .replace(
     '<script src="/tournament.js"></script>',
