@@ -83,14 +83,14 @@
     "smtpSenderAddressMatchesInstanceDomain": false
   },
   "branding": {
-    "primaryColor": "#1f6f50",
-    "backgroundColor": "#fafaf7",
+    "primaryColor": "#7650ad",
+    "backgroundColor": "#f8f7fa",
     "warnColor": "#b3261e",
-    "fontColor": "#1c1b1f",
-    "primaryColorDark": "#7ad3a8",
-    "backgroundColorDark": "#141414",
+    "fontColor": "#1d1626",
+    "primaryColorDark": "#cbb2f0",
+    "backgroundColorDark": "#131017",
     "warnColorDark": "#ffb4ab",
-    "fontColorDark": "#e6e1e5",
+    "fontColorDark": "#ece8f2",
     "hideLoginNameSuffix": true,
     "disableWatermark": true,
     "themeMode": "THEME_MODE_AUTO"

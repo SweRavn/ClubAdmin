@@ -201,7 +201,7 @@ sport twice: as "Verksamhet" and as the free text "Idrott".
   "Another sport".
 - **The column `groups.sport` is dropped later.** 0144 stops its use; the
   previous version may still run during a deploy, and an image can be rolled
-  back. A migration in a later release drops it.
+  back. A migration in a later release drops it ([#61](https://github.com/SweRavn/Laganda/issues/61)).
 - **Lists that start on the sport.** The training library opened from a
   group, and the exercises offered in a training plan, show the group's
   sport first, with a way to all.

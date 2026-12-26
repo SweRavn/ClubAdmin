@@ -96,6 +96,9 @@ Guide: [infra/backup/README.md](../../infra/backup/README.md).
 
 ## 6. Google Play
 
+Du kan prova appen på en Androidtelefon mot testservern redan före Google Play:
+[production.md, "Testing from a real phone"](production.md#testing-from-a-real-phone).
+
 Guide: [google-play.md](google-play.md).
 
 - [ ] Skapa ett utvecklarkonto. Ett nytt privatkonto måste ha minst 12

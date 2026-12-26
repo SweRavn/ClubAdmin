@@ -110,7 +110,7 @@ Pulse and how one felt are health data, and many users are children.
    never "always". Points are written to the phone as they come, so a crash or
    an empty battery loses seconds, and nothing is sent until the workout is
    saved. Without a network it waits (ADR 0040).
-9. **Our own maps.** The map is drawn from map tiles we host (an extract of
+9. **Our own maps** (ADR 0089). The map is drawn from map tiles we host (an extract of
    OpenStreetMap in one file), so no map company learns where people run.
    "© OpenStreetMap" is shown on every map, as its licence requires. Without
    the map the route is drawn on an empty background.
