@@ -55,6 +55,17 @@ test("a tournament: leaders, teams and watchers", async () => {
     assert.match(html, /look\/laganda\.css/);
     assert.doesNotMatch(html, /https?:/);
   }
+  // The top of every page says which app it is, and leads to the list of apps.
+  for (const [file, name] of [
+    ["shared.html", "Turnering"],
+    ["server/start.html", "Turnering"],
+    ["../feedback/start.html", "Feedback"],
+    ["../feedback/session.html", "Feedback"],
+  ]) {
+    const html = readFileSync(new URL("../" + file, import.meta.url), "utf8");
+    assert.match(html, new RegExp(`<title>Laganda ${name}</title>`), file);
+    assert.match(html, new RegExp(`<a href="/"><img [^>]*>Laganda ${name}</a>`), file);
+  }
   assert.match(page.headers.get("content-security-policy"), /default-src 'self'/);
   assert.equal((await fetch(base + "/qrcode.js")).status, 200);
 
