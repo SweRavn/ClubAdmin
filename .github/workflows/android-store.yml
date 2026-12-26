@@ -83,8 +83,9 @@ jobs:
           PROJECT_ID: ${{ inputs.app == 'test' && vars.TEST_PROJECT_ID || vars.PRODUCTION_PROJECT_ID }}
           EXPO_PROJECT_ID: ${{ vars.EXPO_PROJECT_ID }}
           GOOGLE_SERVICES: ${{ vars.GOOGLE_SERVICES_JSON }}
-          # Updates over the air (P3.17), when they are set up (production.md).
-          UPDATES_URL: ${{ vars.APP_UPDATES_URL }}
+          # Updates over the air (P3.17), when they are set up (production.md): each
+          # app from its own server, so nothing meant for one reaches the other.
+          UPDATES_URL: ${{ inputs.app == 'test' && vars.TEST_APP_UPDATES_URL || inputs.app != 'test' && vars.APP_UPDATES_URL || '' }}
           UPDATES_CERTIFICATE: ${{ vars.APP_UPDATES_CERTIFICATE }}
           SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}/tree/${{ github.sha }}
           ANDROID_UPLOAD_KEYSTORE_PASSWORD: ${{ github.event_name == 'workflow_dispatch' && secrets.ANDROID_UPLOAD_KEYSTORE_PASSWORD || 'throwaway' }}

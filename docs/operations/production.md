@@ -165,7 +165,10 @@ needs three DNS records: **SPF** and **DKIM** as the email provider
 describes them, and **DMARC** (`_dmarc.<domain>`, start with
 `v=DMARC1; p=none; rua=mailto:<your address>`, then `p=quarantine` once
 the reports show only your own mail). A subdomain such as
-`mail.example.se` keeps the main domain's reputation apart.
+`mail.example.se` keeps the main domain's reputation apart: name it with
+`--mail-from noreply@mail.example.se`, or the sender is `noreply@` and the
+app's host. Wait until the provider shows the domain as verified: until then
+it refuses every message, and a new domain's first emails can take a while.
 
 **Try it**: `scripts/test-mail.sh you@example.se` connects, logs in and sends
 one message with the settings the apps use, and says what went wrong. It
@@ -175,8 +178,8 @@ prints neither the login nor the address. The usual answers:
 |---|---|
 | `Not sent: this is a test server …` | The address is not in `MAIL_ALLOWED_RECIPIENTS` (section 4). Add it and run `scripts/install.sh` again |
 | `MAIL_FROM_ADDRESS … is still the placeholder` | The sender from `.env.example` is still there. Set an address in a domain that is verified at the email provider, and run `scripts/install.sh` again |
-| `FAILED (timeout)` or `(refused)` | The machine cannot reach the mail server. Many hosts block outgoing email on ports 25 and 465, some also on 587: ask yours to open the port, or use another one the email provider offers (often 2525) |
-| `FAILED (login …)` | The user or the password in `SMTP_URL`. Special characters are percent-encoded (`@` is `%40`), and many providers want an SMTP key instead of the account's password |
+| `FAILED (timeout)` or `(refused)` | The machine cannot reach the mail server. First look at the outgoing rules of the firewall in front of the machine: with any such rule, everything not listed is stopped. Many hosts block outgoing email on ports 25 and 465, some also on 587: ask yours to open the port, or use another one the email provider offers (often 2525) |
+| `FAILED (login …)` | The user or the password in `SMTP_URL`. Special characters are percent-encoded (`@` is `%40`), and many providers want an SMTP key instead of the account's password. Where keys have permissions of their own, the rule must name the key's owner and the project of the sending domain, or a correct key is refused too |
 | `FAILED (sender_refused …)` | `MAIL_FROM_ADDRESS` is not in a domain that is verified at the email provider |
 | `FAILED (recipient_refused …)` | The address is wrong, or the provider lets a new account send only to its own addresses |
 | `FAILED (tls)` | `smtps://` goes with port 465, `smtp://` with 587 |
@@ -642,7 +645,11 @@ workflow publishes, and before you publish you look for yourself that CI and
 - The store build (`android-store.yml`) needs what is not secret, as
   **repository variables**: `APP_UPDATES_URL`
   (`https://updates.<domain>/manifest`) and `APP_UPDATES_CERTIFICATE` (the PEM
-  text). Then updates fit the apps in the store.
+  text). Then updates fit the apps in the store. The test server's app takes its
+  updates from the test server: `TEST_APP_UPDATES_URL`
+  (`https://updates.<test domain>/manifest`). Publish to it with
+  `APP_UPDATES_SERVER` naming the test server and the channel `preview`, and to
+  the members' app with the production server and `production`.
 - To let a computer publish without a full login on the server, give it an
   **SSH key** of its own that runs app update commands and nothing else. In
   `~/.ssh/authorized_keys` on the server:

@@ -20,6 +20,8 @@ test. Här står ordningen; detaljerna finns i guiderna som länkas.
       `s3.laganda.eu`.
 - [ ] Testserver: `test.laganda.eu`, `api.test.laganda.eu`,
       `auth.test.laganda.eu` och `s3.test.laganda.eu`.
+- [ ] `updates.` framför båda serveradresserna, för appens uppdateringar
+      (steg 6).
 - [ ] SPF och DKIM enligt e-postleverantören, och DMARC
       (`_dmarc.laganda.eu`, börja med `v=DMARC1; p=none; rua=mailto:<din adress>`).
 
@@ -102,6 +104,12 @@ Guide: [google-play.md](google-play.md).
       Organisationskonton uppges slippa det; kontrollera hos Google.
 - [ ] Läs igenom `https://laganda.eu/privacy` och ändra det som inte stämmer.
 - [ ] Skapa uppladdningsnyckeln och lägg in den på GitHub.
+- [ ] Slå på appens egna uppdateringar **före det första bygget**: nyckeln,
+      certifikatet och adressen byggs in i appen, och en app som byggts utan dem
+      kan bara uppdateras genom butiken
+      ([production.md, "Updating the mobile app"](production.md#updating-the-mobile-app)).
+- [ ] Bestäm ikonen före det första bygget: en ny ikon kräver en ny version i
+      butiken.
 - [ ] Bygg med **Android store bundle** på GitHub och ladda upp filen till
       intern testning.
 - [ ] Lägg in fingeravtrycket från Google i serverns `.env`.
