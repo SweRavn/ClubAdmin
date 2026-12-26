@@ -50,6 +50,8 @@ export const chats = pgTable(
     description: text(),
     visibility: text().$type<ChatVisibility>(),
     defaultForGroupId: uuid().references(() => groups.id),
+    /** The writer's (creator's) chat with every leader of the group (P3.33, ADR 0047). */
+    leadersOfGroupId: uuid().references(() => groups.id),
     createdByPersonId: uuid().references(() => people.id),
     archivedAt: timestamp(tz),
     archivedByPersonId: uuid().references(() => people.id),
@@ -67,6 +69,9 @@ export const chats = pgTable(
       .where(sql`${t.defaultForGroupId} IS NOT NULL`),
     index("chats_club_idx").on(t.clubId, t.lastMessageAt.desc()),
     index("chats_created_by_idx").on(t.createdByPersonId),
+    index("chats_leaders_of_group_idx")
+      .on(t.leadersOfGroupId, t.createdByPersonId)
+      .where(sql`${t.leadersOfGroupId} IS NOT NULL`),
   ],
 );
 

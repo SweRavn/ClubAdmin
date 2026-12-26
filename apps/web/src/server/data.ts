@@ -103,6 +103,7 @@ import {
   DataExportsPageSchema,
   DecisionsPageSchema,
   DietaryListSchema,
+  DirectChatAccessSchema,
   DocumentDetailSchema,
   DocumentSeriesPageSchema,
   DutyBuyoutPageSchema,
@@ -173,6 +174,7 @@ import {
   isUuid,
   JoinRequestListSchema,
   JournalSchema,
+  LeadersChatSchema,
   LeavePreviewSchema,
   LedgerAccountPageSchema,
   LedgerSchema,
@@ -432,7 +434,7 @@ export const getMessageAutomations = cache(() =>
 export const getPushDevices = cache(() =>
   required("/api/v1/me/push-devices", PushDeviceListSchema),
 );
-// Chat (P2.1): "Mina kanaler", a group's and the club's channels, a chat and its messages.
+// Chat (P2.1): "Mina chattar", a group's and the club's channels, a chat and its messages.
 export const getMyChats = cache((cursor: string | null) => {
   const query = new URLSearchParams({ limit: "100" });
   if (cursor && isUuid(cursor)) query.set("cursor", cursor);
@@ -441,9 +443,21 @@ export const getMyChats = cache((cursor: string | null) => {
 export const getGroupChats = cache((clubId: string, groupId: string) =>
   required(`/api/v1/clubs/${clubId}/groups/${groupId}/chats`, ChatListSchema),
 );
-/** The group's channels, or null when the viewer may not see them or the club or its plan has no chat. */
+/** The group's chats, or null when the viewer may not see them or the club or its plan has no chat. */
 export const getGroupChatsIfAllowed = cache((clubId: string, groupId: string) =>
   apiGet(`/api/v1/clubs/${clubId}/groups/${groupId}/chats`, ChatListSchema, {
+    nullOn: [402, 403, 404],
+  }),
+);
+/** Whether the viewer may send the person a direct message; null when the club or its plan has no chat. */
+export const getDirectChatIfAllowed = cache((clubId: string, personId: string) =>
+  apiGet(`/api/v1/clubs/${clubId}/direct-chats/${personId}`, DirectChatAccessSchema, {
+    nullOn: [402, 403, 404],
+  }),
+);
+/** Whether the viewer may write to the group's leaders; null when the club or its plan has no chat. */
+export const getLeadersChatIfAllowed = cache((clubId: string, groupId: string) =>
+  apiGet(`/api/v1/clubs/${clubId}/groups/${groupId}/leaders-chat`, LeadersChatSchema, {
     nullOn: [402, 403, 404],
   }),
 );

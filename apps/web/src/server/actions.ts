@@ -794,6 +794,16 @@ const ACTIVITY_ACTIONS: Record<string, FormAction> = {
         const role = oneOf(ATTENDANCE_ROLES, text(form, `role.${personId}`)) ?? "participant";
         if (isUuid(personId) && status) marks.push({ personId, status, role });
       }
+      // "Everyone who answered yes is here" without JavaScript (P3.33): those
+      // who said so and have no mark, neither saved nor chosen in the form.
+      if (text(form, "everyone") === "1") {
+        for (const personId of form.getAll("saidYes")) {
+          if (typeof personId !== "string" || !isUuid(personId)) continue;
+          if (marks.some((m) => m.personId === personId)) continue;
+          const role = oneOf(ATTENDANCE_ROLES, text(form, `role.${personId}`)) ?? "participant";
+          marks.push({ personId, status: "present", role });
+        }
+      }
       const guestId = id(form, "guestId");
       if (guestId) marks.push({ personId: guestId, status: "present", role: "participant" });
       if (marks.length === 0) return null;
@@ -1838,6 +1848,20 @@ const NOTIFICATION_ACTIONS: Record<string, FormAction> = {
       const personId = id(form, "personId");
       if (!clubId || !personId) return null;
       return { path: `/api/v1/clubs/${clubId}/direct-chats`, method: "POST", body: { personId } };
+    },
+    done: (form, result) => {
+      const created = resultId(result);
+      const clubId = id(form, "clubId");
+      return created && clubId ? `/clubs/${clubId}/chats/${created}` : back(form);
+    },
+  },
+  /** One chat with all the group's leaders (P3.33): found again if there is one. */
+  "open-leaders-chat": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const groupId = id(form, "groupId");
+      if (!clubId || !groupId) return null;
+      return { path: `/api/v1/clubs/${clubId}/groups/${groupId}/leaders-chat`, method: "POST" };
     },
     done: (form, result) => {
       const created = resultId(result);
@@ -4242,6 +4266,20 @@ const PICTURE_ACTIONS: Record<string, FormAction> = {
         path: `/api/v1/clubs/${clubId}/settings`,
         method: "PATCH",
         body: { hideMinorPictures: hide === "true" },
+      };
+    },
+    done: (form) => withParam(back(form), "updated", "1"),
+  },
+  /** Whether members and parents can write to all the leaders of a group at once (one tap). */
+  "update-club-chat-settings": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const on = text(form, "writeToLeaders");
+      if (!clubId || (on !== "true" && on !== "false")) return null;
+      return {
+        path: `/api/v1/clubs/${clubId}/settings`,
+        method: "PATCH",
+        body: { writeToLeaders: on === "true" },
       };
     },
     done: (form) => withParam(back(form), "updated", "1"),

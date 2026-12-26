@@ -154,6 +154,7 @@
   "secondFactor": {
     "title": "Totrinnsbekreftelse",
     "how": "Slik legger du til og bruker totrinnsbekreftelse",
+    "needed": "For å lagre her må du ha logget inn med totrinnsbekreftelse.",
     "intro": "Med totrinnsbekreftelse er det ikke nok at noen får tak i passordet ditt. Du trenger den for eksempel for å endre roller, eksportere medlemmer og håndtere penger.",
     "add": {
       "title": "Legg til en app eller sikkerhetsnøkkel",
@@ -1075,11 +1076,13 @@
     "club_type_role_names_required": "Rollen trenger navn på svensk, engelsk og norsk.",
     "template_role_exists": "Klubben har allerede den rollen.",
     "chat_not_a_member": "Bli med i chatten for å lese og skrive.",
-    "chat_child_protected": "Du kan ikke skrive direkte til andres barn. Barnets ledere og foreldre kan; skriv i gruppens kanal i stedet.",
+    "chat_child_protected": "Du kan ikke skrive direkte til andres barn. Barnets ledere og foreldre kan; skriv i gruppens chat i stedet.",
     "chat_self": "Du kan ikke sende en melding til deg selv.",
     "chat_not_in_club": "Personen hører ikke til klubben.",
-    "chat_member_not_allowed": "Noen av dem du valgte kan ikke legges til i denne kanalen.",
-    "chat_default_channel": "Gruppens kanal følger gruppen: medlemmer og navn endres via gruppen.",
+    "chat_member_not_allowed": "Noen av dem du valgte kan ikke legges til i denne chatten.",
+    "chat_default_channel": "Chatten følger gruppen: hvem som er med og hva den heter, endres via gruppen.",
+    "leaders_chat_off": "Klubben har slått av muligheten til å skrive til alle lederne på én gang. Skriv til en av dem i stedet.",
+    "leaders_chat_no_leaders": "Gruppen har ingen leder du kan skrive til her. Kontakt klubben.",
     "chat_direct_members": "En direktemelding har alltid de samme to personene.",
     "chat_guardian_required": "Forelderen må være med så lenge en voksen er med barnet i chatten. Slå av varslene i stedet.",
     "chat_message_hidden": "Meldingen er slettet.",
@@ -2055,7 +2058,13 @@
     "guests": "Gjester",
     "addGuest": "Legg til en gjest (medlem i klubben)",
     "guestPlaceholder": "Velg et medlem",
-    "suggested": "Etter svaret: {status}",
+    "answered": "Svarte: {status}",
+    "everyoneIsHere": "Alle som svarte Kommer, er her",
+    "everyoneHint": "Merker bare dem som har svart Kommer og ikke er merket ennå.",
+    "savedAtOnce": "Hvert trykk lagres med en gang.",
+    "notSaved": "Ble ikke lagret. Prøv igjen.",
+    "severalNotSaved": "Flere markeringer ble ikke lagret. Prøv igjen.",
+    "guestAdd": "Legg til gjesten",
     "save": "Lagre oppmøte",
     "saved": "Oppmøtet ble lagret.",
     "stale": "{count, plural, one {# markering} other {# markeringer}} ble ikke lagret: noen har registrert en nyere.",
@@ -2300,7 +2309,6 @@
   "clubSettings": {
     "title": "Klubbens innstillinger",
     "saved": "Innstillingene ble lagret.",
-    "mfaHint": "Lagring krever innlogging med en annen faktor (MFA).",
     "timeZone": "Tidssone",
     "defaultLocale": "Standardspråk",
     "email": "E-post",
@@ -4221,6 +4229,8 @@
     "queueBypassReason": "Grunn til å legge til forbi køen ({count} i køen)",
     "groupWaiting": "{count, plural, =0 {Ingen i køen} one {# person i køen} other {# personer i køen}}",
     "applyPlace": "Søk om plass",
+    "joinAnother": "Sett et barn til i køen",
+    "applyAnother": "Søk om plass til et barn til",
     "applyPlaceButton": "Send søknaden",
     "directOpen": "Ledige plasser: en leder tar opp søknaden",
     "closedGroup": "Gruppen tar ikke imot søknader; kontakt en leder.",
@@ -4927,19 +4937,19 @@
         "example": "Kan for eksempel laste ned en faktura til regnskapet."
       },
       "group_channels_create": {
-        "name": "Opprette kanaler i gruppen",
-        "description": "Kan opprette chattekanaler i gruppen og velge hvem som er med. Barnesikkerhetsreglene gjelder alltid.",
-        "example": "Kan for eksempel opprette kanalen «Kampinfo» for hele laget eller en kanal for trenerne."
+        "name": "Opprette chatter i gruppen",
+        "description": "Kan opprette chatter i gruppen og velge hvem som er med. Barnesikkerhetsreglene gjelder alltid.",
+        "example": "Kan for eksempel opprette chatten «Kampinfo» for hele laget eller en chat for trenerne."
       },
       "group_channels_manage": {
-        "name": "Administrere gruppens kanaler",
-        "description": "Kan endre medlemmer i og arkivere kanaler andre har opprettet i gruppen.",
-        "example": "Kan for eksempel fjerne en spiller som har sluttet fra lagets kanaler."
+        "name": "Administrere gruppens chatter",
+        "description": "Kan endre hvem som er med i, og arkivere, chatter andre har opprettet i gruppen.",
+        "example": "Kan for eksempel fjerne en spiller som har sluttet fra lagets chatter."
       },
       "club_channels_create": {
-        "name": "Opprette klubbkanaler",
-        "description": "Kan opprette chattekanaler for hele klubben, uten kobling til en gruppe, og velge hvem som er med.",
-        "example": "Kan for eksempel opprette en kanal for styret eller for alle ledere."
+        "name": "Opprette chatter i klubben",
+        "description": "Kan opprette chatter for hele klubben, uten kobling til en gruppe, og velge hvem som er med.",
+        "example": "Kan for eksempel opprette en chat for styret eller for alle ledere."
       },
       "club_safeguarding_handle": {
         "name": "Håndtere trygghetssaker",
@@ -5405,18 +5415,18 @@
   },
   "chat": {
     "nav": "Chat",
-    "title": "Mine kanaler",
-    "empty": "Du er ikke med i noen chat ennå. Gruppenes kanaler finnes på gruppesidene.",
+    "title": "Mine chatter",
+    "empty": "Du er ikke med i noen chat ennå. Gruppenes chatter finnes på gruppesidene.",
     "unread": "{count, plural, one {# ulest} other {# uleste}}",
     "noMessages": "Ingen meldinger ennå",
     "directWith": "Direktemelding",
-    "groupChannels": "Kanaler",
-    "groupChannelsHint": "Gruppens kanal har alle i gruppen med. Alle i gruppen kan bli med i åpne kanaler; lukkede ser bare de som er lagt til.",
-    "newChannel": "Ny kanal",
-    "clubChannels": "Klubbens kanaler",
+    "groupChannels": "Chatter",
+    "groupChannelsHint": "Gruppens chat har alle i gruppen med. Alle i gruppen kan bli med i åpne chatter; lukkede ser bare de som er lagt til.",
+    "newChannel": "Ny chat",
+    "clubChannels": "Klubbens chatter",
     "name": "Navn",
     "description": "Beskrivelse (valgfri)",
-    "visibility": "Hvem ser kanalen?",
+    "visibility": "Hvem ser chatten?",
     "visibilities": {
       "open": "Åpen: alle i gruppen ser den og kan bli med",
       "closed": "Lukket: bare de du legger til"
@@ -5427,8 +5437,8 @@
     },
     "everyone": "Legg til alle i gruppen",
     "chooseMembers": "Velg hvem som er med",
-    "create": "Opprett kanalen",
-    "defaultChannel": "Gruppens kanal",
+    "create": "Opprett chatten",
+    "defaultChannel": "Gruppens chat",
     "archived": "Arkivert",
     "members": "Med i chatten",
     "hiddenMembers": "{count, plural, one {# person med beskyttet identitet} other {# personer med beskyttet identitet}}",
@@ -5441,7 +5451,8 @@
       "guardian_joined": "forelder, ble med",
       "leader_joined": "leder, ble med",
       "group_tree": "i en gruppe i seksjonen",
-      "collection": "i en gruppe i samlingen"
+      "collection": "i en gruppe i samlingen",
+      "group_leader": "leder i gruppen"
     },
     "offeredStatus": "tilbudt, har ikke svart",
     "child": "barn",
@@ -5538,7 +5549,18 @@
       "loading": "Laster …"
     },
     "addReaction": "Flere reaksjoner",
-    "offlineReason": "Teknisk årsak: {reason}"
+    "offlineReason": "Teknisk årsak: {reason}",
+    "leadersChat": {
+      "name": "Lederne i {group}",
+      "from": "{name} til lederne i {group}",
+      "write": "Skriv til lederne",
+      "writeIn": "Skriv til lederne i {group}",
+      "hint": "Alle gruppens ledere får det du skriver, og kan svare i én og samme chat. Den som blir leder senere, kan lese det som allerede står der. Skriver et barn, er foreldrene med.",
+      "settingTitle": "Skriv til lederne",
+      "settingIntro": "Medlemmer og foreldre kan skrive til alle lederne i en gruppe på én gang, fra gruppens og aktivitetens side. Slår du det av, blir chattene som allerede er startet, værende.",
+      "on": "På",
+      "off": "Av"
+    }
   },
   "safeguarding": {
     "title": "Trygghetssaker",
@@ -5594,7 +5616,7 @@
   "chatHelp": {
     "children": {
       "title": "Hvis du er barn",
-      "body": "Du kan chatte med lagkameratene dine og lage egne kanaler med dem.\nHvis en leder eller en annen voksen skriver til deg, blir foreldrene dine alltid med i samme chat. Ingen voksen får være alene med deg i chatten.\nForeldrene dine kan se hvilke chatter du er med i. Hvis de blir med, ser alle i chatten det.\nHvis noe føles feil, skummelt eller slemt: trykk på «Meld». Den du melder får ikke vite at det var deg. Du kan også alltid snakke med en forelder eller leder du stoler på."
+      "body": "Du kan chatte med lagkameratene dine og lage egne chatter med dem.\nHvis en leder eller en annen voksen skriver til deg, blir foreldrene dine alltid med i samme chat. Ingen voksen får være alene med deg i chatten.\nForeldrene dine kan se hvilke chatter du er med i. Hvis de blir med, ser alle i chatten det.\nHvis noe føles feil, skummelt eller slemt: trykk på «Meld». Den du melder får ikke vite at det var deg. Du kan også alltid snakke med en forelder eller leder du stoler på."
     }
   },
   "documents": {
@@ -6352,6 +6374,7 @@
   "forms": {
     "saved": "Lagret",
     "done": "Ferdig",
+    "notSaved": "Det gikk ikke å lagre. Prøv igjen.",
     "copyWhat": "Kopier {what}",
     "copied": "Kopiert",
     "link": "lenken",
@@ -7797,7 +7820,7 @@
       "condition_not_met": "Vilkåret ble ikke oppfylt",
       "filter_not_met": "Filteret stemte ikke",
       "skipped_protected": "Hoppet over for en person med beskyttet identitet",
-      "skipped_child_channel": "Hoppet over: kanalen har voksne utenfor barnets gruppe",
+      "skipped_child_channel": "Hoppet over: chatten har voksne utenfor barnets gruppe",
       "no_recipients": "Ingen å sende til",
       "bulk": "En masseendring (import)",
       "daily_limit": "Dagens grense for kjøringer ble nådd",
@@ -7808,7 +7831,7 @@
       "declined": "Avslått",
       "error": "Det oppstod en feil",
       "test": "Test til deg",
-      "no_channel": "Gruppen har ingen egen kanal"
+      "no_channel": "Gruppen har ingen egen chat"
     },
     "actions": {
       "message": "Send en melding",
@@ -10213,7 +10236,7 @@
       "answer": "Svar om du eller barnet ditt kommer. Du kan endre svaret til svarfristen er ute."
     },
     "attendance": {
-      "take": "Merk av hvem som er her, og lagre. De som har svart, er allerede fylt ut etter svaret sitt, men listen teller først når du har lagret."
+      "take": "Trykk på det som gjelder for hver enkelt. Hvert trykk lagres med en gang. Velg «Alle som svarte Kommer, er her» først, og endre så dem som ikke kom."
     },
     "bookings": {
       "calendar": "Her ser du når lokalene er opptatt, og du kan be om en tid. En aktivitet booker ikke stedet sitt av seg selv.",
@@ -10233,7 +10256,7 @@
     },
     "chat": {
       "child": "Her ser du hvilke chatter barnet ditt er med i. Meldingene leser du bare hvis du blir med, og da ser alle i chatten det.",
-      "create": "Velg et navn og hvem som skal se kanalen. Er en voksen med i en kanal med barn, legges barnas foreldre til automatisk.",
+      "create": "Velg et navn og hvem som skal se chatten. Er en voksen med i en chat med barn, legges barnas foreldre til automatisk.",
       "mine": "Her er alle chattene du er med i, fra alle gruppene og klubbene dine.",
       "room": "Alle som er med i chatten, ser det du skriver. Er barn med, kan foreldrene deres se hvem som er med, og bli med selv."
     },
@@ -10802,8 +10825,8 @@
         "words": "familie forelder myndig 18 dele"
       },
       "myChats": {
-        "title": "Chatte",
-        "words": "kanalene mine melding skrive snakke"
+        "title": "Chat",
+        "words": "kanalene mine melding skrive snakke chat kanal"
       },
       "myAnnouncements": {
         "title": "Lese oppslagstavla",
@@ -10930,7 +10953,7 @@
         "words": "sende informasjon e-post nyhet melding alle medlemmer"
       },
       "clubChannelNew": {
-        "title": "Opprette en chattekanal i klubben",
+        "title": "Opprette en chat i klubben",
         "words": "chat kanal ny"
       },
       "clubGroupNew": {
@@ -11250,7 +11273,7 @@
         "words": "sende informasjon laget e-post foreldre melding"
       },
       "groupChannelNew": {
-        "title": "Opprette en chattekanal for en gruppe",
+        "title": "Opprette en chat for en gruppe",
         "words": "chat kanal laget ny"
       },
       "groupDocuments": {

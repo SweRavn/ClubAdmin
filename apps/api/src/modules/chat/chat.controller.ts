@@ -38,9 +38,13 @@ import {
   CreateChannelSchema,
   type CreateDirectChatInput,
   CreateDirectChatSchema,
+  type DirectChatAccess,
+  DirectChatAccessSchema,
   type EditChatMessageInput,
   EditChatMessageSchema,
   GroupParamsSchema,
+  type LeadersChat,
+  LeadersChatSchema,
   ModerateChatMessageSchema,
   type PageQuery,
   PageQuerySchema,
@@ -56,6 +60,7 @@ import {
 import { Body, Controller, Param, Query } from "@nestjs/common";
 
 import { Endpoint } from "../../platform/http/endpoint.ts";
+import { ProblemError } from "../../platform/http/problem-error.ts";
 import {
   type Actor,
   canJoinChat,
@@ -85,6 +90,7 @@ import {
 import { SafeguardingService } from "./safeguarding.service.ts";
 
 const GroupInClubParamsSchema = ClubParamsSchema.merge(GroupParamsSchema);
+const DirectChatParamsSchema = ClubParamsSchema.extend({ personId: z.uuid() });
 const EmptySchema = z.object({}).openapi("Empty");
 
 /** Sending: a per-account budget on top of the global limit (abuse, flooding). */
@@ -107,6 +113,7 @@ function resourceOfRow(
     archived: row.chat.archivedAt !== null,
     createdByPersonId: row.chat.createdByPersonId,
     defaultForGroupId: row.chat.defaultForGroupId,
+    leadersOfGroupId: row.chat.leadersOfGroupId,
     groups,
     membership:
       row.membership?.status === "active" || row.membership?.status === "offered"
@@ -150,7 +157,7 @@ export class ChatController {
   @Endpoint({
     method: "GET",
     path: "me/chats",
-    summary: "Mina kanaler: the caller's chats across clubs and groups, newest activity first",
+    summary: "Mina chattar: the caller's chats across clubs and groups, newest activity first",
     tags: ["chat"],
     access: { authenticated: true },
     request: { query: PageQuerySchema },
@@ -224,6 +231,58 @@ export class ChatController {
     return (await this.loadDetail(authz, params.clubId, chatId)).chat;
   }
 
+  /** The checked group, which is in the club of the address (else: not found). */
+  private groupIn(authz: RequestAuthorization, clubId: string) {
+    const group = resourceOf(authz, "group");
+    if (group.clubId !== clubId) throw new ProblemError("not-found");
+    return group;
+  }
+
+  @Endpoint({
+    method: "GET",
+    path: "clubs/:clubId/groups/:groupId/leaders-chat",
+    summary: "Whether the caller may write to the group's leaders (P3.33)",
+    tags: ["chat"],
+    access: { permission: "group.read", resource: "group" },
+    request: { params: GroupInClubParamsSchema },
+    response: LeadersChatSchema,
+  })
+  @RequiresEntitlement("chat")
+  async leadersChat(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: { clubId: string; groupId: string },
+  ): Promise<LeadersChat> {
+    const group = this.groupIn(authz, params.clubId);
+    return {
+      canWrite:
+        permits(authz.actor, "group.leaders.write", group) &&
+        (await this.chats.canWriteToLeaders(tenantContext(authz, group.clubId), group.groupId)),
+    };
+  }
+
+  @Endpoint({
+    method: "POST",
+    path: "clubs/:clubId/groups/:groupId/leaders-chat",
+    summary:
+      "Open the caller's chat with all the group's leaders (ADR 0047: a child's guardians are added)",
+    tags: ["chat"],
+    access: { permission: "group.leaders.write", resource: "group" },
+    request: { params: GroupInClubParamsSchema },
+    response: ChatSummarySchema,
+  })
+  @RequiresEntitlement("chat")
+  async openLeadersChat(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: { clubId: string; groupId: string },
+  ) {
+    const group = this.groupIn(authz, params.clubId);
+    const chatId = await this.chats.openLeadersChat(
+      tenantContext(authz, group.clubId),
+      group.groupId,
+    );
+    return (await this.loadDetail(authz, params.clubId, chatId)).chat;
+  }
+
   @Endpoint({
     method: "GET",
     path: "clubs/:clubId/chats",
@@ -291,6 +350,25 @@ export class ChatController {
     return (await this.loadDetail(authz, params.clubId, chatId)).chat;
   }
 
+  @Endpoint({
+    method: "GET",
+    path: "clubs/:clubId/direct-chats/:personId",
+    summary: "Whether the caller may send the person a direct message (ADR 0047)",
+    tags: ["chat"],
+    access: { permission: "club.chats.direct", resource: "club" },
+    request: { params: DirectChatParamsSchema },
+    response: DirectChatAccessSchema,
+  })
+  @RequiresEntitlement("chat")
+  async directAccess(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: { clubId: string; personId: string },
+  ): Promise<DirectChatAccess> {
+    return {
+      canWrite: await this.chats.mayWriteTo(tenantContext(authz, params.clubId), params.personId),
+    };
+  }
+
   /**
    * Null when the caller may see everyone in the chat; otherwise the reached
    * members they may see (themselves and their wards). Only a default
@@ -343,7 +421,11 @@ export class ChatController {
           row.membership?.status === "active" &&
           row.chat.kind === "channel" &&
           row.chat.defaultForGroupId === null &&
-          !members.some((m) => m.personId === authz.actor.personId && m.reason === "guardian_auto"),
+          !members.some(
+            (m) =>
+              m.personId === authz.actor.personId &&
+              (m.reason === "guardian_auto" || m.reason === "group_leader"),
+          ),
         manage: canManageChat(authz.actor, resource),
       },
     };

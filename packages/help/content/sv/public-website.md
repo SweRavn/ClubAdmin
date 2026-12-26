@@ -65,7 +65,7 @@ Ett resultat visas när matchen är avslutad och ni har räknat målen i {produc
 
 ## Ta bort någon {#remove}
 
-Den som vill bort öppnar ”Integritet och skydd” och väljer ”Ta tillbaka” vid ”Namn på klubbens öppna webbsida”. Kontakter och ledare gör det vid ”Namn och uppdrag på klubbens öppna webbsida”. En vårdnadshavare kan göra det för sitt barn. Namnet är borta nästa gång någon öppnar sidan. Det går också i appen.
+Den som vill bort öppnar ”Integritet och skydd” och väljer ”Ta tillbaka” vid ”Namn på föreningens öppna webbsida”. Kontakter och ledare gör det vid ”Namn och uppdrag på föreningens öppna webbsida”. En vårdnadshavare kan göra det för sitt barn. Namnet är borta nästa gång någon öppnar sidan. Det går också i appen.
 
 Under ”Här syns du” på samma sida står var någon nämns i ett inlägg eller är med på en bild. Där tar man bort det själv.
 

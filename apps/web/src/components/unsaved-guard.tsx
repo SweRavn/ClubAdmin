@@ -8,7 +8,8 @@
 // user types, and the form offers to continue them the next time it is
 // opened. A successful submit clears the draft. While a form is being sent
 // a link inside the app waits for the answer (every form): the page is left
-// once it is saved, and stays, with the error, if it was not. Without JavaScript nothing
+// once it is saved, and stays, with the error, if it was not. So does a form
+// that loads another page (choosing whom one views as). Without JavaScript nothing
 // of this happens and the form works as before.
 
 import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
@@ -90,7 +91,7 @@ export function useUnsavedGuard({
   /** The form is being sent: what was changed meanwhile, and the link that waits. */
   const sending = useRef(false);
   const changedMeanwhile = useRef(false);
-  const waiting = useRef<string | null>(null);
+  const waiting = useRef<string | (() => void) | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [pending, setPending] = useState<string | null>(null);
   const [stored, setStored] = useState<Stored | null>(null);
@@ -131,9 +132,32 @@ export function useUnsavedGuard({
       if (sending.current) waiting.current = href;
       else setPending(href);
     };
+    const onSubmit = (event: SubmitEvent) => {
+      const form = event.target;
+      if (!sending.current || !(form instanceof HTMLFormElement)) return;
+      // Ours, and the others sent in place.
+      if (form.dataset.enhanced) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const button = event.submitter;
+      waiting.current = () => {
+        if (!(button instanceof HTMLButtonElement) || button.isConnected) {
+          return form.requestSubmit(button);
+        }
+        // The menu it was in has closed: what it would have sent.
+        const chosen = document.createElement("input");
+        chosen.type = "hidden";
+        chosen.name = button.name;
+        chosen.value = button.value;
+        form.append(chosen);
+        form.requestSubmit();
+      };
+    };
     window.addEventListener("beforeunload", onBeforeUnload);
     window.addEventListener("click", onClick, true);
+    window.addEventListener("submit", onSubmit, true);
     return () => {
+      window.removeEventListener("submit", onSubmit, true);
       window.removeEventListener("beforeunload", onBeforeUnload);
       window.removeEventListener("click", onClick, true);
     };
@@ -173,16 +197,16 @@ export function useUnsavedGuard({
   }, [enabled]);
 
   /**
-   * Saved: the draft is done with. Returns the link that waited, to follow
-   * now; if more was typed meanwhile, the user is asked first.
+   * Saved: the draft is done with. Returns the link (or how to send the form)
+   * that waited, to follow now; if more was typed meanwhile, the user is asked first.
    */
-  const onSaved = useCallback((): string | null => {
+  const onSaved = useCallback((): string | (() => void) | null => {
     if (draftKey) removeDraft(draftKey);
     const href = waiting.current;
     sending.current = false;
     waiting.current = null;
     dirty.current = changedMeanwhile.current;
-    if (!href || !dirty.current) return href;
+    if (typeof href !== "string" || !dirty.current) return href;
     setPending(href);
     return null;
   }, [draftKey]);

@@ -131,7 +131,7 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   `activities_reminder_idx`, and daily retention from the creation
   indexes.
 
-- Chat (P2.1): "Mina kanaler" finds a page of the person's chats by their
+- Chat (P2.1): "Mina chattar" finds a page of the person's chats by their
   own memberships (`chat_members_person_idx`), then reads each club's
   columns in that club (the latest message by `chats.last_message_id`: one
   partition; unread counts stop at 99). A chat's messages are pages of

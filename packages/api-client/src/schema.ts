@@ -4086,6 +4086,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/clubs/{clubId}/direct-chats/{personId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Whether the caller may send the person a direct message (ADR 0047)
+     * @description Requires permission `club.chats.direct` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Chat_directAccess"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/clubs/{clubId}/document-series": {
     parameters: {
       query?: never;
@@ -5924,6 +5944,30 @@ export interface paths {
      * @description Requires permission `group.documents.manage` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     post: operations["Documents_createGroupFolder"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/groups/{groupId}/leaders-chat": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Whether the caller may write to the group's leaders (P3.33)
+     * @description Requires permission `group.read` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Chat_leadersChat"];
+    put?: never;
+    /**
+     * Open the caller's chat with all the group's leaders (ADR 0047: a child's guardians are added)
+     * @description Requires permission `group.leaders.write` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Chat_openLeadersChat"];
     delete?: never;
     options?: never;
     head?: never;
@@ -10962,7 +11006,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Mina kanaler: the caller's chats across clubs and groups, newest activity first */
+    /** Mina chattar: the caller's chats across clubs and groups, newest activity first */
     get: operations["Chat_myChats"];
     put?: never;
     post?: never;
@@ -15498,6 +15542,9 @@ export interface components {
       pictureSettings?: {
         hideMinorPictures: boolean;
       };
+      chatSettings?: {
+        writeToLeaders: boolean;
+      };
       matchSettings?: {
         matchPlayingTime: boolean;
         matchNotes: boolean;
@@ -18380,6 +18427,8 @@ export interface components {
       }[];
       /** Format: uuid */
       defaultForGroupId: string | null;
+      /** Format: uuid */
+      leadersOfGroupId?: string;
       archived: boolean;
       counterpart: components["schemas"]["ChatPerson"];
       membership: {
@@ -18459,7 +18508,8 @@ export interface components {
         | "guardian_joined"
         | "leader_joined"
         | "group_tree"
-        | "collection";
+        | "collection"
+        | "group_leader";
       /** @enum {string} */
       role: "owner" | "member";
       child: boolean;
@@ -18620,6 +18670,9 @@ export interface components {
     CreateDirectChat: {
       /** Format: uuid */
       personId: string;
+    };
+    DirectChatAccess: {
+      canWrite: boolean;
     };
     DocumentSeriesPage: {
       items: components["schemas"]["DocumentSeries"][];
@@ -20002,6 +20055,9 @@ export interface components {
         overdue: number;
         none: number;
       };
+    };
+    LeadersChat: {
+      canWrite: boolean;
     };
     Ok: {
       /** @enum {boolean} */
@@ -24494,6 +24550,7 @@ export interface components {
           | "group.channels.create"
           | "club.channels.create"
           | "club.chats.direct"
+          | "group.leaders.write"
           | "chat.read"
           | "chat.join"
           | "chat.post"
@@ -46398,6 +46455,83 @@ export interface operations {
       };
     };
   };
+  Chat_directAccess: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        personId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DirectChatAccess"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   Governing_series: {
     parameters: {
       query?: {
@@ -55257,6 +55391,160 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["FolderCreated"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Chat_leadersChat: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        groupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LeadersChat"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Chat_openLeadersChat: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        groupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ChatSummary"];
         };
       };
       /** @description Invalid request */
@@ -66544,6 +66832,7 @@ export interface operations {
           ownersCanAppointCoOwners?: boolean;
           groupOwnersAdmitToClub?: boolean;
           hideMinorPictures?: boolean;
+          writeToLeaders?: boolean;
           matchPlayingTime?: boolean;
           matchNotes?: boolean;
           matchScore?: boolean;

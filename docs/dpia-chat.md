@@ -95,7 +95,7 @@ Likelihood and severity before the measures (L: low, M: medium, H: high).
 | R3 | Openness instead of secrecy: children always see that parents can join and which have joined; guardians see who is in their child's group's chats, not the messages, until they join visibly; leaders join visibly (adding guardians); no scanning of messages; the rules explained to children in the app. |
 | R4 | Protected people are never added without accepting (ADR 0022, P1.12); names only through `PersonPresenter`; membership lists respect person visibility. |
 | R5 | Reporting; guardians' and leaders' insight; club policy and leaders' guidance. The reviewing bot (later) adds a nudge before a hurtful message. |
-| R6 | For chats with children, push shows "Nytt meddelande i <kanal>" without text; the lock-screen setting of P1.7 applies to every chat. |
+| R6 | For chats with children, push shows "Nytt meddelande i <chatt>" without text; the lock-screen setting of P1.7 applies to every chat. |
 | R7 | Reading a reported chat follows a two-person rule (ADR 0046 A3); every read by someone not in the chat is logged and shown in the audit log; purpose limited to safety, written in the club's policy. |
 | R8 | Explained before erasure; a person may ask the club to edit messages that name them (rectification). |
 | R9 | Purpose limitation in the policy and the privacy notice; no analytics on message content; this DPIA is updated before any new use (the bot, cross-group chats, video). |
@@ -147,7 +147,7 @@ groups or clubs; video broadcasts from chat channels.
   closing a case with an outcome; the person is told; every act is audited.
 - **Push** never carries the message text or the sender's name, in any
   chat (stricter than rule 13, which asked it for chats with children):
-  "Nytt meddelande i <kanal>". Email is never sent for chat messages.
+  "Nytt meddelande i <chatt>". Email is never sent for chat messages.
 - **Messages older than three years**: nothing searches or exports chats
   to anyone outside the chat yet; when such features come they show older
   messages only to the chat's members and, on a report, to the

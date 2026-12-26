@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// "Mina kanaler" (P2.1): every chat the person is in, across clubs and
+// "Mina chattar" (P2.1): every chat the person is in, across clubs and
 // groups, unread first and then by the latest message; live over the
 // real-time connection. People only as the API presented them (ADR 0022).
 import { formatDateTime } from "@laganda/ui";

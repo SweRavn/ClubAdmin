@@ -13,13 +13,17 @@ import { type CanActivate, type ExecutionContext, Injectable } from "@nestjs/com
 import { Reflector } from "@nestjs/core";
 import type { FastifyRequest } from "fastify";
 
-import { ENDPOINT_METADATA, type EndpointOptions } from "../../platform/http/endpoint.ts";
+import {
+  ENDPOINT_METADATA,
+  type EndpointOptions,
+  REQUIRE_MFA,
+} from "../../platform/http/endpoint.ts";
 import { ProblemError } from "../../platform/http/problem-error.ts";
 import type { AntiAbuseService } from "../anti-abuse/index.ts";
 import type { AuthorizationService } from "../authorization/index.ts";
 import { type EntitlementsService, REQUIRES_ENTITLEMENT } from "../entitlements/index.ts";
 import type { IdentityService } from "./identity.service.ts";
-import { RECENT_AUTH, REQUIRE_MFA } from "./principal.ts";
+import { RECENT_AUTH } from "./principal.ts";
 import type { RequestLimits } from "./request-limits.ts";
 import type { SessionsService } from "./sessions.service.ts";
 import { TokenError, type TokenVerifier } from "./token-verifier.ts";

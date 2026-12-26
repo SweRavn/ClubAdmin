@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Server-rendered parts of the chat pages (P2.1): a chat's title, a chat
 // person's label (only as the API presented them, ADR 0022), the list row of
-// "Mina kanaler" and of a group's channels.
+// "Mina chattar" and of a group's chats.
 import type { ChatPerson, ChatSummary } from "@laganda/shared";
 import { PersonAvatar, personLabel, RoleBadge } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
@@ -11,6 +11,8 @@ export interface ChatLabels {
   formerMember: string;
   protectedPerson: string;
   someone: string;
+  /** "Anna to the leaders of F2017". */
+  toLeaders: (name: string, group: string) => string;
 }
 
 export async function chatLabels(): Promise<ChatLabels> {
@@ -19,6 +21,7 @@ export async function chatLabels(): Promise<ChatLabels> {
     formerMember: t("formerMember"),
     protectedPerson: t("protectedPerson"),
     someone: t("someone"),
+    toLeaders: (name, group) => t("leadersChat.from", { name, group }),
   };
 }
 
@@ -31,6 +34,11 @@ export function chatPersonLabel(labels: ChatLabels, person: ChatPerson | null): 
 
 export function chatTitle(labels: ChatLabels, chat: ChatSummary): string {
   if (chat.kind === "direct") return chatPersonLabel(labels, chat.counterpart);
+  // To a group's leaders (P3.33): the leaders see who writes.
+  if (chat.leadersOfGroupId && chat.counterpart) {
+    const group = chat.groups.find((g) => g.id === chat.leadersOfGroupId)?.name;
+    if (group) return labels.toLeaders(chatPersonLabel(labels, chat.counterpart), group);
+  }
   return chat.name ?? "";
 }
 
@@ -57,8 +65,8 @@ export async function ChatRow({
       className="flex items-start gap-3 rounded-md px-3 py-2 hover:bg-surface"
       data-testid="chat-row"
     >
-      {/* A direct chat: the other person's picture or avatar (P3.3). */}
-      {chat.kind === "direct" && chat.counterpart?.kind === "person" ? (
+      {/* A direct chat, or one to the leaders: the other person's picture or avatar (P3.3). */}
+      {chat.counterpart?.kind === "person" ? (
         <PersonAvatar person={chat.counterpart.person} size="md" />
       ) : null}
       <span className="min-w-0 flex-1">

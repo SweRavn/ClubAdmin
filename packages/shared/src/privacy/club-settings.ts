@@ -118,6 +118,13 @@ export const CLUB_SETTINGS = {
     default: false,
     decidedBy: "manager",
   },
+  // "Write to the leaders" on a group and its activities (P3.33, ADR 0047).
+  write_to_leaders: {
+    field: "writeToLeaders",
+    type: "boolean",
+    default: true,
+    decidedBy: "manager",
+  },
   // Match documentation (P3.22, ADR 0072): each tool is turned on and off.
   match_notes: {
     field: "matchNotes",

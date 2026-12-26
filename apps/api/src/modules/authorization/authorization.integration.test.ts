@@ -1377,6 +1377,16 @@ describe("permission matrix", () => {
       expected: { ...CLUB_FORBIDDEN, owner: 201, coach: 201, member: 201 },
       body: { name: "Matrix new", visibility: "closed" },
     },
+    // Writing to the group's leaders (P3.33): asked by everyone who sees the
+    // group; written by those in it and their guardians, not its leaders.
+    "GET /api/v1/clubs/:clubId/groups/:groupId/leaders-chat": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/groups/${m.team.id}/leaders-chat`,
+      expected: INSIDERS,
+    },
+    "POST /api/v1/clubs/:clubId/groups/:groupId/leaders-chat": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/groups/${m.team.id}/leaders-chat`,
+      expected: { ...CLUB_FORBIDDEN, member: 201, parent: 201, relative: 201 },
+    },
     "GET /api/v1/clubs/:clubId/chats": {
       url: () => `/api/v1/clubs/${m.clubA.id}/chats`,
       expected: INSIDERS,
@@ -1385,6 +1395,10 @@ describe("permission matrix", () => {
       url: () => `/api/v1/clubs/${m.clubA.id}/chats`,
       expected: { ...CLUB_FORBIDDEN, manager: 201 },
       body: { name: "Matrix board", visibility: "closed" },
+    },
+    "GET /api/v1/clubs/:clubId/direct-chats/:personId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/direct-chats/${m.coach.id}`,
+      expected: INSIDERS,
     },
     "POST /api/v1/clubs/:clubId/direct-chats": {
       url: () => `/api/v1/clubs/${m.clubA.id}/direct-chats`,

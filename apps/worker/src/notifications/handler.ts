@@ -687,7 +687,9 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
         // A new message (P2.1 part C): the chat's active members other than the
         // sender, per their push setting ("mentions": replies to their own
         // messages until mentions exist). One notice per chat until the member
-        // reads further (the dedupe key holds their read pointer). Never the
+        // reads further (the dedupe key holds their read pointer). A leader
+        // with protected identity, offered what is written to the group's
+        // leaders, is told too (P3.33). Never the
         // text or the sender's name, in every chat (ADR 0047 rule 13).
         case "chat.message.created": {
           const { clubId, chatId, messageId } = DOMAIN_EVENTS["chat.message.created"].parse(
@@ -710,7 +712,8 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
             FROM public.chat_members cm
             JOIN public.chats c ON c.id = cm.chat_id
             CROSS JOIN msg
-            WHERE cm.chat_id = ${chatId}::uuid AND cm.status = 'active'
+            WHERE cm.chat_id = ${chatId}::uuid
+              AND (cm.status = 'active' OR (cm.status = 'offered' AND cm.reason = 'group_leader'))
               AND cm.person_id IS DISTINCT FROM msg.sender_person_id
               AND (cm.push = 'all' OR (cm.push = 'mentions' AND cm.person_id = msg.replied_to))
               AND (cm.last_read_message_id IS NULL OR cm.last_read_message_id < ${messageId}::uuid)`);

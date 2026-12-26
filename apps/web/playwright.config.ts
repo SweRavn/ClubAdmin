@@ -213,11 +213,13 @@ export default defineConfig({
         { name: "about", testMatch: /about\.spec\.ts/, dependencies: ["profile"] },
         // Saving in place, the copy button and emoji (ADR 0055): tidies up after itself.
         { name: "saving", testMatch: /saving\.spec\.ts/, dependencies: ["about"] },
+        // Taps and errors on a phone (P3.33): attendance, answers, writing to the leaders.
+        { name: "easier-web", testMatch: /easier-web\.spec\.ts/, dependencies: ["saving"] },
         // Pages and a form without client JavaScript (ADR 0055): Erik changes his phone and back.
         {
           name: "no-javascript",
           testMatch: /no-javascript\.spec\.ts/,
-          dependencies: ["saving"],
+          dependencies: ["easier-web"],
         },
         // New clubs, several administrators and the guide (ADR 0087): clubs of its own.
         {

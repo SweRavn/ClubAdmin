@@ -161,6 +161,12 @@ export default async function ChatPage({ params, searchParams }: Params) {
             {chat.archived ? <RoleBadge label={t("chat.archived")} /> : null}
           </PageHeading>
           {chat.description ? <p className="text-sm text-muted">{chat.description}</p> : null}
+          {/* Who reads it, for the one who writes to the leaders (P3.33). */}
+          {chat.leadersOfGroupId && !chat.counterpart ? (
+            <p className="text-sm text-muted" data-testid="leaders-chat-hint">
+              {t("chat.leadersChat.hint")}
+            </p>
+          ) : null}
         </div>
         <FormError code={query.error} />
         {chat.hasChildren ? (

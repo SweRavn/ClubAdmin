@@ -73,6 +73,12 @@ export class EndpointPolicyCheck implements OnApplicationBootstrap {
   }
 
   onApplicationBootstrap(): void {
-    checkEndpointPolicies(this.registry.all());
+    const endpoints = this.registry.all();
+    checkEndpointPolicies(endpoints);
+    for (const endpoint of endpoints) {
+      if ("permission" in endpoint.access && policyFor(endpoint.access.permission)?.alwaysMfa) {
+        endpoint.secondFactor = true;
+      }
+    }
   }
 }

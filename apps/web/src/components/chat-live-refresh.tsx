@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 "use client";
-// Keeps a server-rendered chat list fresh (P2.1, "Mina kanaler"): opens the
+// Keeps a server-rendered chat list fresh (P2.1, "Mina chattar"): opens the
 // real-time connection and refreshes the page when the person's chats or a
 // chat's messages change (debounced). Without JavaScript the list is as
 // fresh as the last load.

@@ -41,7 +41,7 @@ export async function ResponseModeFields({
       </label>
       {deadline ? (
         <fieldset className="space-y-1">
-          <legend className="text-sm">{t("responses.respondBy")}</legend>
+          <legend className="text-sm">{t("responses.answerByLabel")}</legend>
           <div className="grid grid-cols-2 gap-2">
             <input
               name="respondByDate"

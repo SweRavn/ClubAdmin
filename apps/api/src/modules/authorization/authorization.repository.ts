@@ -538,6 +538,7 @@ export async function loadChatScope(
   archived: boolean;
   createdByPersonId: string | null;
   defaultForGroupId: string | null;
+  leadersOfGroupId: string | null;
   groupIds: string[];
   hasChildren: boolean;
   members: { personId: string; status: "active" | "offered" }[];
@@ -548,12 +549,14 @@ export async function loadChatScope(
     archived: boolean;
     created_by_person_id: string | null;
     default_for_group_id: string | null;
+    leaders_of_group_id: string | null;
     group_ids: string[];
     has_children: boolean;
     members: { personId: string; status: "active" | "offered" }[] | null;
   }>(sql`
     SELECT s.kind, s.visibility, s.archived, s.created_by_person_id, s.default_for_group_id,
       s.group_ids, s.has_children,
+      (SELECT c.leaders_of_group_id FROM public.chats c WHERE c.id = ${chatId}) AS leaders_of_group_id,
       (SELECT jsonb_agg(jsonb_build_object('personId', cm.person_id, 'status', cm.status))
        FROM public.chat_members cm
        WHERE cm.chat_id = ${chatId} AND cm.status <> 'left'
@@ -567,6 +570,7 @@ export async function loadChatScope(
     archived: row.archived,
     createdByPersonId: row.created_by_person_id,
     defaultForGroupId: row.default_for_group_id,
+    leadersOfGroupId: row.leaders_of_group_id,
     groupIds: row.group_ids,
     hasChildren: row.has_children,
     members: row.members ?? [],

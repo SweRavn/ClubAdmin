@@ -125,6 +125,8 @@ export const clubs = pgTable(
     sizeCheckChildAge: smallint(),
     /** Children's pictures only to the child, their guardians and their groups' leaders (P3.3). */
     hideMinorPictures: boolean().notNull().default(false),
+    /** Members write to a group's leaders in one chat (P3.33, ADR 0047). */
+    writeToLeaders: boolean().notNull().default(true),
     /** Match documentation (P3.22): the playing time tool is on. */
     matchPlayingTime: boolean().notNull().default(true),
     /** Coaches take notes at matches (P3.22 part B). */

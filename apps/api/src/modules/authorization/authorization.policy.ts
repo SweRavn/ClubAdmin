@@ -522,11 +522,11 @@ function leadsChildrensChat(actor: Actor, chat: ChatResource): boolean {
 /**
  * Who manages a channel (its members, name, archiving): its creator while in
  * it; owners of its groups and holders of `group.channels.manage` there; for
- * club channels holders of `club.channels.create`. Direct messages have no
- * manager.
+ * club channels holders of `club.channels.create`. Direct messages and chats
+ * with a group's leaders (their members follow the group) have no manager.
  */
 export function canManageChat(actor: Actor, chat: ChatResource): boolean {
-  if (actor.onBehalfOf || chat.chatKind === "direct") return false;
+  if (actor.onBehalfOf || chat.chatKind === "direct" || chat.leadersOfGroupId) return false;
   if (chat.createdByPersonId === actor.personId && chat.membership === "active") return true;
   if (chat.groups.length === 0) return actor.holds("club.channels.create", chat.clubId);
   return chat.groups.some((g) => actor.ownsGroup(g) || actor.holds("group.channels.manage", g));
@@ -1104,6 +1104,18 @@ export const POLICIES: readonly Policy[] = [
     "club.chats.direct",
     "club",
     ({ actor, resource }) => !actor.onBehalfOf && actor.hasClubRelationship(resource.clubId),
+  ),
+  // Writing to all the group's leaders (P3.33): those in the group and the
+  // guardians of someone in it, except its leaders. Whether the club has it
+  // on, and which leaders are reached, is the chat service's.
+  definePolicy(
+    "group.leaders.write",
+    "group",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      !resource.archived &&
+      (actor.isGroupMember(resource.groupId) || actor.isGuardianOfGroupMember(resource.groupId)) &&
+      !actor.groupsHolding("group.lead", resource.clubId).includes(resource.groupId),
   ),
   definePolicy("chat.read", "chat", ({ actor, resource }) => canReadChat(actor, resource)),
   definePolicy("chat.join", "chat", ({ actor, resource }) => canJoinChat(actor, resource)),

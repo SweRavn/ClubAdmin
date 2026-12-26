@@ -2552,7 +2552,7 @@ const CASES: Case[] = [
     statements: 2,
     pages: 10,
   },
-  // Chat (P2.1): "Mina kanaler", a group's channels, a chat and its pages,
+  // Chat (P2.1): "Mina chattar", a group's channels, a chat and its pages,
   // sending, read receipts. SVK F2017's team channel as Erik.
   {
     route: "GET /api/v1/me/chats",
@@ -2578,6 +2578,32 @@ const CASES: Case[] = [
     url: () => `/api/v1/clubs/${key("svk")}/groups/${key("svk-f2017")}/chats`,
     statements: 9,
     pages: 160,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/groups/{groupId}/leaders-chat",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/groups/${key("svk-f2017")}/leaders-chat`,
+    statements: 2,
+    pages: 160,
+  },
+  {
+    // Whether "Send message" is shown on a person's page: a parent and the coach (P3.33).
+    route: "GET /api/v1/clubs/{clubId}/direct-chats/{personId}",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/direct-chats/${key("erik")}`,
+    statements: 2,
+    pages: 110,
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/groups/{groupId}/leaders-chat",
+    // The chat he has (the seed's): found by its index, its leaders brought up to date.
+    persona: "mikael",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("svk")}/groups/${key("svk-f2017")}/leaders-chat`,
+    statements: 18,
+    pages: 560,
   },
   {
     route: "GET /api/v1/clubs/{clubId}/chats/{chatId}",

@@ -623,6 +623,7 @@ export class AuthorizationService {
         archived: scope.archived,
         createdByPersonId: scope.createdByPersonId,
         defaultForGroupId: scope.defaultForGroupId,
+        leadersOfGroupId: scope.leadersOfGroupId,
         groups: scope.groupIds.map((groupId) => ({
           clubId,
           groupId,

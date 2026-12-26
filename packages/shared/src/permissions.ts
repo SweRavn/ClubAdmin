@@ -103,6 +103,7 @@ export const PERMISSIONS = [
   "group.channels.create",
   "club.channels.create",
   "club.chats.direct",
+  "group.leaders.write",
   "chat.read",
   "chat.join",
   "chat.post",

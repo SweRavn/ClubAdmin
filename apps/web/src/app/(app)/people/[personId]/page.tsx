@@ -30,6 +30,7 @@ import {
   getClubGroups,
   getClubGuardians,
   getClubManagers,
+  getDirectChatIfAllowed,
   getFeePayer,
   getMe,
   getMyClubs,
@@ -58,13 +59,14 @@ const COPIED_ROWS: ReadonlySet<string> = new Set(["phone", "email"]);
 export default async function PersonPage({ params, searchParams }: Props) {
   const { personId } = await params;
   const clubId = await clubIdOf(searchParams);
-  const [t, locale, profile, me, mine, query] = await Promise.all([
+  const [t, locale, profile, me, mine, query, direct] = await Promise.all([
     getTranslations(),
     getLocale(),
     getPerson(personId, clubId),
     getMe(),
     getMyClubs(),
     searchParams,
+    clubId ? getDirectChatIfAllowed(clubId, personId) : null,
   ]);
   // Club managers start appointments and hand-overs from an active member's profile (P1.1).
   const managedClub = profile.club
@@ -175,14 +177,10 @@ export default async function PersonPage({ params, searchParams }: Props) {
           href={`/people/${personId}/history?clubId=${profile.club.clubId}`}
         />
       ) : null}
-      {/* Chat (P2.1): a direct message; the API applies the child-safety rules (ADR 0047). */}
-      {profile.club &&
-      personId !== me.personId &&
-      mine.clubs
-        .find((c) => c.club.id === profile.club!.clubId)
-        ?.permissions.includes("club.chats.direct") ? (
+      {/* Chat (P2.1): a direct message, when the API allows it (the child-safety rules, ADR 0047). */}
+      {direct?.canWrite && clubId ? (
         <ActionForm action="open-direct-chat" testId="send-message">
-          <input type="hidden" name="clubId" value={profile.club.clubId} />
+          <input type="hidden" name="clubId" value={clubId} />
           <input type="hidden" name="personId" value={personId} />
           <button type="submit" className={secondaryButtonClass}>
             {t("chat.sendMessage")}
