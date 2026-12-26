@@ -979,8 +979,7 @@ describe("permission matrix", () => {
     },
     "POST /api/v1/clubs/:clubId/support-cases": {
       url: () => `/api/v1/clubs/${m.clubA.id}/support-cases`,
-      // Through the permission: this test's app has no key to seal the text with.
-      expected: { ...CLUB_FORBIDDEN, manager: 503 },
+      expected: { ...CLUB_FORBIDDEN, manager: 201 },
       body: { subject: "Matrix", body: "Matrix check" },
     },
     "GET /api/v1/clubs/:clubId/support-cases/:caseId": {
