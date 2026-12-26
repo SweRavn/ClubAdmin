@@ -9,7 +9,7 @@ import { useTranslations } from "use-intl";
 
 import icon from "../../assets/icon.png";
 import { PersonaPicker } from "../components/persona-picker.tsx";
-import { Body, Button, Heading, Muted, Screen } from "../components/ui.tsx";
+import { Body, Button, Muted, ProductName, Screen } from "../components/ui.tsx";
 import { appConfig, BUILD_VARIANT, DEV_AUTH_BUILD } from "../config.ts";
 import { useSession } from "../state/session.tsx";
 import { useTheme } from "../theme.ts";
@@ -49,7 +49,7 @@ export default function Login() {
           style={{ width: 72, height: 72, borderRadius: 16 }}
           accessible={false}
         />
-        <Heading>{t("common.appName")}</Heading>
+        <ProductName />
         <Muted>{t("common.tagline")}</Muted>
       </View>
       {appConfig.authClientId ? (

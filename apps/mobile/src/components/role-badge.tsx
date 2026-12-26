@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // A small label for a club role, group function or kind ("Head coach").
 
-import { Text } from "react-native";
-
 import { useTheme } from "../theme.ts";
+import { Text } from "./text.tsx";
 
 export function RoleBadge({
   label,

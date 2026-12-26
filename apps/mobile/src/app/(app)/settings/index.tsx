@@ -8,13 +8,14 @@ import { isPlaceholderName, personLabel, THEMES } from "@laganda/shared";
 import * as LocalAuthentication from "expo-local-authentication";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Alert, Switch, TextInput, View } from "react-native";
+import { Alert, Switch, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { usePendingWrites } from "../../../api/outbox.ts";
 import { useClientInfo, useMe, useUpdatePreferences } from "../../../api/queries.ts";
 import { appSettings } from "../../../cache/settings.ts";
 import { PicturePicker } from "../../../components/picture-picker.tsx";
+import { TextInput } from "../../../components/text.tsx";
 import { Body, Button, Muted, Row, Screen, Section } from "../../../components/ui.tsx";
 import { hasFeature } from "../../../state/client-info.ts";
 import { useSession } from "../../../state/session.tsx";

@@ -6830,6 +6830,17 @@
     "absent": "Away",
     "excused": "Excused"
   },
+  "attendanceMarks": {
+    "allYes": "Everyone who answered Coming is here",
+    "allYesDone": "Everyone who answered Coming is marked",
+    "answered": "Answered: {answer}",
+    "notMarked": "Not marked",
+    "hint": "Mark who is here. Every tap is saved at once.",
+    "onPhone": "Saved on the phone. Will be sent shortly.",
+    "sent": "Everything is sent.",
+    "refused": "The marks were not accepted and have been removed. {reason}",
+    "newer": "Someone else marked this person later. Their mark is the one that counts."
+  },
   "pictures": {
     "title": "Profile picture",
     "intro": "The picture is shown next to your name to those who see the name: in rosters, attendance, chats and car pools.",

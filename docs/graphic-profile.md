@@ -61,6 +61,7 @@ are shown in the device's own typeface.
 | Where | Files |
 |---|---|
 | The web, also the clubs' public pages | `apps/web/src/fonts/` |
+| The app | `apps/mobile/assets/fonts/` (static files), `app.config.ts`, `src/components/text.tsx` |
 | The small apps (tournament), with the colours and the mark | `experiments/tournament/look/` |
 
 ## The colours: "Syren"

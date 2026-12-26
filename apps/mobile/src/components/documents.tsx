@@ -4,11 +4,12 @@
 // files). Files not clean yet show their state instead.
 
 import { enumKey } from "@laganda/i18n";
-import { Linking, Text } from "react-native";
+import { Linking } from "react-native";
 import { useLocale, useTranslations } from "use-intl";
 
 import { useDocumentLink } from "../api/queries.ts";
 import { useTheme } from "../theme.ts";
+import { Text } from "./text.tsx";
 import { Muted, Row } from "./ui.tsx";
 
 export function formatSize(bytes: number, locale: string): string {

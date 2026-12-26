@@ -10,7 +10,7 @@
 import { enumKey, profileKindName } from "@laganda/i18n";
 import type { PersonSummary, ProfileField, ProfileKind } from "@laganda/shared";
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import type { Location } from "../api/queries.ts";
@@ -41,6 +41,7 @@ import {
 } from "./form.tsx";
 import { PersonName } from "./person-name.tsx";
 import { DetailInputs, detailPatch, type DetailTexts } from "./profile-details.tsx";
+import { Text } from "./text.tsx";
 import { Button, Muted, Section } from "./ui.tsx";
 
 export function useKindTitles(): Record<Kind, string> {

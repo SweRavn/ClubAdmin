@@ -6830,6 +6830,17 @@
     "absent": "Borta",
     "excused": "Anmält"
   },
+  "attendanceMarks": {
+    "allYes": "Alla som svarat Kommer är här",
+    "allYesDone": "Alla som svarat Kommer är markerade",
+    "answered": "Har svarat: {answer}",
+    "notMarked": "Ej markerad",
+    "hint": "Markera vilka som är här. Varje tryck sparas direkt.",
+    "onPhone": "Sparat i telefonen. Skickas strax.",
+    "sent": "Allt är skickat.",
+    "refused": "Markeringarna togs inte emot och är borttagna. {reason}",
+    "newer": "Någon annan har markerat senare. Det är den markeringen som gäller."
+  },
   "pictures": {
     "title": "Profilbild",
     "intro": "Bilden visas bredvid ditt namn för dem som ser namnet: i trupper, närvaro, chattar och samåkningar.",

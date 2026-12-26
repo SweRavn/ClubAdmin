@@ -13,6 +13,16 @@ import type { ConfigContext, ExpoConfig } from "expo/config";
 import { PRODUCT_NAME, PRODUCT_NAME_PATTERN } from "../../packages/shared/src/product-name.ts";
 import pkg from "./package.json" with { type: "json" };
 
+/** The app's typeface, Figtree (OFL-1.1): the weights the app uses. */
+const FONTS = [
+  { file: "Regular", weight: 400 },
+  { file: "Italic", weight: 400, style: "italic" as const },
+  { file: "Medium", weight: 500 },
+  { file: "SemiBold", weight: 600 },
+  { file: "Bold", weight: 700 },
+  { file: "ExtraBold", weight: 800 },
+].map(({ file, ...font }) => ({ path: `./assets/fonts/Figtree-${file}.ttf`, ...font }));
+
 const MICROPHONE = "Record a note at a match.";
 
 export type AppVariant = "development" | "preview" | "production";
@@ -170,6 +180,15 @@ export default ({ config, projectRoot }: ConfigContext): ExpoConfig => {
       "expo-router",
       "expo-localization",
       "expo-secure-store",
+      // One family with its weights on both systems: `fontWeight` chooses the
+      // file (src/components/text.tsx). iOS reads the names in the files.
+      [
+        "expo-font",
+        {
+          ios: { fonts: FONTS.map((font) => font.path) },
+          android: { fonts: [{ fontFamily: "Figtree", fontDefinitions: FONTS }] },
+        },
+      ],
       // Push notifications (P1.7): Expo Push; the token is registered after login.
       [
         "expo-notifications",

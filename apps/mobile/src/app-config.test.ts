@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What the build's settings make of the app (app.config.ts) and of the
 // runtime version (fingerprint.config.js).
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import appConfig from "../app.config.ts";
+import { FONT_FAMILY } from "./theme.ts";
 
 // Plain JavaScript: @expo/fingerprint loads it as it is.
 const fingerprint = jest.requireActual<{
@@ -80,6 +81,33 @@ describe("app updates in the app's configuration", () => {
     );
     const production = config({ ...e2e, APP_VARIANT: "production" });
     expect(plugin(production)?.[1]).toEqual({ enabled: false });
+  });
+});
+
+describe("the typeface in the app's configuration", () => {
+  const plugin = config({}).plugins?.find((p) => Array.isArray(p) && p[0] === "expo-font");
+  const { ios, android } = (plugin as [string, FontProps])[1];
+  interface FontProps {
+    ios: { fonts: string[] };
+    android: {
+      fonts: {
+        fontFamily: string;
+        fontDefinitions: { path: string; weight: number; style?: string }[];
+      }[];
+    };
+  }
+
+  it("has files that exist, the same on both systems", () => {
+    const [family] = android.fonts;
+    expect(android.fonts).toHaveLength(1);
+    expect(family?.fontFamily).toBe(FONT_FAMILY);
+    expect(family?.fontDefinitions.map((f) => f.path)).toEqual(ios.fonts);
+    for (const file of ios.fonts) expect(existsSync(join(__dirname, "..", file))).toBe(true);
+  });
+
+  it("has every weight that a style in the app can choose", () => {
+    const weights = android.fonts[0]?.fontDefinitions.filter((f) => !f.style).map((f) => f.weight);
+    expect(weights).toEqual([400, 500, 600, 700, 800]);
   });
 });
 

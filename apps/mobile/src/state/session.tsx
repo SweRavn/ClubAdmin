@@ -25,6 +25,7 @@ import {
 } from "react";
 import { Platform } from "react-native";
 
+import { startAttendance } from "../api/attendance-outbox.ts";
 import { createAppApiClient } from "../api/client.ts";
 import {
   clearRecordingFiles,
@@ -335,6 +336,8 @@ function QueryLayer({
     return created;
   });
   const owner = cache?.personId;
+  // Marks taken are sent on leaving the app and with coverage; nothing after signing out (P3.34).
+  useEffect(() => startAttendance(client), [client]);
   // What was recorded in a match is sent as soon as there is coverage (P3.22).
   useEffect(
     () =>

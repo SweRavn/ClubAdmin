@@ -3,11 +3,11 @@
 // look-alikes, looked up and then accepted.
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { TextInput } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { normalizeCode } from "../../../components/invitation-link.ts";
 import { InvitationView } from "../../../components/invitation-view.tsx";
+import { TextInput } from "../../../components/text.tsx";
 import { Body, Button, Screen } from "../../../components/ui.tsx";
 import { useTheme } from "../../../theme.ts";
 
