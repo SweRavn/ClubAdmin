@@ -8,7 +8,7 @@
 // built wrongly.
 // ${PRODUCT_NAME} in our texts becomes the product's name (ADR 0071).
 //   PRODUCT_NAME=Laganda node patch.mjs <zitadel source directory>
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -79,6 +79,23 @@ replaceOnce(
   `    await setPassword({ serviceConfig, payload });
   } catch (error) {
     if (${refused}) return { error: t("errors.breachedPassword") };`,
+);
+
+// --- The typeface: Figtree, as in the rest of the product -------------------------------
+const pages = join(login, "src/app/(login)");
+copyFileSync(join(here, "fonts/figtree-latin-wght-normal.woff2"), join(pages, "figtree.woff2"));
+replaceOnce(
+  join(pages, "layout.tsx"),
+  `import { Lato } from "next/font/google";`,
+  `import localFont from "next/font/local";`,
+);
+replaceOnce(
+  join(pages, "layout.tsx"),
+  `const lato = Lato({
+  weight: ["400", "700", "900"],
+  subsets: ["latin"],
+});`,
+  `const lato = localFont({ src: "./figtree.woff2", weight: "300 900" });`,
 );
 
 // --- A wrong code when adding an authenticator app -------------------------------------
