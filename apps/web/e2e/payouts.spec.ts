@@ -220,10 +220,13 @@ test("a credit is taken off the next invoice", async ({ page }) => {
   await page.getByTestId("fees-tab-runs").click();
   await page.getByTestId("fee-run-name").fill("Stödkort");
   await page.locator('[data-testid="fee-run-plan"][data-plan-name="Stödkort"]').check();
-  await page.getByTestId("fee-run-preview").click();
+  await page.getByTestId("fee-run-start").click();
+  // The worker works the invoices out, and then sends them (P3.10).
+  const run = page.getByTestId("fee-run-page");
+  await expect(run).toHaveAttribute("data-status", "previewed", { timeout: 30_000 });
   await expect(page.getByTestId("fee-run-credit")).toContainText("50,00");
   await page.getByTestId("fee-run-send").click();
-  await expect(page.getByTestId("notice")).toBeVisible();
+  await expect(run).toHaveAttribute("data-status", "confirmed", { timeout: 30_000 });
 
   await page.goto(`/clubs/${CLUBS.svk}/fees/credits`);
   await expect(

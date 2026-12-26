@@ -72,7 +72,7 @@
   "userMenu": {
     "label": "Account menu",
     "profile": "My profile",
-    "language": "Language and time zone",
+    "language": "Language, time zone and colours",
     "sessions": "Where I am logged in",
     "logout": "Log out",
     "notifications": "Notifications",
@@ -95,7 +95,7 @@
     "licence": "Free software under AGPL-3.0",
     "privacy": "Privacy",
     "help": "Help",
-    "philosophy": "{product} is to become the Wikipedia of non-profit clubs: a shared tool that everyone may use, inspect and improve.",
+    "philosophy": "{product}: secure, democratic and transparent club life for everyone.",
     "about": "About {product}"
   },
   "aboutPage": {
@@ -168,7 +168,7 @@
     "lost": "Lost your phone? Contact whoever runs the server. They can remove the app from your account once you have shown who you are."
   },
   "preferences": {
-    "title": "Language and time zone",
+    "title": "Language, time zone and colours",
     "language": "Language",
     "timeZone": "Time zone",
     "automatic": "Automatic (club or browser)",
@@ -176,6 +176,8 @@
     "invalidTimeZone": "Unknown time zone. Use a name such as Europe/Stockholm.",
     "timeZoneHint": "For example Europe/Stockholm. Leave empty to use the club's or the browser's.",
     "clubTimeZone": "The club's time zone",
+    "sameColours": "The same colours in all clubs",
+    "sameColoursHint": "You see the colours from {product} everywhere instead of each club's own. Only for you.",
     "errors": {
       "timeZone": "Unknown time zone. Choose one from the list.",
       "locale": "The language is not supported.",
@@ -4007,6 +4009,9 @@
       "budget_papers_requested": "{actor} asked for budget papers for a meeting",
       "budget_papers_rendered": "A budget paper for a meeting was made",
       "budget_purged": "A budget was deleted when the legal time for keeping the books had passed",
+      "club_look_changed": "{actor} changed the club's look",
+      "club_look_logo_added": "{actor} uploaded a logo for the club",
+      "club_look_removed": "{actor} removed the club's own look",
       "public_site_turned_on": "{actor} turned on the club's public website",
       "public_site_turned_off": "{actor} turned off the club's public website",
       "public_site_changed": "{actor} changed the club's public website",
@@ -6369,6 +6374,7 @@
     "discard": "Start over"
   },
   "fieldErrors": {
+    "colour": "Write the colour as six characters, for example #1144aa.",
     "invalid": "Check this field.",
     "required": "Fill in this field.",
     "too_small": "Too short or too small.",
@@ -9782,6 +9788,79 @@
       "back": "Back to the post"
     }
   },
+  "clubLook": {
+    "title": "The club's look",
+    "intro": "Colours and logo on the club's pages, in the app and on the public website. Every member sees it.",
+    "guide": "This is how the club looks until you choose something of your own.",
+    "colours": {
+      "title": "Colours",
+      "text": "Choose a colour or type its code. The preview changes at once, the rest when you save.",
+      "primary": "The club's colour",
+      "primaryCode": "Code of the club's colour",
+      "accent": "Second colour",
+      "accentCode": "Code of the second colour",
+      "one": "One colour only",
+      "save": "Save the colours"
+    },
+    "adjusted": {
+      "title": "How we changed your colour",
+      "text": "Everyone must be able to read text and buttons. So the colour is a little darker or lighter in some places.",
+      "primary_light": "Buttons and links in light mode",
+      "primary_dark": "Buttons and links in dark mode",
+      "accent_light": "The line below the menu in light mode",
+      "accent_dark": "The line below the menu in dark mode"
+    },
+    "variant": {
+      "title": "Symbol",
+      "text": "The symbol also gives the colour, until you choose your own.",
+      "textOwnColours": "The symbol takes the club's colour.",
+      "activity": "As the activity ({variant})"
+    },
+    "variants": {
+      "general": "General",
+      "sport": "Sport",
+      "music": "Music",
+      "scouting": "Scouts",
+      "outdoors": "Outdoor life",
+      "water": "Water",
+      "winter": "Winter",
+      "dance": "Dance and gymnastics",
+      "culture": "Culture",
+      "games": "Games",
+      "local": "Local community",
+      "animals": "Animals"
+    },
+    "logo": {
+      "title": "Logo",
+      "text": "Shown beside the club's name. Anyone can see the picture, also without logging in when the website is on.",
+      "alt": "The club's logo",
+      "choose": "Choose a picture (JPEG, PNG or WebP, at most {mb} MB)",
+      "upload": "Upload",
+      "remove": "Remove the logo",
+      "processing": "The picture is being checked. It appears in a moment.",
+      "failed": "The picture could not be used. Try another one."
+    },
+    "reset": {
+      "title": "Use the look from {product}",
+      "text": "The colours, logo and symbol you have chosen are removed. The pages get the look for {variant}.",
+      "textProduct": "The colours, logo and symbol you have chosen are removed. The pages get the colours from {product}.",
+      "button": "Remove our look"
+    },
+    "preview": {
+      "title": "What it will look like",
+      "saved": "This is what it looks like now.",
+      "notSaved": "Not saved yet. Only you see this.",
+      "light": "Light mode",
+      "dark": "Dark mode",
+      "app": "The app",
+      "heading": "Training on Tuesday",
+      "text": "Meet at 17:45.",
+      "link": "Show the way",
+      "chosen": "Chosen",
+      "yes": "I'm coming",
+      "no": "Can't come"
+    }
+  },
   "publicSiteAdmin": {
     "title": "Website",
     "intro": "The club's page for everyone on the internet. It fills itself with what you already have here: teams, events, results and contacts. You choose what is shown.",
@@ -9811,23 +9890,8 @@
         "bold": "Bold",
         "classic": "Classic"
       },
-      "primary": "The club's colour",
-      "accent": "Second colour",
-      "oneColour": "Only one colour",
-      "save": "Save the colours",
-      "adjusted": {
-        "primary": "We made your colour a little darker in headings and links, so that the text can be read.",
-        "accent": "We made your second colour a little darker, so that buttons and lines can be seen."
-      }
-    },
-    "logo": {
-      "title": "Logo",
-      "alt": "The club's logo",
-      "choose": "Choose a picture (JPEG, PNG or WebP, at most {mb} MB)",
-      "upload": "Upload",
-      "remove": "Remove the logo",
-      "processing": "The picture is being checked. It will appear in a moment.",
-      "failed": "The picture could not be used. Try another one."
+      "shared": "The colours and the logo are the same as on the club's pages.",
+      "askManager": "Whoever manages the club's settings can change them."
     },
     "content": {
       "title": "Content",
@@ -10294,6 +10358,7 @@
       "functions": "Write what you want to do and go straight there. Press / or Ctrl+K to start searching."
     },
     "club": {
+      "look": "Choose colours, a symbol and a logo. Every member sees them on the club's pages and in the app.",
       "setup": "Eight short steps for a new club. Skip what you do not need and go on later: the guide remembers what is done."
     },
     "accounting": {
@@ -11008,6 +11073,10 @@
       "clubSettings": {
         "title": "The club’s settings",
         "words": "name language time zone address phone email organisation number country"
+      },
+      "clubLook": {
+        "title": "The club's look: colours and logo",
+        "words": "colour color emblem badge crest mark graphic profile theme design branding"
       },
       "clubProfiles": {
         "title": "Choose the club’s sport or activity",

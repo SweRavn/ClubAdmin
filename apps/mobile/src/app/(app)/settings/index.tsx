@@ -184,6 +184,29 @@ export default function Settings() {
             (value) => update.mutate({ theme: value }),
             "theme",
           )}
+          {/* The product's colours in all clubs (P3.32); offered by servers that have it. */}
+          {preferences.sameColours === undefined ? null : (
+            <Section title={t("clubLook.colours.title")}>
+              <Row last>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: theme.space(3) }}>
+                  <View style={{ flex: 1 }}>
+                    <Body>{t("preferences.sameColours")}</Body>
+                    <Muted>{t("preferences.sameColoursHint")}</Muted>
+                  </View>
+                  <Switch
+                    value={
+                      update.isPending && update.variables.sameColours !== undefined
+                        ? update.variables.sameColours
+                        : preferences.sameColours
+                    }
+                    accessibilityLabel={t("preferences.sameColours")}
+                    onValueChange={(sameColours) => update.mutate({ sameColours })}
+                    testID="same-colours"
+                  />
+                </View>
+              </Row>
+            </Section>
+          )}
         </>
       ) : null}
       {/* Kompakt/Luftigt on this phone (P3.1, ADR 0059). */}

@@ -164,13 +164,18 @@ describe("authentication", () => {
     const headers = { authorization: `Bearer ${await devToken(person.id)}` };
     const me = await inject({ method: "GET", url: "/api/v1/me", headers });
     expect(me.json()).toMatchObject({
-      preferences: { locale: null, timeZone: null, theme: null },
+      preferences: { locale: null, timeZone: null, theme: null, sameColours: false },
     });
     const patch = (payload: Record<string, unknown>) =>
       inject({ method: "PATCH", url: "/api/v1/me/preferences", headers, payload });
     const changed = await patch({ locale: "nb", timeZone: "Europe/Oslo" });
     expect(changed.statusCode).toBe(200);
-    expect(changed.json()).toEqual({ locale: "nb", timeZone: "Europe/Oslo", theme: null });
+    expect(changed.json()).toEqual({
+      locale: "nb",
+      timeZone: "Europe/Oslo",
+      theme: null,
+      sameColours: false,
+    });
     expect((await patch({ locale: null })).json()).toMatchObject({ locale: null });
     expect((await patch({ timeZone: "Mars/Olympus" })).statusCode).toBe(400);
     expect((await patch({ locale: "de" })).statusCode).toBe(400);

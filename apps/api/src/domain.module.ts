@@ -20,6 +20,7 @@ import { CalendarModule } from "./modules/calendar/index.ts";
 import { CarpoolsModule } from "./modules/carpools/index.ts";
 import { CashDesksModule } from "./modules/cash-desks/index.ts";
 import { ChatModule } from "./modules/chat/index.ts";
+import { ClubLooksModule } from "./modules/club-looks/index.ts";
 import { ClubProfilesModule } from "./modules/club-profiles/index.ts";
 import { ClubSetupModule } from "./modules/club-setup/index.ts";
 import { ClubTypesModule } from "./modules/club-types/index.ts";
@@ -72,6 +73,7 @@ const MODULES = [
   LoginEventsModule,
   ClubsModule,
   ClubsApiModule,
+  ClubLooksModule,
   OnboardingModule,
   ClubSetupModule,
   ClubTypesModule,

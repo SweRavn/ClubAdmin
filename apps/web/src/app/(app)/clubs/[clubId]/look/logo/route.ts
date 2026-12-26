@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Uploading the club's logo for its public page (P3.11): as a profile
+// Uploading the club's logo (P3.11, P3.32): as a profile
 // picture (me/picture/upload), the web server starts the upload in the API,
 // puts the image to the pre-signed link and tells the API; the worker
 // checks, scans and resizes it.
@@ -34,7 +34,7 @@ export async function POST(
 ): Promise<NextResponse> {
   const { clubId } = await params;
   if (!isUuid(clubId)) return problem("not-found");
-  const back = `/clubs/${clubId}/public-site`;
+  const back = `/clubs/${clubId}/look`;
   const fail = (code: string) => redirectTo(`${back}?error=${encodeURIComponent(code)}#logo`);
   const form = await request.formData();
   const loaded = await loadSession(request.cookies.get(SESSION_COOKIE)?.value);
@@ -58,7 +58,7 @@ export async function POST(
   if (file.size > PICTURE_MAX_BYTES) return fail("picture_too_large");
   if (!isPictureType(file.type)) return fail("picture_type_not_allowed");
   const forwardedFor = request.headers.get("x-forwarded-for");
-  const uploads = `/api/v1/clubs/${clubId}/public-site/logo/uploads`;
+  const uploads = `/api/v1/clubs/${clubId}/look/logo/uploads`;
 
   const started = await apiFetch(uploads, session.record, {
     method: "POST",

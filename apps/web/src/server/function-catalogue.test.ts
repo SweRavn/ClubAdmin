@@ -174,7 +174,7 @@ describe("searching", () => {
     ["bokförng", "clubAccounting"],
     ["närvaro", "groupAttendance"],
     ["stadgar", "clubGoverning"],
-    ["logotyp", "clubPublicSite"],
+    ["logotyp", "clubLook"],
     ["ny träning", "groupActivityNew"],
     ["lägg in träning", "groupActivityNew"],
     ["kassör", "clubRoleMatrix"],

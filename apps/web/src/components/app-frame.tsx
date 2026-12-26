@@ -5,6 +5,7 @@
 // parallel.
 
 import { helpHome } from "@laganda/help";
+import { isProductLook } from "@laganda/shared";
 import {
   BrandMark,
   ClubSwitcher,
@@ -16,7 +17,7 @@ import {
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
-import { getMenuClub } from "../server/context.ts";
+import { getMenuClub, getPageLook } from "../server/context.ts";
 import {
   currentPath,
   getMe,
@@ -45,7 +46,7 @@ interface NavItem {
 
 export async function AppFrame({ children }: { children: ReactNode }) {
   const session = await requireSession();
-  const [t, locale, timeZone, me, clubs, wards, club, path, unread] = await Promise.all([
+  const [t, locale, timeZone, me, clubs, wards, club, path, unread, look] = await Promise.all([
     getTranslations(),
     getLocale(),
     getTimeZone(),
@@ -55,6 +56,7 @@ export async function AppFrame({ children }: { children: ReactNode }) {
     getMenuClub(),
     currentPath(),
     getUnreadCount(),
+    getPageLook(),
   ]);
   const csrf = session.record.csrf;
   const pathname = new URL(path, "https://internal.invalid").pathname;
@@ -192,10 +194,12 @@ export async function AppFrame({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <header className="border-b border-border bg-surface print:hidden">
+      <header
+        className={`border-club-line bg-surface print:hidden ${look && !isProductLook(look) ? "border-b-4" : "border-b"}`}
+      >
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-3 px-4 py-2">
-          <a href="/" className="inline-flex items-center gap-2 font-semibold">
-            <BrandMark />
+          <a href="/" className="inline-flex items-center gap-2 text-lg font-extrabold">
+            <BrandMark look={look} />
             {t("common.appName")}
           </a>
           {choices.length > 0 ? (
@@ -206,6 +210,7 @@ export async function AppFrame({ children }: { children: ReactNode }) {
               placeholder={club?.name ?? t("clubSwitcher.all")}
               prefix={t("clubSwitcher.prefix")}
               all={{ label: t("clubSwitcher.all"), form: ALL_CLUBS_FORM }}
+              logo={look?.logo?.small}
             />
           ) : null}
           <FunctionSearch
@@ -329,7 +334,7 @@ export async function AppFrame({ children }: { children: ReactNode }) {
         <div
           role="status"
           data-testid="viewing-as-banner"
-          className="flex flex-wrap items-center justify-center gap-3 bg-accent px-4 py-2 text-sm text-accent-fg"
+          className="flex flex-wrap items-center justify-center gap-3 bg-viewing-as px-4 py-2 text-sm text-viewing-as-fg"
         >
           <span>{t("viewingAs.banner", { name: personLabel(viewingAs.person) })}</span>
           <button
@@ -337,7 +342,7 @@ export async function AppFrame({ children }: { children: ReactNode }) {
             form={VIEWING_AS_FORM}
             name="personId"
             value=""
-            className="rounded-md border border-accent-fg px-2 py-0.5"
+            className="rounded-md border border-viewing-as-fg px-2 py-0.5"
           >
             {t("viewingAs.stop")}
           </button>

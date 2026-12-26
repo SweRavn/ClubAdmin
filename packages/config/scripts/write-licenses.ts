@@ -23,9 +23,12 @@ const listed = execFileSync(
   [...apps.flatMap((app) => ["--filter", `${app}...`]), "--prod", "licenses", "list", "--json"],
   { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
 );
+/** Files of others that lie in the repository instead of coming with a package. */
+const BUNDLED = [{ name: "Figtree (typeface)", version: "2.002", license: "OFL-1.1" }];
 const packages = parsePnpmLicenses(JSON.parse(listed))
   .filter((p) => !p.name.startsWith("@laganda/"))
   .flatMap((p) => p.versions.map((version) => ({ name: p.name, version, license: p.license })))
+  .concat(apps.some((app) => ["@laganda/web", "@laganda/mobile"].includes(app)) ? BUNDLED : [])
   .sort((a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version));
 
 // One [name, version, licence] per line: compact in the bundle, readable in diffs.

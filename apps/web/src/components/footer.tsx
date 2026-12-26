@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The bottom of every page: who runs the installation, what the product is
-// for (the manifesto's first sentence) and, for AGPL-3.0 section 13, the
+// for (one sentence, with its mark and name) and, for AGPL-3.0 section 13, the
 // exact source of the running version (docs/licensing.md). The version and
 // the licences are on the About page. Its data is kept in the web server
 // (server/installation.ts), so it adds no request to a page view.
 
 import { helpHome } from "@laganda/help";
+import { BrandMark } from "@laganda/ui";
 import { TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -18,9 +19,18 @@ export async function Footer() {
     <footer className="mt-auto border-t border-border bg-surface">
       <div className="mx-auto max-w-5xl space-y-3 px-4 py-4 text-sm text-muted">
         <HostingNotice />
-        <p className="max-w-prose" data-testid="philosophy">
-          {t("footer.philosophy")}
-        </p>
+        <div className="space-y-2">
+          <p
+            className="flex items-center gap-2 text-2xl font-extrabold text-fg"
+            data-testid="footer-logo"
+          >
+            <BrandMark className="size-8" />
+            {t("common.appName")}
+          </p>
+          <p className="max-w-prose" data-testid="philosophy">
+            {t("footer.philosophy")}
+          </p>
+        </div>
         <p className="flex flex-wrap gap-x-4 gap-y-1">
           <TextLink href="/about" data-testid="about-link">
             {t("footer.about")}

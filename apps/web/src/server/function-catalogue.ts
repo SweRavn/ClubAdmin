@@ -129,6 +129,7 @@ export const FUNCTIONS = {
   administration: { href: "/clubs/[clubId]/administration", any: ADMINISTRATION_PERMISSIONS },
   clubSetup: { href: "/clubs/[clubId]/setup", any: ["club.setup.manage"] },
   clubSettings: { href: "/clubs/[clubId]/settings", any: ["club.settings.update"] },
+  clubLook: { href: "/clubs/[clubId]/look", any: ["club.look.manage"] },
   clubProfiles: {
     href: "/clubs/[clubId]/activity-profiles",
     any: ["club.activity_profiles.manage"],

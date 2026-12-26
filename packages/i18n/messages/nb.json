@@ -72,7 +72,7 @@
   "userMenu": {
     "label": "Kontomeny",
     "profile": "Min profil",
-    "language": "Språk og tidssone",
+    "language": "Språk, tidssone og farger",
     "sessions": "Hvor jeg er logget inn",
     "logout": "Logg ut",
     "notifications": "Varsler",
@@ -95,7 +95,7 @@
     "licence": "Fri programvare under AGPL-3.0",
     "privacy": "Personvern",
     "help": "Hjelp",
-    "philosophy": "{product} skal bli de frivillige foreningenes Wikipedia: et felles verktøy som alle kan bruke, granske og forbedre.",
+    "philosophy": "{product}: trygt, demokratisk og transparent foreningsliv for alle.",
     "about": "Om {product}"
   },
   "aboutPage": {
@@ -168,7 +168,7 @@
     "lost": "Har du mistet telefonen? Kontakt den som drifter serveren, som kan fjerne appen fra kontoen din når du har vist hvem du er."
   },
   "preferences": {
-    "title": "Språk og tidssone",
+    "title": "Språk, tidssone og farger",
     "language": "Språk",
     "timeZone": "Tidssone",
     "automatic": "Automatisk (klubb eller nettleser)",
@@ -176,6 +176,8 @@
     "invalidTimeZone": "Ukjent tidssone. Bruk et navn som Europe/Oslo.",
     "timeZoneHint": "For eksempel Europe/Oslo. La stå tomt for å bruke klubbens eller nettleserens.",
     "clubTimeZone": "Klubbens tidssone",
+    "sameColours": "Samme farger i alle klubber",
+    "sameColoursHint": "Du ser fargene til {product} overalt i stedet for hver klubbs egne. Gjelder bare deg.",
     "errors": {
       "timeZone": "Ukjent tidssone. Velg en fra listen.",
       "locale": "Språket støttes ikke.",
@@ -4007,6 +4009,9 @@
       "budget_papers_requested": "{actor} bestilte budsjettdokumenter til et møte",
       "budget_papers_rendered": "Et budsjettdokument til et møte ble ferdig",
       "budget_purged": "Et budsjett ble slettet da lovens tid for å oppbevare regnskapet var ute",
+      "club_look_changed": "{actor} endret klubbens utseende",
+      "club_look_logo_added": "{actor} lastet opp en logo for klubben",
+      "club_look_removed": "{actor} fjernet klubbens eget utseende",
       "public_site_turned_on": "{actor} slo på foreningens åpne nettside",
       "public_site_turned_off": "{actor} slo av foreningens åpne nettside",
       "public_site_changed": "{actor} endret foreningens åpne nettside",
@@ -6369,6 +6374,7 @@
     "discard": "Begynn på nytt"
   },
   "fieldErrors": {
+    "colour": "Skriv fargen som seks tegn, for eksempel #1144aa.",
     "invalid": "Kontroller feltet.",
     "required": "Fyll ut feltet.",
     "too_small": "For kort eller for lite.",
@@ -9782,6 +9788,79 @@
       "back": "Tilbake til innlegget"
     }
   },
+  "clubLook": {
+    "title": "Klubbens utseende",
+    "intro": "Farger og logo på klubbens sider, i appen og på den åpne nettsiden. Alle medlemmer ser det.",
+    "guide": "Slik ser klubben ut til dere velger noe eget.",
+    "colours": {
+      "title": "Farger",
+      "text": "Velg en farge eller skriv koden. Forhåndsvisningen endres med en gang, resten når du lagrer.",
+      "primary": "Klubbens farge",
+      "primaryCode": "Kode for klubbens farge",
+      "accent": "Den andre fargen",
+      "accentCode": "Kode for den andre fargen",
+      "one": "Bare én farge",
+      "save": "Lagre fargene"
+    },
+    "adjusted": {
+      "title": "Slik endret vi fargen deres",
+      "text": "Alle må kunne lese tekst og knapper. Derfor er fargen litt mørkere eller lysere noen steder.",
+      "primary_light": "Knapper og lenker i lys modus",
+      "primary_dark": "Knapper og lenker i mørk modus",
+      "accent_light": "Linjen under menyen i lys modus",
+      "accent_dark": "Linjen under menyen i mørk modus"
+    },
+    "variant": {
+      "title": "Symbol",
+      "text": "Symbolet gir også fargen, til dere velger en egen.",
+      "textOwnColours": "Symbolet får klubbens farge.",
+      "activity": "Som aktiviteten ({variant})"
+    },
+    "variants": {
+      "general": "Generelt",
+      "sport": "Idrett",
+      "music": "Musikk",
+      "scouting": "Speidere",
+      "outdoors": "Friluftsliv",
+      "water": "Vann",
+      "winter": "Vinter",
+      "dance": "Dans og turn",
+      "culture": "Kultur",
+      "games": "Spill",
+      "local": "Bygda",
+      "animals": "Dyr"
+    },
+    "logo": {
+      "title": "Logo",
+      "text": "Vises ved siden av klubbens navn. Alle kan se bildet, også uten innlogging når nettsiden er på.",
+      "alt": "Klubbens logo",
+      "choose": "Velg et bilde (JPEG, PNG eller WebP, høyst {mb} MB)",
+      "upload": "Last opp",
+      "remove": "Fjern logoen",
+      "processing": "Bildet kontrolleres. Det vises om en liten stund.",
+      "failed": "Bildet kunne ikke brukes. Prøv et annet."
+    },
+    "reset": {
+      "title": "Bruk utseendet til {product}",
+      "text": "Fargene, logoen og symbolet dere har valgt, fjernes. Sidene får utseendet for {variant}.",
+      "textProduct": "Fargene, logoen og symbolet dere har valgt, fjernes. Sidene får fargene til {product}.",
+      "button": "Fjern vårt utseende"
+    },
+    "preview": {
+      "title": "Slik blir det",
+      "saved": "Slik ser det ut nå.",
+      "notSaved": "Ikke lagret ennå. Bare du ser dette.",
+      "light": "Lys modus",
+      "dark": "Mørk modus",
+      "app": "Appen",
+      "heading": "Trening på tirsdag",
+      "text": "Oppmøte 17.45.",
+      "link": "Vis veien",
+      "chosen": "Valgt",
+      "yes": "Jeg kommer",
+      "no": "Kan ikke"
+    }
+  },
   "publicSiteAdmin": {
     "title": "Nettside",
     "intro": "Klubbens side for alle på internett. Den fylles av seg selv med det dere allerede har her: lag, arrangementer, resultater og kontakter. Dere velger hva som vises.",
@@ -9811,23 +9890,8 @@
         "bold": "Kraftig",
         "classic": "Klassisk"
       },
-      "primary": "Klubbens farge",
-      "accent": "Andre farge",
-      "oneColour": "Bare én farge",
-      "save": "Lagre fargene",
-      "adjusted": {
-        "primary": "Vi gjorde fargen din litt mørkere i overskrifter og lenker, så teksten kan leses.",
-        "accent": "Vi gjorde den andre fargen din litt mørkere, så knapper og linjer synes."
-      }
-    },
-    "logo": {
-      "title": "Logo",
-      "alt": "Klubbens logo",
-      "choose": "Velg et bilde (JPEG, PNG eller WebP, høyst {mb} MB)",
-      "upload": "Last opp",
-      "remove": "Fjern logoen",
-      "processing": "Bildet kontrolleres. Det vises om litt.",
-      "failed": "Bildet kunne ikke brukes. Prøv et annet."
+      "shared": "Fargene og logoen er de samme som på klubbens sider.",
+      "askManager": "Den som styrer klubbens innstillinger, kan endre dem."
     },
     "content": {
       "title": "Innhold",
@@ -10294,6 +10358,7 @@
       "functions": "Skriv hva du vil gjøre, så kommer du rett dit. Trykk / eller Ctrl+K for å begynne å søke."
     },
     "club": {
+      "look": "Velg farger, symbol og logo. Alle medlemmer ser dem på klubbens sider og i appen.",
       "setup": "Åtte korte steg for en ny forening. Hopp over det dere ikke trenger, og fortsett senere: guiden husker hva som er ferdig."
     },
     "accounting": {
@@ -11008,6 +11073,10 @@
       "clubSettings": {
         "title": "Klubbens innstillinger",
         "words": "navn språk tidssone adresse telefon e-post organisasjonsnummer land"
+      },
+      "clubLook": {
+        "title": "Klubbens utseende: farger og logo",
+        "words": "farge emblem klubbmerke merke grafisk profil tema design"
       },
       "clubProfiles": {
         "title": "Velge klubbens idrett eller virksomhet",

@@ -64,6 +64,7 @@ import { AUTOMATION_ACTIONS_MAP } from "./automation-actions.ts";
 import { BOOKING_ACTIONS } from "./booking-actions.ts";
 import { BUDGET_ACTIONS } from "./budget-actions.ts";
 import { CASH_DESK_ACTIONS } from "./cash-desk-actions.ts";
+import { CLUB_LOOK_ACTIONS } from "./club-look-actions.ts";
 import { collectionInputOf } from "./collection-form.ts";
 import { FEE_ACTIONS } from "./fee-actions.ts";
 import { HOSTING_ACTIONS } from "./hosting-actions.ts";
@@ -4258,6 +4259,7 @@ export const FORM_ACTIONS: Record<string, FormAction> = {
   ...WATCH_ACTIONS,
   ...HOSTING_ACTIONS,
   ...PUBLIC_SITE_ACTIONS,
+  ...CLUB_LOOK_ACTIONS,
   ...PUBLIC_POST_ACTIONS,
   ...CASH_DESK_ACTIONS,
   ...BUDGET_ACTIONS,

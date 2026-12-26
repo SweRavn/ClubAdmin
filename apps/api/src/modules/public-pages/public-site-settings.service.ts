@@ -5,27 +5,20 @@
 // the page's cached answers.
 
 import { audit, type Database, outbox, type TenantContext, type Tx } from "@laganda/db";
-import type { ObjectStorage } from "@laganda/server-kit/object-storage";
 import {
   type CreatePublicContactInput,
   CreatePublicContactSchema,
-  DEFAULT_PRIMARY_COLOUR,
   groupItemBlock,
   type GroupPublicPage,
-  pictureUploadKey,
   PUBLIC_CONTACTS_MAX,
   PUBLIC_GROUP_ITEMS,
   PUBLIC_ITEMS,
-  PUBLIC_LOGO_SIZES,
   publicBlocks,
   type PublicContactSetting,
   type PublicMarkItem,
-  publicPictureKey,
   type PublicSiteSettings,
   type PutPublicMarkInput,
   RESULTS_HINT_BELOW_AGE,
-  type StartPublicLogoUploadInput,
-  StartPublicLogoUploadSchema,
   themeColours,
   type UpdateGroupPublicPageInput,
   UpdateGroupPublicPageSchema,
@@ -33,27 +26,16 @@ import {
   UpdatePublicContactSchema,
   type UpdatePublicSiteInput,
   UpdatePublicSiteSchema,
-  uuidv7,
 } from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, definedOnly, parseInput } from "../../platform/domain/run.ts";
+import type { ClubLooksService } from "../club-looks/index.ts";
 import type { Club, ClubsService } from "../clubs/index.ts";
 import { publicPageGroups, publicSquadCounts } from "../groups/index.ts";
 import type { ClubRoleRow, ClubRolesService } from "../roles/index.ts";
-import { PUBLIC_MARK_SOURCES } from "./public-content.ts";
+import { PUBLIC_MARK_SOURCES, publicColours } from "./public-content.ts";
 import * as repo from "./public-pages.repository.ts";
-
-export const LOGO_UPLOAD_SECONDS = 15 * 60;
-/** At most this many logo uploads per club in a day (against abuse). */
-export const LOGO_UPLOADS_PER_DAY = 20;
-
-export interface LogoUpload {
-  pictureId: string;
-  uploadUrl: string;
-  headers: Record<string, string>;
-  uploadExpiresAt: Date;
-}
 
 type AuditAction = Parameters<typeof audit.record>[1]["action"];
 
@@ -62,7 +44,7 @@ export class PublicSiteSettingsService {
   private readonly deps: {
     clubs: ClubsService;
     roles: ClubRolesService;
-    storage: ObjectStorage | null;
+    looks: ClubLooksService;
   };
 
   constructor(db: Database, deps: PublicSiteSettingsService["deps"]) {
@@ -98,37 +80,26 @@ export class PublicSiteSettingsService {
     const site = await repo.findSite(tx, club.id);
     const groups = await publicPageGroups(tx, club.id, { hintAge: RESULTS_HINT_BELOW_AGE });
     const own = new Map((await repo.groupSettings(tx, club.id)).map((s) => [s.groupId, s]));
-    const pictures = await repo.logoPictures(tx, club.id, site?.logoPictureId ?? null);
-    const logo = pictures.find((p) => p.id === site?.logoPictureId && p.status === "ready");
-    const upload = pictures.find((p) => p.id !== site?.logoPictureId);
-    const primary = site?.primaryColour ?? DEFAULT_PRIMARY_COLOUR;
-    const { adjusted, ...colours } = themeColours(primary, site?.accentColour ?? null);
+    // The colours and the logo are the club's look (ADR 0092).
+    const { look, logoUpload } = await this.deps.looks.lookInTx(tx, club.id);
+    const chosen = publicColours(look, site?.storedColour ?? null);
+    const { adjusted, ...colours } = themeColours(chosen.primaryColour, chosen.accentColour);
     return {
       clubId: club.id,
       slug: club.slug,
       on: site?.turnedOnAt != null,
       turnedOnAt: site?.turnedOnAt ? new Date(site.turnedOnAt).toISOString() : null,
       theme: site?.theme ?? "clear",
-      primaryColour: primary,
-      accentColour: site?.accentColour ?? null,
+      ...chosen,
       colours,
       adjusted,
       about: site?.about ?? null,
       blocks: publicBlocks(site?.blocks ?? []),
       groupItems: site?.groupItems ?? [],
       indexed: site?.indexed ?? true,
-      logo: logo ? { id: logo.id, width: logo.width!, height: logo.height! } : null,
-      logoUrl:
-        logo && this.deps.storage
-          ? this.deps.storage.presignView(
-              publicPictureKey(logo.id, Math.max(...PUBLIC_LOGO_SIZES)),
-              {
-                expiresSeconds: 3600,
-                signedAt: new Date(),
-              },
-            )
-          : null,
-      logoUpload: upload && upload.status !== "ready" ? upload.status : null,
+      logo: look.logo,
+      logoUrl: this.deps.looks.present(look).logo?.large ?? null,
+      logoUpload,
       squads: club.publicSquads,
       postApproval: club.publicPostApproval,
       childrenMonths: club.publicChildrenMonths,
@@ -147,9 +118,8 @@ export class PublicSiteSettingsService {
   }
 
   update(context: TenantContext, input: UpdatePublicSiteInput): Promise<PublicSiteSettings> {
-    const { squads, postApproval, childrenMonths, ...data } = definedOnly(
-      parseInput(UpdatePublicSiteSchema, input),
-    );
+    const { squads, postApproval, childrenMonths, primaryColour, accentColour, ...data } =
+      definedOnly(parseInput(UpdatePublicSiteSchema, input));
     return this.db.withTenant(context, async (tx) => {
       const site = await repo.lockSite(tx, context.clubId);
       const next = { ...site, ...data };
@@ -165,6 +135,11 @@ export class PublicSiteSettingsService {
           { type: "club", id: context.clubId },
           changed,
         );
+      }
+      // The colours are the club's look, wherever they are chosen.
+      const colours = definedOnly({ primaryColour, accentColour });
+      if (Object.keys(colours).length > 0) {
+        await this.deps.looks.updateInTx(tx, context.clubId, colours);
       }
       // What the club decides for all its teams is a setting of the club.
       const rules = definedOnly({
@@ -197,75 +172,6 @@ export class PublicSiteSettingsService {
         );
       }
       return this.settingsInTx(tx, await this.deps.clubs.getClubInTx(tx, context.clubId));
-    });
-  }
-
-  // --- The logo -------------------------------------------------------------------------
-
-  startLogoUpload(context: TenantContext, input: StartPublicLogoUploadInput): Promise<LogoUpload> {
-    const by = actorPersonId(context);
-    const storage = this.deps.storage;
-    if (!storage) throw new DomainError("pictures_storage_unavailable");
-    const data = parseInput(StartPublicLogoUploadSchema, input);
-    return this.db.withTenant(context, async (tx) => {
-      await repo.lockSite(tx, context.clubId);
-      const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
-      if ((await repo.uploadsSince(tx, context.clubId, since)) >= LOGO_UPLOADS_PER_DAY) {
-        throw new DomainError("picture_upload_limit");
-      }
-      const pictureId = uuidv7();
-      await repo.insertPicture(tx, {
-        id: pictureId,
-        clubId: context.clubId,
-        contentType: data.contentType,
-        size: data.size,
-        uploadedBy: by,
-      });
-      return {
-        pictureId,
-        uploadUrl: storage.presignUpload(pictureUploadKey(pictureId), {
-          expiresSeconds: LOGO_UPLOAD_SECONDS,
-          size: data.size,
-          contentType: data.contentType,
-        }),
-        headers: { "content-type": data.contentType, "content-length": String(data.size) },
-        uploadExpiresAt: new Date(Date.now() + LOGO_UPLOAD_SECONDS * 1000),
-      };
-    });
-  }
-
-  /** The file is uploaded: the worker checks and resizes it, then it is the logo. */
-  completeLogoUpload(context: TenantContext, pictureId: string): Promise<void> {
-    return this.db.withTenant(context, async (tx) => {
-      const status = await repo.lockPicture(tx, context.clubId, pictureId);
-      if (!status) throw new DomainError("not_found");
-      if (status === "processing" || status === "ready") return;
-      if (status !== "uploading") throw new DomainError("picture_upload_not_open");
-      await repo.markProcessing(tx, pictureId);
-      await audit.record(tx, {
-        action: "public_site.logo_added",
-        resourceType: "club",
-        resourceId: context.clubId,
-      });
-      await outbox.publish(tx, "public_picture.uploaded", { clubId: context.clubId, pictureId });
-    });
-  }
-
-  removeLogo(context: TenantContext): Promise<void> {
-    return this.db.withTenant(context, async (tx) => {
-      const site = await repo.findSite(tx, context.clubId);
-      if (!site) return;
-      await repo.setLogo(tx, site.id, null);
-      const pictureIds = await repo.deleteLogoPictures(tx, context.clubId);
-      if (pictureIds.length === 0) return;
-      await this.recordInTx(
-        tx,
-        context.clubId,
-        "public_site.changed",
-        { type: "club", id: context.clubId },
-        ["logo"],
-      );
-      await outbox.publish(tx, "public_pictures.deleted", { clubId: context.clubId, pictureIds });
     });
   }
 

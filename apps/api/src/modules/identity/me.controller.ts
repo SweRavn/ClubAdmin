@@ -35,6 +35,7 @@ import {
   type RequestAuthorization,
   tenantContext,
 } from "../authorization/index.ts";
+import { ClubLooksService } from "../club-looks/index.ts";
 import { ClubsService } from "../clubs/index.ts";
 import { GroupsService, type GroupWithSport, toGroupResponse } from "../groups/index.ts";
 import { PeopleService } from "../people/index.ts";
@@ -51,6 +52,7 @@ export class MeController {
   private readonly presenter: PersonPresenter;
   private readonly accounts: AccountsService;
   private readonly groups: GroupsService;
+  private readonly looks: ClubLooksService;
   private readonly erasure: PendingDeletionLookup;
 
   constructor(
@@ -60,6 +62,7 @@ export class MeController {
     presenter: PersonPresenter,
     accounts: AccountsService,
     groups: GroupsService,
+    looks: ClubLooksService,
     @Inject(PENDING_DELETION) erasure: PendingDeletionLookup,
   ) {
     this.people = people;
@@ -68,6 +71,7 @@ export class MeController {
     this.presenter = presenter;
     this.accounts = accounts;
     this.groups = groups;
+    this.looks = looks;
     this.erasure = erasure;
   }
 
@@ -131,7 +135,7 @@ export class MeController {
   async myClubs(@CurrentAuthorization() authz: RequestAuthorization): Promise<MyClubs> {
     const { relationships } = authz.actor;
     const clubIds = authz.actor.clubIds();
-    const clubs = await this.clubs.findClubs(authz.context, clubIds);
+    const clubs = await this.clubs.findClubsWithLooks(authz.context, clubIds);
     return {
       clubs: clubs
         .map((club) => {
@@ -146,6 +150,7 @@ export class MeController {
               logo: club.logo,
               defaultLocale: club.defaultLocale,
               timeZone: club.timeZone,
+              look: this.looks.present(club.look),
             },
             membership: membership
               ? { status: membership.status, membershipType: membership.membershipType }

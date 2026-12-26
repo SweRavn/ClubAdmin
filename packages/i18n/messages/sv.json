@@ -72,7 +72,7 @@
   "userMenu": {
     "label": "Kontomeny",
     "profile": "Min profil",
-    "language": "Språk och tidszon",
+    "language": "Språk, tidszon och färger",
     "sessions": "Där jag är inloggad",
     "logout": "Logga ut",
     "notifications": "Notiser",
@@ -95,7 +95,7 @@
     "licence": "Fri programvara under AGPL-3.0",
     "privacy": "Integritet",
     "help": "Hjälp",
-    "philosophy": "{product} ska bli de ideella föreningarnas Wikipedia: ett gemensamt verktyg som alla får använda, granska och förbättra.",
+    "philosophy": "{product}: säkert, demokratiskt och transparent föreningsliv för alla.",
     "about": "Om {product}"
   },
   "aboutPage": {
@@ -168,7 +168,7 @@
     "lost": "Har du blivit av med telefonen? Kontakta den som driver servern, som kan ta bort appen från ditt konto när du har visat vem du är."
   },
   "preferences": {
-    "title": "Språk och tidszon",
+    "title": "Språk, tidszon och färger",
     "language": "Språk",
     "timeZone": "Tidszon",
     "automatic": "Automatiskt (förening eller webbläsare)",
@@ -176,6 +176,8 @@
     "invalidTimeZone": "Okänd tidszon. Ange ett namn som Europe/Stockholm.",
     "timeZoneHint": "Till exempel Europe/Stockholm. Lämna tomt för att använda föreningens eller webbläsarens.",
     "clubTimeZone": "Föreningens tidszon",
+    "sameColours": "Samma färger i alla föreningar",
+    "sameColoursHint": "Du ser färgerna från {product} överallt i stället för varje förenings egna. Gäller bara dig.",
     "errors": {
       "timeZone": "Tidszonen finns inte. Välj en i listan.",
       "locale": "Språket stöds inte.",
@@ -4007,6 +4009,9 @@
       "budget_papers_requested": "{actor} beställde budgetunderlag till ett möte",
       "budget_papers_rendered": "Ett budgetunderlag till ett möte blev klart",
       "budget_purged": "En budget togs bort när lagens tid för att spara bokföringen hade gått ut",
+      "club_look_changed": "{actor} ändrade föreningens utseende",
+      "club_look_logo_added": "{actor} laddade upp en logotyp för föreningen",
+      "club_look_removed": "{actor} tog bort föreningens eget utseende",
       "public_site_turned_on": "{actor} slog på föreningens öppna webbsida",
       "public_site_turned_off": "{actor} stängde av föreningens öppna webbsida",
       "public_site_changed": "{actor} ändrade föreningens öppna webbsida",
@@ -6369,6 +6374,7 @@
     "discard": "Börja om"
   },
   "fieldErrors": {
+    "colour": "Skriv färgen som sex tecken, till exempel #1144aa.",
     "invalid": "Kontrollera fältet.",
     "required": "Fyll i fältet.",
     "too_small": "För kort eller för litet.",
@@ -9782,6 +9788,79 @@
       "back": "Tillbaka till inlägget"
     }
   },
+  "clubLook": {
+    "title": "Föreningens utseende",
+    "intro": "Färger och logotyp på föreningens sidor, i appen och på den öppna webbplatsen. Alla medlemmar ser det.",
+    "guide": "Så här ser föreningen ut tills ni väljer något eget.",
+    "colours": {
+      "title": "Färger",
+      "text": "Välj en färg eller skriv dess kod. Förhandsvisningen ändras direkt, resten när du sparar.",
+      "primary": "Föreningens färg",
+      "primaryCode": "Kod för föreningens färg",
+      "accent": "Andra färgen",
+      "accentCode": "Kod för andra färgen",
+      "one": "Bara en färg",
+      "save": "Spara färgerna"
+    },
+    "adjusted": {
+      "title": "Så här ändrade vi er färg",
+      "text": "Text och knappar måste gå att läsa för alla. Därför är färgen lite mörkare eller ljusare på vissa ställen.",
+      "primary_light": "Knappar och länkar i ljust läge",
+      "primary_dark": "Knappar och länkar i mörkt läge",
+      "accent_light": "Linjen under menyn i ljust läge",
+      "accent_dark": "Linjen under menyn i mörkt läge"
+    },
+    "variant": {
+      "title": "Symbol",
+      "text": "Symbolen ger också färgen, tills ni väljer en egen.",
+      "textOwnColours": "Symbolen får föreningens färg.",
+      "activity": "Som verksamheten ({variant})"
+    },
+    "variants": {
+      "general": "Allmänt",
+      "sport": "Idrott",
+      "music": "Musik",
+      "scouting": "Scouter",
+      "outdoors": "Friluftsliv",
+      "water": "Vatten",
+      "winter": "Vinter",
+      "dance": "Dans och gymnastik",
+      "culture": "Kultur",
+      "games": "Spel",
+      "local": "Bygden",
+      "animals": "Djur"
+    },
+    "logo": {
+      "title": "Logotyp",
+      "text": "Visas bredvid föreningens namn. Alla kan se bilden, även utan inloggning när webbplatsen är på.",
+      "alt": "Föreningens logotyp",
+      "choose": "Välj en bild (JPEG, PNG eller WebP, högst {mb} MB)",
+      "upload": "Ladda upp",
+      "remove": "Ta bort logotypen",
+      "processing": "Bilden kontrolleras. Den syns om en liten stund.",
+      "failed": "Bilden gick inte att använda. Prova en annan."
+    },
+    "reset": {
+      "title": "Använd utseendet från {product}",
+      "text": "Färgerna, logotypen och symbolen ni har valt tas bort. Sidorna får utseendet för {variant}.",
+      "textProduct": "Färgerna, logotypen och symbolen ni har valt tas bort. Sidorna får färgerna från {product}.",
+      "button": "Ta bort vårt utseende"
+    },
+    "preview": {
+      "title": "Så här blir det",
+      "saved": "Så här ser det ut nu.",
+      "notSaved": "Inte sparat än. Bara du ser det här.",
+      "light": "Ljust läge",
+      "dark": "Mörkt läge",
+      "app": "Appen",
+      "heading": "Träning på tisdag",
+      "text": "Samling 17.45.",
+      "link": "Visa vägen",
+      "chosen": "Vald",
+      "yes": "Jag kommer",
+      "no": "Kan inte"
+    }
+  },
   "publicSiteAdmin": {
     "title": "Webbplats",
     "intro": "Föreningens sida för alla på internet. Den fylls på av sig själv med det ni redan har här: lag, evenemang, resultat och kontakter. Ni väljer vad som syns.",
@@ -9811,23 +9890,8 @@
         "bold": "Kraftfull",
         "classic": "Klassisk"
       },
-      "primary": "Föreningens färg",
-      "accent": "Andra färgen",
-      "oneColour": "Bara en färg",
-      "save": "Spara färgerna",
-      "adjusted": {
-        "primary": "Vi gjorde din färg lite mörkare i rubriker och länkar, så att texten går att läsa.",
-        "accent": "Vi gjorde din andra färg lite mörkare, så att knappar och linjer syns."
-      }
-    },
-    "logo": {
-      "title": "Logotyp",
-      "alt": "Föreningens logotyp",
-      "choose": "Välj en bild (JPEG, PNG eller WebP, högst {mb} MB)",
-      "upload": "Ladda upp",
-      "remove": "Ta bort logotypen",
-      "processing": "Bilden kontrolleras. Den syns om en liten stund.",
-      "failed": "Bilden gick inte att använda. Prova en annan."
+      "shared": "Färger och logotyp är desamma som på föreningens sidor.",
+      "askManager": "Den som sköter föreningens inställningar kan ändra dem."
     },
     "content": {
       "title": "Innehåll",
@@ -10294,6 +10358,7 @@
       "functions": "Skriv vad du vill göra, så kommer du direkt dit. Tryck på / eller Ctrl+K för att börja söka."
     },
     "club": {
+      "look": "Välj färger, symbol och logotyp. Alla medlemmar ser dem på föreningens sidor och i appen.",
       "setup": "Åtta korta steg för en ny förening. Hoppa över det ni inte behöver och fortsätt senare: guiden kommer ihåg vad som är klart."
     },
     "accounting": {
@@ -11008,6 +11073,10 @@
       "clubSettings": {
         "title": "Föreningens inställningar",
         "words": "namn språk tidszon adress telefon e-post organisationsnummer landspaket land"
+      },
+      "clubLook": {
+        "title": "Föreningens utseende: färger och logotyp",
+        "words": "färg logga logo emblem klubbmärke märke grafisk profil tema design"
       },
       "clubProfiles": {
         "title": "Välja föreningens idrott eller verksamhet",

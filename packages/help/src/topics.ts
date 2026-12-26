@@ -31,6 +31,7 @@ export const HELP_TOPICS = {
   "chat.create": { page: "chat", section: "leaders" },
   "chat.mine": { page: "chat", section: null },
   "chat.room": { page: "chat", section: null },
+  "club.look": { page: "club-look", section: null },
   "club.setup": { page: "start-club", section: null },
   "duties.plan": { page: "buy-out-duties", section: "plan" },
   "expenses.account": { page: "claim-expense", section: "account" },

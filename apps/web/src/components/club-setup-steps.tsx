@@ -5,6 +5,7 @@
 // permission: whoever may not do something sees which permission it takes.
 import { enumKey } from "@laganda/i18n";
 import { type ClubDetail, type ClubSetupStep, type SeriesKind, UI_LOCALES } from "@laganda/shared";
+import { BrandMark } from "@laganda/ui";
 import { LinkButton, TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
@@ -124,6 +125,11 @@ async function ActivityStep({ club, here }: StepProps) {
       <ClubProfileChoice clubId={club.id} list={list} back={here} testId="setup-profile" />
       {profile ? <ProfileFacts content={profile.content} /> : null}
       <Text muted>{t("clubSetup.steps.activity.several")}</Text>
+      <p className="flex flex-wrap items-center gap-3 text-sm">
+        <BrandMark look={club.look} className="size-10" />
+        <span>{t("clubLook.guide")}</span>
+        <LinkButton href={`/clubs/${club.id}/look`}>{t("clubLook.title")}</LinkButton>
+      </p>
       <p>
         <LinkButton href={`/clubs/${club.id}/activity-profiles`}>
           {t("clubSetup.steps.activity.more")}

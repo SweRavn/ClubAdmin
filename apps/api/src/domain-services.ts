@@ -21,6 +21,7 @@ import { BookingsService } from "./modules/bookings/index.ts";
 import { CarpoolsService } from "./modules/carpools/index.ts";
 import { CashDesksService } from "./modules/cash-desks/index.ts";
 import { ChatService, SafeguardingService } from "./modules/chat/index.ts";
+import { ClubLooksService } from "./modules/club-looks/index.ts";
 import { ClubProfilesService } from "./modules/club-profiles/index.ts";
 import { ClubTypesService } from "./modules/club-types/index.ts";
 import { ClubsService } from "./modules/clubs/index.ts";
@@ -137,6 +138,7 @@ export interface CoreServices {
   clubPrivacy: ClubPrivacyService;
   publicPages: PublicPagesService;
   publicSite: PublicSiteSettingsService;
+  clubLooks: ClubLooksService;
   publicPosts: PublicPostsService;
   leaving: LeavingService;
   dataExports: DataExportsService;
@@ -160,6 +162,7 @@ export function createCoreServices(
   const { encryption } = options;
   const people = new PeopleService(db, encryption);
   const clubs = new ClubsService(db);
+  const clubLooks = new ClubLooksService(db, { storage: options.storage ?? null });
   const roles = new RolesService(db, clubs);
   const profiles = new ClubProfilesService(db);
   const activityProfiles = new ActivityProfilesService(db, clubs);
@@ -296,8 +299,9 @@ export function createCoreServices(
     publicSite: new PublicSiteSettingsService(db, {
       clubs,
       roles: clubRoles,
-      storage: options.storage ?? null,
+      looks: clubLooks,
     }),
+    clubLooks,
     payouts: new PayoutsService(db, {
       accounting,
       cashDesks,

@@ -4,6 +4,7 @@
 // PersonPresenter (ADR 0022).
 
 import { PersonSummarySchema } from "../auth/schemas.ts";
+import { ClubLookSchema } from "../look/schemas.ts";
 import { PERMISSIONS } from "../permissions.ts";
 import { FieldValuesSchema } from "../profiles/fields.ts";
 import { GroupProfileSchema } from "../profiles/schemas.ts";
@@ -81,6 +82,8 @@ export type ClubResponse = z.infer<typeof ClubSchema>;
 /** A club with its managers (GET /clubs/{clubId}). */
 export const ClubDetailSchema = ClubSchema.extend({
   managers: z.array(PersonSummarySchema),
+  /** The club's colours and logo (ADR 0092). Absent from older servers. */
+  look: ClubLookSchema.optional(),
   /** Contact details (P1.6b), for people related to the club. */
   email: z.string().nullable().optional(),
   organizationNumber: z.string().nullable().optional(),
@@ -114,7 +117,12 @@ export const MyClubsSchema = z
   .object({
     clubs: z.array(
       z.object({
-        club: ClubSummarySchema.extend({ defaultLocale: z.string(), timeZone: z.string() }),
+        club: ClubSummarySchema.extend({
+          defaultLocale: z.string(),
+          timeZone: z.string(),
+          /** The club's colours and logo (ADR 0092). Absent from older servers. */
+          look: ClubLookSchema.optional(),
+        }),
         /** Null when the person holds a role or employment without a membership. */
         membership: z
           .object({
