@@ -136,7 +136,8 @@ export function Body({
 }
 
 /**
- * A titled group of rows. `collapsible` folds it away with a tap on the
+ * A group of rows, with a title unless its rows say themselves what they
+ * are. `collapsible` folds it away with a tap on the
  * title (the `summary` shows next to the title, e.g. counts); `storageKey`
  * remembers the choice on the phone (a fixed key, never personal data).
  */
@@ -149,7 +150,7 @@ export function Section({
   summary,
   testID,
 }: {
-  title: string;
+  title?: string;
   children: ReactNode;
   collapsible?: boolean;
   storageKey?: string;
@@ -194,9 +195,9 @@ export function Section({
         {collapsed ? "▸" : "▾"}
       </Text>
     </Pressable>
-  ) : (
+  ) : title ? (
     <Heading level={2}>{title}</Heading>
-  );
+  ) : null;
   return (
     <View style={{ gap: theme.space(2) }} testID={testID}>
       {header}

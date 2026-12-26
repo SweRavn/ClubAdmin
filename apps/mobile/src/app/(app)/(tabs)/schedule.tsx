@@ -25,6 +25,7 @@ import {
 import { CarpoolQuickButton } from "../../../components/carpool.tsx";
 import { DataAge } from "../../../components/data-age.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
+import { HelpLink } from "../../../components/help.tsx";
 import { OutboxBanner } from "../../../components/outbox-banner.tsx";
 import { ResponseButtons, useAnswer } from "../../../components/response-buttons.tsx";
 import { carsFor, RideChoices, useRideText } from "../../../components/ride-choices.tsx";
@@ -161,12 +162,13 @@ export default function ScheduleScreen() {
                 accessibilityState={{ selected }}
                 testID={`schedule-person-${id ?? "everyone"}`}
                 style={{
+                  minHeight: theme.touch,
+                  justifyContent: "center",
                   borderWidth: 1,
                   borderColor: selected ? theme.colors.accent : theme.colors.border,
                   backgroundColor: selected ? theme.colors.accentSoft : "transparent",
                   borderRadius: 999,
                   paddingHorizontal: theme.space(3),
-                  paddingVertical: theme.space(1),
                 }}
               >
                 <Text style={{ color: theme.colors.fg }}>
@@ -337,6 +339,8 @@ export default function ScheduleScreen() {
           </Section>
         ))
       )}
+      {/* Not in the header, which is full. */}
+      <HelpLink page="answer-activity" />
     </Screen>
   );
 }

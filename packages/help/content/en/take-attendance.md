@@ -41,7 +41,7 @@ There is no save button. Every tap is saved on the phone at once and sent after 
 
 ## Tell parents when a child did not come {#absent}
 
-The club can turn this on in its settings. Then there is “Done” below the list on the web.
+The club can turn this on in its settings. Then there is “Done” below the list, both on the web and in the app. In the app you need a connection to tap it, and your latest marks are sent first.
 
 1. Mark everyone.
 2. Read how many children's parents are told.

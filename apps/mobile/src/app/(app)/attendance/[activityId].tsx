@@ -10,7 +10,8 @@
 // my other groups in the club, found as one types, marked like the others.
 // Screenshots are blocked while protected people are shown. Compact (P3.1):
 // one line per person with short labels, the sections' counts next to their
-// titles, a swipe right for "Här" and left for "Borta".
+// titles, a swipe right for "Här" and left for "Borta". Under the list, where
+// the club tells parents, "Klar" (attendance-done.tsx).
 
 import { enumKey } from "@laganda/i18n";
 import { personLabel, type PersonSummary } from "@laganda/shared";
@@ -36,9 +37,11 @@ import {
   useMyGroups,
 } from "../../../api/queries.ts";
 import { serverNow } from "../../../api/server-clock.ts";
+import { AttendanceDonePart } from "../../../components/attendance-done.tsx";
 import { isLeaderFunction, sheetAccess } from "../../../components/attendance-logic.ts";
 import { ErrorView } from "../../../components/error-view.tsx";
 import { useOnline } from "../../../components/form.tsx";
+import { HelpButton } from "../../../components/help.tsx";
 import { PersonName } from "../../../components/person-name.tsx";
 import { useProtectScreen } from "../../../components/protect-screen.ts";
 import { useIdParam } from "../../../components/route-id.ts";
@@ -76,6 +79,7 @@ function Sheet({ activityId }: { activityId: string }) {
   const sheet = useAttendance(activityId);
   const sendCorrection = useOutbox();
   const { unsent, stale, add, flush, dismissStale } = useAttendanceMarks(activityId);
+  const refused = useOutboxFailures().data.filter(refusedFor(activityId));
   /** Corrections after the lock, until they are sent with their reason. */
   const [corrections, setCorrections] = useState<Record<string, Status>>({});
   const [reason, setReason] = useState("");
@@ -274,7 +278,12 @@ function Sheet({ activityId }: { activityId: string }) {
         onRefresh={() => void sheet.refetch()}
         testID="attendance-screen"
       >
-        <Stack.Screen options={{ title: t("attendance.title") }} />
+        <Stack.Screen
+          options={{
+            title: t("attendance.title"),
+            headerRight: () => <HelpButton page="take-attendance" />,
+          }}
+        />
         {data.hasProtected ? <Muted>{t("attendance.protectedNotice")}</Muted> : null}
         {!data.open ? <Body>{t("attendance.notOpen")}</Body> : null}
         {data.locked ? <Body>{t("attendance.locked")}</Body> : null}
@@ -359,6 +368,15 @@ function Sheet({ activityId }: { activityId: string }) {
             testID="attendance-correct"
           />
         ) : null}
+        {data.canRecord ? (
+          <AttendanceDonePart
+            activityId={activityId}
+            sheet={data}
+            unmarked={everyone.filter((m) => statusOf(m) === null).length}
+            unsent={Object.keys(unsent).length > 0}
+            refused={refused.length > 0}
+          />
+        ) : null}
       </Screen>
       <StateBar
         activityId={activityId}
@@ -367,11 +385,15 @@ function Sheet({ activityId }: { activityId: string }) {
         editable={editable}
         early={!data.open}
         stale={stale.length}
+        refused={refused}
         onStaleSeen={dismissStale}
       />
     </View>
   );
 }
+
+const refusedFor = (activityId: string) => (f: OutboxFailure) =>
+  f.kind === "attendance" && f.activityId === activityId;
 
 /** A guest as a row before the sheet has them. */
 const guestMark = (person: PersonSummary): Mark => ({
@@ -397,6 +419,7 @@ function StateBar({
   editable,
   early,
   stale,
+  refused,
   onStaleSeen,
 }: {
   activityId: string;
@@ -406,6 +429,7 @@ function StateBar({
   /** Not open: marks made by a wrong clock, or before the activity was moved. */
   early: boolean;
   stale: number;
+  refused: readonly OutboxFailure[];
   onStaleSeen: () => void;
 }) {
   const t = useTranslations();
@@ -413,8 +437,6 @@ function StateBar({
   const insets = useSafeAreaInsets();
   const client = useQueryClient();
   const online = useOnline();
-  const ours = (f: OutboxFailure) => f.kind === "attendance" && f.activityId === activityId;
-  const refused = useOutboxFailures().data.filter(ours);
   const reasons = [...new Set(refused.map((f) => f.code))].map((code) => {
     const key = enumKey("joinErrors", code);
     return key === "common.other" ? t("joinErrors.failed") : t(key);
@@ -447,7 +469,7 @@ function StateBar({
           action={
             <LinkButton
               label={t("mobile.outboxDismiss")}
-              onPress={() => dismissOutboxFailures(client, ours)}
+              onPress={() => dismissOutboxFailures(client, refusedFor(activityId))}
               testID="attendance-refused-dismiss"
             />
           }

@@ -1,8 +1,9 @@
 # A new match from the phone (P2.7g): Erik opens F2017 from the Mer tab,
-# taps "Ny aktivitet"; the title is "Match" (the kind's name) until he writes
-# one. A way home 999 minutes after the end is refused next to its field;
-# with 20 minutes and one player unticked (not called up) the match is
-# created and opens. He cancels it with a reason and restores it.
+# taps "Ny aktivitet" and chooses match (the form begins with the group's
+# usual kind); the title is "Match" (the kind's name) until he writes one.
+# A way home 999 minutes after the end is refused next to its field; with 20
+# minutes and one player unticked (not called up) the match is created and
+# opens. He cancels it with a reason and restores it.
 appId: ${APP_ID}
 name: New activity, cancel and restore
 ---
@@ -27,6 +28,8 @@ name: New activity, cancel and restore
     visible:
       id: "activity-form"
     timeout: 20000
+- tapOn:
+    id: "activity-kind-match"
 # The title follows the kind (P2.7e).
 - assertVisible:
     id: "field-title"
@@ -92,6 +95,9 @@ name: New activity, cancel and restore
     id: "activity-cancel"
 - tapOn:
     id: "activity-cancel-reason"
+# How many are told, before it is done (P3.34).
+- assertVisible:
+    id: "activity-cancel-told"
 - inputText: "Planen är avstängd"
 - hideKeyboard
 - scrollUntilVisible:

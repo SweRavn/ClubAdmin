@@ -6,6 +6,8 @@ const id = "0192f7a0-0000-7000-8000-000000000001";
 describe("appRoute", () => {
   it("opens activities and events, the family page in settings, the inbox otherwise", () => {
     expect(appRoute(`/activities/${id}`)).toBe(`/activities/${id}`);
+    // Also of attendance.absent and attendance.arrived (P3.33 A5): their subject is the activity.
+    expect(appRoute(`/activities/${id}?from=push`)).toBe(`/activities/${id}`);
     expect(appRoute(`/events/${id}`)).toBe(`/events/${id}`);
     expect(appRoute("/me/family")).toBe("/settings/family");
     expect(appRoute("/me/sizes")).toBe("/settings/sizes");

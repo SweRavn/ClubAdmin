@@ -28,8 +28,17 @@ export function useChatPersonLabel(): (person: ChatPerson | null | undefined) =>
 }
 
 export function useChatTitle(): (chat: ChatSummary) => string {
+  const t = useTranslations("chat.leadersChat");
   const label = useChatPersonLabel();
-  return (chat) => (chat.kind === "direct" ? label(chat.counterpart) : (chat.name ?? ""));
+  return (chat) => {
+    if (chat.kind === "direct") return label(chat.counterpart);
+    // To a group's leaders (P3.33): the leaders see who writes.
+    if (chat.leadersOfGroupId && chat.counterpart) {
+      const group = chat.groups.find((g) => g.id === chat.leadersOfGroupId)?.name;
+      if (group) return t("from", { name: label(chat.counterpart), group });
+    }
+    return chat.name ?? "";
+  };
 }
 
 export function ChatRow({
@@ -53,10 +62,8 @@ export function ChatRow({
     ...chat.groups.map((g) => g.name),
     chat.kind === "direct" ? t("chat.directWith") : null,
   ].filter(Boolean);
-  const counterpartProtected =
-    chat.kind === "direct" &&
-    chat.counterpart?.kind === "person" &&
-    chat.counterpart.person.protected;
+  // Of a direct chat, and of one to a group's leaders.
+  const other = chat.counterpart?.kind === "person" ? chat.counterpart.person : null;
   return (
     <Row
       last={last ?? false}
@@ -65,10 +72,8 @@ export function ChatRow({
       testID={`chat-${chat.id}`}
     >
       <View style={{ flexDirection: "row", alignItems: "center", gap: theme.space(2) }}>
-        {/* A direct chat: the other person's picture or avatar (P3.3). */}
-        {chat.kind === "direct" && chat.counterpart?.kind === "person" ? (
-          <PersonAvatar person={chat.counterpart.person} size="sm" />
-        ) : null}
+        {/* The other person's picture or avatar (P3.3). */}
+        {other ? <PersonAvatar person={other} size="sm" /> : null}
         <View style={{ flex: 1, flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
           <Text
             style={{
@@ -79,7 +84,7 @@ export function ChatRow({
           >
             {title(chat)}
           </Text>
-          {counterpartProtected ? <ProtectedBadge /> : null}
+          {other?.protected ? <ProtectedBadge /> : null}
           {chat.defaultForGroupId ? <RoleBadge label={t("chat.defaultChannel")} /> : null}
           {chat.visibility === "closed" ? (
             <RoleBadge label={t("chat.visibilityShort.closed")} />

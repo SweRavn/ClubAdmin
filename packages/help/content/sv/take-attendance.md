@@ -41,7 +41,7 @@ Där finns ingen knapp för att spara. Varje tryck sparas direkt i telefonen och
 
 ## Berätta för föräldrar när ett barn inte kom {#absent}
 
-Föreningen kan slå på det i sina inställningar. Då finns ”Klar” under listan på webben.
+Föreningen kan slå på det i sina inställningar. Då finns ”Klar” under listan, både på webben och i appen. I appen behöver du uppkoppling för att trycka på den, och dina senaste markeringar skickas först.
 
 1. Markera alla.
 2. Läs hur många barns föräldrar som får veta.

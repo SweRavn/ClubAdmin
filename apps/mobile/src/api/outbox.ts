@@ -258,6 +258,12 @@ export function useOutboxFailures() {
   });
 }
 
+/** Whether marks of the activity were refused, and the leader has not dismissed it. */
+export const refusedMarks = (client: QueryClient, activityId: string): boolean =>
+  (client.getQueryData<OutboxFailure[]>(FAILURES_KEY) ?? []).some(
+    (f) => f.kind === "attendance" && f.activityId === activityId,
+  );
+
 /** All of them, or those that `seen` picks. */
 export function dismissOutboxFailures(
   client: QueryClient,

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Settings → "Avgifter och betalningar" (P3.6, P3.7; ADR 0064, 0065): my and
+// Mer → "Avgifter och betalningar" (P3.6, P3.7; ADR 0064, 0065): my and
 // my children's invoices and payment requests across my clubs, what is left
 // to pay first; an invoice opens with "Betala" and the reference for the
 // bank, a request with "Betala med Swish" or its receipt. An invoice's own

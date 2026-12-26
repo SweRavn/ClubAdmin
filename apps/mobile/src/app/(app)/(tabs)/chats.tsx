@@ -4,6 +4,7 @@
 // cached list shows at once; real-time events mark it stale. People only as
 // the API presented them (ADR 0022).
 
+import { Stack } from "expo-router";
 import { useTranslations } from "use-intl";
 
 import { useMyChats } from "../../../api/queries.ts";
@@ -11,6 +12,7 @@ import { useRealtime } from "../../../api/realtime.ts";
 import { ChatRow } from "../../../components/chat-parts.tsx";
 import { DataAge } from "../../../components/data-age.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
+import { HelpButton } from "../../../components/help.tsx";
 import { Button, EmptyState, Loading, Screen, Section } from "../../../components/ui.tsx";
 
 export default function MyChats() {
@@ -37,6 +39,7 @@ export default function MyChats() {
       onRefresh={() => void chats.refetch()}
       testID="chats-screen"
     >
+      <Stack.Screen options={{ headerRight: () => <HelpButton page="chat" /> }} />
       <DataAge updatedAt={chats.dataUpdatedAt} />
       <Section title={t("chat.title")}>
         {items.length === 0 ? (

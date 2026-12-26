@@ -6,9 +6,10 @@ name: Language follows the user's preference
     file: subflows/login-as.yaml
     env:
       PERSONA: 0199a000-0000-7000-8000-000000000011
-# Below the person's own links ("Mine utlegg" and more).
+# Under the heading "Å gjøre" (P3.34).
+- assertVisible: "Å gjøre"
 - scrollUntilVisible:
-    element: "Mine klubber"
+    element: "Klubber"
     direction: DOWN
     timeout: 20000
 # The tab bar (P2.7g) in Norwegian.

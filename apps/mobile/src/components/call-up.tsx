@@ -78,7 +78,7 @@ export function CallUpToggles({ activityId }: { activityId: string }) {
   if (!view || view.editable === false) return null;
   const announced = view.announced === true;
   return (
-    <Section title={t("invitees.title")}>
+    <Section title={t("invitees.title")} collapsible initiallyCollapsed testID="activity-callup">
       <Row last={false}>
         <Muted testID="callup-status">
           {view.callUpSentAt

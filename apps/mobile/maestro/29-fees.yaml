@@ -1,4 +1,4 @@
-# Member fees (P3.7): Anna opens Settings → Fees and payments, opens the
+# Member fees (P3.7): Anna opens More → Fees and payments, opens the
 # training fee for Elsa (SVK's invoice with the bank giro and OCR reference
 # to copy) and pays it with the fake provider (no real money). Back on the
 # invoice, nothing is left to pay.
@@ -9,8 +9,7 @@ name: Pay a member fee
     file: subflows/login-as.yaml
     env:
       PERSONA: 0199a000-0000-7000-8000-000000000001
-- tapOn:
-    id: "open-settings"
+# On the Mer tab, under "Min familj" (P3.34).
 - scrollUntilVisible:
     element:
       id: "open-payments"

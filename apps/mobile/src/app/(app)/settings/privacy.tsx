@@ -18,12 +18,9 @@ import { ErrorView } from "../../../components/error-view.tsx";
 import { useProtectScreen } from "../../../components/protect-screen.ts";
 import { ProtectionToggle } from "../../../components/protection-toggle.tsx";
 import { Body, LinkButton, Loading, Muted, Row, Screen, Section } from "../../../components/ui.tsx";
-import { appConfig } from "../../../config.ts";
 import { hasFeature } from "../../../state/client-info.ts";
 import { useTheme } from "../../../theme.ts";
-
-/** The web app next to the API (api.<host> → <host>). */
-const webUrl = (path: string) => `${appConfig.apiUrl.replace("://api.", "://")}${path}`;
+import { webUrl } from "../../../web-url.ts";
 
 export default function PrivacyScreen() {
   const t = useTranslations();

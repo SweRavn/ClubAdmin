@@ -136,8 +136,8 @@ built since is under "Status"):
 | P3.30 | Maps from our own server | Designed ([ADR 0089](adr/0089-our-own-maps.md)) | All of it; a trial first; before P3.25 |
 | P3.31 | The club's data protection contact | Designed ([ADR 0091](adr/0091-data-protection-contact.md)) | All of it; parts A and B before live video |
 | P3.32 | The club's own look | Part A built | B header, theme and header picture on members' pages and in the app; C everything else; the old columns of the public page are dropped later ([#62](https://github.com/SweRavn/Laganda/issues/62)) |
-| P3.33 | Easier to use: the web | Designed from [the usability study](usability-study.md) | Part A built (faults, writing to the leaders, one word for chat and club) and part D (short forms, "Done" in attendance) | Parts B, C, E, F; "Done" in the app |
-| P3.34 | Easier to use: the app | Designed from [the usability study](usability-study.md) | Part A (attendance never lost) and its two limits (half-marked activities stay in the list, attendance opens by the phone's clock) are built, to be tried on a phone; B–E |
+| P3.33 | Easier to use: the web | Designed from [the usability study](usability-study.md) | Part A built (faults, writing to the leaders, one word for chat and club) and part D (short forms, "Done" in attendance, also in the app); parts B, C, E, F remain |
+| P3.34 | Easier to use: the app | Designed from [the usability study](usability-study.md) | Part A (attendance never lost) and its two limits (half-marked activities stay in the list, attendance opens by the phone's clock) are built, and part C (activity and group) and D (More and settings); to be tried on a phone. B (the schedule) and E (joining for a child) remain |
 
 Phases 0–2 and [Fas S](#fas-s--security-before-launch) are built;
 [Fas D](#fas-d--democratic-club-governance) follows Phase 3, apart from D.1,
@@ -199,7 +199,7 @@ have settled.
 | [P3.31](prompts/P3.31-data-protection-contact.md) (designed) | **The club's data protection contact** (ADR 0091, decided 2026-12-26). A role that receives questions about personal data and has a say before something sensitive is turned on; one list with deadlines, assessments with reasons, and a record of breaches. | – | ADR 0091 |
 | [P3.32](prompts/P3.32-club-look.md) (part A built) | **The club's own look** (ADR 0092, decided 2026-12-26). A club's colours, logo and header on its pages for members, on its public pages and in the app; the system keeps it readable. Laganda's own look is in [graphic-profile.md](graphic-profile.md). | – | ADR 0092 |
 | [P3.33](prompts/P3.33-easier-web.md) (parts A and D built) | **Easier to use: the web** (decided 2026-12-26). What waits for a person comes first, a parent joins for the child, short forms, one word per thing, and a header that leaves room for the page. | – | [study](usability-study.md) |
-| [P3.34](prompts/P3.34-easier-app.md) (part A built, B begun) | **Easier to use: the app** (decided 2026-12-26). Attendance is never lost, the schedule shows what waits for an answer, and fees and notifications are one or two taps away. | P3.33 for "waiting for me" and joining for a child | [study](usability-study.md) |
+| [P3.34](prompts/P3.34-easier-app.md) (parts A, C and D built, B begun) | **Easier to use: the app** (decided 2026-12-26). Attendance is never lost, the schedule shows what waits for an answer, and fees and notifications are one or two taps away. | P3.33 for "waiting for me" and joining for a child | [study](usability-study.md) |
 
 **Licences for shared training plans (P3.13).** When a leader shares an
 exercise or a session plan outside the club, the licence says what others

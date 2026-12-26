@@ -4,7 +4,7 @@
 // the call-up, the request body from local dates and times in the club's
 // time zone, and the car pool's default return time.
 
-import { localDate, localTime, zonedTime } from "@laganda/shared";
+import { defaultResponseMode, localDate, localTime, zonedTime } from "@laganda/shared";
 
 export const KINDS = ["training", "match", "meeting", "other"] as const;
 export type Kind = (typeof KINDS)[number];
@@ -77,17 +77,30 @@ export interface ActivityValues {
   leaderNotes: string;
 }
 
-/** A new activity's values: tomorrow 18:00–19:30, a match as on the web. */
+/** The kind a new activity begins with: training, or what the server says the group often has. */
+export function startKind(
+  defaults: { kind: string; profileKind: string | null } | undefined,
+  /** The profile's own kinds, named. */
+  kinds: readonly { key: string; name: string; base: string }[],
+): { kind: Kind; own: OwnKind | null } {
+  const own = kinds.find((k) => k.key === defaults?.profileKind);
+  return own
+    ? { kind: oneOf(KINDS, own.base, "other"), own: { key: own.key, name: own.name } }
+    : { kind: oneOf(KINDS, defaults?.kind, "training"), own: null };
+}
+
+/** A new activity's values: tomorrow 18:00–19:30, answers as is usual for its kind. */
 export function newActivityValues(
   now: Date,
   timeZone: string,
   titles: Record<Kind, string>,
+  { kind, own }: { kind: Kind; own: OwnKind | null } = { kind: "training", own: null },
 ): ActivityValues {
   return {
-    own: null,
-    kind: "match",
+    own,
+    kind,
     kindLabel: "",
-    title: titles.match,
+    title: kindTitle(kind, "", titles, own),
     date: localDate(new Date(now.getTime() + 86_400_000), timeZone),
     startTime: "18:00",
     endTime: "19:30",
@@ -99,7 +112,7 @@ export function newActivityValues(
     opponent: "",
     homeAway: "",
     competition: "",
-    responseMode: "requested",
+    responseMode: defaultResponseMode(kind),
     respondByDate: "",
     respondByTime: "",
     transportMode: "",
