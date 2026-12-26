@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The request's context for the app frame and i18n: the current club (from
 // the URL, else the person's last club, else their first), and the locale and
-// time zone. Locale: user preference → current club's default → the
-// browser's Accept-Language → en. Time zone: user preference → club → browser.
+// time zone. Locale: user preference → current club's default → on an
+// invitation's pages the inviting club's → the browser's Accept-Language → en. Time zone: user preference → club → browser.
 
 import { DEFAULT_LOCALE, type Locale, localeOf, negotiateLocale } from "@laganda/i18n";
 import { isUuid, type MyClubs } from "@laganda/shared";
@@ -10,8 +10,18 @@ import { cookies, headers } from "next/headers";
 import { after } from "next/server";
 import { cache } from "react";
 
-import { currentPath, getClub, getGroup, getMe, getMyClubs, getSession } from "./data.ts";
+import {
+  currentPath,
+  getClub,
+  getGroup,
+  getMe,
+  getMyClubs,
+  getSession,
+  lookupGuardianInvitation,
+  lookupInvitation,
+} from "./data.ts";
 import { helpLocaleInPath, isHelpPath } from "./help-path.ts";
+import { invitationInPath, langInPath } from "./invitation-path.ts";
 import { lastClub, rememberClub } from "./last-club.ts";
 
 /** Set by a small script in the browser (BrowserTimeZone) with its IANA time zone. */
@@ -75,8 +85,22 @@ export const getCurrentClub = cache(async (): Promise<CurrentClub | null> => {
   return remembered ? { ...remembered.club, mine: remembered } : null;
 });
 
+/** The language of the club that an invitation's page is about (the page looks it up too: cached). */
+async function invitationLocale(path: string): Promise<Locale | null> {
+  const invitation = invitationInPath(path);
+  if (!invitation) return null;
+  if (invitation.kind === "guardian") {
+    return localeOf((await quietly(() => lookupGuardianInvitation(invitation.secret)))?.clubLocale);
+  }
+  const answer = await quietly(() =>
+    lookupInvitation(invitation.secret, invitation.kind, invitation.proof),
+  );
+  return answer?.state === "found" ? localeOf(answer.invitation.clubLocale) : null;
+}
+
 export const resolveLocale = cache(async (): Promise<Locale> => {
-  const addressed = helpLocaleInPath(await currentPath());
+  const path = await currentPath();
+  const addressed = helpLocaleInPath(path);
   if (addressed) return addressed;
   if (await getSession()) {
     const me = await quietly(getMe);
@@ -85,6 +109,8 @@ export const resolveLocale = cache(async (): Promise<Locale> => {
     const fromClub = localeOf(club?.defaultLocale);
     if (fromClub) return fromClub;
   }
+  const invited = langInPath(path) ?? (await invitationLocale(path));
+  if (invited) return invited;
   const accepted = (await headers()).get("accept-language");
   return accepted ? negotiateLocale(accepted) : DEFAULT_LOCALE;
 });

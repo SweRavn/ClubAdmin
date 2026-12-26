@@ -32,6 +32,7 @@ import type { Task } from "graphile-worker";
 
 import type { MailHandlerOptions, MailMessage, MailProvider } from "../mail.ts";
 import { namesForRecipient } from "../presenters/mail-names.ts";
+import { MailError } from "../smtp.ts";
 import { movedEmails, type MovedOrigin } from "./handler.ts";
 import { PUSH_BATCH, type PushMessage, type PushProvider } from "./push.ts";
 
@@ -455,8 +456,8 @@ export async function deliverEmails(deps: DeliveryDependencies, at: Date): Promi
         await mail.send(message);
         await mark(tx, [row.id], "sent", { providerRef: message.messageId });
         sent++;
-      } catch {
-        await retry(tx, row, at, "smtp_error");
+      } catch (error) {
+        await retry(tx, row, at, error instanceof MailError ? error.code : "smtp_error");
       }
     }
     return sent;

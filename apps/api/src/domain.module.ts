@@ -21,6 +21,7 @@ import { CarpoolsModule } from "./modules/carpools/index.ts";
 import { CashDesksModule } from "./modules/cash-desks/index.ts";
 import { ChatModule } from "./modules/chat/index.ts";
 import { ClubProfilesModule } from "./modules/club-profiles/index.ts";
+import { ClubSetupModule } from "./modules/club-setup/index.ts";
 import { ClubTypesModule } from "./modules/club-types/index.ts";
 // Not in the clubs module's index: it depends on the roles module, which depends on clubs.
 import { ClubsApiModule } from "./modules/clubs/clubs-api.module.ts";
@@ -71,6 +72,7 @@ const MODULES = [
   ClubsModule,
   ClubsApiModule,
   OnboardingModule,
+  ClubSetupModule,
   ClubTypesModule,
   RolesModule,
   ClubRolesModule,

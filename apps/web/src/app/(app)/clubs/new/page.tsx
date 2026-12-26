@@ -2,14 +2,14 @@
 // Creating a club, or asking an operator to (CLUB_CREATION, ADR 0018), of a
 // club type whose roles the club gets (P1.15 B).
 import { enumKey } from "@laganda/i18n";
-import { JOIN_POLICIES } from "@laganda/shared";
+import { CLUB_ADMINISTRATORS_MAX, JOIN_POLICIES, parseEmailList } from "@laganda/shared";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../components/action-form.tsx";
 import { FormError } from "../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
 import { roleName } from "../../../../components/roles.ts";
-import { getClubTypes, getMyProfile } from "../../../../server/data.ts";
+import { formDraft, getClubTypes, getMyProfile } from "../../../../server/data.ts";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -21,12 +21,13 @@ export async function generateMetadata() {
 }
 
 export default async function NewClubPage({ searchParams }: Props) {
-  const [t, locale, profile, params, types] = await Promise.all([
+  const params = await searchParams;
+  const [t, locale, profile, types, draft] = await Promise.all([
     getTranslations(),
     getLocale(),
     getMyProfile(),
-    searchParams,
     getClubTypes(),
+    formDraft("create-club", params),
   ]);
   const lang = (texts: Record<string, string | undefined> | null) =>
     texts?.[locale.slice(0, 2)] ?? texts?.sv ?? texts?.en ?? "";
@@ -34,6 +35,12 @@ export default async function NewClubPage({ searchParams }: Props) {
   if (profile.clubCreation === "not_allowed") {
     return <p className="text-muted">{t("onboarding.creationNotAllowed")}</p>;
   }
+  // What was typed, when it could not be saved (?error).
+  const typed = (name: string) => draft?.get(name)?.[0];
+  const notAddresses =
+    params.error === "emails_invalid"
+      ? parseEmailList(typed("administratorEmails") ?? "").invalid
+      : [];
   const regionNames = new Intl.DisplayNames([locale], { type: "region" });
   return (
     <div className="max-w-lg space-y-4">
@@ -45,11 +52,23 @@ export default async function NewClubPage({ searchParams }: Props) {
       <ActionForm action="create-club" className="space-y-4" testId="create-club-form">
         <label className="block space-y-1">
           <span className="font-medium">{t("createClubForm.name")}</span>
-          <input name="name" required minLength={2} maxLength={200} className={inputClass} />
+          <input
+            name="name"
+            required
+            minLength={2}
+            maxLength={200}
+            defaultValue={typed("name")}
+            className={inputClass}
+          />
         </label>
         <label className="block space-y-1">
           <span className="font-medium">{t("createClubForm.shortName")}</span>
-          <input name="shortName" maxLength={20} className={inputClass} />
+          <input
+            name="shortName"
+            maxLength={20}
+            defaultValue={typed("shortName")}
+            className={inputClass}
+          />
         </label>
         <label className="block space-y-1">
           <span className="font-medium">{t("createClubForm.slug")}</span>
@@ -59,6 +78,7 @@ export default async function NewClubPage({ searchParams }: Props) {
             pattern="[a-z0-9]+(-[a-z0-9]+)*"
             minLength={2}
             maxLength={60}
+            defaultValue={typed("slug")}
             aria-describedby="slug-hint"
             className={inputClass}
           />
@@ -68,7 +88,7 @@ export default async function NewClubPage({ searchParams }: Props) {
         </label>
         <label className="block space-y-1">
           <span className="font-medium">{t("createClubForm.country")}</span>
-          <select name="country" className={inputClass} defaultValue="SE">
+          <select name="country" className={inputClass} defaultValue={typed("country") ?? "SE"}>
             {COUNTRIES.map((c) => (
               <option key={c} value={c}>
                 {regionNames.of(c) ?? c}
@@ -90,7 +110,7 @@ export default async function NewClubPage({ searchParams }: Props) {
                   type="radio"
                   name="clubTypeId"
                   value={type.id}
-                  defaultChecked={type.builtIn}
+                  defaultChecked={draft ? typed("clubTypeId") === type.id : type.builtIn}
                   className="mt-1"
                 />
                 <span className="space-y-1">
@@ -118,7 +138,11 @@ export default async function NewClubPage({ searchParams }: Props) {
         ) : null}
         <label className="block space-y-1">
           <span className="font-medium">{t("createClubForm.joinPolicy")}</span>
-          <select name="joinPolicy" className={inputClass} defaultValue="approval">
+          <select
+            name="joinPolicy"
+            className={inputClass}
+            defaultValue={typed("joinPolicy") ?? "approval"}
+          >
             {JOIN_POLICIES.map((p) => (
               <option key={p} value={p}>
                 {t(enumKey("joinPolicies", p))}
@@ -127,17 +151,32 @@ export default async function NewClubPage({ searchParams }: Props) {
           </select>
         </label>
         <label className="block space-y-1">
-          <span className="font-medium">{t("createClubForm.secondAdministrator")}</span>
-          <input
-            name="secondAdministratorEmail"
-            type="email"
-            maxLength={254}
+          <span className="font-medium">{t("createClubForm.administrators")}</span>
+          <textarea
+            name="administratorEmails"
+            rows={3}
+            maxLength={10_000}
             autoComplete="off"
-            aria-describedby="second-administrator-hint"
+            autoCapitalize="none"
+            spellCheck={false}
+            defaultValue={typed("administratorEmails")}
+            aria-invalid={notAddresses.length > 0 || undefined}
+            aria-describedby="administrators-hint administrators-invalid"
             className={inputClass}
+            data-testid="administrator-emails"
           />
-          <span id="second-administrator-hint" className="block text-sm text-muted">
-            {t("createClubForm.secondAdministratorHint")}
+          <span id="administrators-invalid" className="block text-sm">
+            {notAddresses.length > 0 ? (
+              <strong data-testid="emails-invalid">
+                {t("createClubForm.notAddresses", {
+                  count: notAddresses.length,
+                  addresses: notAddresses.join(", "),
+                })}
+              </strong>
+            ) : null}
+          </span>
+          <span id="administrators-hint" className="block text-sm text-muted">
+            {t("createClubForm.administratorsHint", { max: CLUB_ADMINISTRATORS_MAX })}
           </span>
         </label>
         <button type="submit" className={buttonClass}>

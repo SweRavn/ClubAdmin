@@ -59,8 +59,16 @@ export const guardianInvitationUrl = (webUrl: string, token: string): string =>
   new URL(`/guardian-invitations/${encodeURIComponent(token)}`, webUrl).toString();
 
 /** The own-login page: log in or sign up with the invited address (P0.6 carries ?invitation=). */
-export const accountInvitationUrl = (webUrl: string, token: string): string =>
-  new URL(`/login?invitation=${encodeURIComponent(token)}`, webUrl).toString();
+export const accountInvitationUrl = (
+  webUrl: string,
+  token: string,
+  /** The invitation's language, which the login page follows. */
+  locale?: string | null,
+): string =>
+  new URL(
+    `/login?invitation=${encodeURIComponent(token)}${locale ? `&lang=${encodeURIComponent(locale)}` : ""}`,
+    webUrl,
+  ).toString();
 
 /** The web page that accepts an invitation link. */
 export const invitationUrl = (webUrl: string, token: string): string =>

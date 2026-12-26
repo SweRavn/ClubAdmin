@@ -23,6 +23,7 @@ import {
 } from "../../../server/http.ts";
 import { safeReturnTo } from "../../../server/return-to.ts";
 import { freshSession, loadSession } from "../../../server/sessions.ts";
+import { saveUndelivered, UNDELIVERED_PARAM, undeliveredIn } from "../../../server/undelivered.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -86,6 +87,9 @@ const DOMAIN_CODE_FIELDS: Record<string, string> = {
   group_name_taken: "name",
   role_names_required: "names",
 };
+
+const withParam = (path: string, key: string, value: string) =>
+  `${path}${path.includes("?") ? "&" : "?"}${key}=${encodeURIComponent(value)}`;
 
 /** One more row of a list (`more` = its query parameter, e.g. "qrows"), counted from the form. */
 function withMoreRows(path: string, form: FormData): string {
@@ -190,7 +194,13 @@ export async function POST(
       response.headers.set("referrer-policy", "no-referrer");
       return response;
     }
-    return redirectTo(safeReturnTo(action.done(form, body)));
+    // Invitations whose email is not sent here: their links, on the next page (ADR 0075).
+    const undelivered = undeliveredIn(body, formText(form, "email"));
+    if (undelivered.length > 0) await saveUndelivered(session.id, undelivered);
+    const next = action.done(form, body);
+    return redirectTo(
+      safeReturnTo(undelivered.length > 0 ? withParam(next, UNDELIVERED_PARAM, "1") : next),
+    );
   }
   const puzzle = enhanced && !solution ? challengeOf(body) : null;
   if (puzzle) {

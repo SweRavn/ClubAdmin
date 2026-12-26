@@ -383,6 +383,50 @@ describe("invitations", () => {
     ]);
   });
 
+  it("an email that is not sent here comes with its link, for the inviter alone (ADR 0075)", async () => {
+    const invited = await buildPerson(s);
+    for (const [extra, delivery] of [
+      [{ TEST_SERVER: "true", MAIL_ALLOWED_RECIPIENTS: "tester@listed.test" }, "withheld"],
+      [{ SMTP_URL: undefined }, "off"],
+      [{ TEST_SERVER: "true", MAIL_ALLOWED_RECIPIENTS: invited.email! }, "sent"],
+    ] as const) {
+      const server = await createTestApp({ ...env(), ...extra });
+      try {
+        const created = await call(server, registrar.id, "POST", `/clubs/${club.id}/invitations`, {
+          body: { kind: "email", email: invited.email! },
+        });
+        expect(created.statusCode).toBe(201);
+        const { invitation } = created.json<{
+          invitation: { id: string; delivery: string; url: string | null };
+        }>();
+        const link = `/join/${emailInvitationToken(TOKEN_KEY, invitation.id)}`;
+        expect(invitation.delivery).toBe(delivery);
+        expect(invitation.url === null ? null : new URL(invitation.url).pathname).toBe(
+          delivery === "sent" ? null : link,
+        );
+        // Also later, in the list.
+        const list = await call(server, registrar.id, "GET", `/clubs/${club.id}/invitations`);
+        expect(
+          list
+            .json<{ items: { id: string; delivery: string; url: string | null }[] }>()
+            .items.find((i) => i.id === invitation.id),
+        ).toMatchObject({ delivery, url: invitation.url });
+        // The link is no more than the email: for the invited address only.
+        const token = link.slice("/join/".length);
+        const lookup = await call(server, null, "GET", `/invitations/lookup?token=${token}`);
+        expect(lookup.json()).toMatchObject({ clubLocale: "sv-SE" });
+        const other = await buildPerson(s);
+        const refused = await call(server, other.id, "POST", "/invitations/accept", {
+          body: { token },
+        });
+        expect(detail(refused)).toBe("invitation_email_mismatch");
+        expect(server.rawLogs()).not.toContain(invited.email);
+      } finally {
+        await server.close();
+      }
+    }
+  });
+
   it("accepting settles a pending join request in the club", async () => {
     const approvalClub = await buildClub(s);
     const person = await buildPerson(s);
@@ -424,6 +468,54 @@ describe("club creation", () => {
     ]);
   });
 
+  it("invites every administrator of the list once, and says whose email is not sent", async () => {
+    const testServer = await createTestApp(
+      env({ TEST_SERVER: "true", MAIL_ALLOWED_RECIPIENTS: "@listed.test" }),
+    );
+    try {
+      const person = await buildPerson(s);
+      const slug = `several-${Date.now().toString(36)}`;
+      const res = await call(testServer, person.id, "POST", "/clubs", {
+        body: {
+          ...body(slug),
+          administratorEmails: [
+            "Anna@Listed.test",
+            "bo@other.test",
+            "anna@listed.test",
+            person.email!.toUpperCase(),
+          ],
+          // The older field still works, also beside the list.
+          secondAdministratorEmail: "BO@other.test",
+        },
+      });
+      expect(res.statusCode).toBe(201);
+      const result = res.json<{
+        club: { id: string };
+        invitationsSent: number;
+        undelivered: { email: string; delivery: string; url: string }[];
+      }>();
+      expect(result.invitationsSent).toBe(2);
+      expect(result.undelivered).toEqual([
+        { email: "bo@other.test", delivery: "withheld", url: expect.any(String) as unknown },
+      ]);
+      const { rows } = await t.query<{ email: string }>(
+        "admin",
+        "SELECT email FROM invitations WHERE club_id = $1 ORDER BY email",
+        [result.club.id],
+      );
+      expect(rows.map((r) => r.email)).toEqual(["anna@listed.test", "bo@other.test"]);
+      expect(testServer.rawLogs()).not.toMatch(/other\.test|listed\.test/);
+
+      const tooMany = Array.from({ length: 21 }, (_, n) => `p${n}@other.test`);
+      const refused = await call(testServer, person.id, "POST", "/clubs", {
+        body: { ...body(`${slug}-2`), administratorEmails: tooMany },
+      });
+      expect(refused.statusCode).toBe(400);
+    } finally {
+      await testServer.close();
+    }
+  });
+
   it("approval: a request that an operator approves (the requester becomes manager) or rejects", async () => {
     const approvalApp = await createTestApp(env({ CLUB_CREATION: "approval" }));
     try {
@@ -433,7 +525,9 @@ describe("club creation", () => {
         operator.id,
       ]);
       const slug = `approval-${Date.now().toString(36)}`;
-      const res = await call(approvalApp, person.id, "POST", "/clubs", { body: body(slug) });
+      const res = await call(approvalApp, person.id, "POST", "/clubs", {
+        body: { ...body(slug), administratorEmails: ["One@later.test", "two@later.test"] },
+      });
       const result = res.json<{ outcome: string; request: { id: string; status: string } }>();
       expect(result).toMatchObject({ outcome: "requested", request: { status: "pending" } });
       const twice = await call(approvalApp, person.id, "POST", "/clubs", {
@@ -473,6 +567,23 @@ describe("club creation", () => {
         [clubId, person.id],
       );
       expect(rows).toEqual([{ role: "club_manager" }]);
+      // Those named in the request are invited now; the request forgets them.
+      const { rows: invited } = await t.query<{ email: string }>(
+        "admin",
+        "SELECT email FROM invitations WHERE club_id = $1 ORDER BY email",
+        [clubId],
+      );
+      expect(invited.map((r) => r.email)).toEqual(["one@later.test", "two@later.test"]);
+      const { rows: kept } = await t.query<{ kept: boolean; history: boolean }>(
+        "admin",
+        `SELECT administrator_emails IS NOT NULL AS kept,
+                EXISTS (SELECT 1 FROM history.record_changes
+                         WHERE table_name = 'public.club_creation_requests'
+                           AND to_jsonb(record_changes)::text LIKE '%later.test%') AS history
+           FROM club_creation_requests WHERE id = $1`,
+        [result.request.id],
+      );
+      expect(kept).toEqual([{ kept: false, history: false }]);
       const mine = await call(approvalApp, person.id, "GET", "/me/club-creation-requests");
       expect(mine.json<{ items: { status: string }[] }>().items[0]).toMatchObject({
         status: "approved",

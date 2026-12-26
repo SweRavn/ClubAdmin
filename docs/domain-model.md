@@ -1859,6 +1859,7 @@ each role the permissions listed here.
 |---|---|---|
 | `club.read` | club | insiders |
 | `club.settings.update` | club | club managers, with MFA |
+| `club.setup.manage` | club | whoever may change the club's settings, without MFA: the guide for new clubs remembers which steps are done, nothing else (ADR 0087) |
 | `club.roles.manage` | club | club managers, with MFA |
 | `club.members.read` | club | the member register (P1.2): club managers and registrars (full), the board roles (limited); see "The member register" |
 | `club.members.manage` | club | registrars; club managers with MFA (pause, resume, end, change type) |

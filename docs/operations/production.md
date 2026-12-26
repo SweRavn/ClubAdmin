@@ -166,6 +166,33 @@ describes them, and **DMARC** (`_dmarc.<domain>`, start with
 the reports show only your own mail). A subdomain such as
 `mail.example.se` keeps the main domain's reputation apart.
 
+**Try it**: `scripts/test-mail.sh you@example.se` connects, logs in and sends
+one message with the settings the apps use, and says what went wrong. It
+prints neither the login nor the address. The usual answers:
+
+| It says | Meaning, and what to do |
+|---|---|
+| `Not sent: this is a test server …` | The address is not in `MAIL_ALLOWED_RECIPIENTS` (section 4). Add it and run `scripts/install.sh` again |
+| `MAIL_FROM_ADDRESS … is still the placeholder` | The sender from `.env.example` is still there. Set an address in a domain that is verified at the email provider, and run `scripts/install.sh` again |
+| `FAILED (timeout)` or `(refused)` | The machine cannot reach the mail server. Many hosts block outgoing email on ports 25 and 465, some also on 587: ask yours to open the port, or use another one the email provider offers (often 2525) |
+| `FAILED (login …)` | The user or the password in `SMTP_URL`. Special characters are percent-encoded (`@` is `%40`), and many providers want an SMTP key instead of the account's password |
+| `FAILED (sender_refused …)` | `MAIL_FROM_ADDRESS` is not in a domain that is verified at the email provider |
+| `FAILED (recipient_refused …)` | The address is wrong, or the provider lets a new account send only to its own addresses |
+| `FAILED (tls)` | `smtps://` goes with port 465, `smtp://` with 587 |
+| `the mail server took the message`, but nothing comes | The spam folder, then the email provider's own log; SPF and DKIM are the usual reason |
+
+It tries the apps' settings. Login emails (verification, password reset) are
+Zitadel's, which has its own copy of them in its console.
+
+**When emails fail**: the worker tries an invitation ten times over some hours
+and a notice five times, then gives up. Every failure is a warning in the
+worker's log, "email not sent", with the message's ID and a `reason` (the
+words in the table), and `LagandaMailFailing` fires after three in an hour.
+An email that is given up is "outbox event failed permanently" there; the
+invitation still exists, and can be revoked and made again. A person who makes
+an invitation is told on the page when the installation does not send to the
+address at all (a test server, or no `SMTP_URL`), and gets the link to pass on.
+
 **Your own name** (ADR 0071): `PRODUCT_NAME` in `.env` replaces "Laganda" in
 the web, emails, notifications, calendars and the English login pages. The
 Swedish and Norwegian login pages take it when the login image is built
@@ -257,7 +284,10 @@ password must be changed at the first login.
 What differs from production, on purpose: every page says that it is a test
 server, search engines are told to stay out (`X-Robots-Tag`), and the apps
 send email to nobody but the testers and the operator
-(`MAIL_ALLOWED_RECIPIENTS` in `.env`; add an address or `@domain`). Leave
+(`MAIL_ALLOWED_RECIPIENTS` in `.env`; add an address or `@domain`, then run
+`scripts/install.sh` again). Whoever invites another address sees that no email
+is sent, and gets the invitation's link to pass on by hand; it works only with
+the invited address. Leave
 `BILLING_ENABLED` off or use the payment provider's test keys. The demo has
 invitation codes and calendar links that are in this repository: they open
 made-up data only, which is why no real details belong here.
@@ -734,6 +764,8 @@ Back again: open the firewall, point the DNS at the server, empty
   (Zitadel is down, or refuses the token): run `scripts/install.sh` again,
   which renews it; `erasure_unavailable`: `DATABASE_RETENTION_URL` is
   missing. Nothing else is needed: the next run, within ten minutes, goes on.
+- **Email**: `LagandaMailFailing`: see "Email" above, and run
+  `scripts/test-mail.sh`.
 - **Payments without an answer** are the club's: whoever manages its payments
   gets a notice after 30 minutes and can settle the payment under
   *Payments* after looking in the club's Swish. If several clubs ask at once,

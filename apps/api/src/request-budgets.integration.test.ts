@@ -795,6 +795,15 @@ const CASES: Case[] = [
     statements: 8,
     pages: 200,
   },
+  // The guide for new clubs (ADR 0087), read by the club page of its administrators.
+  {
+    route: "GET /api/v1/clubs/{clubId}/setup",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/setup`,
+    statements: 1,
+    pages: 10,
+  },
   // Activity profiles (P3.23, ADR 0073).
   {
     route: "GET /api/v1/clubs/{clubId}/activity-profiles",
@@ -2065,9 +2074,10 @@ const CASES: Case[] = [
     persona: "emma",
     method: "GET",
     url: () => "/api/v1/invitations/lookup?code=KNB7DEMA",
-    // The invitation by its code's hash, its club, groups and roles: measured
-    // 3 statements, 4 pages.
-    statements: 3,
+    // The invitation by its code's hash, its club, groups and roles, and the
+    // club's language (one row by key; the text is written in it): measured
+    // 4 statements, 11→6 pages.
+    statements: 4,
     pages: 20,
   },
   {

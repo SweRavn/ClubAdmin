@@ -14,10 +14,12 @@ import {
   type Gender,
   type GuardianshipKind,
   type GuardianshipRight,
+  type MailDelivery,
   type MembershipType,
   nameParts,
   newLinkedPerson,
   type ShareablePersonField,
+  type UndeliveredEmail,
 } from "@laganda/shared";
 
 import { DomainError, isDomainError } from "../../platform/domain/domain-error.ts";
@@ -68,6 +70,8 @@ export interface IntakeResult {
   /** Per guardian in order: the person linked, or null for an email invitation. */
   guardianPersonIds: (string | null)[];
   invitations: number;
+  /** Those whose email this installation does not send (ADR 0075). */
+  undelivered: UndeliveredEmail[];
 }
 
 export class MemberIntakeService {
@@ -215,6 +219,11 @@ export class MemberIntakeService {
     }
     const guardianPersonIds: (string | null)[] = [];
     let invitations = 0;
+    const undelivered: UndeliveredEmail[] = [];
+    const count = (email: string, sent: { delivery: MailDelivery; url: string | null }) => {
+      invitations++;
+      if (sent.delivery !== "sent") undelivered.push({ email, ...sent });
+    };
     for (const guardian of member.guardians) {
       const base = {
         wardPersonId: personId,
@@ -223,13 +232,13 @@ export class MemberIntakeService {
         consentNote: guardian.consentNote,
       };
       if ("email" in guardian.target) {
-        await this.guardianships.inviteGuardianForClubInTx(
+        const { delivery, url } = await this.guardianships.inviteGuardianForClubInTx(
           tx,
           context,
           { ...base, email: guardian.target.email },
           { actorChecked: true, wardChecked: true },
         );
-        invitations++;
+        count(guardian.target.email, { delivery, url });
         guardianPersonIds.push(null);
         continue;
       }
@@ -272,15 +281,15 @@ export class MemberIntakeService {
       guardianPersonIds.push(result.personId);
     }
     if (member.invitationEmail) {
-      await this.accounts.createOwnLoginInvitationInTx(
+      const { delivery, url } = await this.accounts.createOwnLoginInvitationInTx(
         tx,
         context,
         personId,
         member.invitationEmail,
       );
-      invitations++;
+      count(member.invitationEmail, { delivery, url });
     }
-    return { personId, guardianPersonIds, invitations };
+    return { personId, guardianPersonIds, invitations, undelivered };
   }
 
   /** Start of a day in the club's time zone, remembered (an import has few distinct dates). */

@@ -6,6 +6,7 @@ import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform
 import { AccountsModule, AccountsService } from "../accounts/index.ts";
 import { AntiAbuseModule } from "../anti-abuse/index.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
+import { ClubSetupModule, ClubSetupService } from "../club-setup/index.ts";
 import { ClubTypesModule, ClubTypesService } from "../club-types/index.ts";
 import { ClubsModule, ClubsService } from "../clubs/index.ts";
 import { InvitationsService, JoiningModule } from "../joining/index.ts";
@@ -22,6 +23,7 @@ import { OnboardingService } from "./onboarding.service.ts";
     AntiAbuseModule,
     AuthorizationModule,
     ClubsModule,
+    ClubSetupModule,
     ClubTypesModule,
     JoiningModule,
     MembershipsModule,
@@ -42,6 +44,7 @@ import { OnboardingService } from "./onboarding.service.ts";
         PeopleService,
         AccountsService,
         InvitationsService,
+        ClubSetupService,
       ],
       useFactory: (
         db: OptionalDatabase,
@@ -53,6 +56,7 @@ import { OnboardingService } from "./onboarding.service.ts";
         people: PeopleService,
         accounts: AccountsService,
         invitations: InvitationsService,
+        setup: ClubSetupService,
       ) =>
         new OnboardingService(requireDatabase(db), {
           clubs,
@@ -62,6 +66,7 @@ import { OnboardingService } from "./onboarding.service.ts";
           people,
           accounts,
           invitations,
+          setup,
           defaultCountry: config.DEFAULT_COUNTRY,
         }),
     },

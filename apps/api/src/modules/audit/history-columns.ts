@@ -889,6 +889,8 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   "public.guardian_invitations":
     "invitations by email with a token; the guardianship they create is shown",
   "public.club_creation_requests": "requests to the platform operators, before a club exists",
+  "public.club_setups":
+    "how far a new club has come in its guide (ADR 0087): names of steps, no people and no settings",
   "public.people_merges": "global merge bookkeeping; its effect shows on the merged records",
   "public.platform_operators": "the platform's operators; never shown to clubs",
   "public.suspicious_networks": "the operators' address ranges (S.1); never shown to clubs",

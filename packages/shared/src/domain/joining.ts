@@ -18,7 +18,14 @@ import {
   WAITLIST_STATUSES,
 } from "./core.ts";
 import { ClubSchema } from "./responses.ts";
-import { CreateClubSchema, EmailSchema, PhoneSchema, PostalAddressSchema } from "./schemas.ts";
+import {
+  CreateClubSchema,
+  EmailSchema,
+  MAIL_DELIVERIES,
+  PhoneSchema,
+  PostalAddressSchema,
+  UndeliveredEmailSchema,
+} from "./schemas.ts";
 
 const name = z.string().trim().min(1).max(100);
 
@@ -53,7 +60,12 @@ export const MyProfileSchema = z
     email: z.string().nullable().optional(),
     /** A new email waiting for its code (ADR 0057), and until when the code works. */
     pendingEmail: z
-      .object({ email: z.string(), expiresAt: z.iso.datetime({ offset: true }) })
+      .object({
+        email: z.string(),
+        expiresAt: z.iso.datetime({ offset: true }),
+        /** Whether the code's email is sent (ADR 0075); absent: it is. */
+        delivery: z.enum(MAIL_DELIVERIES).optional(),
+      })
       .nullable()
       .optional(),
     /** A protected person stores no address (ADR 0022). */
@@ -154,7 +166,14 @@ export type ClubCreationRequestResponse = z.infer<typeof ClubCreationRequestSche
 /** POST /clubs: the club (CLUB_CREATION=open, operators) or a request for an operator to decide. */
 export const CreateClubResultSchema = z
   .discriminatedUnion("outcome", [
-    z.object({ outcome: z.literal("created"), club: ClubSchema }),
+    z.object({
+      outcome: z.literal("created"),
+      club: ClubSchema,
+      /** How many administrators were invited. */
+      invitationsSent: z.number().int().optional(),
+      /** Those whose email this installation does not send (ADR 0075), with their links. */
+      undelivered: z.array(UndeliveredEmailSchema).optional(),
+    }),
     z.object({ outcome: z.literal("requested"), request: ClubCreationRequestSchema }),
   ])
   .openapi("CreateClubResult");
@@ -397,6 +416,13 @@ export const InvitationSchema = z
     uses: z.number().int(),
     createdAt: z.iso.datetime(),
     createdBy: PersonSummarySchema.nullable(),
+    /** Email invitations: whether the email is sent (ADR 0075). */
+    delivery: z.enum(MAIL_DELIVERIES).nullable().optional(),
+    /**
+     * The link of an active email invitation whose email is not sent, to pass
+     * on by hand; it works only with the invited address. Else null.
+     */
+    url: z.string().nullable().optional(),
   })
   .openapi("Invitation");
 export type InvitationResponse = z.infer<typeof InvitationSchema>;
@@ -406,7 +432,11 @@ export const InvitationListSchema = z
   .openapi("InvitationList");
 export type InvitationList = z.infer<typeof InvitationListSchema>;
 
-/** The secret is returned once, at creation (links and codes; email invitations are mailed). */
+/**
+ * The secret is returned once, at creation (links and codes; email
+ * invitations are mailed, and have a link here only when they are not:
+ * `invitation.delivery`).
+ */
 export const InvitationCreatedSchema = z
   .object({
     invitation: InvitationSchema,
@@ -442,6 +472,8 @@ export const InvitationLookupSchema = z
   .object({
     clubId: z.uuid(),
     clubName: z.string(),
+    /** The club's language: the invitation is shown in it, with English below. */
+    clubLocale: z.string().optional(),
     kind: z.enum(INVITATION_KINDS),
     /** The groups accepting adds to, with their roles (P1.15 A4). */
     groups: z

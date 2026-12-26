@@ -643,6 +643,11 @@
         "body": "Här är kreditfaktura {number} till {club}: {amount}. Den krediterar faktura {credited}.\n\nKreditfakturan är bifogad som PDF.{hasLink, select, yes {\n\nFöreningens faktureringssida (inloggning krävs):\n{url}} other {}}"
       },
       "footer": "Det här mejlet skickades av {seller} till fakturaadressen för {club} i {product}."
+    },
+    "inEnglish": "In English",
+    "test": {
+      "subject": "Provmejl från {product}",
+      "body": "Det här är ett provmejl från {product} på {url}. Servern kan skicka e-post."
     }
   },
   "profileForm": {
@@ -693,11 +698,12 @@
     "joinPolicy": "Hur man går med",
     "create": "Skapa föreningen",
     "request": "Skicka ansökan",
-    "secondAdministrator": "Andra föreningsadministratör (e-post)",
-    "secondAdministratorHint": "En förening behöver minst två administratörer för att kunna ta emot medlemmar. Personen får en inbjudan när föreningen skapas; du kan också bjuda in senare.",
     "clubType": "Föreningstyp",
     "clubTypeHint": "Föreningen får typens roller. Ni kan ändra dem efteråt.",
-    "clubTypeRoles": "Roller: {roles}"
+    "clubTypeRoles": "Roller: {roles}",
+    "administrators": "Fler administratörer (e-post)",
+    "administratorsHint": "Skriv en eller flera e-postadresser, högst {max}, med komma eller radbyte emellan. Var och en får en inbjudan när föreningen skapas. En förening behöver minst två administratörer för att kunna ta emot medlemmar; ni kan också bjuda in senare.",
+    "notAddresses": "{count, plural, one {Det här är ingen e-postadress: {addresses}} other {De här är inga e-postadresser: {addresses}}}"
   },
   "joinPolicies": {
     "open": "Alla går med direkt",
@@ -1322,7 +1328,9 @@
     "match_report_match": "Välj en match som laget spelar.",
     "picture_answer_required": "Svara på vem som går att känna igen på bilden. Välj minst en person om det är någon i laget.",
     "alt_text_required": "Beskriv bilden med några ord, för dem som inte kan se den.",
-    "public_post_changed": "Inlägget har ändrats sedan du öppnade det. Läs det igen."
+    "public_post_changed": "Inlägget har ändrats sedan du öppnade det. Läs det igen.",
+    "emails_invalid": "Alla e-postadresser gick inte att läsa. Rätta dem som står under fältet och försök igen; inget annat du skrev har försvunnit.",
+    "emails_too_many": "Det är för många e-postadresser på en gång. Ta bort några; de andra kan ni bjuda in efteråt."
   },
   "memberExport": {
     "columns": {
@@ -6251,7 +6259,9 @@
     "booking_units": "Välj minst en del för varje yta.",
     "booking_space_name": "Ytorna behöver olika namn.",
     "booking_hours": "Stängningen måste vara efter öppningen.",
-    "booking_end": "Slutet måste vara efter starten."
+    "booking_end": "Slutet måste vara efter starten.",
+    "emails_invalid": "Här finns något som inte är en e-postadress",
+    "emails_too_many": "För många adresser"
   },
   "administration": {
     "nav": "Administration",
@@ -6298,7 +6308,8 @@
     "publicSite": "Webbplats",
     "facilities": "Lokaler",
     "budget": "Budget",
-    "publicPosts": "Nyheter och inlägg"
+    "publicPosts": "Nyheter och inlägg",
+    "setup": "Guide för nya föreningar"
   },
   "roleMatrix": {
     "title": "Rollöversikt",
@@ -9849,6 +9860,9 @@
     },
     "duties": {
       "plan": "Här planerar du gruppens pass och hur många varje spelare ska göra. Du bestämmer också om de går att köpa loss, och till vilket pris."
+    },
+    "club": {
+      "setup": "Åtta korta steg för en ny förening. Hoppa över det ni inte behöver och fortsätt senare: guiden kommer ihåg vad som är klart."
     }
   },
   "budgets": {
@@ -10247,6 +10261,119 @@
       },
       "removed": "Borttaget.",
       "more": "Visa fler"
+    }
+  },
+  "mailDelivery": {
+    "withheld": "Det här är en testserver, och den skickar inte e-post till {email}. Kopiera länken och skicka den själv.",
+    "off": "Servern är inte inställd för att skicka e-post, så {email} får inget mejl. Kopiera länken och skicka den själv.",
+    "withheldNoLink": "Det här är en testserver, och den skickar inte e-post till {email}. Be den som sköter servern lägga till adressen.",
+    "offNoLink": "Servern är inte inställd för att skicka e-post, så {email} får inget mejl.",
+    "onlyThatAddress": "Länken fungerar bara för den som loggar in med den adressen.",
+    "link": "Länken i inbjudan",
+    "testServer": "Det här är en testserver: den skickar bara e-post till några få adresser. Går mejlet inte iväg får du en länk att skicka själv.",
+    "createdNotSent": "Inbjudan är klar, men servern skickar inte e-post till den adressen. Länken finns i listan nedan.",
+    "testServerImport": "Det här är en testserver: den skickar bara e-post till några få adresser. De andra inbjudningarna skapas men kommer inte fram."
+  },
+  "clubSetup": {
+    "title": "Kom igång med föreningen",
+    "intro": "Åtta korta steg genom det som en ny förening brukar bestämma. Alla går att hoppa över, och det ni väljer kan ni ändra senare. Bara landet och webbadressen ligger fast.",
+    "shared": "Guiden är gemensam: alla som får ändra föreningens inställningar ser hur långt ni har kommit och kan fortsätta.",
+    "progress": "{done} av {total} steg klara",
+    "step": "Steg {step} av {total}",
+    "start": "Börja",
+    "continue": "Fortsätt",
+    "next": "Klart, nästa steg",
+    "finish": "Klart, avsluta guiden",
+    "skip": "Hoppa över",
+    "all": "Alla steg",
+    "done": "Klart",
+    "banner": "Gå igenom det viktigaste för en ny förening, steg för steg.",
+    "dismiss": "Visa inte guiden mer",
+    "dismissHint": "Guiden finns kvar under Administration.",
+    "closed": "Guiden är avslutad. Ni kan öppna den igen när ni vill, under Administration.",
+    "saved": "Sparat.",
+    "permission": "Det här sköter den som har behörigheten: {permission}.",
+    "giveRole": "Ge någon rollen",
+    "steps": {
+      "language": {
+        "title": "Land och språk",
+        "short": "Språket i inbjudningar och utskick",
+        "intro": "Föreningens språk används i inbjudningar, på den publika sidan och för den som inte har valt något eget. Var och en kan ändå läsa på sitt eget språk.",
+        "country": "Landet är {country}. Det styr bland annat åldersgränser, kontoplan och mallar, och kan inte ändras efteråt. Blev det fel land behöver föreningen skapas på nytt.",
+        "timeZone": "Tidszonen är {timeZone}. Den ändrar ni tillsammans med adress och telefon under Inställningar."
+      },
+      "activity": {
+        "title": "Verksamhet",
+        "short": "Vilken idrott, eller något annat",
+        "intro": "Välj det som de flesta i föreningen håller på med. Det styr orden, vilka sorters aktiviteter som finns och vilka verktyg grupperna får. Är det en idrott väljer ni den här.",
+        "several": "Har ni flera idrotter eller annat vid sidan av? Gör en sektion för var och en i ett senare steg och ge den en egen profil.",
+        "more": "Se vad profilerna innehåller, eller gör en egen"
+      },
+      "year": {
+        "title": "År och säsong",
+        "short": "Behövs först när ni räknar platser eller bokför",
+        "intro": "En säsong används när ni räknar platser i lagen och fördelar arbetspass. Den kan följa kalenderåret eller spelåret. Ni behöver ingen för att börja.",
+        "accounting": "Ska ni bokföra i {product} väljer ni räkenskapsåret när ni slår på bokföringen. Följ det som står i era stadgar.",
+        "seasons": "Säsonger"
+      },
+      "groups": {
+        "title": "Sektioner och grupper",
+        "short": "Lagen, styrelsen och det som finns från början",
+        "intro": "Börja med några få: ett par lag och styrelsen räcker. Sektioner behövs bara om ni har flera idrotter eller stora delar som sköter sig själva.",
+        "name": "Namn",
+        "kind": "Vad det är",
+        "add": "Lägg till",
+        "none": "Inga grupper än.",
+        "existing": "Föreningens grupper"
+      },
+      "organisation": {
+        "title": "Styrdokument och roller",
+        "short": "Stadgar, protokoll, styrelse och vem som gör vad",
+        "documents": "Stadgar, policyer och protokoll",
+        "documentsIntro": "Här samlar ni det som styr föreningen. När ett dokument är antaget ser alla medlemmar det, med datum och tidigare versioner. Utkast ser bara de som sköter dokumenten.",
+        "create": "Gör en plats för:",
+        "boardMinutes": "Styrelsens protokoll hamnar hos gruppen {group}, så att bara den läser dem.",
+        "boardFirst": "Ska bara styrelsen läsa sina protokoll? Lägg till styrelsen som grupp i steget innan, så kan ni göra en plats för dem här.",
+        "open": "Öppna styrdokumenten",
+        "upload": "Ladda upp filer, till exempel en pdf",
+        "roles": "Vem som gör vad",
+        "rolesIntro": "En roll säger vad någon får göra, till exempel kassör eller sekreterare. Ge rollerna till dem som har uppdragen, när de är med i föreningen. Ni kan ändra rollerna och göra egna.",
+        "rolesLink": "Se rollerna och vad de får göra",
+        "giveRoles": "Ge någon en roll"
+      },
+      "tools": {
+        "title": "Verktyg",
+        "short": "Vad föreningen vill använda",
+        "intro": "Slå på det ni behöver nu. Resten finns kvar, och inget försvinner när ni slår av något.",
+        "more": "Mer att använda när ni vill",
+        "publicSite": "En egen sida för alla, med nyheter och lag",
+        "duties": "Kiosk, städning och annat som medlemmarna hjälps åt med",
+        "fees": "Medlemsavgifter och påminnelser",
+        "facilities": "Boka planer, salar och lokaler",
+        "automations": "Sådant som sker av sig självt, till exempel en hälsning till nya medlemmar",
+        "plugins": "Kopplingar till andra tjänster och rapporter"
+      },
+      "invite": {
+        "title": "Bjud in fler",
+        "short": "Administratörer, ledare och medlemmar",
+        "intro": "Börja med dem som ska sköta föreningen tillsammans med dig. Det behövs minst två administratörer innan föreningen kan ta emot medlemmar.",
+        "byInvitation": "Bjud in med e-post, länk eller kod",
+        "byInvitationHint": "Var och en skapar sin egen inloggning och får rollen och grupperna du väljer.",
+        "import": "Hämta medlemmar från en fil",
+        "importHint": "Har ni redan ett medlemsregister läser ni in det som kalkylark eller csv-fil. Inget sparas förrän ni har sett det.",
+        "add": "Lägg till en medlem för hand",
+        "addHint": "Till exempel från en pappersblankett, också för barn utan egen inloggning."
+      },
+      "help": {
+        "title": "Hjälp och inställningar",
+        "short": "Var ni hittar svar och ändrar saker",
+        "intro": "Det här är bra att känna till när ni kör igång.",
+        "question": "Frågetecknet bredvid en rubrik förklarar just den sidan.",
+        "help": "All hjälp, med sökning och guider",
+        "settings": "Föreningens inställningar: språk, adress, telefon och hur grupperna sköts",
+        "administration": "Administration: medlemmar, roller, ekonomi och allt annat på ett ställe",
+        "own": "Dina egna uppgifter, ditt språk och dina notiser finns i menyn med ditt namn."
+      }
     }
   }
 }

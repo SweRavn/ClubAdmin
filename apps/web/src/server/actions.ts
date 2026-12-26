@@ -17,6 +17,7 @@ import {
   CHAT_PUSH_SETTINGS,
   CHAT_REPORT_OUTCOMES,
   CHAT_REPORT_REASONS,
+  CLUB_ADMINISTRATORS_MAX,
   CLUB_PHONE_NUMBERS_MAX,
   CLUB_SETTINGS,
   type ClubSettingDefinition,
@@ -42,6 +43,7 @@ import {
   type MemberExportColumn,
   MEMBERSHIP_TYPES,
   NOTIFICATION_CATEGORIES,
+  parseEmailList,
   PICTURE_REMOVAL_REASONS,
   QUESTION_TYPES,
   RegisterFilterSchema,
@@ -70,6 +72,7 @@ import { PUBLIC_POST_ACTIONS } from "./public-post-actions.ts";
 import { PUBLIC_SITE_ACTIONS } from "./public-site-actions.ts";
 import { safeReturnTo } from "./return-to.ts";
 import { recurrenceFrom, requestLeadFrom } from "./series-form.ts";
+import { SETUP_ACTIONS } from "./setup-actions.ts";
 import { TRAINING_ACTIONS } from "./training-actions.ts";
 import { WATCH_ACTIONS } from "./watch-actions.ts";
 
@@ -1427,6 +1430,8 @@ const GROUP_ACTIONS: Record<string, FormAction> = {
     done: (form, result) => {
       const created = resultId(result);
       if (!created) return back(form);
+      // The guide for new clubs adds several, one after the other.
+      if (text(form, "stay") === "1") return withParam(back(form), "added", "1");
       // A new collection goes on to its groups (P3.20).
       return text(form, "kind") === "collection"
         ? `/groups/${created}/collection?saved=1`
@@ -1692,8 +1697,16 @@ const CLUB_ACTIONS: Record<string, FormAction> = {
   "update-club-settings": {
     call: (form) => {
       const clubId = id(form, "clubId");
-      const timeZone = text(form, "timeZone");
       const defaultLocale = text(form, "defaultLocale");
+      // The guide for new clubs saves the language alone (one tap, ADR 0087).
+      if (clubId && defaultLocale && !form.has("timeZone")) {
+        return {
+          path: `/api/v1/clubs/${clubId}/settings`,
+          method: "PATCH",
+          body: { defaultLocale },
+        };
+      }
+      const timeZone = text(form, "timeZone");
       const address = {
         street: text(form, "street"),
         postalCode: text(form, "postalCode"),
@@ -4180,6 +4193,7 @@ const PICTURE_ACTIONS: Record<string, FormAction> = {
 
 export const FORM_ACTIONS: Record<string, FormAction> = {
   ...ACCOUNTING_ACTIONS,
+  ...SETUP_ACTIONS,
   ...PAYMENT_ACTIONS,
   ...PAYOUT_ACTIONS,
   ...FEE_ACTIONS,
@@ -4336,23 +4350,31 @@ export const FORM_ACTIONS: Record<string, FormAction> = {
     done: (form) => back(form),
   },
   "create-club": {
-    call: (form) => ({
-      path: "/api/v1/clubs",
-      method: "POST",
-      body: {
-        name: text(form, "name"),
-        shortName: optional(text(form, "shortName")),
-        slug: text(form, "slug"),
-        country: text(form, "country"),
-        joinPolicy: optional(text(form, "joinPolicy")),
-        secondAdministratorEmail: optional(text(form, "secondAdministratorEmail")),
-        clubTypeId: id(form, "clubTypeId") ?? undefined,
-      },
-    }),
+    call: (form) => {
+      // Several addresses in one field; the page names those that are not
+      // addresses, from the kept form (never in the URL).
+      const list = parseEmailList(text(form, "administratorEmails"));
+      const refused = (code: string) => ({ invalid: code, fields: { administratorEmails: code } });
+      if (list.invalid.length > 0) return refused("emails_invalid");
+      if (list.emails.length > CLUB_ADMINISTRATORS_MAX) return refused("emails_too_many");
+      return {
+        path: "/api/v1/clubs",
+        method: "POST",
+        body: {
+          name: text(form, "name"),
+          shortName: optional(text(form, "shortName")),
+          slug: text(form, "slug"),
+          country: text(form, "country"),
+          joinPolicy: optional(text(form, "joinPolicy")),
+          ...(list.emails.length > 0 ? { administratorEmails: list.emails } : {}),
+          clubTypeId: id(form, "clubTypeId") ?? undefined,
+        },
+      };
+    },
     done: (_form, result) => {
       const r = result as { outcome?: string; club?: { id: string } } | null;
       return r?.outcome === "created" && r.club && isUuid(r.club.id)
-        ? `/clubs/${r.club.id}?created=1`
+        ? `/clubs/${r.club.id}/setup?created=1`
         : "/?creationRequested=1";
     },
   },

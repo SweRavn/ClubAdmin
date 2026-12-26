@@ -129,8 +129,12 @@ describe("adding a member by hand", () => {
       },
     });
     expect(res.statusCode, res.body).toBe(201);
-    const body = res.json<{ member: RegisterMember; invitationsSent: number }>();
-    expect(body.invitationsSent).toBe(2);
+    const body = res.json<{
+      member: RegisterMember;
+      invitationsSent: number;
+      undelivered: unknown[];
+    }>();
+    expect([body.invitationsSent, body.undelivered]).toEqual([2, []]);
     expect(body.member.guardians.map((g) => g.kind).sort()).toEqual(["parent", "relative"]);
     expect(body.member.membership.validFrom.startsWith("2024-01-1")).toBe(true);
     const childId = body.member.person.id;

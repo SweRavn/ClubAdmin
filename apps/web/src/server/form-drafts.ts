@@ -2,7 +2,7 @@
 // What a form held when its save failed or when "Add a row" was pressed
 // without JavaScript (P1.6b): kept for ten minutes per session and form, so
 // the page shows every value typed again. Only the forms in
-// KEEP_VALUES_ACTIONS (events, groups, club settings), never personal data
+// KEEP_VALUES_ACTIONS (events, groups, a new club, club settings), never personal data
 // beyond what the person just typed into those forms.
 
 import { createHash } from "node:crypto";
@@ -10,6 +10,7 @@ import { createHash } from "node:crypto";
 import { valkey } from "./valkey.ts";
 
 export const KEEP_VALUES_ACTIONS = new Set([
+  "create-club",
   "create-event",
   "update-event",
   "create-group",

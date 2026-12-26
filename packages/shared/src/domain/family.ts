@@ -15,7 +15,12 @@ import {
   GUARDIANSHIP_STATUSES,
   LINKED_GUARDIANSHIP_KINDS,
 } from "./core.ts";
-import { EmailSchema, PersonalIdentityNumberInputSchema, PhoneSchema } from "./schemas.ts";
+import {
+  EmailSchema,
+  MAIL_DELIVERIES,
+  PersonalIdentityNumberInputSchema,
+  PhoneSchema,
+} from "./schemas.ts";
 
 const name = z.string().trim().min(1).max(100);
 const rights = z.array(z.enum(GUARDIANSHIP_RIGHTS)).max(GUARDIANSHIP_RIGHTS.length);
@@ -150,6 +155,13 @@ export const GuardianEntrySchema = z
   .openapi("GuardianEntry");
 export type GuardianEntry = z.infer<typeof GuardianEntrySchema>;
 
+/** An invitation by email that this installation does not send (ADR 0075): its link instead. */
+const undelivered = {
+  delivery: z.enum(MAIL_DELIVERIES).optional(),
+  /** Only when the email is not sent; works only with the invited address. */
+  url: z.string().nullable().optional(),
+};
+
 export const PendingGuardianInvitationSchema = z
   .object({
     invitationId: z.uuid(),
@@ -161,6 +173,7 @@ export const PendingGuardianInvitationSchema = z
     resentAt: z.iso.datetime().nullable(),
     /** The caller may resend or revoke it. */
     canManage: z.boolean(),
+    ...undelivered,
   })
   .openapi("PendingGuardianInvitation");
 
@@ -180,7 +193,7 @@ export const ChildAddedSchema = z
 export type ChildAdded = z.infer<typeof ChildAddedSchema>;
 
 export const GuardianInvitationCreatedSchema = z
-  .object({ invitationId: z.uuid(), expiresAt: z.iso.datetime() })
+  .object({ invitationId: z.uuid(), expiresAt: z.iso.datetime(), ...undelivered })
   .openapi("GuardianInvitationCreated");
 export type GuardianInvitationCreated = z.infer<typeof GuardianInvitationCreatedSchema>;
 
@@ -216,6 +229,8 @@ export const GuardianInvitationLookupSchema = z
     wardGivenName: z.string().nullable(),
     inviterName: z.string().nullable(),
     expiresAt: z.iso.datetime(),
+    /** The language of the club that invites, or of the child's club: shown first, English below. */
+    clubLocale: z.string().nullable().optional(),
   })
   .openapi("GuardianInvitationLookup");
 export type GuardianInvitationLookup = z.infer<typeof GuardianInvitationLookupSchema>;
@@ -299,7 +314,7 @@ export const MergeResultSchema = z
 export type MergeResult = z.infer<typeof MergeResultSchema>;
 
 export const OwnLoginInvitationCreatedSchema = z
-  .object({ invitationId: z.uuid(), expiresAt: z.iso.datetime() })
+  .object({ invitationId: z.uuid(), expiresAt: z.iso.datetime(), ...undelivered })
   .openapi("OwnLoginInvitationCreated");
 
 export const AdultGuardiansSchema = z

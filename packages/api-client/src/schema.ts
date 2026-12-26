@@ -8056,6 +8056,30 @@ export interface paths {
     patch: operations["Clubs_updateSettings"];
     trace?: never;
   };
+  "/api/v1/clubs/{clubId}/setup": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * How far the club has come in the guide for new clubs
+     * @description Requires permission `club.setup.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["ClubSetup_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Mark a step of the guide as done, or finish, dismiss or reopen it
+     * @description Requires permission `club.setup.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    patch: operations["ClubSetup_update"];
+    trace?: never;
+  };
   "/api/v1/clubs/{clubId}/sizes": {
     parameters: {
       query?: never;
@@ -14870,6 +14894,8 @@ export interface components {
           /** @enum {string} */
           outcome: "created";
           club: components["schemas"]["Club"];
+          invitationsSent?: number;
+          undelivered?: components["schemas"]["UndeliveredEmail"][];
         }
       | {
           /** @enum {string} */
@@ -14893,6 +14919,12 @@ export interface components {
       slug: string;
       country: string;
       logo: string | null;
+    };
+    UndeliveredEmail: {
+      email: string;
+      /** @enum {string} */
+      delivery: "sent" | "withheld" | "off";
+      url: string | null;
     };
     ClubCreationRequest: {
       /** Format: uuid */
@@ -14926,8 +14958,8 @@ export interface components {
       /** @enum {string} */
       joinPolicy?: "open" | "approval" | "invite_only";
       organizationNumber?: string | null;
-      /** Format: email */
       secondAdministratorEmail?: string;
+      administratorEmails?: string[];
       /** Format: uuid */
       clubTypeId?: string;
     };
@@ -19481,6 +19513,9 @@ export interface components {
       /** Format: date-time */
       createdAt: string;
       createdBy: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
+      /** @enum {string|null} */
+      delivery?: "sent" | "withheld" | "off" | null;
+      url?: string | null;
     };
     InvitationCreated: {
       invitation: components["schemas"]["Invitation"];
@@ -20253,6 +20288,7 @@ export interface components {
     AddMemberResult: {
       member: components["schemas"]["RegisterMember"];
       invitationsSent: number;
+      undelivered?: components["schemas"]["UndeliveredEmail"][];
     };
     AddMemberRequest: {
       givenName: string;
@@ -21999,6 +22035,20 @@ export interface components {
         [key: string]: unknown;
       };
     };
+    ClubSetup: {
+      /** @enum {string} */
+      state: "none" | "open" | "finished" | "dismissed";
+      done: (
+        "language" | "activity" | "year" | "groups" | "organisation" | "tools" | "invite" | "help"
+      )[];
+    };
+    UpdateClubSetupRequest: {
+      /** @enum {string} */
+      done?:
+        "language" | "activity" | "year" | "groups" | "organisation" | "tools" | "invite" | "help";
+      /** @enum {string} */
+      state?: "open" | "finished" | "dismissed";
+    };
     SizesList: {
       items: {
         person: components["schemas"]["PersonSummary"];
@@ -23377,6 +23427,9 @@ export interface components {
       invitationId: string;
       /** Format: date-time */
       expiresAt: string;
+      /** @enum {string} */
+      delivery?: "sent" | "withheld" | "off";
+      url?: string | null;
     };
     GuardianInvitationAccepted: {
       /** Format: uuid */
@@ -23408,6 +23461,7 @@ export interface components {
       inviterName: string | null;
       /** Format: date-time */
       expiresAt: string;
+      clubLocale?: string | null;
     };
     GuardianshipResult: {
       /** Format: uuid */
@@ -23440,6 +23494,7 @@ export interface components {
       /** Format: uuid */
       clubId: string;
       clubName: string;
+      clubLocale?: string;
       /** @enum {string} */
       kind: "email" | "link" | "code";
       /** @default [] */
@@ -23704,6 +23759,7 @@ export interface components {
         permissions: (
           | "club.read"
           | "club.settings.update"
+          | "club.setup.manage"
           | "club.roles.manage"
           | "club.roles.read"
           | "club.members.read"
@@ -24209,6 +24265,8 @@ export interface components {
         email: string;
         /** Format: date-time */
         expiresAt: string;
+        /** @enum {string} */
+        delivery?: "sent" | "withheld" | "off";
       } | null;
       protectedIdentity?: boolean;
     };
@@ -24860,6 +24918,9 @@ export interface components {
       /** Format: date-time */
       resentAt: string | null;
       canManage: boolean;
+      /** @enum {string} */
+      delivery?: "sent" | "withheld" | "off";
+      url?: string | null;
     };
     TrustedPersonCreated: {
       invitation: components["schemas"]["GuardianInvitationCreated"] &
@@ -25401,6 +25462,9 @@ export interface components {
       invitationId: string;
       /** Format: date-time */
       expiresAt: string;
+      /** @enum {string} */
+      delivery?: "sent" | "withheld" | "off";
+      url?: string | null;
     };
     PictureState: {
       picture: components["schemas"]["PersonPicture"];
@@ -64894,6 +64958,162 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ClubDetail"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  ClubSetup_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ClubSetup"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  ClubSetup_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateClubSetupRequest"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ClubSetup"];
         };
       };
       /** @description Invalid request */

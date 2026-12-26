@@ -22,6 +22,7 @@ import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
 import { PictureEditor } from "../../../../components/picture-editor.tsx";
 import { ProtectionControls } from "../../../../components/protection.tsx";
+import { UndeliveredEmails } from "../../../../components/undelivered-emails.tsx";
 import {
   getCarpoolAge,
   getFamilyDuplicates,
@@ -83,7 +84,9 @@ export default async function FamilyPage({ searchParams }: Props) {
     <div className="space-y-8" data-testid="family">
       <PageHeading helpTopic="family.mine">{t("family.title")}</PageHeading>
       <FormError code={query.error} />
-      {notice ? (
+      {/* An email that is not sent says so instead of "sent" (ADR 0075). */}
+      <UndeliveredEmails flag={query.undelivered} />
+      {notice && !query.undelivered ? (
         <Notice>
           {notice === "accepted" && query.accepted === "protected"
             ? t("family.notices.acceptedProtected")

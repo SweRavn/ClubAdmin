@@ -11,6 +11,7 @@ import { CSRF_COOKIE, INVITATION_SECRET_COOKIE, SESSION_COOKIE } from "../../../
 import { checkCsrf } from "../../../server/csrf.ts";
 import { formText, problem, redirectTo, siteOrigin } from "../../../server/http.ts";
 import { freshSession, loadSession } from "../../../server/sessions.ts";
+import { undeliveredIn } from "../../../server/undelivered.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -72,6 +73,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const detail = typeof result?.detail === "string" && /^[a-z_]+$/.test(result.detail);
     return redirectTo(`${page}?error=${detail ? result.detail! : "failed"}`);
   }
+  // An email invitation whose email is not sent here (ADR 0075): its link on the page.
+  if (undeliveredIn(result).length > 0) return redirectTo(`${page}?notSent=1`);
   const secret = result?.url ?? result?.code ?? null;
   const response = redirectTo(`${page}?${secret ? "created=1" : "sent=1"}`);
   if (secret) {

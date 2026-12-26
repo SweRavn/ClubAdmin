@@ -55,6 +55,7 @@ ssh -L 3001:127.0.0.1:3001 root@your-server   # then http://localhost:3001, user
 | `LagandaServerErrors` | more than 1 % 5xx answers for 10 minutes | warning |
 | `LagandaPasswordCheckUnavailable` | most breached-password checks unanswered for an hour or more (they are let through) | warning |
 | `LagandaErasureStuck` | an account deletion or ward erasure tried in vain more than twice in an hour; `outcome` says why | warning |
+| `LagandaMailFailing` | emails tried in vain more than twice in an hour; `reason` says why (`login`, `timeout`, `sender_refused`, …), `scripts/test-mail.sh` more | warning |
 | `LagandaDiskFilling` / `LagandaDiskFull` | a writable file system above 80 % / 95 % | warning / critical |
 | `LagandaVacuumBehind` / `LagandaTransactionIdsAging` | autovacuum behind on a table for two hours / the oldest transaction 600 million transactions old | warning / critical |
 | `LagandaStatementsSlower` / `LagandaStatementsReadMore` | the last night's statistics found a statement three times slower than its four-week median, or reading three times as many pages, with at least 100 calls that day | warning |

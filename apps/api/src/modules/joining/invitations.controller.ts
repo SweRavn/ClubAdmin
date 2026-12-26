@@ -58,7 +58,11 @@ const secretOf = (input: {
 }): InvitationSecret =>
   input.token !== undefined ? { token: input.token } : { code: input.code ?? "" };
 
-function toResponse(invitation: Invitation, createdBy: PersonSummary | null): InvitationResponse {
+function toResponse(
+  invitation: Invitation,
+  createdBy: PersonSummary | null,
+  undelivered: ReturnType<InvitationsService["undelivered"]>,
+): InvitationResponse {
   return {
     id: invitation.id,
     kind: invitation.kind,
@@ -73,6 +77,7 @@ function toResponse(invitation: Invitation, createdBy: PersonSummary | null): In
     uses: invitation.uses,
     createdAt: invitation.createdAt.toISOString(),
     createdBy,
+    ...undelivered,
   };
 }
 
@@ -190,7 +195,9 @@ export class InvitationsController {
       (await this.presenter.present(authz, clubId, rows)).map((p) => [p.id, p]),
     );
     return {
-      items: page.items.map((i) => toResponse(i, shown.get(i.createdByPersonId) ?? null)),
+      items: page.items.map((i) =>
+        toResponse(i, shown.get(i.createdByPersonId) ?? null, this.invitations.undelivered(i)),
+      ),
       nextCursor: page.nextCursor,
     };
   }
@@ -277,7 +284,11 @@ export class InvitationsController {
       ...plan,
     });
     return {
-      invitation: toResponse(created.invitation, null),
+      invitation: toResponse(
+        created.invitation,
+        null,
+        this.invitations.undelivered(created.invitation),
+      ),
       url: created.url,
       code: created.code,
     };

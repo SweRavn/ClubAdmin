@@ -89,6 +89,7 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   // The club
   "club.read": builtIn,
   "club.settings.update": role("club", "club"),
+  "club.setup.manage": derived("club.settings.update"),
   "club.roles.manage": role("club", "club", true),
   "club.roles.read": role("club", "club"),
   "club.managers.claim": role("club", "club", true),

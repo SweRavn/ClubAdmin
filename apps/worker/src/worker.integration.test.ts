@@ -441,6 +441,12 @@ describe("transactional email (P1.1)", () => {
         `https://laganda.test/join/${emailInvitationToken(key, invitationId)}`,
       );
       expect(mail!.text.includes("Anna Berg")).toBe(!protectedManager);
+      // The club's language first, then English, each with the link.
+      expect(mail!.text.indexOf("Tacka ja till inbjudan")).toBeLessThan(
+        mail!.text.indexOf("Accept the invitation"),
+      );
+      expect(mail!.text.split("/join/")).toHaveLength(3);
+      expect(mail!.headers).toEqual({ "Content-Language": "sv, en" });
     }
   });
 

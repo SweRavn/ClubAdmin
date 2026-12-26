@@ -21,7 +21,7 @@ import {
   randomInvitationCode,
   randomInvitationToken,
 } from "@laganda/server-kit/invitations";
-import type { INVITATION_STATES } from "@laganda/shared";
+import type { INVITATION_STATES, MailDelivery } from "@laganda/shared";
 import {
   type CreateInvitationInput,
   CreateInvitationSchema,
@@ -74,6 +74,7 @@ export class InvitationsService {
   private readonly joinRequests: JoinRequestsService;
   private readonly tokenKey: string | undefined;
   private readonly webUrl: string;
+  private readonly mailDelivery: (address: string) => MailDelivery;
 
   constructor(
     db: Database,
@@ -88,6 +89,8 @@ export class InvitationsService {
       /** INVITATION_TOKEN_KEY; without it email invitations are refused. */
       tokenKey: string | undefined;
       webUrl: string;
+      /** Whether the worker sends email to an address (ADR 0075); default: it does. */
+      mailDelivery?: ((address: string) => MailDelivery) | undefined;
     },
   ) {
     this.db = db;
@@ -100,6 +103,28 @@ export class InvitationsService {
     this.joinRequests = deps.joinRequests;
     this.tokenKey = deps.tokenKey;
     this.webUrl = deps.webUrl;
+    this.mailDelivery = deps.mailDelivery ?? (() => "sent");
+  }
+
+  /**
+   * Whether an email invitation's email is sent, and else its link, for the
+   * one who may see the invitation to pass on: a test server, or one without
+   * a mail server. The link is derived again from the ID (it is stored
+   * nowhere) and works only for the invited address.
+   */
+  undelivered(invitation: repo.InvitationRow): {
+    delivery: MailDelivery | null;
+    url: string | null;
+  } {
+    if (invitation.kind !== "email" || !invitation.email) return { delivery: null, url: null };
+    const delivery = this.mailDelivery(invitation.email);
+    const shown = delivery !== "sent" && this.tokenKey && invitationState(invitation) === "active";
+    return {
+      delivery,
+      url: shown
+        ? invitationUrl(this.webUrl, emailInvitationToken(this.tokenKey, invitation.id))
+        : null,
+    };
   }
 
   /**
@@ -173,6 +198,7 @@ export class InvitationsService {
           invitationId: id,
           clubId: context.clubId,
         });
+        url = this.undelivered(invitation).url;
       } else if (data.kind === "link") {
         const token = randomInvitationToken();
         invitation = await repo.insertInvitation(tx, {
@@ -220,10 +246,10 @@ export class InvitationsService {
   }
 
   /**
-   * An email invitation to the club manager role for the club's second
-   * administrator, made with the club (P1.15 A3): by its creator, without a
+   * An email invitation to the club manager role for one of the club's first
+   * administrators, made with the club (P1.15 A3): by its creator, without a
    * second factor (the creator is founding the club). Without
-   * INVITATION_TOKEN_KEY nothing is sent (false); the club then invites from
+   * INVITATION_TOKEN_KEY nothing is sent (null); the club then invites from
    * its administrators page.
    */
   async createAdministratorInvitationInTx(
@@ -231,11 +257,11 @@ export class InvitationsService {
     clubId: string,
     createdByPersonId: string,
     email: string,
-  ): Promise<boolean> {
-    if (!this.tokenKey) return false;
+  ): Promise<{ delivery: MailDelivery; url: string | null } | null> {
+    if (!this.tokenKey) return null;
     const id = uuidv7();
     const token = emailInvitationToken(this.tokenKey, id);
-    await repo.insertInvitation(tx, {
+    const invitation = await repo.insertInvitation(tx, {
       id,
       clubId,
       kind: "email",
@@ -254,7 +280,8 @@ export class InvitationsService {
       resourceId: id,
       changedFields: ["kind", "role_preset", "expires_at", "max_uses"],
     });
-    return true;
+    const { delivery, url } = this.undelivered(invitation);
+    return { delivery: delivery ?? "sent", url };
   }
 
   /** The club's invitations; `ownOnly`: only the caller's (group owners, P1.15 A4). */
@@ -332,6 +359,7 @@ export class InvitationsService {
   async lookup(secret: InvitationSecret): Promise<{
     clubId: string;
     clubName: string;
+    clubLocale: string;
     kind: "email" | "link" | "code";
     groups: { groupId: string; groupName: string; role: InvitationRole }[];
     clubRole: InvitationRole | null;
@@ -344,12 +372,13 @@ export class InvitationsService {
       "invitations:lookup",
       { clubId: found.clubId },
       async (tx) => {
+        const clubLocale = (await this.clubs.getClubInTx(tx, found.clubId)).defaultLocale;
         const invitation = await repo.findInvitation(tx, found.invitationId);
-        if (!invitation) return { groups: [], clubRole: null };
+        if (!invitation) return { clubLocale, groups: [], clubRole: null };
         const [withGroups] = await this.withGroupsInTx(tx, [invitation]);
         const rows = withGroups!.groups;
         if (rows.length === 0 && !invitation.clubRoleId && !invitation.rolePreset) {
-          return { groups: [], clubRole: null };
+          return { clubLocale, groups: [], clubRole: null };
         }
         const [groups, roles] = await Promise.all([
           this.groups.findGroupsInTx(
@@ -366,6 +395,7 @@ export class InvitationsService {
             ? roles.find((r) => r.scope === "club" && r.templateKey === invitation.rolePreset)
             : undefined;
         return {
+          clubLocale,
           groups: rows.flatMap((g) => {
             const group = groupById.get(g.groupId);
             const role = roleById.get(g.roleId);

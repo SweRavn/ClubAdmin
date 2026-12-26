@@ -203,5 +203,11 @@ export default defineConfig({
           testMatch: /no-javascript\.spec\.ts/,
           dependencies: ["profile"],
         },
+        // New clubs, several administrators and the guide (ADR 0087): clubs of its own.
+        {
+          name: "club-setup",
+          testMatch: /club-setup\.spec\.ts/,
+          dependencies: ["no-javascript"],
+        },
       ],
 });
