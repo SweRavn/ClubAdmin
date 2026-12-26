@@ -122,4 +122,7 @@ test("back to the variant of what the club does, and another one with one tap", 
   await expect(page.locator("html")).toContainClass("cl-2f74a8");
   await save(page, "#8c1d40", null);
   await expect(page.locator("html")).toContainClass("cl-8c1d40");
+  // The preview that waited does not come after what was saved.
+  await page.waitForTimeout(500);
+  await expect(page).not.toHaveURL(/primary=/);
 });
