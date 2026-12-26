@@ -4,7 +4,7 @@
 // name in the club's language and in English (`role_names_required`).
 import { router, Stack } from "expo-router";
 import { useState } from "react";
-import { TextInput, View } from "react-native";
+import { View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { useCreateRole } from "../../../../../api/admin.ts";
@@ -12,6 +12,7 @@ import { useClub } from "../../../../../api/queries.ts";
 import { FormError, formErrorsOf, useOnline } from "../../../../../components/form.tsx";
 import { useIdParam } from "../../../../../components/route-id.ts";
 import { ActionError } from "../../../../../components/step-up.tsx";
+import { TextInput } from "../../../../../components/text.tsx";
 import { Body, Button, Muted, Row, Screen, Section } from "../../../../../components/ui.tsx";
 import { useTheme } from "../../../../../theme.ts";
 import NotFound from "../../../../+not-found.tsx";

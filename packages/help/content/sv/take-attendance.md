@@ -7,7 +7,7 @@ permissions: activity.responses.read, activity.attendance.manage
 screens: /activities/[activityId]/attendance
 keywords: närvarolista, frånvaro, gäst, upprop, LOK-stöd
 related: answer-activity, protected-identity
-updated: 2026-12-24
+updated: 2026-12-26
 ---
 
 Närvaron visar vilka som faktiskt var med. Föreningen kan behöva den när den söker bidrag.
@@ -27,7 +27,13 @@ Det går från en timme före start.
 
 > Ett svar blir aldrig närvaro av sig självt. Listan räknas först när du har sparat den.
 
-I appen kan du ta närvaro även utan täckning. Den skickas när telefonen får kontakt igen.
+### I appen {#app}
+
+Där finns ingen knapp för att spara. Varje tryck sparas direkt i telefonen och skickas efter några sekunder, eller när du lämnar sidan. Längst ner står det om allt är skickat.
+
+- Tryck på ”Alla som svarat Kommer är här” och ändra sedan bara dem som inte stämmer. Den som redan är markerad ändras inte.
+- Du kan ta närvaro även utan täckning. Den skickas när telefonen får kontakt igen.
+- Har någon annan markerat samma person senare, gäller den markeringen.
 
 ## Lägg till en gäst {#guests}
 

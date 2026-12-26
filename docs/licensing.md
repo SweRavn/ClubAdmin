@@ -91,7 +91,7 @@ by the CI check when added.
 | OpenTelemetry JS SDK and instrumentations (`@opentelemetry/*`) | Apache-2.0 |
 | import-in-the-middle | Apache-2.0 |
 | Vitest, Playwright | MIT, Apache-2.0 |
-| Figtree (the typeface; font files in `apps/web/src/fonts`, not a package) | OFL-1.1: free to use and bundle with software of any licence, not to be sold by itself; its licence text lies beside the files |
+| Figtree (the typeface; font files in `apps/web/src/fonts` and `apps/mobile/assets/fonts`, not a package) | OFL-1.1: free to use and bundle with software of any licence, not to be sold by itself; its licence text lies beside the files |
 | pnpm, Turborepo | MIT |
 
 ### Separate services (run alongside, not linked)

@@ -143,7 +143,9 @@ function Timeline({ match, activityId }: { match: Match; activityId: string }) {
       minute,
     });
   };
-  const moment = (text: string) => <Muted style={{ minWidth: 52 }}>{text}</Muted>;
+  const moment = (text: string) => (
+    <Muted style={{ minWidth: 52, fontVariant: ["tabular-nums"] }}>{text}</Muted>
+  );
   const openEntry = entries.find((e) => e.event.id === open && !follows(e.event.tool));
   const openNote = notes.notes.find((n) => n.id === open && n.mine);
 
@@ -261,7 +263,14 @@ function CorrectionSheet({
         {movable ? (
           <>
             <Muted>{t(isClock ? "clockTime" : "at")}</Muted>
-            <Body style={{ fontSize: theme.type.clock, fontWeight: "700" }} testID="correct-time">
+            <Body
+              style={{
+                fontSize: theme.type.clock,
+                fontWeight: "700",
+                fontVariant: ["tabular-nums"],
+              }}
+              testID="correct-time"
+            >
               {isClock
                 ? format.dateTime(new Date(at), {
                     hour: "2-digit",

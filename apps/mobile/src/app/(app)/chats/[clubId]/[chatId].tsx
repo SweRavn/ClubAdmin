@@ -16,16 +16,7 @@ import {
 } from "@laganda/shared";
 import { Stack } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  Alert,
-  FlatList,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";
 
 import { messageId } from "../../../../api/chat-ids.ts";
@@ -46,6 +37,7 @@ import { OutboxBanner } from "../../../../components/outbox-banner.tsx";
 import { useProtectScreen } from "../../../../components/protect-screen.ts";
 import { RoleBadge } from "../../../../components/role-badge.tsx";
 import { useIdParam } from "../../../../components/route-id.ts";
+import { Text, TextInput } from "../../../../components/text.tsx";
 import {
   Body,
   Button,

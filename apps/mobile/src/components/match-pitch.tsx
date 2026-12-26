@@ -7,10 +7,11 @@
 import { type MatchFormationCopy, type PitchDrawing, pitchDrawing } from "@laganda/shared";
 import type { ReactNode } from "react";
 import { memo, useMemo, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 import Svg, { Circle, Line, Path, Rect } from "react-native-svg";
 
 import { useTheme } from "../theme.ts";
+import { Text } from "./text.tsx";
 
 const Drawing = memo(function Drawing({
   drawing,

@@ -11,7 +11,7 @@ import { useTranslations } from "use-intl";
 import { useMe, useMyChats } from "../../../api/queries.ts";
 import { ClubMark } from "../../../components/club-mark.tsx";
 import { useCurrentClub } from "../../../state/club.tsx";
-import { useTheme } from "../../../theme.ts";
+import { useFontWeight, useTheme } from "../../../theme.ts";
 
 export default function TabsLayout() {
   const t = useTranslations();
@@ -20,6 +20,7 @@ export default function TabsLayout() {
   const { club } = useCurrentClub();
   const me = useMe();
   const look = me.data?.preferences?.sameColours ? null : club?.club.look;
+  const weight = useFontWeight();
   // The chat list is cached and kept fresh by the realtime connection.
   const chats = useMyChats();
   const unread = (chats.data?.pages ?? [])
@@ -42,7 +43,7 @@ export default function TabsLayout() {
         tabBarStyle: { backgroundColor: theme.colors.surface, borderTopColor: theme.colors.border },
         tabBarActiveTintColor: theme.colors.accent,
         tabBarInactiveTintColor: theme.colors.muted,
-        tabBarLabelStyle: { fontSize: theme.type.tiny, fontWeight: "600" },
+        tabBarLabelStyle: { fontSize: theme.type.tiny, fontWeight: weight.of("600") },
         tabBarIconStyle: { display: "none" },
         sceneStyle: { backgroundColor: theme.colors.bg },
       }}

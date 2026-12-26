@@ -7,7 +7,7 @@
 import { personLabel } from "@laganda/shared";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";
 
 import { usePrefetchExpenses } from "../../../api/expenses.ts";
@@ -21,6 +21,7 @@ import { DataAge } from "../../../components/data-age.tsx";
 import { MyDutiesSections } from "../../../components/duties.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
 import { useFamilyClubs } from "../../../components/my-clubs.ts";
+import { Text } from "../../../components/text.tsx";
 import {
   Button,
   EmptyState,

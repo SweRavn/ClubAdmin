@@ -3,12 +3,13 @@
 // opens, and a concert's programme on the activity's page.
 import type { UseMutationResult } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { useActivityWorks, useSheetMusic, type Work } from "../api/repertoire.ts";
 import { type SheetFile, sheetFiles } from "../cache/sheet-music.ts";
 import { useTheme } from "../theme.ts";
+import { Text } from "./text.tsx";
 import { Body, Button, Muted, Row, Section } from "./ui.tsx";
 
 interface Sheets {

@@ -7,13 +7,14 @@
 // stays 44 pt through its hit slop; `useAnswer` answers from a swipe.
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { useOutbox } from "../api/outbox.ts";
 import { type SchedulePage, useBookCarpoolSeat } from "../api/queries.ts";
 import { useSession } from "../state/session.tsx";
 import { useTheme } from "../theme.ts";
+import { Text, TextInput } from "./text.tsx";
 import { Button } from "./ui.tsx";
 
 type Status = "attending" | "not_attending";

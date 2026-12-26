@@ -7,7 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { usePathname } from "expo-router";
 import * as Updates from "expo-updates";
 import { useEffect, useRef, useState } from "react";
-import { AppState, StyleSheet, TextInput, View } from "react-native";
+import { AppState, StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import {
@@ -17,6 +17,7 @@ import {
   nothingToLose,
 } from "../state/app-update.ts";
 import { useTheme } from "../theme.ts";
+import { isTyping } from "./text.tsx";
 import { Body } from "./ui.tsx";
 
 /** Long enough to read, short enough not to be in the way. */
@@ -55,7 +56,7 @@ function Watcher() {
       nothingToLose({
         route: latest.current.route,
         unsent: client.isMutating(),
-        typing: TextInput.State.currentlyFocusedInput() !== null,
+        typing: isTyping(),
       });
 
     const apply = async () => {

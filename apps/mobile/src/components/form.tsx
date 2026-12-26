@@ -10,18 +10,11 @@ import { enumKey } from "@laganda/i18n";
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { onlineManager } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
-import {
-  AccessibilityInfo,
-  Platform,
-  Pressable,
-  Switch,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { AccessibilityInfo, Platform, Pressable, Switch, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { useTheme } from "../theme.ts";
+import { Text, TextInput } from "./text.tsx";
 import { Body, Button, Muted } from "./ui.tsx";
 
 /** The form's and each field's error codes from a failed request. */

@@ -10,7 +10,9 @@
 import { avatarFor, type Exactly, type PersonSummary } from "@laganda/shared";
 import { Image } from "expo-image";
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+
+import { Text } from "./text.tsx";
 
 /** Sizes in points: list rows, headers, the profile. */
 const SIZES = { xs: 24, sm: 32, md: 44, lg: 96 } as const;

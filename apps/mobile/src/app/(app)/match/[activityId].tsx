@@ -570,7 +570,9 @@ function PlayerLine({ player }: { player: MatchPlayer | undefined }) {
   const number = player?.jerseyNumber;
   return (
     <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 8 }}>
-      {number != null ? <Muted style={{ minWidth: 24 }}>{String(number)}</Muted> : null}
+      {number != null ? (
+        <Muted style={{ minWidth: 24, fontVariant: ["tabular-nums"] }}>{String(number)}</Muted>
+      ) : null}
       {player?.person ? (
         <PersonName avatar="xs" person={player.person} />
       ) : (

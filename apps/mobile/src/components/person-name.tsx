@@ -7,11 +7,12 @@
 import { type Exactly, personLabel, type PersonSummary } from "@laganda/shared";
 import { type Href, Link } from "expo-router";
 import type { ReactNode } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 import { useTheme } from "../theme.ts";
 import { PersonAvatar, type PersonAvatarSize } from "./person-avatar.tsx";
 import { ProtectedBadge } from "./protected-badge.tsx";
+import { Text } from "./text.tsx";
 
 export function PersonName<P extends PersonSummary>({
   person,

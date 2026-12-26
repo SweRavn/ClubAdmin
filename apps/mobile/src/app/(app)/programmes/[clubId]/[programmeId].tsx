@@ -7,7 +7,7 @@
 // Editing and laying out stay on the web.
 
 import { router, Stack, useLocalSearchParams } from "expo-router";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";
 
 import {
@@ -17,6 +17,7 @@ import {
 } from "../../../../api/queries.ts";
 import { ErrorView } from "../../../../components/error-view.tsx";
 import { useIdParam } from "../../../../components/route-id.ts";
+import { Text } from "../../../../components/text.tsx";
 import { Body, Loading, Muted, Row, Screen, Section } from "../../../../components/ui.tsx";
 import { useTheme } from "../../../../theme.ts";
 import NotFound from "../../../+not-found.tsx";

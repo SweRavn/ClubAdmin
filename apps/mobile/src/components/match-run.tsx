@@ -12,7 +12,7 @@ import {
 } from "@laganda/shared";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { useEffect, useState } from "react";
-import { Alert, Pressable, Text, View } from "react-native";
+import { Alert, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslations } from "use-intl";
 
@@ -25,6 +25,7 @@ import {
 import { useTheme } from "../theme.ts";
 import { claim, clockEvent, type LogTool, stepText } from "./match-logic.ts";
 import { ClockText, eventText } from "./match-parts.tsx";
+import { Text } from "./text.tsx";
 import { Body, Button, LinkButton, Muted, Row, Section } from "./ui.tsx";
 
 /** How long "Ångra" stays. */

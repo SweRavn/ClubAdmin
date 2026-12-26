@@ -15,10 +15,24 @@ import {
   lookTheme,
   PRODUCT_LOOK,
 } from "@laganda/shared";
-import { createContext, createElement, type ReactNode, useContext, useMemo, useState } from "react";
-import { useColorScheme } from "react-native";
+import {
+  createContext,
+  createElement,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+import { AccessibilityInfo, type TextStyle, useColorScheme } from "react-native";
 
 import { appSettings } from "./cache/settings.ts";
+
+/**
+ * The typeface of the whole app. The files are built into the app under this
+ * name (app.config.ts), so nothing is loaded at start.
+ */
+export const FONT_FAMILY = "Figtree";
 
 export type Density = "compact" | "comfortable";
 export const DENSITIES: readonly Density[] = ["compact", "comfortable"];
@@ -148,7 +162,73 @@ const DensityContext = createContext<{ density: Density; setDensity: (d: Density
   setDensity: () => undefined,
 });
 
-/** The user's theme preference (GET /me) and the chosen club's look for everything below. */
+type FontWeight = "400" | "500" | "600" | "700" | "800";
+
+/** The weight of a style, which may be a number or a word. */
+export function fontWeightOf(weight: TextStyle["fontWeight"]): FontWeight {
+  if (weight == null || weight === "normal") return "400";
+  if (weight === "bold") return "700";
+  const known = String(weight);
+  return known in BOLDER ? (known as FontWeight) : Number(known) < 400 ? "400" : "800";
+}
+
+/** One step up, among the weights the app has files for. */
+const BOLDER: Record<FontWeight, FontWeight> = {
+  "400": "600",
+  "500": "700",
+  "600": "700",
+  "700": "800",
+  "800": "800",
+};
+
+const plainWeight = { bold: false, of: (weight: FontWeight) => weight };
+const bolderWeight = { bold: true, of: (weight: FontWeight) => BOLDER[weight] };
+const FontWeightContext = createContext<typeof plainWeight>(plainWeight);
+
+/**
+ * "Bold Text" in the iPhone's settings: iOS makes only its own font bolder, so
+ * the app takes the next weight itself. React Native does not tell of the same
+ * setting on Android (it is always off there, as it was with Android's font).
+ */
+export function useFontWeight() {
+  return useContext(FontWeightContext);
+}
+
+function useBoldText(): boolean {
+  const [bold, setBold] = useState(false);
+  useEffect(() => {
+    let current = true;
+    AccessibilityInfo.isBoldTextEnabled().then(
+      (on) => current && setBold(on),
+      () => undefined,
+    );
+    const subscription = AccessibilityInfo.addEventListener("boldTextChanged", setBold);
+    return () => {
+      current = false;
+      subscription.remove();
+    };
+  }, []);
+  return bold;
+}
+
+/** The typeface for the titles, tabs and badges that the navigation draws itself. */
+export function useNavigationFonts() {
+  const { of } = useFontWeight();
+  return useMemo(() => {
+    const font = (weight: FontWeight) => ({ fontFamily: FONT_FAMILY, fontWeight: of(weight) });
+    return {
+      regular: font("400"),
+      medium: font("500"),
+      bold: font("600"),
+      heavy: font("700"),
+    };
+  }, [of]);
+}
+
+/**
+ * The user's theme preference (GET /me), the chosen club's look and the
+ * phone's bold text for everything below.
+ */
 export function ThemeProvider({
   preference,
   look,
@@ -172,10 +252,15 @@ export function ThemeProvider({
           }),
     [variant, primaryColour, accentColour],
   );
+  const weight = useBoldText() ? bolderWeight : plainWeight;
   return createElement(
     ThemeContext.Provider,
     { value: preference },
-    createElement(LookContext.Provider, { value: club }, children),
+    createElement(
+      LookContext.Provider,
+      { value: club },
+      createElement(FontWeightContext.Provider, { value: weight }, children),
+    ),
   );
 }
 

@@ -12,7 +12,7 @@ import {
   rotatesPeople,
 } from "@laganda/shared";
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import type { MatchPlayer, NewMatchEvent } from "../api/matches.ts";
@@ -26,6 +26,7 @@ import {
   suggestedOrder,
 } from "./match-logic.ts";
 import { Sheet } from "./match-parts.tsx";
+import { Text } from "./text.tsx";
 import { Body, Button, LinkButton, Muted, Row, Section } from "./ui.tsx";
 
 interface Shown {
