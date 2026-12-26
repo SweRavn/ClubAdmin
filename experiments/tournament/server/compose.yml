@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# The standalone tournament server on its own machine, with Caddy for HTTPS.
+# The server for the small apps (tournament, feedback) on its own machine,
+# with Caddy for HTTPS.
 # In this directory: echo TOURNAMENT_DOMAIN=turnering.example.se > .env
 #                    docker compose up -d --build
 # If Caddy (Laganda's) already holds ports 80/443 on the machine, run only
@@ -8,12 +9,14 @@ name: tournament
 services:
   tournament:
     build:
-      context: ..
-      dockerfile: server/Dockerfile
+      context: ../..
+      dockerfile: tournament/server/Dockerfile
     restart: unless-stopped
     environment:
       TRUST_PROXY: "1"
       RETENTION_DAYS: ${RETENTION_DAYS:-30}
+      # Feedback: all sessions together on the disk, mostly pictures.
+      FEEDBACK_MAX_MB: ${FEEDBACK_MAX_MB:-5000}
     volumes:
       - data:/data
     ports:
