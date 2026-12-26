@@ -24,6 +24,7 @@ import {
   applyAttendance,
   type AttendanceWrite,
   isStopped,
+  noteSentWith,
   OUTBOX_KEY,
   registerAttendance,
   restoreAttendance,
@@ -34,6 +35,7 @@ import {
 import { type CashDeskEntryWrite, sendCashDeskEntry } from "./cash-desk-receipts.ts";
 import { type PurchaseClaimWrite, sendPurchaseClaim } from "./purchase-claims.ts";
 import { retryDelay, shouldRetry } from "./query-client.ts";
+import { toServerTime } from "./server-clock.ts";
 
 export { OUTBOX_KEY };
 const FAILURES_KEY = ["outbox", "failures"] as const;
@@ -98,13 +100,15 @@ export async function sendWrite(api: ApiClient, write: OutboxWrite): Promise<unk
     return result.data;
   }
   if (write.kind === "attendance") {
+    const offset = noteSentWith(write);
     const result = await api.PUT("/api/v1/activities/{activityId}/attendance", {
       params: { path: { activityId: write.activityId } },
-      headers,
+      // Corrected times are another body.
+      headers: offset ? { "idempotency-key": `${write.key}.${offset}` } : headers,
       body: {
         marks: write.marks.map(({ madeAt, ...m }) => ({
           ...m,
-          recordedAt: madeAt ?? write.madeAt,
+          recordedAt: toServerTime(madeAt ?? write.madeAt),
         })),
         ...(write.correctedReason ? { correctedReason: write.correctedReason } : {}),
       },

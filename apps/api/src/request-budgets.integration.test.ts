@@ -736,6 +736,7 @@ const CASES: Case[] = [
       `/api/v1/groups/${key("svk-f2017")}/attendance?from=${daysFromNow(-30)}&to=${daysFromNow(0)}&limit=1`,
     // The sessions and their marks; the member statistics' page is one person
     // (limit=1). Measured 16 statements, 230→534 pages; P2.8: 17, 250→599.
+    // P3.34: who lacks a mark, in the statement that says what has any: 17, 348→632.
     statements: 17,
     pages: 660,
   },

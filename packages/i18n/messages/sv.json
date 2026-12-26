@@ -563,7 +563,7 @@
     "carpoolAdultsOnly": "Samåkningsförval kan bara vuxna ställa in.",
     "newAnnouncement": "Nytt anslag",
     "coming": "Kommande",
-    "attendanceWaitingIntro": "Pass i dina grupper som har börjat men saknar närvaro.",
+    "attendanceWaitingIntro": "Pass i dina grupper där någon saknar närvaro.",
     "attendanceWaiting": "Väntar på närvaro",
     "attendanceNoneWaiting": "Inga pass väntar på närvaro.",
     "addGuest": "Lägg till gäst",
@@ -6833,7 +6833,9 @@
     "onPhone": "Sparat i telefonen. Skickas strax.",
     "sent": "Allt är skickat.",
     "refused": "Markeringarna togs inte emot och är borttagna. {reason}",
-    "newer": "Någon annan har markerat senare. Det är den markeringen som gäller."
+    "newer": "Någon annan har markerat senare. Det är den markeringen som gäller.",
+    "left": "{count, plural, one {# kvar att markera} other {# kvar att markera}}",
+    "early": "Närvaron har inte öppnat än. Markeringarna är kvar i telefonen och skickas när den öppnar."
   },
   "pictures": {
     "title": "Profilbild",

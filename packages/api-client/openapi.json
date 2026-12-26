@@ -1875,6 +1875,34 @@
             "items": {
               "$ref": "#/components/schemas/GrantHint"
             }
+          },
+          "window": {
+            "type": "object",
+            "properties": {
+              "startsAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "lockDays": {
+                "type": "integer"
+              },
+              "cancelled": {
+                "type": "boolean"
+              },
+              "mayRecord": {
+                "type": "boolean"
+              },
+              "mayCorrect": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "startsAt",
+              "lockDays",
+              "cancelled",
+              "mayRecord",
+              "mayCorrect"
+            ]
           }
         },
         "required": [
@@ -39685,6 +39713,9 @@
           "timeZone": {
             "type": "string"
           },
+          "lockDays": {
+            "type": "integer"
+          },
           "sessions": {
             "type": "array",
             "items": {
@@ -39722,6 +39753,12 @@
                   "items": {
                     "$ref": "#/components/schemas/GrantHint"
                   }
+                },
+                "unmarked": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 }
               },
               "required": [

@@ -16,6 +16,7 @@ import {
 
 import { useSession } from "../state/session.tsx";
 import { data } from "./response.ts";
+import { serverNow } from "./server-clock.ts";
 
 export type Schemas = components["schemas"];
 export type Me = Schemas["Me"];
@@ -117,14 +118,14 @@ export function useMyPermissions(clubId: string) {
   });
 }
 
+export const myGroupsQuery = (api: ApiClient, scope: Scope) => ({
+  queryKey: ["groups", ...scope] as const,
+  queryFn: async () => data(await api.GET("/api/v1/me/groups")),
+});
+
 export function useMyGroups() {
   const { api, personId } = useSession();
-  const scope = useScope();
-  return useQuery({
-    queryKey: ["groups", ...scope],
-    queryFn: async () => data(await api.GET("/api/v1/me/groups")),
-    enabled: personId !== null,
-  });
+  return useQuery({ ...myGroupsQuery(api, useScope()), enabled: personId !== null });
 }
 
 export function useClub(clubId: string) {
@@ -474,18 +475,27 @@ export function useResponseList(activityId: string, enabled: boolean) {
 }
 
 /** The attendance sheet (leaders); kept in the cache for taking attendance offline. */
+export const attendanceQuery = (api: ApiClient, scope: Scope, activityId: string) => ({
+  queryKey: ["attendance", activityId, ...scope] as const,
+  queryFn: async () =>
+    data(
+      await api.GET("/api/v1/activities/{activityId}/attendance", {
+        params: { path: { activityId } },
+      }),
+    ),
+});
+
 export function useAttendance(activityId: string, enabled = true) {
   const { api } = useSession();
+  return useQuery({ ...attendanceQuery(api, useScope(), activityId), enabled });
+}
+
+/** The sheets this phone has, without asking for any ("Närvaro" counts with them). */
+export function useCachedSheets(activityIds: readonly string[]) {
+  const { api } = useSession();
   const scope = useScope();
-  return useQuery({
-    queryKey: ["attendance", activityId, ...scope],
-    queryFn: async () =>
-      data(
-        await api.GET("/api/v1/activities/{activityId}/attendance", {
-          params: { path: { activityId } },
-        }),
-      ),
-    enabled,
+  return useQueries({
+    queries: activityIds.map((id) => ({ ...attendanceQuery(api, scope, id), enabled: false })),
   });
 }
 
@@ -1763,27 +1773,29 @@ export function useSetInvitee(activityId: string) {
   });
 }
 
-/** How far back "Närvaro" looks: the default attendance lock (ADR 0035). */
+/** How far back "Närvaro" looks until the club has said how long its attendance is open. */
 export const ATTENDANCE_LOOKBACK_DAYS = DEFAULT_ATTENDANCE_LOCK_DAYS;
 
 /**
- * "Närvaro": the sessions of the groups I lead that have started and have no
- * marks yet, newest first. One request per group, cached for the hall.
+ * "Närvaro": the sessions of the groups I lead that have started, as far
+ * back as they are open for marks; how many marks they lack is in
+ * attendance-logic.ts. One request per group, cached.
  */
 export function useSessionsWaitingForAttendance(groupIds: readonly string[]) {
   const { api, personId } = useSession();
   const scope = useScope();
+  const client = useQueryClient();
   const results = useQueries({
-    queries: groupIds.map((groupId) => ({
-      queryKey: ["attendance", "group", groupId, ...scope],
-      queryFn: async () => {
-        const now = Date.now();
+    queries: groupIds.map((groupId) => {
+      const queryKey = ["attendance", "group", groupId, ...scope];
+      const read = async (days: number) => {
+        const now = serverNow();
         return data(
           await api.GET("/api/v1/groups/{groupId}/attendance", {
             params: {
               path: { groupId },
               query: {
-                from: new Date(now - ATTENDANCE_LOOKBACK_DAYS * 86_400_000).toISOString(),
+                from: new Date(now - days * 86_400_000).toISOString(),
                 to: new Date(now).toISOString(),
                 // The sessions only: the member statistics' page is one person.
                 limit: 1,
@@ -1791,9 +1803,20 @@ export function useSessionsWaitingForAttendance(groupIds: readonly string[]) {
             },
           }),
         );
-      },
-      enabled: personId !== null,
-    })),
+      };
+      return {
+        queryKey,
+        queryFn: async () => {
+          const known =
+            client.getQueryData<Schemas["GroupAttendance"]>(queryKey)?.lockDays ??
+            ATTENDANCE_LOOKBACK_DAYS;
+          const page = await read(known);
+          // A club that locks later than most, the first time.
+          return page.lockDays && page.lockDays > known ? read(page.lockDays) : page;
+        },
+        enabled: personId !== null,
+      };
+    }),
   });
   return {
     results,
@@ -1801,6 +1824,8 @@ export function useSessionsWaitingForAttendance(groupIds: readonly string[]) {
       (r.data?.sessions ?? []).map((s) => ({
         ...s,
         groupId: groupIds[index]!,
+        lockDays: r.data!.lockDays,
+        readAt: r.dataUpdatedAt,
         timeZone: r.data!.timeZone,
       })),
     ),

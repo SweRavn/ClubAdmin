@@ -13907,6 +13907,14 @@ export interface components {
       }[];
       hasProtected: boolean;
       hints: components["schemas"]["GrantHint"][];
+      window?: {
+        /** Format: date-time */
+        startsAt: string;
+        lockDays: number;
+        cancelled: boolean;
+        mayRecord: boolean;
+        mayCorrect: boolean;
+      };
     };
     AttendanceMark: {
       person: components["schemas"]["PersonSummary"];
@@ -23390,6 +23398,7 @@ export interface components {
     };
     GroupAttendance: {
       timeZone: string;
+      lockDays?: number;
       sessions: {
         /** Format: uuid */
         activityId: string;
@@ -23403,6 +23412,7 @@ export interface components {
         present: number;
         leadersPresent: number;
         hints: components["schemas"]["GrantHint"][];
+        unmarked?: number | null;
       }[];
       members: {
         person: components["schemas"]["PersonSummary"];

@@ -33,6 +33,8 @@ Der er det ingen lagreknapp. Hvert trykk lagres på telefonen med en gang og sen
 
 - Trykk på «Alle som har svart Kommer, er her», og endre så bare dem som ikke stemmer. Den som allerede er markert, endres ikke.
 - Du kan registrere oppmøte også uten dekning. Det sendes når telefonen får kontakt igjen.
+- Under «Oppmøte» blir økten liggende til alle har en markering, med hvor mange som er igjen.
+- Har appen hatt kontakt de siste dagene, ligger listene for de neste øktene dine allerede på telefonen.
 - Har noen andre markert den samme personen senere, gjelder den markeringen.
 
 ## Legg til en gjest {#guests}

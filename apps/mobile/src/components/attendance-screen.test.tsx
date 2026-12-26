@@ -159,6 +159,34 @@ describe("AttendanceScreen", () => {
     expect(PUT).toHaveBeenCalledTimes(1);
   });
 
+  it("opens by the phone's clock a sheet that was fetched the day before", async () => {
+    onlineManager.setOnline(false);
+    const window = {
+      startsAt: new Date(Date.now() + 90 * 60_000).toISOString(),
+      lockDays: 30,
+      cancelled: false,
+      mayRecord: true,
+      mayCorrect: false,
+    };
+    mockSheet = sheetOf({ open: false, canRecord: false, window });
+    show();
+    expect(screen.getByText("Närvaro kan tas från en timme före start.")).toBeTruthy();
+    await press("mark-present-Didrik");
+    expect(checked("present", "Didrik").checked).toBe(false);
+    // Half an hour later, with the screen still open.
+    await wait(31 * 60_000);
+    await press("mark-present-Didrik");
+    expect(checked("present", "Didrik").checked).toBe(true);
+    // Fetched anew: moved to tomorrow. The mark stays on the phone, and says so.
+    screen.unmount();
+    mockSheet = sheetOf({
+      window: { ...window, startsAt: new Date(Date.now() + 86_400_000).toISOString() },
+    });
+    show();
+    expect(checked("present", "Didrik").checked).toBe(true);
+    expect(screen.getByText(/^Närvaron har inte öppnat än/)).toBeTruthy();
+  });
+
   it("sends at once when the leader leaves", async () => {
     show();
     await press("mark-present-Didrik");

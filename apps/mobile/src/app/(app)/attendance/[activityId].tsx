@@ -16,7 +16,7 @@ import { enumKey } from "@laganda/i18n";
 import { personLabel, type PersonSummary } from "@laganda/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { Stack, useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslations } from "use-intl";
@@ -35,7 +35,8 @@ import {
   useGroupsMembers,
   useMyGroups,
 } from "../../../api/queries.ts";
-import { isLeaderFunction } from "../../../components/attendance-logic.ts";
+import { serverNow } from "../../../api/server-clock.ts";
+import { isLeaderFunction, sheetAccess } from "../../../components/attendance-logic.ts";
 import { ErrorView } from "../../../components/error-view.tsx";
 import { useOnline } from "../../../components/form.tsx";
 import { PersonName } from "../../../components/person-name.tsx";
@@ -79,7 +80,22 @@ function Sheet({ activityId }: { activityId: string }) {
   const [reason, setReason] = useState("");
   /** Guests added on this phone (shown until the sheet lists them). */
   const [guests, setGuests] = useState<PersonSummary[]>([]);
-  const data = sheet.data;
+  const { data: stored } = sheet;
+  // By the clock, not as it was when the sheet was fetched (P3.34).
+  const data = stored && { ...stored, ...sheetAccess(stored, serverNow()) };
+  const opensAt = data && !data.open ? data.opensAt : null;
+  const [ticks, setTicks] = useState(0);
+  // It opens while one looks at it; marks the server would not have before are sent.
+  useEffect(() => {
+    if (opensAt === null) return;
+    // setTimeout takes no more than 24 days.
+    const ms = Math.min(Math.max(opensAt - serverNow(), 0) + 1000, 86_400_000);
+    const timer = setTimeout(() => {
+      setTicks((n) => n + 1);
+      if (serverNow() >= opensAt) flush();
+    }, ms);
+    return () => clearTimeout(timer);
+  }, [opensAt, flush, ticks]);
   useProtectScreen(data?.hasProtected === true, `attendance-${activityId}`);
   // Leaving the screen, in any way: what waits is sent at once.
   useFocusEffect(useCallback(() => flush, [flush]));
@@ -348,6 +364,7 @@ function Sheet({ activityId }: { activityId: string }) {
         waiting={Object.keys(unsent).length > 0}
         recorded={everyone.some((m) => m.status !== null)}
         editable={editable}
+        early={!data.open}
         stale={stale.length}
         onStaleSeen={dismissStale}
       />
@@ -377,6 +394,7 @@ function StateBar({
   waiting,
   recorded,
   editable,
+  early,
   stale,
   onStaleSeen,
 }: {
@@ -384,6 +402,8 @@ function StateBar({
   waiting: boolean;
   recorded: boolean;
   editable: boolean;
+  /** Not open: marks made by a wrong clock, or before the activity was moved. */
+  early: boolean;
   stale: number;
   onStaleSeen: () => void;
 }) {
@@ -399,7 +419,14 @@ function StateBar({
     return key === "common.other" ? t("joinErrors.failed") : t(key);
   });
   const [state, text] = waiting
-    ? ["phone", online ? t("attendanceMarks.onPhone") : t("mobile.attendanceOffline")]
+    ? [
+        "phone",
+        early
+          ? t("attendanceMarks.early")
+          : online
+            ? t("attendanceMarks.onPhone")
+            : t("mobile.attendanceOffline"),
+      ]
     : recorded
       ? ["sent", t("attendanceMarks.sent")]
       : ["none", online ? t("attendanceMarks.hint") : t("mobile.attendanceOffline")];
