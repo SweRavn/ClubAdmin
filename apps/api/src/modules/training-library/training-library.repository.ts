@@ -2,13 +2,14 @@
 // The training library's tables (P3.13 part A, migration 0114). Every query
 // starts from the club's, an item's or a version's index.
 import { type SQL, sql, type Tx } from "@laganda/db";
-import type {
-  TrainingContent,
-  TrainingCredit,
-  TrainingItemKind,
-  TrainingItemsQuery,
-  TrainingItemStatus,
-  TrainingPicture,
+import {
+  markdownToPlain,
+  type TrainingContent,
+  type TrainingCredit,
+  type TrainingItemKind,
+  type TrainingItemsQuery,
+  type TrainingItemStatus,
+  type TrainingPicture,
 } from "@laganda/shared";
 
 const uuidArray = (ids: readonly string[]) => `{${[...new Set(ids)].join(",")}}`;
@@ -297,7 +298,8 @@ const filterValues = (c: TrainingContent) => ({
   title: c.title,
   language: c.language,
   profile_key: c.profileKey,
-  purpose: c.purpose,
+  // Only searched: the words, not the signs around them.
+  purpose: c.purpose && (markdownToPlain(c.purpose, { pictures: true }).slice(0, 2000) || null),
   age_from: c.ageFrom,
   age_to: c.ageTo,
   players_from: c.playersFrom,

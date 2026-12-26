@@ -341,7 +341,7 @@ schedule (Ola left two years ago).
   Erik has written six exercises for SVK and the session "Volleyboll 9 år —
   hösttermin" of them (80 of 90 minutes, with a break), shown to the club's
   leaders, and "Hoppserve steg för steg", still his draft. "Fingerslag i
-  trianglar" has a film link and a drawing made for the demo
+  trianglar" has a film link and, inside its instructions, a drawing made for the demo
   (`docs/demodata/training/`, written only when the seed has object storage).
   Open `/clubs/<svk>/training` as Erik, or as Johan, who does not see the
   draft. The session is the plan of F2017's weekly series from today, with the

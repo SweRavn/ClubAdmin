@@ -49,6 +49,8 @@ export function fillForm(form: HTMLFormElement, fields: [string, string][]): voi
       // Several fields with one name (rows): each takes the next value.
       element.value = wanted.shift() ?? "";
       values.set(element.name, wanted);
+      // The text editor on it reads it again; the form is told by its caller.
+      if (element instanceof HTMLTextAreaElement) element.dispatchEvent(new Event("input"));
     }
   }
 }

@@ -4,7 +4,7 @@
 // parser) open outside the app. Headings and, for governing documents
 // (`settings`), settings markers (P2.4), shown as their marked value.
 import { type MarkdownInline, parseMarkdown } from "@laganda/shared";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { Linking, Text, View } from "react-native";
 
 import { useTheme } from "../theme.ts";
@@ -55,6 +55,7 @@ export function Markdown({
   testID,
   settings = false,
   size,
+  picture,
 }: {
   source: string;
   testID?: string;
@@ -62,6 +63,11 @@ export function Markdown({
   size?: number;
   /** Show settings markers (governing documents). */
   settings?: boolean;
+  /**
+   * The text can have pictures of its own (ADR 0088): shows one, with what the
+   * text says that it shows. Null: it is not there for this reader.
+   */
+  picture?: (id: string, alt: string) => ReactNode;
 }) {
   const theme = useTheme();
   const heading = { 1: theme.type.h1, 2: theme.type.title, 3: theme.type.h2 } as const;
@@ -69,8 +75,10 @@ export function Markdown({
   const text = { color: theme.colors.fg, fontSize, lineHeight: fontSize + 6 };
   return (
     <View style={{ gap: theme.space(2) }} testID={testID}>
-      {parseMarkdown(source, { settings }).map((block, i) =>
-        block.type === "heading" ? (
+      {parseMarkdown(source, { settings, pictures: Boolean(picture) }).map((block, i) =>
+        block.type === "picture" ? (
+          <Fragment key={i}>{picture?.(block.id, block.alt)}</Fragment>
+        ) : block.type === "heading" ? (
           <Text
             key={i}
             accessibilityRole="header"

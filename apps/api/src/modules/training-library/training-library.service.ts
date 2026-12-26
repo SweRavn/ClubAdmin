@@ -33,6 +33,7 @@ import {
   trainingPictureObjectKey,
   type TrainingPictureSize,
   trainingPictureUploadKey,
+  trainingTextPictures,
   type TrainingVersion,
   uuidv7,
 } from "@laganda/shared";
@@ -75,7 +76,14 @@ function partsOf({
   blocks,
   ...content
 }: TrainingContent & Omit<Parts, "content">): Parts {
-  return { content, pictures, blocks };
+  // What a text says that its picture shows is the picture's description too,
+  // unless it has one of its own (sharing outside the club needs it, ADR 0078).
+  const said = new Map(trainingTextPictures(content).map((p) => [p.id, p.alt.slice(0, 300)]));
+  return {
+    content,
+    pictures: pictures.map(({ id, alt }) => ({ id, alt: alt ?? (said.get(id)?.trim() || null) })),
+    blocks,
+  };
 }
 
 export class TrainingLibraryService {

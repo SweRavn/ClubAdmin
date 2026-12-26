@@ -556,7 +556,9 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   `X-Frame-Options`, `nosniff`, `Referrer-Policy: same-origin`, COOP/CORP,
   `Permissions-Policy` and HSTS. `next dev` alone relaxes the policy (eval,
   inline styles, no Trusted Types); the production build is checked in CI
-  (ADR 0027). No analytics or third-party scripts; URLs carry IDs only, never
+  (ADR 0027). Signed-in pages allow one Trusted Types policy beside Next.js'
+  own, `ProseMirrorClipboard`: the text editor reads pasted HTML in an inert
+  document and takes only what its schema has (ADR 0088). No analytics or third-party scripts; URLs carry IDs only, never
   personal data.
 - The help (`/help/...`, P3.14) is public and the same for everyone: the
   server reads no session or other cookie there and sets none (`getSession`

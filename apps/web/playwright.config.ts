@@ -188,11 +188,17 @@ export default defineConfig({
           testMatch: /training-library\.spec\.ts/,
           dependencies: ["bookings"],
         },
+        // The text editor (P3.28), on an exercise of Erik's own that he takes away again.
+        {
+          name: "text-editor",
+          testMatch: /text-editor\.spec\.ts/,
+          dependencies: ["training-library"],
+        },
         // Training plans (P3.13): Erik on F2017's series and one training of it.
         {
           name: "training-plans",
           testMatch: /training-plans\.spec\.ts/,
-          dependencies: ["training-library"],
+          dependencies: ["text-editor"],
         },
         // Budgets (P3.10): Sara fills in SVK's draft and adopts it on the annual meeting's
         // agenda; Mikael follows it up, Erik reads F2017's.
