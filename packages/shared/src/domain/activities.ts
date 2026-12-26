@@ -230,6 +230,27 @@ export const CancelActivitySchema = z
   .openapi("CancelActivityRequest");
 export type CancelActivityInput = z.input<typeof CancelActivitySchema>;
 
+/** What cancelling does (P3.33): how many people are told, never who. */
+export const ActivityCancellationSchema = z
+  .object({
+    /** People with an account who get a notice: the participants and their guardians. */
+    recipients: z.number().int(),
+    /** Why nobody is told: it has started, or is more than NOTICE_HORIZON_DAYS ahead. */
+    untold: z.enum(["started", "far_ahead"]).nullable(),
+  })
+  .openapi("ActivityCancellation");
+export type ActivityCancellation = z.infer<typeof ActivityCancellationSchema>;
+
+/** What a new activity in the group starts with (P3.33): the kind added last, else practice. */
+export const ActivityDefaultsSchema = z
+  .object({
+    kind: z.enum(ACTIVITY_KINDS),
+    /** One of the group's profile's own kinds, if it was one and still is. */
+    profileKind: z.string().nullable(),
+  })
+  .openapi("ActivityDefaults");
+export type ActivityDefaults = z.infer<typeof ActivityDefaultsSchema>;
+
 // --- Series --------------------------------------------------------------------
 
 export const SeriesSlotSchema = z

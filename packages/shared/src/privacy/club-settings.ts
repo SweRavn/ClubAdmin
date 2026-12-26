@@ -125,6 +125,14 @@ export const CLUB_SETTINGS = {
     default: true,
     decidedBy: "manager",
   },
+  // "Done" in attendance tells the parents of a child who was expected and did
+  // not come (P3.33, ADR 0035).
+  absence_notices: {
+    field: "absenceNotices",
+    type: "boolean",
+    default: false,
+    decidedBy: "manager",
+  },
   // Match documentation (P3.22, ADR 0072): each tool is turned on and off.
   match_notes: {
     field: "matchNotes",

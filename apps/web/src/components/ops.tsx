@@ -73,6 +73,7 @@ export const OPS_NAVIGATION: readonly {
     links: [
       { key: "operators", href: "/ops/operators" },
       { key: "log", href: "/ops/operators/log" },
+      { key: "testUsers", href: "/ops/test-users" },
     ],
   },
 ];

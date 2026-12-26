@@ -279,7 +279,8 @@ schedule (Ola left two years ago).
   history). An extra F2017 session ("Extrapass inför matchen") starts half
   an hour before seeding, so attendance can be taken at once (Maestro flow
   09) and the app's "Närvaro" lists it as waiting for marks (P2.7g). Generated players are in their groups since last year, so past
-  sessions have them on the roster.
+  sessions have them on the roster. IKN tells parents when a child did not
+  come ("Done" in attendance, P3.33); SVK and FIL have it off, as new clubs.
 - **Events** (P1.6, ADR 0038, `apps/api/src/seed/steps/events.ts`, through
   the events service): Erik's "Höstcupen i Strandviken" for SVK F2017 in 12
   days (six places, offers on the waiting list with 24 hours to answer, sign
@@ -806,6 +807,9 @@ schedule (Ola left two years ago).
   message sent two days ago (`/ops/messages`) has been confirmed by every
   club but Fjordvik; Kari opens and confirms it at
   `/me/platform-messages/<id>`, the ID from the console.
+- **A tester** (S.4): Karin may change her app to the test server
+  (`/ops/test-users`, "Karin, lagvyn"). It shows in the app only with
+  `TEST_SERVER_SWITCH=true` and a build that knows of a test server.
 
 ## Club-defined roles (P1.15)
 

@@ -233,11 +233,17 @@ export default defineConfig({
         { name: "saving", testMatch: /saving\.spec\.ts/, dependencies: ["about"] },
         // Taps and errors on a phone (P3.33): attendance, answers, writing to the leaders.
         { name: "easier-web", testMatch: /easier-web\.spec\.ts/, dependencies: ["saving"] },
+        // Short forms (P3.33 part D): a new activity, a role, "Done" in IKN P2012's attendance.
+        {
+          name: "short-forms",
+          testMatch: /short-forms\.spec\.ts/,
+          dependencies: ["easier-web"],
+        },
         // Pages and a form without client JavaScript (ADR 0055): Erik changes his phone and back.
         {
           name: "no-javascript",
           testMatch: /no-javascript\.spec\.ts/,
-          dependencies: ["easier-web"],
+          dependencies: ["short-forms"],
         },
         // New clubs, several administrators and the guide (ADR 0087): clubs of its own.
         {
@@ -247,5 +253,11 @@ export default defineConfig({
         },
         // The club's own look (P3.32): Lars changes Fjordvik's, put back at the end.
         { name: "club-look", testMatch: /club-look\.spec\.ts/, dependencies: ["club-setup"] },
+        // Group administration, history, pictures, privacy and waiting lists (P1.8-P1.10, P3.3).
+        { name: "groups-admin", testMatch: /groups-admin\.spec\.ts/, dependencies: ["club-look"] },
+        { name: "history", testMatch: /history\.spec\.ts/, dependencies: ["groups-admin"] },
+        { name: "pictures", testMatch: /pictures\.spec\.ts/, dependencies: ["history"] },
+        { name: "waitlists", testMatch: /waitlists\.spec\.ts/, dependencies: ["pictures"] },
+        { name: "privacy", testMatch: /privacy\.spec\.ts/, dependencies: ["waitlists"] },
       ],
 });

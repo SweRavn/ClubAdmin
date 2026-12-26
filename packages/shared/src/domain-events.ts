@@ -372,6 +372,14 @@ export const DOMAIN_EVENTS = {
     change: z.enum(["set", "withdrawn"]),
   }),
   "attendance.recorded": z.object({ clubId: id, activityId: id }),
+  /** "Done" (P3.33): children whose guardians are told that they did not come, or came after all. */
+  "attendance.done": z.object({
+    clubId: id,
+    activityId: id,
+    byPersonId: id,
+    absent: z.array(id),
+    arrived: z.array(id),
+  }),
   /** Events with sign-up (P1.6): created, updated, published, cancelled, deleted. */
   "event.changed": z.object({
     clubId: id,

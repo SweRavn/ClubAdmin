@@ -5,7 +5,9 @@
 
 import { createMMKV } from "react-native-mmkv";
 
-const settings = createMMKV({ id: "settings" });
+import { named } from "../server.ts";
+
+const settings = createMMKV({ id: named("settings") });
 
 export const appSettings = {
   lastClub: (personId: string) => settings.getString(`last-club.${personId}`) ?? null,

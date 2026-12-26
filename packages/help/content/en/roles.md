@@ -18,6 +18,8 @@ updated: 2026-12-24
 
 A group role applies in the group where it is given, not in its subgroups. Give the role in every group where the person should have it. Group owners always keep their rights in the subgroups too.
 
+Does someone get a new task in the group? Open the group's members and choose “Change role” by the name. The old role ends when the new one starts. Any other roles the person has in the group stay.
+
 ## Club managers and protected identity {#managers}
 
 Club managers always see which members have protected identity, but not their details, unless they also hold a role that gives them. That is needed to find every member and give them roles.

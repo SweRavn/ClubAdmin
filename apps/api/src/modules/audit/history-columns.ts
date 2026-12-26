@@ -449,6 +449,8 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       recorded_by_person_id: "hidden",
       recorded_at: "hidden",
       corrected_reason: text("corrected_reason"),
+      guardians_told: "name_only",
+      guardians_told_at: "hidden",
     },
   },
   {
@@ -682,6 +684,7 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       group_owners_admit_to_club: "name_only",
       hide_minor_pictures: "name_only",
       write_to_leaders: "name_only",
+      absence_notices: "name_only",
       match_playing_time: "name_only",
       match_score: "name_only",
       match_notes: "name_only",
@@ -898,6 +901,8 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   "public.platform_operator_capabilities": "what the operators may do; never shown to clubs",
   "public.platform_messages":
     "the operators' messages to the clubs (global, operators); a club reads the message itself",
+  "public.test_server_users":
+    "who may switch the app to the test server (S.4); operators only, never shown to clubs",
   "public.suspicious_networks": "the operators' address ranges (S.1); never shown to clubs",
   "public.hosting_organizations":
     "the installation's hosting organisation (global, operators); changes are in the audit log (hosting_organization.*)",

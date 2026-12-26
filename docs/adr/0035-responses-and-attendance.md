@@ -226,3 +226,46 @@ needed. Someone who does not open the app in those days has no sheet.
 - *Cancelled meanwhile.* The marks are refused with that reason, shown and
   removed: a cancelled activity has no attendance.
 - *Locked meanwhile.* As before: refused with its reason.
+
+## "Done" tells the parents of a child who did not come (decided 2026-12-26, P3.33)
+
+A leader who has taken attendance presses "Done"; then, and never on a tap,
+the guardians of a child who was expected and is marked absent are told
+(`POST /activities/{id}/attendance/done`, permission
+`activity.attendance.manage`). A slip of the finger tells nobody. It is off
+until the club turns it on (`clubs.absence_notices`, a manager setting).
+
+- **Expected** is someone on the roster (not a guest) who answered yes, or was
+  asked to answer (`response_mode = requested`) and did not say no.
+- **Only the mark "absent" tells.** "Excused" is known already. Someone not
+  marked is unknown, not absent: nobody is told, and the page says how many
+  are unmarked before "Done".
+- **Only about children.** Never about anyone of age, as elsewhere. Where the
+  birth date is unknown, someone with an active guardian counts as a child.
+- **Who hears it:** the rule for the schedule. Each active guardian with
+  `view_schedule` and `receive_messages` and an account, each for themselves,
+  so in a split family both hear it and neither sees the other. Not the child
+  and not the person who pressed. A child nobody is told about is named to
+  the leader, who calls. The leader is not told which guardians hear it.
+- **Once.** What has been told is kept on the mark (`guardians_told`,
+  `guardians_told_at`). Pressing twice, or two leaders pressing, tells once
+  (the marks are locked). If the mark is corrected to "present" and "Done" is
+  pressed again, the guardians are told that the child came after all; marked
+  absent once more, they are told again. Changed to "excused": nothing.
+- **From the start until 24 hours after the end** (`ABSENCE_NOTICE_HOURS`).
+  Later the news helps nobody. A cancelled or locked activity tells nobody.
+- **The notice** (`attendance.absent`, `attendance.arrived`) names neither the
+  child nor the place, also not in the email: it can be read on a locked
+  phone. It follows the person's settings for the schedule. An email goes at
+  once, not in the daily one. Quiet hours hold the push, except while the
+  activity is still going on, when a missing child matters most. Unlike other
+  notices about an activity it is not dropped because the activity started.
+- **Protected identity:** the text never names anyone, and names on the page
+  go through the presenter.
+- **Audit and retention:** one event `attendance.guardians_told` per press
+  that told somebody (IDs only). What was told is part of the mark: it is
+  deleted, erased and exported with it. The setting's change is audited with
+  the club's settings.
+- `GET /activities/{id}/attendance` gives those who lead the activity
+  `absenceNotices` (counts, and whom nobody hears about) when the club has it
+  on. Older apps ignore it; the app has no "Done" yet.

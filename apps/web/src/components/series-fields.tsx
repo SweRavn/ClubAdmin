@@ -3,7 +3,9 @@
 // how it repeats (P1.14: weekly slots, every n days/weeks/months, monthly by
 // position or day), when it ends (a date or until further notice), skipped
 // dates and public holidays, place, notes, answers and the answer request.
-// Works without client JavaScript: every choice is a plain form field.
+// Only the fields of the chosen repetition are seen (P3.33 part D). Works
+// without client JavaScript: every choice is a plain form field, and the
+// styles hide what does not concern it (a browser that cannot shows it all).
 import { weekdayName } from "@laganda/i18n";
 import type { Location, ProfileKind, RequestLead, SeriesRule, SeriesSlot } from "@laganda/shared";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -17,6 +19,7 @@ import {
 import { inputClass } from "./action-form.tsx";
 import { TransportModeField } from "./activity-fields.tsx";
 import { kindOptions } from "./activity-profiles.tsx";
+import { PlaceFields } from "./place-fields.tsx";
 import { RequestLeadFields, ResponseModeFields } from "./response-mode-fields.tsx";
 
 export interface SeriesFieldValues {
@@ -46,6 +49,19 @@ function weekdayNames(locale: string): string[] {
   return Array.from({ length: 7 }, (_, i) => weekdayName(locale, i + 1));
 }
 const ORDINALS = ["1", "2", "3", "4", "last"] as const;
+
+const WEEKLY_ONLY =
+  "group-has-[[data-freq]_option:not([value=weekly]):checked]/repeats:hidden space-y-2";
+const NOT_WEEKLY = "group-has-[[data-freq]_option[value=weekly]:checked]/repeats:hidden space-y-2";
+const MONTHLY_ONLY =
+  "group-has-[[data-freq]_option:not([value=monthly]):checked]/repeats:hidden space-y-2";
+/** An empty row waits until the one before it has a weekday (written out for the styles). */
+const AFTER_ROW = [
+  "",
+  "group-has-[[data-row='0']_option[value='']:checked]/repeats:hidden",
+  "group-has-[[data-row='1']_option[value='']:checked]/repeats:hidden",
+] as const;
+const AFTER_POSITION = "group-has-[[data-position='0']_option[value='']:checked]/repeats:hidden";
 
 export async function SeriesFields({
   timeZone,
@@ -101,7 +117,7 @@ export async function SeriesFields({
           data-testid="series-title"
         />
       </label>
-      <fieldset className="space-y-2 rounded-lg border border-border p-3">
+      <fieldset className="group/repeats space-y-3 rounded-lg border border-border p-3">
         <legend className="px-1 text-sm font-medium">{t("series.repeats")}</legend>
         <p className="text-xs text-muted">{t("activities.timeZoneHint", { zone: timeZone })}</p>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -111,6 +127,7 @@ export async function SeriesFields({
               name="freq"
               className={inputClass}
               defaultValue={rule.freq}
+              data-freq=""
               data-testid="series-freq"
             >
               {(["weekly", "daily", "monthly"] as const).map((f) => (
@@ -134,71 +151,74 @@ export async function SeriesFields({
             <span className="block text-xs text-muted">{t("series.intervalHint")}</span>
           </label>
         </div>
-        <p className="text-sm">{t("series.slotsHint")}</p>
-        {Array.from({ length: SLOT_ROWS }, (_, n) => {
-          const slot = values.slots?.[n];
-          return (
-            <div
-              key={n}
-              className="grid grid-cols-2 gap-2 sm:grid-cols-4"
-              data-testid={`series-slot-${n}`}
-            >
-              <select
-                name={`weekday.${n}`}
-                aria-label={t("series.weekday")}
-                className={inputClass}
-                defaultValue={slot ? String(slot.weekday) : ""}
-                data-testid={`series-weekday-${n}`}
+        <div className={WEEKLY_ONLY} data-testid="series-weekly">
+          <p className="text-sm">{t("series.slotsHint")}</p>
+          {Array.from({ length: SLOT_ROWS }, (_, n) => {
+            const slot = values.slots?.[n];
+            return (
+              <div
+                key={n}
+                className={`grid grid-cols-2 gap-2 sm:grid-cols-4 ${slot ? "" : (AFTER_ROW[n] ?? "")}`}
+                data-testid={`series-slot-${n}`}
               >
-                <option value="">{t("series.noSlot")}</option>
-                {days.map((day, i) => (
-                  <option key={day} value={String(i + 1)}>
-                    {day}
-                  </option>
-                ))}
-              </select>
-              <input
-                type="time"
-                name={`startTime.${n}`}
-                aria-label={t("activities.startTime")}
-                className={inputClass}
-                defaultValue={slot?.startTime ?? ""}
-                data-testid={`series-start-${n}`}
-              />
-              <label className="flex items-center gap-2">
-                <input
-                  type="number"
-                  name={`duration.${n}`}
-                  min={15}
-                  max={720}
-                  step={5}
-                  aria-label={t("series.duration")}
+                <select
+                  name={`weekday.${n}`}
+                  aria-label={t("series.weekday")}
                   className={inputClass}
-                  defaultValue={String(slot?.durationMinutes ?? 90)}
-                />
-                <span className="text-sm text-muted">{t("series.minutes")}</span>
-              </label>
-              {/* A place per weekday (P2.7d): empty is the series' place below. */}
-              <select
-                name={`slotLocation.${n}`}
-                aria-label={t("series.slotLocation")}
-                className={inputClass}
-                defaultValue={slot?.locationId ?? ""}
-                data-testid={`series-slot-location-${n}`}
-              >
-                <option value="">{t("series.slotLocationDefault")}</option>
-                {locations
-                  .filter((l) => !l.archived || l.id === slot?.locationId)
-                  .map((l) => (
-                    <option key={l.id} value={l.id}>
-                      {l.name}
+                  defaultValue={slot ? String(slot.weekday) : ""}
+                  data-row={n}
+                  data-testid={`series-weekday-${n}`}
+                >
+                  <option value="">{t("series.noSlot")}</option>
+                  {days.map((day, i) => (
+                    <option key={day} value={String(i + 1)}>
+                      {day}
                     </option>
                   ))}
-              </select>
-            </div>
-          );
-        })}
-        <div className="space-y-2 border-t border-border pt-2">
+                </select>
+                <input
+                  type="time"
+                  name={`startTime.${n}`}
+                  aria-label={t("activities.startTime")}
+                  className={inputClass}
+                  defaultValue={slot?.startTime ?? ""}
+                  data-testid={`series-start-${n}`}
+                />
+                <label className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    name={`duration.${n}`}
+                    min={15}
+                    max={720}
+                    step={5}
+                    aria-label={t("series.duration")}
+                    className={inputClass}
+                    defaultValue={String(slot?.durationMinutes ?? 90)}
+                  />
+                  <span className="text-sm text-muted">{t("series.minutes")}</span>
+                </label>
+                {/* A place per weekday (P2.7d): empty is the series' place below. */}
+                <select
+                  name={`slotLocation.${n}`}
+                  aria-label={t("series.slotLocation")}
+                  className={inputClass}
+                  defaultValue={slot?.locationId ?? ""}
+                  data-testid={`series-slot-location-${n}`}
+                >
+                  <option value="">{t("series.slotLocationDefault")}</option>
+                  {locations
+                    .filter((l) => !l.archived || l.id === slot?.locationId)
+                    .map((l) => (
+                      <option key={l.id} value={l.id}>
+                        {l.name}
+                      </option>
+                    ))}
+                </select>
+              </div>
+            );
+          })}
+        </div>
+        <div className={NOT_WEEKLY} data-testid="series-by-rule">
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block space-y-1">
               <span className="text-sm">{t("series.ruleTime")}</span>
@@ -224,7 +244,7 @@ export async function SeriesFields({
               <span className="text-sm text-muted">{t("series.minutes")}</span>
             </label>
           </div>
-          <fieldset className="space-y-2">
+          <fieldset className={MONTHLY_ONLY} data-testid="series-monthly">
             <legend className="text-sm">{t("series.monthlyBy")}</legend>
             <label className="flex items-center gap-2">
               <input
@@ -238,7 +258,10 @@ export async function SeriesFields({
             {Array.from({ length: POSITION_ROWS }, (_, n) => {
               const position = rule.byDay?.[n];
               return (
-                <div key={n} className="grid grid-cols-2 gap-2 ps-6">
+                <div
+                  key={n}
+                  className={`grid grid-cols-2 gap-2 ps-6 group-has-[input[value=day]:checked]/repeats:hidden ${n > 0 && !position ? AFTER_POSITION : ""}`}
+                >
                   <select
                     name={`ordinal.${n}`}
                     aria-label={t("series.ordinal")}
@@ -260,6 +283,7 @@ export async function SeriesFields({
                     aria-label={t("series.weekday")}
                     className={inputClass}
                     defaultValue={position ? String(position.weekday) : ""}
+                    data-position={n}
                     data-testid={`series-pos-weekday-${n}`}
                   >
                     <option value="">{t("series.noSlot")}</option>
@@ -282,7 +306,7 @@ export async function SeriesFields({
               />
               {t("series.monthlyByDay")}
             </label>
-            <label className="block space-y-1 ps-6">
+            <label className="block space-y-1 ps-6 group-has-[input[value=position]:checked]/repeats:hidden">
               <span className="text-sm">{t("series.monthDays")}</span>
               <input
                 name="monthDays"
@@ -363,35 +387,12 @@ export async function SeriesFields({
         />
         {t("series.skipPublicHolidays")}
       </label>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="block space-y-1">
-          <span className="text-sm">{t("activities.location")}</span>
-          <select
-            name="locationId"
-            className={inputClass}
-            defaultValue={values.locationId ?? ""}
-            data-testid="series-locationId"
-          >
-            <option value="">{t("activities.otherPlace")}</option>
-            {locations
-              .filter((l) => !l.archived || l.id === values.locationId)
-              .map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.name}
-                </option>
-              ))}
-          </select>
-        </label>
-        <label className="block space-y-1">
-          <span className="text-sm">{t("activities.locationText")}</span>
-          <input
-            name="locationText"
-            maxLength={200}
-            className={inputClass}
-            defaultValue={values.locationText ?? ""}
-          />
-        </label>
-      </div>
+      <PlaceFields
+        locations={locations}
+        locationId={values.locationId}
+        locationText={values.locationText}
+        testId="series"
+      />
       <label className="block space-y-1">
         <span className="text-sm">{t("activities.notes")}</span>
         <textarea
@@ -443,7 +444,10 @@ export function seriesValuesFromQuery(
       .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)),
     skipPublicHolidays: query.preview === undefined ? true : value("skipPublicHolidays") === "on",
     locationId: value("locationId") || null,
-    locationText: value("locationText") || null,
+    locationText:
+      (value("placeChoice") !== "1" || value("locationId") === "other") && value("locationText")
+        ? value("locationText")
+        : null,
     notes: value("notes") || null,
     leaderNotes: value("leaderNotes") || null,
   };

@@ -56,6 +56,7 @@ export interface ActivityFacts {
   title: string;
   status: string;
   startsAt: Date;
+  endsAt: Date;
   sequence: number;
   responseMode: string;
   respondBy: Date | null;
@@ -77,6 +78,7 @@ export async function activityFacts(
     title: string;
     status: string;
     starts_at: string;
+    ends_at: string;
     sequence: number;
     response_mode: string;
     respond_by: string | null;
@@ -84,7 +86,7 @@ export async function activityFacts(
     group_name: string | null;
     time_zone: string;
   }>(sql`
-    SELECT a.id, a.club_id, a.series_id, a.title, a.status, a.starts_at, a.sequence,
+    SELECT a.id, a.club_id, a.series_id, a.title, a.status, a.starts_at, a.ends_at, a.sequence,
       a.response_mode, a.respond_by, coalesce(l.name, a.location_text) AS place, c.time_zone,
       (SELECT g.name FROM public.activity_groups ag JOIN public.groups g ON g.id = ag.group_id
        WHERE ag.activity_id = a.id ORDER BY g.name LIMIT 1) AS group_name
@@ -101,6 +103,7 @@ export async function activityFacts(
     title: r.title,
     status: r.status,
     startsAt: new Date(r.starts_at),
+    endsAt: new Date(r.ends_at),
     sequence: r.sequence,
     responseMode: r.response_mode,
     respondBy: r.respond_by ? new Date(r.respond_by) : null,

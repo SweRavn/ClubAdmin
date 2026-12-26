@@ -49,9 +49,10 @@ export interface RecurrenceFields {
 
 /** How the series repeats and when it ends, or null when the fields do not fit. */
 export function recurrenceFrom(get: Get): RecurrenceFields | null {
-  const slots = slotsFrom(get);
-  if (slots === null) return null;
   const freq = get("freq") || "weekly";
+  // The rows of the weekdays are hidden, but still sent, when it does not repeat weekly.
+  const slots = freq === "weekly" ? slotsFrom(get) : [];
+  if (slots === null) return null;
   const interval = int(get("interval") || "1", 1, 52);
   if (interval === null) return null;
   // "never": until further notice; "date" (or no choice, as before P1.14): the end date.

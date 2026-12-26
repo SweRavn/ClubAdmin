@@ -125,18 +125,29 @@ export function kindOptions(
   kinds: readonly ProfileKind[],
   /** The activity's own kind, which the profile may no longer have. */
   current?: { kind: string; kindLabel?: string | null; profileKind?: string | null },
-): { value: string; label: string }[] {
+): { value: string; label: string; base: string }[] {
   const known = kinds.some((k) => k.key === current?.profileKind);
   return [
     ...ACTIVITY_KINDS.filter((k) => k !== "other").map((k) => ({
       value: k,
       label: t(enumKey("activityKinds", k)),
+      base: k,
     })),
-    ...kinds.map((k) => ({ value: `profile.${k.key}`, label: profileKindName(t, k) })),
+    ...kinds.map((k) => ({
+      value: `profile.${k.key}`,
+      label: profileKindName(t, k),
+      base: k.base,
+    })),
     ...(current?.profileKind && !known
-      ? [{ value: `profile.${current.profileKind}`, label: activityKindName(t, current) }]
+      ? [
+          {
+            value: `profile.${current.profileKind}`,
+            label: activityKindName(t, current),
+            base: current.kind,
+          },
+        ]
       : []),
-    { value: "other", label: t(enumKey("activityKinds", "other")) },
+    { value: "other", label: t(enumKey("activityKinds", "other")), base: "other" },
   ];
 }
 

@@ -56,6 +56,7 @@ test("Erik adds a match, cancels and restores it", async ({ page }) => {
   await page.getByTestId("new-activity").click();
   await page.waitForURL(/activities\/new/);
   await page.getByTestId("activity-kind").selectOption("match");
+  await page.getByTestId("activity-more").locator("summary").first().click();
   await page.getByTestId("activity-title").fill("Träningsmatch mot Kustens VK");
   await page.getByTestId("activity-date").fill(day(9));
   await page.getByTestId("activity-startTime").fill("10:00");
@@ -68,6 +69,7 @@ test("Erik adds a match, cancels and restores it", async ({ page }) => {
   await expect(page.getByTestId("activity-leader-notes")).toHaveText("Ta med matchtröjorna");
 
   // The form is fetched when it is asked for, and gone when it is saved.
+  await page.getByTestId("more").click();
   await page.getByTestId("activity-edit").click();
   const edit = page.getByTestId("activity-edit-form");
   await edit.getByTestId("activity-opponent").fill("Kustens VK 2");
@@ -75,8 +77,11 @@ test("Erik adds a match, cancels and restores it", async ({ page }) => {
   await page.waitForURL(/updated=1/);
   await expect(edit).toHaveCount(0);
   await expect(page.getByTestId("activity-details")).toContainText("Kustens VK 2");
-  await expect(page.getByTestId("activity-edit")).toBeVisible();
 
+  // From the menu by the heading; how many are told is said first (P3.33).
+  await page.getByTestId("more").click();
+  await page.getByTestId("activity-cancel-open").click();
+  await expect(page.getByTestId("activity-cancel-told")).toHaveText(/^\d+ personer får besked/);
   await page.getByTestId("activity-cancel-reason").fill("Motståndarna har lämnat återbud");
   await page.getByTestId("activity-cancel").click();
   await page.waitForURL(/updated=1/);
@@ -90,8 +95,10 @@ test("Erik sets the answer deadline as a date, never after the start (P2.7b)", a
   await loginAs(page, PERSONAS.erik, { returnTo: `/groups/${GROUPS.svkF2017}` });
   await page.getByTestId("new-activity").click();
   await page.waitForURL(/activities\/new/);
+  const more = page.getByTestId("activity-more");
   const fill = async (deadline: string) => {
     await page.getByTestId("activity-kind").selectOption("match");
+    if ((await more.getAttribute("open")) === null) await more.locator("summary").first().click();
     await page.getByTestId("activity-title").fill("Match mot Havsbyns VK");
     await page.getByTestId("activity-date").fill(day(11));
     await page.getByTestId("activity-startTime").fill("10:00");
@@ -389,6 +396,7 @@ test("a new activity is titled by its kind and called up to the ticked players (
   page,
 }) => {
   await loginAs(page, PERSONAS.erik, { returnTo: `/groups/${GROUPS.svkF2017}/activities/new` });
+  await page.getByTestId("activity-more").locator("summary").first().click();
   // The title follows the kind until one is written.
   const title = page.getByTestId("activity-title");
   // The title is set in the browser: a choice before hydration is lost, so

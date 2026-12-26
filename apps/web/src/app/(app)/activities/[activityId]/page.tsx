@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // An activity (P1.4): when and where (with a map link), the leaders of its
-// groups, notes; for those who manage it, leader notes and the forms to
-// change, cancel, restore or delete it. A session of a series links to the
-// series ("this and following"). Answers (P1.5): how many are coming, my
+// groups, notes; for those who manage it, leader notes, "Change" and
+// "Cancel" in the menu by the heading, whose forms open at the top (P3.33),
+// and further down a template, the series and deleting it. A session of a
+// series links to the series ("this and following"). Answers (P1.5): how many are coming, my
 // family's answers with the buttons, who is coming where the viewer may see
 // the group, and for leaders every answer with its note and "Take
 // attendance". A call-up (#19) is linked for leaders and noted for everyone.
@@ -22,6 +23,7 @@ import {
 } from "../../../../components/action-form.tsx";
 import { ActivityFields } from "../../../../components/activity-fields.tsx";
 import { DetailRows } from "../../../../components/activity-profiles.tsx";
+import { CancelActivity } from "../../../../components/cancel-activity.tsx";
 import { CarpoolSection } from "../../../../components/carpool.tsx";
 import { ClubTime } from "../../../../components/club-time.tsx";
 import { NoticeDocuments } from "../../../../components/documents.tsx";
@@ -140,15 +142,79 @@ export default async function ActivityPage({ params, searchParams }: Props) {
       {query.booked ? <Notice>{t("carpool.booked")}</Notice> : null}
       <FormError code={query.error} />
       {cancelled ? (
-        <p
-          role="status"
-          className="rounded-md bg-protected-soft px-3 py-2"
-          data-testid="activity-cancelled"
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-protected-soft px-3 py-2">
+          <p role="status" data-testid="activity-cancelled">
+            {activity.cancelledReason
+              ? t("activities.cancelledBecause", { reason: activity.cancelledReason })
+              : t("activities.cancelledNoReason")}
+          </p>
+          {activity.canManage ? (
+            <ActionForm action="restore-activity" testId="activity-restore-form">
+              <input type="hidden" name="activityId" value={activity.id} />
+              <button type="submit" className={secondaryButtonClass} data-testid="activity-restore">
+                {t("activities.restore")}
+              </button>
+            </ActionForm>
+          ) : null}
+        </div>
+      ) : null}
+      {/* From the menu by the heading (P3.33): the change and the cancellation, at the top. */}
+      {editing ? (
+        <ActionForm
+          action="update-activity"
+          guard
+          className="space-y-3 rounded-lg border border-border p-3"
+          testId="activity-edit-form"
         >
-          {activity.cancelledReason
-            ? t("activities.cancelledBecause", { reason: activity.cancelledReason })
-            : t("activities.cancelledNoReason")}
-        </p>
+          <input type="hidden" name="activityId" value={activity.id} />
+          <ActivityFields
+            action="update-activity"
+            timeZone={zone}
+            locations={locations}
+            addPlaceHref={`/clubs/${activity.clubId}/locations#new-location`}
+            profile={profile}
+            values={{
+              kind: activity.kind,
+              kindLabel: activity.kindLabel ?? null,
+              profileKind: activity.profileKind ?? null,
+              details: fieldValues(activity.fields ?? []),
+              title: activity.title,
+              date: localDate(start, zone),
+              startTime: localTime(start, zone),
+              endTime: localTime(new Date(activity.endsAt), zone),
+              meetTime: activity.meetAt ? localTime(new Date(activity.meetAt), zone) : "",
+              meetPlace: activity.meetPlace,
+              locationId: activity.location?.id ?? null,
+              locationText: activity.locationText,
+              opponent: activity.opponent,
+              homeAway: activity.homeAway,
+              competition: activity.competition,
+              notes: activity.notes,
+              leaderNotes: activity.leaderNotes ?? null,
+              responseMode: activity.responseMode ?? null,
+              transportMode: activity.transportMode ?? null,
+              carpoolReturnMinutes: activity.carpoolReturnMinutes ?? null,
+              respondByDate: activity.respondBy
+                ? localDate(new Date(activity.respondBy), zone)
+                : "",
+              respondByTime: activity.respondBy
+                ? localTime(new Date(activity.respondBy), zone)
+                : "",
+              requestLead: activity.requestLead ?? null,
+            }}
+          />
+          <div className="flex flex-wrap gap-2">
+            <button type="submit" className={buttonClass} data-testid="activity-save">
+              {t("activities.save")}
+            </button>
+            <LinkButton href={`/activities/${activity.id}`}>
+              {t("activities.editCancel")}
+            </LinkButton>
+          </div>
+        </ActionForm>
+      ) : null}
+      {activity.canManage && !cancelled && query.cancel === "1" ? (
+        <CancelActivity activityId={activity.id} />
       ) : null}
       {/* My or my wards' call-up taken back (P2.10), with the reason, until it has ended. */}
       {(activity.revocations ?? []).map((r) => (
@@ -451,7 +517,7 @@ export default async function ActivityPage({ params, searchParams }: Props) {
         canManage={activity.canManage}
       />
 
-      <ActivityPlanSummary activity={activity} />
+      {editing ? null : <ActivityPlanSummary activity={activity} />}
 
       {activity.kind === "match" && Date.parse(activity.startsAt) < Date.now() ? (
         <PublicMarkChoice
@@ -472,13 +538,16 @@ export default async function ActivityPage({ params, searchParams }: Props) {
         />
       ) : null}
 
-      <CarpoolSection activity={activity} carpool={carpool} />
+      {/* Other forms wait while this one is changed. */}
+      {editing ? null : <CarpoolSection activity={activity} carpool={carpool} />}
       <ActivityDuties
         shifts={duties?.items ?? []}
         family={family}
         back={`/activities/${activity.id}`}
       />
-      <NoticeDocuments kind="activities" noticeId={activity.id} clubId={activity.clubId} />
+      {editing ? null : (
+        <NoticeDocuments kind="activities" noticeId={activity.id} clubId={activity.clubId} />
+      )}
 
       <section aria-labelledby="activity-leaders">
         <h2 id="activity-leaders" className="mb-2 text-lg font-semibold">
@@ -500,7 +569,7 @@ export default async function ActivityPage({ params, searchParams }: Props) {
             ))}
           </ul>
         )}
-        {activity.groups.length > 0 ? (
+        {activity.groups.length > 0 && !editing ? (
           <div className="mt-3 flex flex-wrap gap-2">
             {activity.groups.map((g) => (
               <WriteToLeaders
@@ -514,7 +583,7 @@ export default async function ActivityPage({ params, searchParams }: Props) {
         ) : null}
       </section>
 
-      {activity.canManage ? (
+      {activity.canManage && !editing ? (
         <section aria-labelledby="activity-manage" className="space-y-4">
           <h2 id="activity-manage" className="text-lg font-semibold">
             {t("activities.manage")}
@@ -556,96 +625,6 @@ export default async function ActivityPage({ params, searchParams }: Props) {
               </LinkButton>
             </p>
           ) : null}
-          {editing ? (
-            <ActionForm
-              action="update-activity"
-              guard
-              className="space-y-3 rounded-lg border border-border p-3"
-              testId="activity-edit-form"
-            >
-              <input type="hidden" name="activityId" value={activity.id} />
-              <ActivityFields
-                timeZone={zone}
-                locations={locations}
-                addPlaceHref={`/clubs/${activity.clubId}/locations#new-location`}
-                profile={profile}
-                values={{
-                  kind: activity.kind,
-                  kindLabel: activity.kindLabel ?? null,
-                  profileKind: activity.profileKind ?? null,
-                  details: fieldValues(activity.fields ?? []),
-                  title: activity.title,
-                  date: localDate(start, zone),
-                  startTime: localTime(start, zone),
-                  endTime: localTime(new Date(activity.endsAt), zone),
-                  meetTime: activity.meetAt ? localTime(new Date(activity.meetAt), zone) : "",
-                  meetPlace: activity.meetPlace,
-                  locationId: activity.location?.id ?? null,
-                  locationText: activity.locationText,
-                  opponent: activity.opponent,
-                  homeAway: activity.homeAway,
-                  competition: activity.competition,
-                  notes: activity.notes,
-                  leaderNotes: activity.leaderNotes ?? null,
-                  responseMode: activity.responseMode ?? null,
-                  transportMode: activity.transportMode ?? null,
-                  carpoolReturnMinutes: activity.carpoolReturnMinutes ?? null,
-                  respondByDate: activity.respondBy
-                    ? localDate(new Date(activity.respondBy), zone)
-                    : "",
-                  respondByTime: activity.respondBy
-                    ? localTime(new Date(activity.respondBy), zone)
-                    : "",
-                  requestLead: activity.requestLead ?? null,
-                }}
-              />
-              <div className="flex flex-wrap gap-2">
-                <button type="submit" className={buttonClass} data-testid="activity-save">
-                  {t("activities.save")}
-                </button>
-                <LinkButton href={`/activities/${activity.id}`}>
-                  {t("activities.editCancel")}
-                </LinkButton>
-              </div>
-            </ActionForm>
-          ) : (
-            <p>
-              <LinkButton
-                href={`/activities/${activity.id}?edit=1#activity-manage`}
-                data-testid="activity-edit"
-              >
-                {t("activities.edit")}
-              </LinkButton>
-            </p>
-          )}
-          {cancelled ? (
-            <ActionForm action="restore-activity" testId="activity-restore-form">
-              <input type="hidden" name="activityId" value={activity.id} />
-              <button type="submit" className={secondaryButtonClass} data-testid="activity-restore">
-                {t("activities.restore")}
-              </button>
-            </ActionForm>
-          ) : (
-            <ActionForm
-              action="cancel-activity"
-              className="flex flex-wrap items-end gap-2"
-              testId="activity-cancel-form"
-            >
-              <input type="hidden" name="activityId" value={activity.id} />
-              <label className="block min-w-64 flex-1 space-y-1">
-                <span className="text-sm">{t("activities.cancelReason")}</span>
-                <input
-                  name="reason"
-                  maxLength={300}
-                  className={inputClass}
-                  data-testid="activity-cancel-reason"
-                />
-              </label>
-              <button type="submit" className={secondaryButtonClass} data-testid="activity-cancel">
-                {t("activities.cancel")}
-              </button>
-            </ActionForm>
-          )}
           <ActionForm
             action="delete-activity"
             className="flex flex-wrap items-center gap-2"

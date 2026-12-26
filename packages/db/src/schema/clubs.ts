@@ -127,6 +127,8 @@ export const clubs = pgTable(
     hideMinorPictures: boolean().notNull().default(false),
     /** Members write to a group's leaders in one chat (P3.33, ADR 0047). */
     writeToLeaders: boolean().notNull().default(true),
+    /** "Done" in attendance tells the parents of a child who did not come (P3.33, ADR 0035). */
+    absenceNotices: boolean().notNull().default(false),
     /** Match documentation (P3.22): the playing time tool is on. */
     matchPlayingTime: boolean().notNull().default(true),
     /** Coaches take notes at matches (P3.22 part B). */

@@ -24,14 +24,15 @@ The order to do things in, as a checklist in Swedish:
 3. [Updating: fetch, back up, migrate, switch](#updating-fetch-back-up-migrate-switch)
 4. [Automatic security updates](#automatic-security-updates)
 5. [Testing from a real phone](#testing-from-a-real-phone)
-6. [App updates: JavaScript or native](#app-updates-javascript-or-native)
-7. [Updating the mobile app](#updating-the-mobile-app)
-8. [Securing the server](#securing-the-server)
-9. [The operator console](#the-operator-console)
-10. [Monitoring and backups](#monitoring-and-backups)
-11. [How Laganda scales](#how-laganda-scales)
-12. [Growing to several machines](#growing-to-several-machines)
-13. [Load testing](#load-testing)
+6. [Testers in the app](#testers-in-the-app)
+7. [App updates: JavaScript or native](#app-updates-javascript-or-native)
+8. [Updating the mobile app](#updating-the-mobile-app)
+9. [Securing the server](#securing-the-server)
+10. [The operator console](#the-operator-console)
+11. [Monitoring and backups](#monitoring-and-backups)
+12. [How Laganda scales](#how-laganda-scales)
+13. [Growing to several machines](#growing-to-several-machines)
+14. [Load testing](#load-testing)
 
 ## What runs where
 
@@ -300,6 +301,9 @@ made-up data only, which is why no real details belong here.
 Give it backups of its own only to rehearse a restore, in other buckets than
 production's.
 
+How testers change the ordinary app to this server is under
+[Testers in the app](#testers-in-the-app).
+
 The second factor is tried with real authenticator apps here, see
 [second-factor.md](second-factor.md). The account is called "Laganda test" in
 the app (`SECOND_FACTOR_NAME`), so that it is not mixed up with production's.
@@ -508,6 +512,73 @@ TestFlight), or EAS Build.
 The app in the stores connects to the hosted service only
 ([#12](https://github.com/SweRavn/Laganda/issues/12)): an installation of
 your own needs an app of its own, built as above.
+
+## Testers in the app
+
+Named adults can change the ordinary app between production and
+[the test server](#4-the-test-server), to see that the app everyone has works
+with the server's next version (S.4,
+[ADR 0086](../adr/0086-app-against-the-test-server.md)). New versions of the app
+itself are tested in Laganda Preview.
+
+**Once:**
+1. Build the production app with the test server's addresses: `--test-env` (the
+   test server's `.env`) or `--test-domain`, `--test-client-id` and
+   `--test-project-id` to `build-for-server.sh`. The store workflow takes them
+   from the variables `TEST_DOMAIN`, `TEST_MOBILE_CLIENT_ID` and
+   `TEST_PROJECT_ID`: all three, or the app has no test server. An app that is
+   already out gets them with an update over the air: add `MOBILE_TEST_API_URL`,
+   `MOBILE_TEST_AUTH_ISSUER`, `MOBILE_TEST_CLIENT_ID` and
+   `MOBILE_TEST_PROJECT_ID` to `.local/app-updates/production.env` (or run
+   `build-for-server.sh … --settings-only`) and publish.
+2. In **production's** `.env`: `TEST_SERVER_SWITCH=true`, then
+   `scripts/install.sh`. Never on the test server.
+
+**A new tester:**
+1. The person logs in once in production, is at least 18 and has a birth date
+   there.
+2. Give the right: `/ops/test-users` (capability `operators`, a second factor
+   and a recent login), or on the server
+   ```sh
+   docker compose ... run --rm tools test-users add karin@example.se "Karin" "Tests the autumn's releases"
+   docker compose ... run --rm tools test-users list
+   ```
+3. Make a login on the test server: `scripts/install.sh --test-login …` there
+   with the whole list, or let the person register as somebody made up. The
+   password must not be the one from production.
+4. The person opens *Settings → Server → Test server* in the app.
+
+**Taking it back:** *Take the right back* in `/ops/test-users`, or
+`test-users end <id>`, and remove the login on the test server. At its next
+start on the test server the app goes back and deletes everything from there;
+one that is open does so within a day, one that gets no answer from production
+after seven days.
+
+**For everybody at once**, if the test server has been taken over: set
+`TEST_SERVER_SWITCH=false` in production's `.env` and run `scripts/install.sh`.
+Every app then gets "no" the next time it asks. Ask the testers to press
+*Back*, and to change the password they used there if they used it elsewhere.
+
+**Trying it by hand.** CI has one server, so this is done on a phone before the
+first release with the change, and again when `apps/mobile/src/server.ts` or
+the login has changed. The unit test `apps/mobile/src/test-server.test.tsx`
+does the same with two pretend servers. On Android and, when there is one, on
+an iPhone:
+
+| | Do | It should |
+|---|---|---|
+| 1 | Update the store app, with a login in it | still be logged in; no "Server" in the settings without the right |
+| 2 | Give the right, open the settings again | show "Server" |
+| 3 | In flight mode: answer two activities and record a cost with a photo in a cash desk. Then coverage on, and change at once | ask, name what is not sent if it still waits, and start again with the orange band |
+| 4 | Look at the login, a list, a chat with the keyboard up, a dialog, in both directions, light and dark | show the band everywhere, nothing hidden behind it and no empty strip under it |
+| 5 | The largest text size, then TalkBack or VoiceOver | show all of "Test server" and "Back"; read "You are on the test server" and "Back to Laganda" |
+| 6 | Log in as a test persona, answer an activity | show made-up data only; no question about notifications |
+| 7 | Have somebody send you a chat message in production, tap the notice | start again in production and open it |
+| 8 | On the test server, open a real invitation link from a message | ask, and open it in production only after "Go back and open" |
+| 9 | "Back" | be logged in; what waited in step 3 is there once, with its photo |
+| 10 | Change again, leave the phone over a night, press "Back" | be logged in on both |
+| 11 | On the test server: take the right back, close the app and open it | go back by itself, logged in, without "Server"; `test.` nowhere under the app's files (a debug build: `adb shell run-as <app id> find . -name "test.*"`) |
+| 12 | `MOBILE_MIN_VERSION=99.0.0` on the test server, change | show "update required" with the band, and "Back" works |
 
 ## App updates: JavaScript or native
 

@@ -5,7 +5,15 @@
 import { X509Certificate } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 
-import { bootstrap, migrate, passwordsFromEnv, withAdminConnection } from "@laganda/db/admin";
+import {
+  addTestUser,
+  bootstrap,
+  endTestUser,
+  listTestUsers,
+  migrate,
+  passwordsFromEnv,
+  withAdminConnection,
+} from "@laganda/db/admin";
 
 import { exportCaddyRootCert } from "./caddy.ts";
 import {
@@ -56,7 +64,11 @@ Installations (scripts/install.sh runs these in the tools image, with ZITADEL_UR
   test-logins    the testers' own logins on a test server (TEST_SERVER=true, TEST_LOGINS=persona=email,…);
                  prints a one-time password for each login it creates
   operator       the first operator: a Zitadel user for OPERATOR_EMAIL (prints a one-time password
-                 when it creates one), and the operator role once that person has logged in`;
+                 when it creates one), and the operator role once that person has logged in
+  test-users     who may switch the app to the test server (ADR 0086), as /ops/test-users:
+                 test-users list
+                 test-users add <login address> <short name> <why>
+                 test-users end <id from the list>`;
 
 /** Caddy's CA from the running container, or the copy exported earlier. */
 function localCa(): string {
@@ -221,6 +233,32 @@ async function operator(): Promise<boolean> {
   );
   console.log(`OPERATOR_ROLE=${result}`);
   return true;
+}
+
+/** Who may switch the app to the test server (S.4): beside /ops/test-users. */
+async function testUsers([action, ...args]: string[]): Promise<boolean> {
+  const adminUrl = requireEnv(installationEnv(), "DATABASE_ADMIN_URL");
+  const [first, label, reason] = args;
+  if (action === "list" && args.length === 0) {
+    const users = await withAdminConnection(adminUrl, listTestUsers);
+    for (const u of users) console.log(`${u.id}  ${u.since}  ${u.label}`);
+    if (users.length === 0) console.log("Nobody.");
+    return true;
+  }
+  if (action === "add" && first && label && reason && args.length === 3) {
+    const result = await withAdminConnection(adminUrl, (query) =>
+      addTestUser(query, { email: first, label, reason }),
+    );
+    console.log(`TEST_USER=${result}`);
+    return result === "added" || result === "already";
+  }
+  if (action === "end" && first && args.length === 1) {
+    const ended = await withAdminConnection(adminUrl, (query) => endTestUser(query, first));
+    console.log(ended ? "TEST_USER=ended" : "TEST_USER=not_found");
+    return ended;
+  }
+  console.error(`test-users list | add <address> <short name> <why> | end <id>`);
+  return false;
 }
 
 /**
@@ -510,6 +548,8 @@ async function main(argv: string[]): Promise<number> {
       return (await garageSetup()) ? 0 : 1;
     case "operator":
       return (await operator()) ? 0 : 1;
+    case "test-users":
+      return (await testUsers(rest)) ? 0 : 1;
     case "help":
     case "--help":
       console.log(USAGE);

@@ -322,6 +322,17 @@ export class AccountsService {
     );
   }
 
+  /** For GET /me: the preferences, and whether an operator has given the test server (S.4). */
+  ownSettings(context: ActorContext): Promise<{ preferences: Preferences; testServer: boolean }> {
+    return this.db.withActor(context, async (tx) => {
+      const own = await repo.findOwnWithTestServerRight(tx, actorPersonId(context));
+      return {
+        preferences: preferencesOf(own?.account ?? null),
+        testServer: own?.testServerRight ?? false,
+      };
+    });
+  }
+
   /** Changes language, time zone or theme; null clears a preference. */
   updatePreferences(context: ActorContext, input: UpdatePreferencesInput): Promise<Preferences> {
     return this.db.withActor(context, async (tx) => {

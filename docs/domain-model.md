@@ -157,7 +157,8 @@ No password data (that lives in Zitadel).
 `address`, `logo`, `status` (active, suspended, archived), `join_policy`,
 `next_member_number` (for the per-club running member number),
 `owners_can_appoint_co_owners` (default off), `group_owners_admit_to_club`
-(default on), `email` (the club's contact address, P1.6b). The organisation
+(default on), `absence_notices` (default off: "Done" in attendance tells the
+guardians of a child who did not come, ADR 0035), `email` (the club's contact address, P1.6b). The organisation
 number is checked and formatted by the country pack (`se`: 10 digits, Luhn,
 `NNNNNN-NNNN`; `no`: 9 digits, mod 11). `club_phone_numbers` (club-owned,
 P1.6b): `label` ("Kansli"), `number`, `sort_order`; at most ten per club,
@@ -1229,7 +1230,9 @@ managers and registrars get the notice `membership.left`.
   `status` (`present`, `absent`, `excused`), `role` (`participant`,
   `leader`), `guest` (a club member not on the roster),
   `recorded_by_person_id`, `recorded_at` (the device's time; the newer mark
-  wins), `corrected_reason`. Leaders record from an hour before the start
+  wins), `corrected_reason`, `guardians_told` (`absent`, `present`:
+  what the guardians were last told by "Done", P3.33) and
+  `guardians_told_at`. Leaders record from an hour before the start
   until `clubs.attendance_lock_days` (default 30) after it; then club
   managers and registrars correct, with a reason. Never deleted, except by
   the retention job.
@@ -1380,6 +1383,13 @@ club-approved access for support, P0.7), `subscriptions`, `plans`,
 `revoked_app_sessions` (`handle`, a hash of the login session's ID,
 `expires_at`; no person or account; read by the system only, deleted by the
 worker's `notifications:retention` after 90 days, ADR 0028).
+
+`test_server_users` (S.4, ADR 0086: `person_id`, `label`, the short name
+operators see, `reason`, validity, `given_by_person_id`; one open row per
+person): who may change the app to the test server. Given by an operator to an
+adult with an account; the person reads their own row, operators all, no club
+any. Deleted 12 months after it ended. `GET /me` answers `testServer` from it
+when `TEST_SERVER_SWITCH` is on, and never on a test server.
 
 The operator console's own tables (`ops.*`, no history, operators read):
 `operator_actions` (what an operator did, to which club or resource, why, and
@@ -2005,6 +2015,7 @@ each role the permissions listed here.
 | `ops.database.read` | platform | capability `maintenance`, with MFA: the database report |
 | `ops.messages.read`, `ops.messages.send` | platform | capability `messages`, with MFA (sending and approving: a recent login): messages to the clubs, with counts and the clubs that have not confirmed, never people (P3.26 part C) |
 | `ops.operators.read`, `ops.operators.manage` | platform | capability `operators`, with MFA (changes: a recent login): who may do what, what operators have done, appointing, changing and ending |
+| `ops.test_users.manage` | platform | capability `operators`, with MFA (changes: a recent login): who may change the app to the test server (S.4) |
 | `ops.anti_abuse.manage` | platform | platform operators, with MFA: the address ranges whose sign-up and joining requests always meet a challenge (S.1, ADR 0018) |
 | `ops.hosting.manage` | platform | platform operators, with MFA: the hosting organisation's name, link, texts and logo |
 | `ops.sources.manage` | platform | platform operators, with MFA: the watch sources' health and following counts, adding catalogue feeds, disabling a source (P3.19, ADR 0067) |

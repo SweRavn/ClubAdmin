@@ -10,6 +10,8 @@ import {
   ATTENDANCE_STATUSES,
   type AttendanceRole,
   type AttendanceStatus,
+  GUARDIANS_TOLD,
+  type GuardiansTold,
   RESPONSE_STATUSES,
   type ResponseStatus,
 } from "@laganda/shared";
@@ -114,6 +116,9 @@ export const attendanceRecords = pgTable(
     recordedAt: timestamp(tz).notNull().defaultNow(),
     /** Set on corrections after the lock (never personal data). */
     correctedReason: text(),
+    /** What the guardians were told last (P3.33): the child did not come, or came after all. */
+    guardiansTold: text().$type<GuardiansTold>(),
+    guardiansToldAt: timestamp(tz),
     ...timestamps,
   },
   (t) => [
@@ -124,6 +129,10 @@ export const attendanceRecords = pgTable(
     }),
     check("attendance_records_status", oneOf(t.status, ATTENDANCE_STATUSES)),
     check("attendance_records_role", oneOf(t.role, ATTENDANCE_ROLES)),
+    check(
+      "attendance_records_guardians_told",
+      sql`(${t.guardiansTold} IS NULL) = (${t.guardiansToldAt} IS NULL) AND (${t.guardiansTold} IS NULL OR ${oneOf(t.guardiansTold, GUARDIANS_TOLD)})`,
+    ),
     unique("attendance_records_unique").on(t.activityId, t.personId),
     index("attendance_records_activity_idx").on(t.clubId, t.activityId),
     // A member's attendance over a period (group summaries).

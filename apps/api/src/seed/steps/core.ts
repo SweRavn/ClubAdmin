@@ -231,7 +231,11 @@ class CoreSeeder {
    * it (their memberships ended, its owner kept).
    */
   private async groupAdmin(): Promise<void> {
-    await this.s.clubs.updateSettings(this.as("karin", "ikn"), { ownersCanAppointCoOwners: true });
+    await this.s.clubs.updateSettings(this.as("karin", "ikn"), {
+      ownersCanAppointCoOwners: true,
+      // "Done" in attendance tells the parents (P3.33); SVK keeps it off.
+      absenceNotices: true,
+    });
     await this.s.memberships.addGroupOwner(
       this.as("ahmed", "ikn"),
       this.group("ikn-p2012").id,

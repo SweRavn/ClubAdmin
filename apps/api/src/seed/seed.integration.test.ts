@@ -128,6 +128,11 @@ describe("demo scenario", () => {
     expect(rows[0]).toMatchObject({ reminded: true, left: 1 });
   });
 
+  it("has a tester who may switch the app to the test server (S.4)", async () => {
+    const { rows } = await first.query("admin", "SELECT label, valid_to FROM test_server_users");
+    expect(rows).toEqual([{ label: "Karin, lagvyn", valid_to: null }]);
+  });
+
   it("is deterministic: identical IDs and summaries", async () => {
     expect(await summariseSeed(second, data)).toEqual(await summariseSeed(first, data));
     const ids = async (t: TestDatabase) =>

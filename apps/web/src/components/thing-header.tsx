@@ -173,6 +173,20 @@ export async function activityParts(activity: ActivityDetail): Promise<Parts> {
       activity.kind === "meeting" && ["agenda", t("meetings.agenda"), "agenda-link"],
     ]),
     more: [
+      // What one comes to an activity to do (P3.33): the forms open at its top.
+      activity.canManage && {
+        key: "edit",
+        href: `${base}?edit=1`,
+        label: t("activities.edit"),
+        testId: "activity-edit",
+      },
+      activity.canManage &&
+        activity.status !== "cancelled" && {
+          key: "cancel",
+          href: `${base}?cancel=1`,
+          label: t("activities.cancelOpen"),
+          testId: "activity-cancel-open",
+        },
       activity.programmeId
         ? {
             key: "programme",

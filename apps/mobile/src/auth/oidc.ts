@@ -20,16 +20,21 @@ import {
 import Constants from "expo-constants";
 import * as WebBrowser from "expo-web-browser";
 
+import type { ServerAddresses } from "../../app.config.ts";
 import { appConfig } from "../config.ts";
 import { LoginEndedError, type TokenSet } from "./tokens.ts";
 
-let discovery: Promise<DiscoveryDocument> | null = null;
-function discover(): Promise<DiscoveryDocument> {
-  discovery ??= fetchDiscoveryAsync(appConfig.authIssuer).catch((error: unknown) => {
-    discovery = null;
+/** By issuer: on the test server the app also asks production's (S.4). */
+const discoveries = new Map<string, Promise<DiscoveryDocument>>();
+function discover(issuer = appConfig.authIssuer): Promise<DiscoveryDocument> {
+  const known = discoveries.get(issuer);
+  if (known) return known;
+  const asked = fetchDiscoveryAsync(issuer).catch((error: unknown) => {
+    discoveries.delete(issuer);
     throw error;
   });
-  return discovery;
+  discoveries.set(issuer, asked);
+  return asked;
 }
 
 const scheme = () => {
@@ -94,13 +99,15 @@ export async function signInWithZitadel(
   return { kind: "success", tokens: tokenSetOf(response), refreshToken: response.refreshToken };
 }
 
+/** With the server that gave the refresh token: the chosen one unless said otherwise. */
 export async function refreshWithZitadel(
   refreshToken: string,
+  { authIssuer, authClientId, authProjectId }: ServerAddresses = appConfig,
 ): Promise<{ tokens: TokenSet; refreshToken: string | null }> {
-  const doc = await discover();
+  const doc = await discover(authIssuer);
   try {
     const response = await refreshAsync(
-      { clientId: appConfig.authClientId, refreshToken, scopes: scopes(appConfig.authProjectId) },
+      { clientId: authClientId, refreshToken, scopes: scopes(authProjectId) },
       doc,
     );
     return { tokens: tokenSetOf(response), refreshToken: response.refreshToken ?? null };

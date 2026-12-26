@@ -16,6 +16,7 @@ import { Platform } from "react-native";
 
 import { appSettings } from "../cache/settings.ts";
 import { appConfig } from "../config.ts";
+import { ON_TEST_SERVER, serverState } from "../server.ts";
 
 Notifications.setNotificationHandler({
   handleNotification: () =>
@@ -65,6 +66,7 @@ export type PushPermission = "granted" | "denied" | "undetermined" | "unavailabl
 
 /** Asks for permission (once; later calls read the answer) and registers the token. */
 export async function registerForPush(api: ApiClient, personId: string): Promise<PushPermission> {
+  if (ON_TEST_SERVER) return "unavailable";
   if (!Device.isDevice || Platform.OS === "web") return "unavailable";
   if (Platform.OS === "android") {
     await Notifications.setNotificationChannelAsync("default", {
@@ -109,7 +111,9 @@ export async function unregisterPush(api: ApiClient, personId: string): Promise<
 /** Registers when signed in and the server has push; opens tapped notifications. */
 export function usePush(api: ApiClient, personId: string | null, enabled: boolean): void {
   useEffect(() => {
-    if (!personId || !enabled) return;
+    // Never from the test server (S.4, ADR 0086 decision 6): the phone's push
+    // address is the store app's, and what arrives is production's.
+    if (!personId || !enabled || ON_TEST_SERVER) return;
     void registerForPush(api, personId).catch(() => undefined);
   }, [api, personId, enabled]);
 
@@ -117,6 +121,7 @@ export function usePush(api: ApiClient, personId: string | null, enabled: boolea
   // refreshed now, so what it is about is current when it is opened.
   const client = useQueryClient();
   useEffect(() => {
+    if (ON_TEST_SERVER) return;
     const subscription = Notifications.addNotificationReceivedListener(() => {
       void client.invalidateQueries({ queryKey: ["me", personId, "notifications"] });
       void client.invalidateQueries({ queryKey: ["schedule"] });
@@ -126,7 +131,12 @@ export function usePush(api: ApiClient, personId: string | null, enabled: boolea
   }, [client, personId]);
 
   useEffect(() => {
+    // There, components/test-server.tsx takes it back to production first.
+    if (ON_TEST_SERVER) return;
     const open = (response: Notifications.NotificationResponse | null) => {
+      // Tapped on the test server, or before the app started again: already opened.
+      const id = response?.notification.request.identifier;
+      if (id !== undefined && id === serverState.seenNotice()) return;
       const link = response?.notification.request.content.data?.link;
       if (typeof link === "string") router.push(appRoute(link));
     };

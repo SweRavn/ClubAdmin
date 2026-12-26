@@ -641,6 +641,30 @@
       "nothing": "Du har ingen ventende søknader, køplasser eller overleveringer.",
       "preferred": "Grupper dere helst vil til (valgfritt, høyst fem)",
       "share": "Del"
+    },
+    "testServer": {
+      "title": "Server",
+      "hint": "På testserveren finnes bare oppdiktede klubber og personer.",
+      "production": "{product}",
+      "test": "Testserveren",
+      "askTitle": "Vil du bytte til testserveren?",
+      "askBody": "Appen starter på nytt. Logg inn der med testkontoen du har fått. En oransje linje viser at du er på testserveren.",
+      "askPassword": "Bruk et annet passord der enn i {product}.",
+      "unsent": "{count, plural, one {# endring er ikke sendt ennå. Den ligger i telefonen og sendes når du er tilbake.} other {# endringer er ikke sendt ennå. De ligger i telefonen og sendes når du er tilbake.}}",
+      "change": "Bytt til testserveren",
+      "noRight": "Du har ikke lenger rett til å bytte til testserveren.",
+      "failed": "Det gikk ikke å bytte. Sjekk at du har dekning, og prøv igjen.",
+      "band": "Testserver",
+      "bandLabel": "Du er på testserveren. Alt her er oppdiktet.",
+      "back": "Tilbake",
+      "backLabel": "Tilbake til {product}",
+      "linkTitle": "Lenken hører til {product}",
+      "linkBody": "Du er på testserveren. Vil du gå tilbake og åpne lenken der?",
+      "stay": "Bli her",
+      "openThere": "Gå tilbake og åpne",
+      "codeHint": "Skriv bare koder fra testserveren her. Har du en kode til den ekte klubben din, går du tilbake først.",
+      "stoppedTitle": "Appen kan ikke vise testserveren akkurat nå",
+      "stoppedBody": "Noe på testserveren får appen til å stoppe. Trykk på «Tilbake» i den oransje linjen."
     }
   },
   "email": {
@@ -1459,7 +1483,10 @@
     "platform_message_language_missing": "Det mangler tekst på et språk som en av mottakerne har.",
     "platform_message_members_only_if_concerned": "Kryss av for at det handler om noe som angår medlemmene, eller send bare til de ansvarlige.",
     "platform_message_other_operator": "En annen operatør må godkjenne meldingen.",
-    "platform_message_unfinished": "Teksten har fortsatt noe fra malen i hakeparenteser. Skriv det ferdig, eller ta det bort."
+    "platform_message_unfinished": "Teksten har fortsatt noe fra malen i hakeparenteser. Skriv det ferdig, eller ta det bort.",
+    "test_user_not_added": "Det gikk ikke å gi rettigheten. Enten logger ingen inn med adressen, eller så mangler personens fødselsdato eller viser at hen er under 18, eller så har personen rettigheten allerede. Av personvernhensyn får du ikke vite hvilket.",
+    "absence_notices_off": "Klubben har ikke valgt å si fra til foreldre.",
+    "absence_notices_closed": "Foreldre kan få vite det fra aktiviteten starter til et døgn etter at den er slutt."
   },
   "memberExport": {
     "columns": {
@@ -1915,7 +1942,16 @@
     "notGiven": "Ikke oppgitt",
     "jointGroups": "Felles med",
     "jointHint": "Du må kunne administrere aktivitetene i hver gruppe du velger.",
-    "kindLabel": "Hva er det? (f.eks. Lunsj)"
+    "kindLabel": "Hva er det? (f.eks. Lunsj)",
+    "more": "Flere valg",
+    "cancelOpen": "Avlys…",
+    "cancelTitle": "Avlys aktiviteten",
+    "cancelTold": "{count, plural, =0 {Ingen får beskjed: ingen av deltakerne har en konto.} one {# person får beskjed om at aktiviteten er avlyst.} other {# personer får beskjed om at aktiviteten er avlyst.}}",
+    "cancelStarted": "Ingen får beskjed: aktiviteten har allerede startet.",
+    "cancelFarAhead": "Ingen får beskjed nå: det er mer enn {days} dager igjen. Aktiviteten vises som avlyst i kalenderen.",
+    "cancelKeep": "Ikke avlys",
+    "anotherPlace": "Et annet sted",
+    "whichPlace": "Hvilket sted eller hvilken adresse?"
   },
   "series": {
     "newTitle": "Ny treningsserie",
@@ -1959,7 +1995,7 @@
     },
     "interval": "Hvor ofte",
     "intervalHint": "1 = hver, 2 = annenhver, 3 = hver tredje …",
-    "slotsHint": "Ukentlig: ukedager og tider.",
+    "slotsHint": "Ukedager og tider. Neste rad kommer når du har valgt en dag.",
     "monthlyBy": "Månedlig på",
     "monthlyByPosition": "En ukedag i måneden (f.eks. første onsdag)",
     "monthlyByDay": "En dato i måneden (f.eks. den 15.)",
@@ -1973,7 +2009,7 @@
     },
     "monthDays": "Dag i måneden",
     "monthDaysHint": "F.eks. 15, eller 1, 15. Måneder uten dagen hoppes over.",
-    "ruleTime": "Starttid (daglig og månedlig)",
+    "ruleTime": "Starttid",
     "ends": "Slutter",
     "endsNever": "Inntil videre",
     "endsOnDate": "På en sluttdato",
@@ -2124,7 +2160,24 @@
     "presentCount": "{present} til stede, {leaders} ledere",
     "noSessions": "Ingen gjennomførte økter i perioden.",
     "protectedNotice": "Noen her har beskyttet identitet: ikke fotografer eller del listen.",
-    "markSummary": "{present} her · {absent} borte · {open} ikke markert"
+    "markSummary": "{present} her · {absent} borte · {open} ikke markert",
+    "absence": {
+      "done": "Ferdig",
+      "tells": "Når du trykker på Ferdig, får foreldrene til {count, plural, one {# barn} other {# barn}} vite at barnet ikke kom.",
+      "tellsNobody": "Ingen foreldre trenger å få vite noe nå.",
+      "corrects": "Foreldrene til {count, plural, one {# barn} other {# barn}} får vite at barnet kom likevel.",
+      "alreadyTold": "Foreldrene til {count, plural, one {# barn} other {# barn}} har allerede fått vite det.",
+      "unmarked": "{count, plural, one {# person er ikke markert} other {# personer er ikke markert}}. Ingen får vite noe om dem.",
+      "notReached": "Disse kom ikke, og ingen foreldre får beskjed her. Ring selv:",
+      "closed": "Foreldre får vite at et barn ikke kom fra aktiviteten starter til et døgn etter at den er slutt.",
+      "told": "Ferdig. Foreldrene til {count, plural, one {# barn} other {# barn}} får vite at barnet ikke kom.",
+      "toldNobody": "Ferdig. Ingen foreldre fikk ny beskjed om at et barn ikke kom.",
+      "toldArrived": "Foreldrene til {count, plural, one {# barn} other {# barn}} får vite at barnet kom likevel.",
+      "settingTitle": "Si fra til foreldre når et barn ikke kom",
+      "settingIntro": "Når lederen tar oppmøte og trykker på Ferdig, får foreldrene vite om barnet var ventet, men ikke kom. Ventet er den som har svart ja, eller som er bedt om å svare og ikke har sagt nei. Ingen får vite noe før lederen trykker på Ferdig.",
+      "on": "På",
+      "off": "Av"
+    }
   },
   "invitees": {
     "title": "Innkalling",
@@ -3021,7 +3074,17 @@
         }
       }
     },
-    "platformMessageConfirm": "Åpne meldingen og bekreft at du har lest den. Det holder at én ansvarlig i klubben gjør det."
+    "platformMessageConfirm": "Åpne meldingen og bekreft at du har lest den. Det holder at én ansvarlig i klubben gjør det.",
+    "attendance": {
+      "absent": {
+        "title": "Kom ikke: {title} {when}",
+        "body": "Et barn du er forelder til eller følger, er markert som borte. Åpne for å se hvem. {club}"
+      },
+      "arrived": {
+        "title": "Kom likevel: {title} {when}",
+        "body": "Barnet som var markert som borte, har kommet. {club}"
+      }
+    }
   },
   "notifyCategories": {
     "schedule": "Timeplan",
@@ -3464,6 +3527,7 @@
       "account": "Innlogging og innstillinger",
       "pushDevices": "Telefoner med varsler",
       "calendarFeeds": "Kalenderabonnementer",
+      "testServer": "Rett til å bytte til testserveren",
       "guardianships": "Familiekoblinger",
       "guardianInvitations": "Sendte familieinvitasjoner",
       "notifications": "Varsler (siste 90 dager)",
@@ -4171,7 +4235,11 @@
       "platform_message_approval_requested": "{actor} ba en annen operatør godkjenne en melding til medlemmene",
       "platform_message_sent": "{actor} sendte en melding til klubbene",
       "platform_message_received": "Klubben fikk en melding fra driften",
-      "platform_message_confirmed": "{actor} bekreftet en melding fra driften"
+      "platform_message_confirmed": "{actor} bekreftet en melding fra driften",
+      "platform_test_user_added": "{actor} ga noen rett til testserveren",
+      "platform_test_user_refused": "{actor} prøvde å gi noen rett til testserveren",
+      "platform_test_user_ended": "{actor} tok tilbake noens rett til testserveren",
+      "attendance_guardians_told": "{actor} fortalte foreldre om oppmøtet"
     },
     "explanation": "Driftens forklaring: {text}"
   },
@@ -4231,7 +4299,10 @@
     "ownersAdmit": "Gruppeeiere tar opp nye klubbmedlemmer fra køene sine",
     "saveSettings": "Lagre",
     "settingsSaved": "Gruppeinnstillingene ble lagret.",
-    "typeMore": "Flere enn ti treff: skriv flere bokstaver."
+    "typeMore": "Flere enn ti treff: skriv flere bokstaver.",
+    "changeRole": "Endre rolle",
+    "newRole": "Ny rolle for {name}",
+    "roleChanged": "Rollen er endret."
   },
   "waitlist": {
     "tab": "Kø",
@@ -10566,7 +10637,9 @@
   },
   "helpTopics": {
     "activities": {
-      "answer": "Svar om du eller barnet ditt kommer. Du kan endre svaret til svarfristen er ute."
+      "answer": "Svar om du eller barnet ditt kommer. Du kan endre svaret til svarfristen er ute.",
+      "create": "Hva det er, dag, tid og sted er nok. Resten finnes under Flere valg.",
+      "series": "En serie er samme økt hver dag, uke eller måned. Hver av dem kan endres eller avlyses for seg."
     },
     "attendance": {
       "take": "Trykk på det som gjelder for hver enkelt. Hvert trykk lagres med en gang. Velg «Alle som svarte Kommer, er her» først, og endre så dem som ikke kom."
@@ -10672,6 +10745,7 @@
       "database": "Hva som koster mest i databasen. Spørringene vises uten verdier.",
       "hosting": "Navnet, lenken og logoen vises nederst på alle sider. Tomme felt vises ikke.",
       "operators": "Hvem som står for driften, og hva hver enkelt kan gjøre. Ikke gi noen mer enn de trenger.",
+      "testUsers": "Bare voksne som tester for dere. Ikke gi rettigheten til andre enn dem dere har snakket med.",
       "log": "Alt operatører har gjort, og hvorfor. Loggen kan ikke endres.",
       "messages": "Skriv til dem som er ansvarlige i klubbene. Du ser hvor mange som har lest, aldri hvem.",
       "message": "Alt som sendes, går til virkelige personer. Les forhåndsvisningen før du sender."
@@ -11805,6 +11879,10 @@
         "title": "Hva operatørene har gjort",
         "words": "operatør logg historikk"
       },
+      "opsTestUsers": {
+        "title": "Hvem som kan bytte appen til testserveren",
+        "words": "operatør testserver tester app"
+      },
       "opsMessages": {
         "title": "Meldinger til klubbene",
         "words": "operatør drift utsending hendelse sikkerhet bekreftelse"
@@ -11957,6 +12035,7 @@
         "sources": "Kilder som følges",
         "sharedContent": "Rapportert innhold",
         "operators": "Hvem kan gjøre hva",
+        "testUsers": "Testere i appen",
         "log": "Dette er gjort",
         "overview": "Status nå",
         "hosting": "Hvem som driver tjenesten",
@@ -12216,6 +12295,27 @@
         "added": "Operatøren er utnevnt.",
         "saved": "Lagret. Det gjelder med en gang.",
         "ended": "Oppdraget er avsluttet. Det gjelder med en gang."
+      }
+    },
+    "testUsers": {
+      "title": "Testere i appen",
+      "intro": "Personene her kan bytte appen til testserveren og tilbake under Innstillinger. Der finnes bare oppdiktede klubber og personer.",
+      "off": "Byttet er slått av på denne serveren. Ingen ser det i appen, heller ikke de som står her.",
+      "empty": "Ingen har rettigheten nå.",
+      "given": "siden {date}, av {operator}",
+      "givenOnServer": "siden {date}, fra serveren",
+      "end": "Ta tilbake rettigheten",
+      "endHelp": "Neste gang appen starter på testserveren, går den tilbake, og alt fra testserveren fjernes fra telefonen.",
+      "add": "Gi noen rettigheten",
+      "addIntro": "Personen må være minst 18 år og ha logget inn én gang. Lag også en innlogging til personen på testserveren.",
+      "email": "Adressen personen logger inn med her",
+      "label": "Kort navn",
+      "labelHelp": "Dette ser operatørene i listen, for eksempel «K, tester lagvisningen».",
+      "submit": "Gi rettigheten",
+      "reasonHelp": "Operatørene leser dette, og personen selv hvis hen laster ned opplysningene sine. Ikke skriv andres navn.",
+      "done": {
+        "added": "Personen kan bytte til testserveren neste gang appen henter opplysninger.",
+        "ended": "Rettigheten er tatt tilbake."
       }
     },
     "capabilities": {

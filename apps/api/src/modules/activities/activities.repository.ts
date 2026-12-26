@@ -4,7 +4,7 @@
 // people: no query here reads names.
 
 import { and, asc, eq, inArray, isNull, schema, type SQL, sql, type Tx } from "@laganda/db";
-import type { RequestLead } from "@laganda/shared";
+import type { ActivityKind, RequestLead } from "@laganda/shared";
 
 const { activities, activityGroups, activitySeries, activitySeriesGroups, groups, locations } =
   schema;
@@ -162,6 +162,29 @@ export async function findActivities(tx: Tx, ids: readonly string[]): Promise<Ac
 export async function lockActivity(tx: Tx, id: string): Promise<ActivityRow | null> {
   const [row] = await tx.select().from(activities).where(eq(activities.id, id)).for("update");
   return row ?? null;
+}
+
+/** The newest looked at for "the kind added last": sessions of a series are passed over. */
+const NEWEST_ACTIVITIES = 50;
+
+/**
+ * The kind of the activity the group added last by itself (no session of a
+ * series, nothing of a programme) among its newest; activity_groups_group_activity_idx.
+ */
+export async function lastKind(
+  tx: Tx,
+  clubId: string,
+  groupId: string,
+): Promise<{ kind: ActivityKind; profileKind: string | null } | null> {
+  const { rows } = await tx.execute<{ kind: ActivityKind; profile_kind: string | null }>(sql`
+    SELECT a.kind, a.profile_kind FROM (
+      SELECT ag.activity_id FROM public.activity_groups ag
+      WHERE ag.club_id = ${clubId} AND ag.group_id = ${groupId}
+      ORDER BY ag.activity_id DESC LIMIT ${NEWEST_ACTIVITIES}
+    ) n JOIN public.activities a ON a.id = n.activity_id
+    WHERE a.series_id IS NULL AND a.programme_id IS NULL
+    ORDER BY a.id DESC LIMIT 1`);
+  return rows[0] ? { kind: rows[0].kind, profileKind: rows[0].profile_kind } : null;
 }
 
 export async function updateActivity(

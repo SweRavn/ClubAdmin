@@ -105,6 +105,18 @@ export const AddGroupMemberSchema = z
   .openapi("AddGroupMember");
 export type AddGroupMemberInput = z.input<typeof AddGroupMemberSchema>;
 
+/** Another role for a member of the group (P3.33): the old one ends as the new one starts. */
+export const ChangeGroupRoleSchema = z
+  .object({
+    /** One of the club's group roles, as when adding a member. */
+    roleId: z.uuid(),
+    overCapacity: z.boolean().optional(),
+    queueBypassReason: z.string().trim().min(1).max(500).optional(),
+  })
+  .strict()
+  .openapi("ChangeGroupRole");
+export type ChangeGroupRoleInput = z.input<typeof ChangeGroupRoleSchema>;
+
 export const GroupMembershipParamsSchema = z.object({
   groupId: z.uuid(),
   membershipId: z.uuid(),

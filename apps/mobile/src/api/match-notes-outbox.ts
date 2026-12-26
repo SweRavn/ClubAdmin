@@ -13,6 +13,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { Directory, File, Paths, UploadType } from "expo-file-system";
 
 import { dropRecording, keptRecording, keptRecordings } from "../cache/account-cache.ts";
+import { named } from "../server.ts";
 import { setUnsent } from "./match-unsent.ts";
 import { retryDelay, shouldRetry } from "./query-client.ts";
 import { data } from "./response.ts";
@@ -59,10 +60,10 @@ export const updateNotes = (
     (old = EMPTY_NOTES) => ({ ...old, ...change(old) }),
   );
 
-const FILES = "match-notes";
+const filesName = named("match-notes");
 /** A recording as a file, for the player or the upload; the caller deletes it. */
 export function recordingFile(id: string, bytes: ArrayBuffer): File {
-  const directory = new Directory(Paths.cache, FILES);
+  const directory = new Directory(Paths.cache, filesName);
   directory.create({ intermediates: true, idempotent: true });
   const file = new File(directory, `${id}.m4a`);
   file.create({ overwrite: true });
@@ -72,7 +73,7 @@ export function recordingFile(id: string, bytes: ArrayBuffer): File {
 
 /** What was left when the app was closed in the middle: ours, and the recorder's own. */
 export function clearRecordingFiles(): void {
-  for (const name of [FILES, "ExpoAudio", "Audio"]) {
+  for (const name of [filesName, "ExpoAudio", "Audio"]) {
     try {
       const directory = new Directory(Paths.cache, name);
       if (directory.exists) directory.delete();

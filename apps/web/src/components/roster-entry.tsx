@@ -4,6 +4,7 @@
 
 import type { GroupFunction, PersonSummary } from "@laganda/shared";
 import { PersonName, RoleBadge } from "@laganda/ui";
+import type { ReactNode } from "react";
 
 export interface RosterTexts {
   protectedTooltip: string;
@@ -12,6 +13,8 @@ export interface RosterTexts {
   otherFunction: string;
   /** A guest of the group (P2.10): takes part, takes no place. */
   guest: string;
+  /** "Change role" (P3.33), for those who manage the members. */
+  changeRole?: string;
 }
 
 export function RosterEntry({
@@ -19,12 +22,15 @@ export function RosterEntry({
   clubId,
   texts,
   details,
+  children,
 }: {
   entry: { person: PersonSummary; functions: GroupFunction[]; guest?: boolean | undefined };
   clubId: string;
   texts: RosterTexts;
   /** The activity profile's details about the member (P3.23), as text. */
   details?: string | undefined;
+  /** What one can do with the member, after the name and roles. */
+  children?: ReactNode;
 }) {
   return (
     <span className="flex flex-wrap items-center gap-2">
@@ -50,6 +56,7 @@ export function RosterEntry({
           {details}
         </span>
       ) : null}
+      {children}
     </span>
   );
 }

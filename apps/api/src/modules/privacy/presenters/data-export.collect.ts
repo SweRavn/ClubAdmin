@@ -346,6 +346,17 @@ async function platformPart(
             WHERE f.person_id = ${subjectId} ORDER BY f.created_at`,
         ),
       },
+      // The switch to the test server (S.4): never which operator gave it.
+      {
+        key: "testServer",
+        rows: await rows(
+          tx,
+          sql`
+            SELECT id, label, reason, valid_from, valid_to
+            FROM public.test_server_users
+            WHERE person_id = ${subjectId} ORDER BY valid_from`,
+        ),
+      },
       // Dietary needs (P3.4): decrypted for the file, as the person chose them.
       { key: "dietaryNeeds", rows: await dietaryRows(deps, tx, subjectId) },
       // Clothing sizes (P2.11): one row, shared by the person's clubs.
@@ -591,7 +602,8 @@ async function clubPart(
         rows: await of(sql`
           SELECT ar.id, ar.activity_id, a.title AS activity_title,
             a.starts_at AS activity_starts_at, ar.status, ar.role, ar.guest,
-            ar.recorded_by_person_id, ar.recorded_at, ar.corrected_reason
+            ar.recorded_by_person_id, ar.recorded_at, ar.corrected_reason,
+            ar.guardians_told, ar.guardians_told_at
           FROM public.attendance_records ar JOIN public.activities a ON a.id = ar.activity_id
           WHERE ar.club_id = ${clubId} AND ar.person_id = ${subjectId} ORDER BY a.starts_at`),
       },

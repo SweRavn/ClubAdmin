@@ -54,7 +54,8 @@ Settings → Environments → New environment `google-play`:
 - Variables, from the server's `.env`: `PRODUCTION_DOMAIN` (`APP_DOMAIN`),
   `PRODUCTION_MOBILE_CLIENT_ID` (`AUTH_MOBILE_CLIENT_ID`) and
   `PRODUCTION_PROJECT_ID` (`AUTH_PROJECT_ID`). For the test server's app the
-  same with `TEST_`. None of them is secret.
+  same with `TEST_`; they are also built into the members' app, for its testers
+  ([Testers in the app](production.md#testers-in-the-app)). None of them is secret.
 
 ## 3. Build
 
@@ -118,11 +119,23 @@ Policy → App content. Proposed answers; you sign for them:
 | Account deletion | in the app, and `https://<domain>/privacy#deletion` |
 | Ads | no |
 | App access | needs a login: give the reviewers one of their own on the server the app talks to, in a club made for it, without a second factor. Never a real member's |
+| App access: the test server | the text below, if the app is built with one ([Testers in the app](production.md#testers-in-the-app)) |
 | Target audience | 13 and older. Younger ages bring in Google's rules for apps made for children; children under 13 are handled by their guardians |
 | Data safety: collected | name, email, phone, address, user ID, date of birth, messages, photos, voice notes, files, payments to the club, and health data if the club uses the notes on allergies |
 | Data safety: purpose | how the app works, and managing the account. Not advertising, not analytics |
 | Data safety: shared | no (providers that work for you do not count as sharing) |
 | Data safety: security | encrypted in transit; people can ask for deletion |
+
+The change to the test server is no hidden feature: say it to the reviewers, in
+the same field as the login (App Store: the review notes).
+
+> A few adult testers whom we have chosen by name see "Server" in the app's
+> settings. They can switch between our normal service and our own test server,
+> which has made-up clubs and people only. An orange line at the top shows when
+> the test server is used, with a button to go back. Its address is part of the
+> app and cannot be changed or typed in. No other user sees this. It gives
+> access to no content, payment or feature that the normal service lacks. If
+> you want to see it, write to us and we give your test account the right.
 
 The store page needs a 512 × 512 icon (`apps/mobile/assets/icon.png` made
 smaller), a 1024 × 500 picture and at least two screenshots. Take these on the

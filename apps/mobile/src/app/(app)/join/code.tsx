@@ -8,7 +8,8 @@ import { useTranslations } from "use-intl";
 import { normalizeCode } from "../../../components/invitation-link.ts";
 import { InvitationView } from "../../../components/invitation-view.tsx";
 import { TextInput } from "../../../components/text.tsx";
-import { Body, Button, Screen } from "../../../components/ui.tsx";
+import { Banner, Body, Button, Screen } from "../../../components/ui.tsx";
+import { ON_TEST_SERVER } from "../../../server.ts";
 import { useTheme } from "../../../theme.ts";
 
 export default function JoinByCode() {
@@ -16,13 +17,16 @@ export default function JoinByCode() {
   const theme = useTheme();
   // <scheme>://join/code?code=… (a code in a link) fills it in; still looked up first.
   const params = useLocalSearchParams<{ code?: string }>();
-  const initial = typeof params.code === "string" ? params.code.slice(0, 12) : "";
+  // On the test server a link is production's (S.4): only what is typed counts there.
+  const initial =
+    typeof params.code === "string" && !ON_TEST_SERVER ? params.code.slice(0, 12) : "";
   const [value, setValue] = useState(initial);
   const [code, setCode] = useState<string | null>(() => normalizeCode(initial));
   return (
     <Screen testID="join-code-screen">
       <Stack.Screen options={{ title: t("onboarding.haveCode") }} />
       <Body>{t("onboarding.code")}</Body>
+      {ON_TEST_SERVER ? <Banner tone="warning">{t("mobile.testServer.codeHint")}</Banner> : null}
       <TextInput
         value={value}
         onChangeText={(text) => {

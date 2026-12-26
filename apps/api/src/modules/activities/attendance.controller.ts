@@ -11,6 +11,8 @@ import {
   ActivityParamsSchema,
   type ActivityResponse,
   type Attendance,
+  type AttendanceDone,
+  AttendanceDoneSchema,
   type AttendanceMark,
   AttendanceSchema,
   type GroupAttendance,
@@ -400,6 +402,30 @@ export class AttendanceController {
   }
 
   @Endpoint({
+    method: "POST",
+    path: "activities/:activityId/attendance/done",
+    summary:
+      "The list is done: tell the parents of children who were expected and did not come (once each)",
+    tags: ["activities"],
+    access: { permission: "activity.attendance.manage", resource: "activity" },
+    request: { params: ActivityParamsSchema },
+    response: AttendanceDoneSchema,
+    status: 200,
+  })
+  async finishAttendance(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof ActivityParamsSchema>,
+  ): Promise<AttendanceDone> {
+    const resource = resourceOf(authz, "activity");
+    const { attendance, told, arrived } = await this.attendance.finishAttendance(
+      tenantContext(authz, resource.clubId, { viewerPrivileged: true }),
+      params.activityId,
+      this.rights(authz),
+    );
+    return { attendance: await this.toAttendance(authz, attendance), told, arrived };
+  }
+
+  @Endpoint({
     method: "GET",
     path: "groups/:groupId/attendance",
     summary: "A group's attendance over a period: sessions held and each member's marks",
@@ -611,6 +637,18 @@ export class AttendanceController {
         mayRecord: rights.leads,
         mayCorrect: rights.corrects,
       },
+      // Counts, and who is on the viewer's list without a parent who hears.
+      ...(view.absenceNotices && rights.leads
+        ? {
+            absenceNotices: {
+              open: view.absenceNotices.open,
+              toTell: view.absenceNotices.absent.length,
+              toCorrect: view.absenceNotices.arrived.length,
+              told: view.absenceNotices.told.length,
+              notReached: view.absenceNotices.notReached.filter((id) => shown.has(id)),
+            },
+          }
+        : {}),
     };
   }
 

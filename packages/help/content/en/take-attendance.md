@@ -39,6 +39,18 @@ There is no save button. Every tap is saved on the phone at once and sent after 
 - If the app has been connected in the last few days, the lists for your next sessions are already on the phone.
 - If someone else marked the same person later, their mark counts.
 
+## Tell parents when a child did not come {#absent}
+
+The club can turn this on in its settings. Then there is “Done” below the list on the web.
+
+1. Mark everyone.
+2. Read how many children's parents are told.
+3. Tap “Done”.
+
+It is about children who were expected but are marked “Absent”: those who answered “Coming”, or were asked to answer and have not said no. Nothing is told about anyone marked “Excused” or not marked at all. Nobody is told anything before you tap “Done”, and nobody is told the same thing twice.
+
+Did the child come after all? Change to “Present” and tap “Done” again, and the parents are told. If no parent can be told, the child's name is there, so that you can call.
+
 ## Add a guest {#guests}
 
 Is someone there who is not in the list? On the web, choose the person under “Add a guest (a member of the club)” and then “Add the guest”. It has the members of the other groups that you lead.

@@ -159,6 +159,8 @@ export const AUDIT_ACTIONS = [
   "activity.response.withdrawn",
   "attendance.recorded",
   "attendance.corrected",
+  // P3.33: "Done" told the parents of children who did not come.
+  "attendance.guardians_told",
   "activity.invitees.changed",
   // P2.10: a series' call-up, a session's override, a call-up taken back.
   "activity.series.invitees.changed",
@@ -571,6 +573,10 @@ export const AUDIT_ACTIONS = [
   "platform.message.sent",
   "platform.message.received",
   "platform.message.confirmed",
+  // Who may switch the app to the test server (S.4); every try is recorded.
+  "platform.test_user.added",
+  "platform.test_user.refused",
+  "platform.test_user.ended",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

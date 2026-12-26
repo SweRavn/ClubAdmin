@@ -3,7 +3,7 @@
 **Phase:** Security **Depends on:** S.2, P3.17
 
 > Designed 2026-12-25 and decided the same day (ADR 0086). Small: two
-> parts. Built as soon as the current packages are done.
+> parts. Built 2026-12-26; what was decided then is at the end of ADR 0086.
 
 ## Context
 Read first: `CLAUDE.md`, **ADR 0086**, ADR 0028, ADR 0075, ADR 0084,
@@ -75,34 +75,36 @@ Operators (give and take the right), named testers. No club role.
 ## Privacy and security
 - The testers' right is personal data about a few people: shown to operators
   only, deleted 12 months after it ended, part of "Download my data".
-- `/security-review` on B before it is published.
+- `/security-review` on B before it is published. _Still to do._
 - `docs/security.md`: a row for "the test server is taken over". The reviewers'
   text in `google-play.md`. "Testers in the app" in `production.md`: give the
   right, make the login on the test server, take both back.
 
 ## Acceptance criteria
-- [ ] Without the right there is no row, and the app cannot be brought to the
+- [x] Without the right there is no row, and the app cannot be brought to the
       test server by a link, a notice or a setting
-- [ ] A build without the addresses, or with half of them: no switch, or the
+- [x] A build without the addresses, or with half of them: no switch, or the
       build stops; nothing in the app accepts a typed address
-- [ ] A test records every request in test mode: to the test server's hosts
+- [x] A test records every request in test mode: to the test server's hosts
       nothing that holds a production token, person ID, club ID, push address
       or invitation secret; to production only `/me` and the refresh of its own
       login
-- [ ] There and back with two unsent answers and a receipt photo: still there,
+- [x] There and back with two unsent answers and a receipt photo: still there,
       sent to production only, once
-- [ ] The same person ID on both servers shares nothing (the demo's IDs are
+- [x] The same person ID on both servers shares nothing (the demo's IDs are
       fixed)
-- [ ] Taking the right back: at the next start the row and all test data are
+- [x] Taking the right back: at the next start the row and all test data are
       gone, files too, and production is still logged in; the same after seven
       days without an answer
-- [ ] The band is on every screen, also login and "update required", with large
+- [x] The band is on every screen, also login and "update required", with large
       text and a screen reader
-- [ ] Production's login survives 24 hours in test mode with refreshes in both
-- [ ] An existing user who updates the app is still logged in
-- [ ] Allow and deny tests, matrix, `/me` budget, sv/en/nb, a help topic
+- [x] Production's login survives 24 hours in test mode with refreshes in both
+- [x] An existing user who updates the app is still logged in
+- [x] Allow and deny tests, matrix, `/me` budget, sv/en/nb, a help topic
 - [ ] Maestro: there and back between two local servers, or by hand with a
-      protocol in `docs/operations/production.md` if CI cannot run two
+      protocol in `docs/operations/production.md` if CI cannot run two. _The
+      protocol is written ("Testers in the app"): CI has one server. It is not
+      yet done on a phone_
 
 ## Out of scope
 Any other server, typed addresses, push in test mode, copying data between the

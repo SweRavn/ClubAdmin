@@ -41,6 +41,21 @@ export async function findByPersonId(tx: Tx, personId: string): Promise<AccountR
   return row ?? null;
 }
 
+/** The account and the right to the test server (S.4), in the one statement GET /me has for both. */
+export async function findOwnWithTestServerRight(
+  tx: Tx,
+  personId: string,
+): Promise<{ account: AccountRow; testServerRight: boolean } | null> {
+  const [row] = await tx
+    .select({
+      account: accounts,
+      testServerRight: sql<boolean>`app.has_test_server_right()`,
+    })
+    .from(accounts)
+    .where(eq(accounts.personId, personId));
+  return row ?? null;
+}
+
 /** By login email, whatever its case (the unique index on lower(email)). */
 export async function findByEmail(tx: Tx, email: string): Promise<AccountRow | null> {
   const [row] = await tx

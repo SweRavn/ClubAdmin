@@ -8,7 +8,8 @@
 // the form is posted as without JavaScript. The script is only written into
 // the server's HTML: React in the browser never makes it (Trusted Types would
 // refuse that). It also brings the current tab into view in a row of tabs
-// that is wider than a phone (links.css).
+// that is wider than a phone (links.css), and opens the folds around a field
+// that is not right, so that the browser can say so there.
 
 import { useServerInsertedHTML } from "next/navigation";
 import { useRef } from "react";
@@ -40,6 +41,10 @@ const SCRIPT = `(function () {
     event.stopImmediatePropagation();
     held.set(form, event.submitter);
     setTimeout(post, ${HOLD_MS}, form);
+  }, true);
+  addEventListener("invalid", function (event) {
+    var fold = event.target;
+    while ((fold = fold.parentElement && fold.parentElement.closest("details"))) fold.open = true;
   }, true);
   addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll(".tabs [aria-current], .sidescroll [aria-current]").forEach(function (a) {

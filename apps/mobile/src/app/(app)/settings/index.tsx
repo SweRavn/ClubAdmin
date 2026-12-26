@@ -15,6 +15,7 @@ import { usePendingWrites } from "../../../api/outbox.ts";
 import { useClientInfo, useMe, useUpdatePreferences } from "../../../api/queries.ts";
 import { appSettings } from "../../../cache/settings.ts";
 import { PicturePicker } from "../../../components/picture-picker.tsx";
+import { ServerChoice } from "../../../components/test-server.tsx";
 import { TextInput } from "../../../components/text.tsx";
 import { Body, Button, Muted, Row, Screen, Section } from "../../../components/ui.tsx";
 import { hasFeature } from "../../../state/client-info.ts";
@@ -281,6 +282,8 @@ export default function Settings() {
           <Body>{t("mobile.about")}</Body>
         </Row>
       </Section>
+
+      <ServerChoice />
 
       <Button
         label={t("userMenu.logout")}

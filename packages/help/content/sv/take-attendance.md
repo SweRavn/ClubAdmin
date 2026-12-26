@@ -39,6 +39,18 @@ Där finns ingen knapp för att spara. Varje tryck sparas direkt i telefonen och
 - Har appen haft kontakt under de senaste dagarna finns listan för dina närmaste pass redan i telefonen.
 - Har någon annan markerat samma person senare, gäller den markeringen.
 
+## Berätta för föräldrar när ett barn inte kom {#absent}
+
+Föreningen kan slå på det i sina inställningar. Då finns ”Klar” under listan på webben.
+
+1. Markera alla.
+2. Läs hur många barns föräldrar som får veta.
+3. Tryck på ”Klar”.
+
+Det gäller barn som var väntade men är markerade som ”Frånvarande”: de som har svarat ”Kommer”, eller som skulle svara och inte har sagt nej. Den som är markerad ”Anmält frånvaro”, eller inte är markerad, berättar vi inget om. Ingen får veta något innan du trycker på ”Klar”, och ingen får samma besked två gånger.
+
+Kom barnet ändå? Ändra till ”Närvarande” och tryck på ”Klar” igen, så får föräldrarna veta det. Kan ingen förälder få besked står barnets namn där, så att du kan ringa.
+
 ## Lägg till en gäst {#guests}
 
 Är någon med som inte finns i listan? På webben väljer du personen under ”Lägg till en gäst (medlem i föreningen)” och sedan ”Lägg till gästen”. Där finns medlemmarna i de andra grupper som du är ledare för.

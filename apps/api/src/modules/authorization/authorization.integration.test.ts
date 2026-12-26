@@ -949,6 +949,21 @@ describe("permission matrix", () => {
       url: () => `/api/v1/ops/platform-messages/${SOME_ID}/unconfirmed`,
       expected: ALL_FORBIDDEN,
     },
+    // Who may switch the app to the test server (S.4).
+    "GET /api/v1/ops/test-users": {
+      url: () => `/api/v1/ops/test-users`,
+      expected: ALL_FORBIDDEN,
+    },
+    "POST /api/v1/ops/test-users": {
+      url: () => `/api/v1/ops/test-users`,
+      expected: ALL_FORBIDDEN,
+      body: { email: "matrix@example.test", label: "Matrix", reason: "Matrix check" },
+    },
+    "POST /api/v1/ops/test-users/:testUserId/end": {
+      url: () => `/api/v1/ops/test-users/${SOME_ID}/end`,
+      expected: ALL_FORBIDDEN,
+      body: { reason: "Matrix check" },
+    },
     "GET /api/v1/ops/watch-sources": {
       url: () => "/api/v1/ops/watch-sources",
       expected: ALL_FORBIDDEN,
@@ -3726,6 +3741,26 @@ describe("permission matrix", () => {
       url: () => `/api/v1/activities/${m.activityId}/attendance`,
       expected: { ...TEAM_MANAGERS(409), registrar: 409 },
       body: () => ({ marks: [{ personId: m.member.id, status: "present" }] }),
+    },
+    // P3.33 part D: "Done" (the match is ahead and the club tells no parents:
+    // 409; the registrar leads nothing: 403), the count of a cancellation, the
+    // kind a new activity starts with, and another role in the group.
+    "POST /api/v1/activities/:activityId/attendance/done": {
+      url: () => `/api/v1/activities/${m.activityId}/attendance/done`,
+      expected: { ...TEAM_MANAGERS(409), registrar: 403 },
+    },
+    "GET /api/v1/activities/:activityId/cancellation": {
+      url: () => `/api/v1/activities/${m.activityId}/cancellation`,
+      expected: TEAM_MANAGERS(200),
+    },
+    "GET /api/v1/groups/:groupId/activity-defaults": {
+      url: () => `/api/v1/groups/${m.team.id}/activity-defaults`,
+      expected: TEAM_MANAGERS(200),
+    },
+    "PUT /api/v1/groups/:groupId/memberships/:membershipId/role": {
+      url: () => `/api/v1/groups/${m.team.id}/memberships/${uuidv7()}/role`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404, owner: 404 },
+      body: () => ({ roleId: uuidv7() }),
     },
     "GET /api/v1/groups/:groupId/attendance": {
       url: () => `/api/v1/groups/${m.team.id}/attendance?${RANGE}`,

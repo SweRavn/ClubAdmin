@@ -641,6 +641,30 @@
       "nothing": "You have no pending applications, waiting-list places or hand-overs.",
       "preferred": "Groups you would like to join (optional, at most five)",
       "share": "Share"
+    },
+    "testServer": {
+      "title": "Server",
+      "hint": "There are only made-up clubs and people on the test server.",
+      "production": "{product}",
+      "test": "Test server",
+      "askTitle": "Do you want to switch to the test server?",
+      "askBody": "The app restarts. Log in there with the test account you were given. An orange line shows that you are on the test server.",
+      "askPassword": "Use another password there than in {product}.",
+      "unsent": "{count, plural, one {# change has not been sent yet. It stays in the phone and is sent when you are back.} other {# changes have not been sent yet. They stay in the phone and are sent when you are back.}}",
+      "change": "Switch to the test server",
+      "noRight": "You no longer have the right to switch to the test server.",
+      "failed": "It was not possible to switch. Check that you have coverage and try again.",
+      "band": "Test server",
+      "bandLabel": "You are on the test server. Everything here is made up.",
+      "back": "Back",
+      "backLabel": "Back to {product}",
+      "linkTitle": "The link belongs to {product}",
+      "linkBody": "You are on the test server. Do you want to go back and open the link there?",
+      "stay": "Stay here",
+      "openThere": "Go back and open",
+      "codeHint": "Only enter codes from the test server here. If you have a code for your real club, go back first.",
+      "stoppedTitle": "The app cannot show the test server right now",
+      "stoppedBody": "Something on the test server makes the app stop. Press “Back” in the orange line."
     }
   },
   "email": {
@@ -1459,7 +1483,10 @@
     "platform_message_language_missing": "There is no text in a language that one of the recipients has.",
     "platform_message_members_only_if_concerned": "Tick that it is about something that concerns the members, or send it to the managers only.",
     "platform_message_other_operator": "Another operator must approve the message.",
-    "platform_message_unfinished": "The text still has something from the template in square brackets. Finish it or take it out."
+    "platform_message_unfinished": "The text still has something from the template in square brackets. Finish it or take it out.",
+    "test_user_not_added": "The right could not be given. Either nobody logs in with the address, or the person's birth date is missing or shows that they are under 18, or the person has the right already. For privacy reasons you are not told which.",
+    "absence_notices_off": "The club has not chosen to tell parents.",
+    "absence_notices_closed": "Parents can be told from when the activity starts until a day after it has ended."
   },
   "memberExport": {
     "columns": {
@@ -1915,7 +1942,16 @@
     "notGiven": "Not given",
     "jointGroups": "Joint with",
     "jointHint": "You must manage the activities of every group you choose.",
-    "kindLabel": "What is it? (e.g. Lunch)"
+    "kindLabel": "What is it? (e.g. Lunch)",
+    "more": "More choices",
+    "cancelOpen": "Cancel…",
+    "cancelTitle": "Cancel the activity",
+    "cancelTold": "{count, plural, =0 {Nobody is told: none of the participants has an account.} one {# person is told that the activity is cancelled.} other {# people are told that the activity is cancelled.}}",
+    "cancelStarted": "Nobody is told: the activity has already started.",
+    "cancelFarAhead": "Nobody is told now: it is more than {days} days away. The activity is shown as cancelled in the calendar.",
+    "cancelKeep": "Do not cancel it",
+    "anotherPlace": "Another place",
+    "whichPlace": "Which place or address?"
   },
   "series": {
     "newTitle": "New training series",
@@ -1959,7 +1995,7 @@
     },
     "interval": "How often",
     "intervalHint": "1 = every, 2 = every other, 3 = every third …",
-    "slotsHint": "Weekly: weekdays and times.",
+    "slotsHint": "Weekdays and times. The next row comes when you have chosen a day.",
     "monthlyBy": "Monthly on",
     "monthlyByPosition": "A weekday of the month (e.g. the first Wednesday)",
     "monthlyByDay": "A day of the month (e.g. the 15th)",
@@ -1973,7 +2009,7 @@
     },
     "monthDays": "Day of the month",
     "monthDaysHint": "E.g. 15, or 1, 15. Months without the day are skipped.",
-    "ruleTime": "Start time (daily and monthly)",
+    "ruleTime": "Start time",
     "ends": "Ends",
     "endsNever": "Until further notice",
     "endsOnDate": "On an end date",
@@ -2124,7 +2160,24 @@
     "presentCount": "{present} present, {leaders} leaders",
     "noSessions": "No sessions held in this period.",
     "protectedNotice": "Some people here have protected identity: do not photograph or share this list.",
-    "markSummary": "{present} here · {absent} away · {open} not marked"
+    "markSummary": "{present} here · {absent} away · {open} not marked",
+    "absence": {
+      "done": "Done",
+      "tells": "When you press Done, the parents of {count, plural, one {# child} other {# children}} are told that the child did not come.",
+      "tellsNobody": "No parent needs to be told anything now.",
+      "corrects": "The parents of {count, plural, one {# child} other {# children}} are told that the child came after all.",
+      "alreadyTold": "The parents of {count, plural, one {# child} other {# children}} have already been told.",
+      "unmarked": "{count, plural, one {# person is not marked} other {# people are not marked}}. Nobody is told anything about them.",
+      "notReached": "They did not come, and no parent is told here. Call them yourself:",
+      "closed": "Parents are told that a child did not come from when the activity starts until a day after it has ended.",
+      "told": "Done. The parents of {count, plural, one {# child} other {# children}} are told that the child did not come.",
+      "toldNobody": "Done. No parent was told anything new about a child who did not come.",
+      "toldArrived": "The parents of {count, plural, one {# child} other {# children}} are told that the child came after all.",
+      "settingTitle": "Tell parents when a child did not come",
+      "settingIntro": "When the leader takes attendance and presses Done, the parents are told if the child was expected but did not come. Expected is anyone who has answered yes, or was asked to answer and has not said no. Nobody is told anything before the leader presses Done.",
+      "on": "On",
+      "off": "Off"
+    }
   },
   "invitees": {
     "title": "Call-up",
@@ -3021,7 +3074,17 @@
         }
       }
     },
-    "platformMessageConfirm": "Open the message and confirm that you have read it. It is enough that one manager of the club does."
+    "platformMessageConfirm": "Open the message and confirm that you have read it. It is enough that one manager of the club does.",
+    "attendance": {
+      "absent": {
+        "title": "Did not come: {title} {when}",
+        "body": "A child you are a parent of or follow has been marked as absent. Open to see who. {club}"
+      },
+      "arrived": {
+        "title": "Came after all: {title} {when}",
+        "body": "The child who was marked as absent has come. {club}"
+      }
+    }
   },
   "notifyCategories": {
     "schedule": "Schedule",
@@ -3464,6 +3527,7 @@
       "account": "Login and settings",
       "pushDevices": "Phones with notifications",
       "calendarFeeds": "Calendar subscriptions",
+      "testServer": "Right to switch to the test server",
       "guardianships": "Family links",
       "guardianInvitations": "Family invitations sent",
       "notifications": "Notifications (last 90 days)",
@@ -4171,7 +4235,11 @@
       "platform_message_approval_requested": "{actor} asked another operator to approve a message to the members",
       "platform_message_sent": "{actor} sent a message to the clubs",
       "platform_message_received": "The club got a message from the operators",
-      "platform_message_confirmed": "{actor} confirmed a message from the operators"
+      "platform_message_confirmed": "{actor} confirmed a message from the operators",
+      "platform_test_user_added": "{actor} gave somebody the right to the test server",
+      "platform_test_user_refused": "{actor} tried to give somebody the right to the test server",
+      "platform_test_user_ended": "{actor} took back somebody’s right to the test server",
+      "attendance_guardians_told": "{actor} told parents about the attendance"
     },
     "explanation": "The operators’ explanation: {text}"
   },
@@ -4231,7 +4299,10 @@
     "ownersAdmit": "Group owners admit new club members from their waiting lists",
     "saveSettings": "Save",
     "settingsSaved": "The group settings were saved.",
-    "typeMore": "More than ten matches: type more letters."
+    "typeMore": "More than ten matches: type more letters.",
+    "changeRole": "Change role",
+    "newRole": "New role for {name}",
+    "roleChanged": "The role is changed."
   },
   "waitlist": {
     "tab": "Waiting list",
@@ -10566,7 +10637,9 @@
   },
   "helpTopics": {
     "activities": {
-      "answer": "Answer whether you or your child is coming. You can change the answer until the deadline."
+      "answer": "Answer whether you or your child is coming. You can change the answer until the deadline.",
+      "create": "What it is, the day, the time and the place are enough. The rest is under More choices.",
+      "series": "A series is the same session every day, week or month. Each one can be changed or cancelled on its own."
     },
     "attendance": {
       "take": "Tap what applies to each person. Every tap is saved at once. Choose “Everyone who answered Coming is here” first, and then change those who did not come."
@@ -10672,6 +10745,7 @@
       "database": "What costs most in the database. The statements are shown without values.",
       "hosting": "The name, the link and the logo show at the bottom of every page. Empty fields do not show.",
       "operators": "Who runs the service and what each may do. Give nobody more than they need.",
+      "testUsers": "Only adults who test for you. Give the right to nobody you have not talked to.",
       "log": "Everything operators have done and why. The log cannot be changed.",
       "messages": "Write to those who manage the clubs. You see how many have read it, never who.",
       "message": "Everything that is sent goes to real people. Read the preview before you send."
@@ -11805,6 +11879,10 @@
         "title": "What the operators have done",
         "words": "operator log history"
       },
+      "opsTestUsers": {
+        "title": "Who may switch the app to the test server",
+        "words": "operator test server tester app"
+      },
       "opsMessages": {
         "title": "Messages to the clubs",
         "words": "operator incident security confirmation"
@@ -11957,6 +12035,7 @@
         "sources": "Watched sources",
         "sharedContent": "Reported content",
         "operators": "Who may do what",
+        "testUsers": "Testers in the app",
         "log": "What has been done",
         "overview": "Right now",
         "hosting": "Who runs the service",
@@ -12216,6 +12295,27 @@
         "added": "The operator is appointed.",
         "saved": "Saved. It applies at once.",
         "ended": "The task is ended. It applies at once."
+      }
+    },
+    "testUsers": {
+      "title": "Testers in the app",
+      "intro": "The people here can switch the app to the test server and back under Settings. There are only made-up clubs and people there.",
+      "off": "The switch is off on this server. Nobody sees it in the app, not even those listed here.",
+      "empty": "Nobody has the right now.",
+      "given": "since {date}, by {operator}",
+      "givenOnServer": "since {date}, from the server",
+      "end": "Take the right back",
+      "endHelp": "The next time the app starts on the test server it goes back, and everything from the test server is removed from the phone.",
+      "add": "Give somebody the right",
+      "addIntro": "The person must be at least 18 and have logged in once. Also create a login for them on the test server.",
+      "email": "The address the person logs in with here",
+      "label": "Short name",
+      "labelHelp": "The operators see this in the list, for example “K, tests the team view”.",
+      "submit": "Give the right",
+      "reasonHelp": "The operators read this, and the person themselves if they download their data. Do not write anybody else's name.",
+      "done": {
+        "added": "The person can switch to the test server the next time the app fetches data.",
+        "ended": "The right has been taken back."
       }
     },
     "capabilities": {

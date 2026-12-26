@@ -173,6 +173,9 @@ export const DOMAIN_ERRORS = {
   activity_ended: "conflict",
   activity_not_started: "conflict",
   attendance_locked: "forbidden",
+  /** "Done" (P3.33): the club does not tell parents, or not now. */
+  absence_notices_off: "conflict",
+  absence_notices_closed: "conflict",
   correction_reason_required: "validation",
   not_a_club_member: "validation",
   recorded_at_out_of_range: "validation",
@@ -1003,6 +1006,9 @@ export const DOMAIN_ERRORS = {
   platform_message_members_only_if_concerned: "conflict",
   /** Who asked for it to be sent does not approve it. */
   platform_message_other_operator: "conflict",
+  // Who may switch the app to the test server (S.4).
+  /** One answer whatever the cause: no login, not known to be an adult, or on the list already. */
+  test_user_not_added: "conflict",
 } as const satisfies Record<string, ProblemSlug>;
 
 export type DomainErrorCode = keyof typeof DOMAIN_ERRORS;
