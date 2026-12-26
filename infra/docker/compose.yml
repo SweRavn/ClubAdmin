@@ -227,7 +227,7 @@ services:
     # Zitadel's login UI v2 with our Swedish texts: infra/zitadel/login-image
     # (built by .github/workflows/login-image.yml). ZITADEL_LOGIN_IMAGE
     # replaces it, e.g. with a local build.
-    image: ${ZITADEL_LOGIN_IMAGE:-ghcr.io/sweravn/laganda-login:v4.23.2-b5c355a517ac@sha256:ddfee2dd069a3088223aece7b1d6a40468f2361026bd2b6abdfc5c41480900ca}
+    image: ${ZITADEL_LOGIN_IMAGE:-ghcr.io/sweravn/laganda-login:v4.23.2-91676236da45@sha256:b4b65e948b104fb912fb6b04ebd4804c24bec3282e52cc58e37d537659ba4ffa}
     restart: unless-stopped
     environment:
       ZITADEL_API_URL: http://zitadel:8080
