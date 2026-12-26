@@ -26,6 +26,8 @@ Usage: scripts/install.sh --domain <domain> --email <operator email> [options]
                       else sha-<commit>)
   --build             build the images on this machine instead of pulling them
   --smtp-url URL      outgoing email for the apps (smtp[s]://user:pass@host:port)
+  --mail-from A       the sender of all email (default noreply@<app domain>); its
+                      domain is the one verified at the email provider
   --no-clamav         do not start ClamAV (test installations without internet;
                       uploads cannot be scanned)
   --observability     metrics, alerts and a dashboard on this machine
@@ -54,7 +56,7 @@ EOF
 . "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 
 base="" app="" api="" auth="" s3="" email="" acme_email="" tls="" http_port="" https_port=""
-bind="" project="" version="" mode=auto smtp_url="" clamav=true demo=false checks=true observability=false
+bind="" project="" version="" mode=auto smtp_url="" mail_from="" clamav=true demo=false checks=true observability=false
 test_server=false test_logins="" updates=false updates_domain=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -73,6 +75,7 @@ while [ "$#" -gt 0 ]; do
     --version) version="$2" && shift ;;
     --build) mode=build ;;
     --smtp-url) smtp_url="$2" && shift ;;
+    --mail-from) mail_from="$2" && shift ;;
     --no-clamav) clamav=false ;;
     --observability) observability=true ;;
     --updates) updates=true ;;
@@ -282,6 +285,10 @@ if [ "$(env_get TEST_SERVER)" = true ]; then
   env_default MAIL_ALLOWED_RECIPIENTS "$recipients"
 fi
 env_default LAGANDA_IMAGE_PREFIX "$DEFAULT_IMAGE_PREFIX"
+if [ -n "$mail_from" ]; then
+  [[ "$mail_from" =~ ^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$ ]] || die "--mail-from: an address, e.g. noreply@mail.example.se"
+  env_set MAIL_FROM_ADDRESS "$mail_from"
+fi
 # The sender of .env.example is a dummy no mail server accepts; earlier versions
 # of this script kept it.
 [ "$(env_get MAIL_FROM_ADDRESS)" != noreply@laganda.test ] || env_set MAIL_FROM_ADDRESS ""

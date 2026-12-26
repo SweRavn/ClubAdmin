@@ -270,7 +270,7 @@ export default async function ClubPage({ params, searchParams }: Params) {
       </section>
 
       <section aria-labelledby="club-managers">
-        <div className="mb-2 flex items-baseline gap-3">
+        <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h2 id="club-managers" className="text-lg font-semibold">
             {t("club.managers")}
           </h2>
@@ -298,7 +298,7 @@ export default async function ClubPage({ params, searchParams }: Params) {
       </section>
 
       <section aria-labelledby="club-groups">
-        <div className="mb-2 flex items-baseline gap-3">
+        <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h2 id="club-groups" className="text-lg font-semibold">
             {t("club.groups")}
           </h2>
