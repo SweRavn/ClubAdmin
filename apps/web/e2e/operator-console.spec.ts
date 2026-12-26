@@ -60,7 +60,7 @@ test("the club reads the explanation in its log, never the internal reason", asy
 test("a volunteer has support only and reaches no other page", async ({ page }) => {
   await loginAs(page, PERSONAS.volunteer, { returnTo: "/ops", mfa: true });
   await expect(page.getByTestId("ops-overview")).toContainText("Du har support.");
-  await expect(page.getByTestId("ops-nav").getByRole("link")).toHaveCount(0);
+  await expect(page.getByTestId("ops-nav").getByRole("link")).toHaveText(["Läget nu", "Support"]);
   for (const path of ["clubs", "jobs", "database", "operators", "sessions"]) {
     await page.goto(`/ops/${path}`);
     await expect(page.getByTestId("forbidden"), path).toBeVisible();
