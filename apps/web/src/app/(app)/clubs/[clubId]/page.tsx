@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Club overview: name, logo, managers, top-level groups, the club's time zone.
-import { enumKey } from "@laganda/i18n";
+import { enumKey, profileName } from "@laganda/i18n";
 import { EmptyState, PersonName } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 
+import { clubProfile } from "../../../../components/activity-profiles.tsx";
 import { AdministratorsBanner } from "../../../../components/administrators-banner.tsx";
 import { ClubSetupBanner } from "../../../../components/club-setup-banner.tsx";
 import { ClubTime } from "../../../../components/club-time.tsx";
@@ -12,6 +13,7 @@ import { Notice } from "../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
 import { UndeliveredEmails } from "../../../../components/undelivered-emails.tsx";
 import {
+  getActivityProfiles,
   getAdministrators,
   getClub,
   getClubGroups,
@@ -30,12 +32,13 @@ export async function generateMetadata({ params }: Params) {
 
 export default async function ClubPage({ params, searchParams }: Params) {
   const [{ clubId }, query] = await Promise.all([params, searchParams]);
-  const [t, club, groups, mine, entitlements] = await Promise.all([
+  const [t, club, groups, mine, entitlements, profiles] = await Promise.all([
     getTranslations(),
     getClub(clubId),
     getClubGroups(clubId),
     getMyClubs(),
     getEntitlements(clubId),
+    getActivityProfiles(clubId, true),
   ]);
   const permissions = mine.clubs.find((c) => c.club.id === club.id)?.permissions ?? [];
   const canManage = permissions.includes("club.roles.manage");
@@ -46,6 +49,8 @@ export default async function ClubPage({ params, searchParams }: Params) {
   // Billing (P1.13): club managers and treasurers, only with billing on.
   const canBilling =
     entitlements?.billingEnabled === true && permissions.includes("billing.subscription.read");
+  // What the club does (P3.23): chosen, or a way there for those who choose.
+  const activity = profiles.defaultProfile ? clubProfile(profiles).profile : null;
   const topLevel = groups.filter((g) => g.parentGroupId === null && !g.archived);
   // The administrator state (P1.15 A3) for those who read the roles.
   const canReadRoles = permissions.includes("club.roles.read");
@@ -224,6 +229,26 @@ export default async function ClubPage({ params, searchParams }: Params) {
           ) : null}
         </div>
         <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
+          {activity || profiles.canManage ? (
+            <>
+              <dt className="text-muted">{t("administration.activity")}</dt>
+              <dd data-testid="club-activity">
+                {activity
+                  ? profileName(t, { key: activity.key, name: activity.content.name })
+                  : t("profiles.admin.none")}{" "}
+                {profiles.canManage ? (
+                  <a
+                    href={`/clubs/${club.id}/activity-profiles`}
+                    className="text-accent underline"
+                    aria-label={`${t(activity ? "profiles.group.change" : "profiles.admin.pick")}: ${t("administration.activity")}`}
+                    data-testid="club-activity-change"
+                  >
+                    {t(activity ? "profiles.group.change" : "profiles.admin.pick")}
+                  </a>
+                ) : null}
+              </dd>
+            </>
+          ) : null}
           <dt className="text-muted">{t("club.timeZone")}</dt>
           <dd>{club.timeZone}</dd>
           <dt className="text-muted">{t("club.localTime")}</dt>

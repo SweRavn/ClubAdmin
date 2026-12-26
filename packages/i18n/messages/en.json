@@ -67,7 +67,6 @@
   "userMenu": {
     "label": "Account menu",
     "profile": "My profile",
-    "account": "My account",
     "language": "Language and time zone",
     "sessions": "Where I am logged in",
     "logout": "Log out",
@@ -133,13 +132,19 @@
     "otherAccount": "Log in with another account"
   },
   "account": {
-    "title": "My account",
     "loggedInAs": "Logged in as {name}",
     "mfa": {
       "on": "You logged in with two-factor authentication.",
       "off": "You logged in without a second factor."
     },
-    "backgroundChecks": "Background checks"
+    "backgroundChecks": "Background checks",
+    "groups": {
+      "me": "About me and my family",
+      "settings": "Settings",
+      "security": "Privacy and security"
+    },
+    "pages": "More about me",
+    "details": "Name, picture and contact"
   },
   "secondFactor": {
     "title": "Two-step verification",
@@ -3115,7 +3120,7 @@
       },
       "deletion": {
         "title": "Delete your account",
-        "body": "In the app: Settings, then Delete my account. On the web: My account, Privacy and protection, then Delete my account. The data is normally erased after 14 days, and you can change your mind until then. The club keeps only what the law requires, such as its bookkeeping, without your name. If you cannot log in, write to the address below."
+        "body": "In the app: Settings, then Delete my account. On the web: My profile, Privacy and protection, then Delete my account. The data is normally erased after 14 days, and you can change your mind until then. The club keeps only what the law requires, such as its bookkeeping, without your name. If you cannot log in, write to the address below."
       },
       "children": {
         "title": "Children",
@@ -6343,7 +6348,11 @@
     "facilities": "Facilities",
     "budget": "Budget",
     "publicPosts": "News and posts",
-    "setup": "Guide for new clubs"
+    "setup": "Guide for new clubs",
+    "activity": "Sport and activities",
+    "activities": "Activities and places",
+    "money": "Money",
+    "tools": "Tools"
   },
   "roleMatrix": {
     "title": "Role overview",
@@ -6760,7 +6769,19 @@
   "accounting": {
     "title": "Bookkeeping",
     "intro": "The club's books: vouchers, reports, closing and adopting the year.",
-    "off": "The club does not keep its books here.",
+    "off": {
+      "title": "Bookkeeping is not turned on",
+      "gives": "Once it is on, the club can keep its books here: vouchers with receipts, reports, closing the year and SIE files for the auditor or another bookkeeping program.",
+      "who": "It is turned on here on this page, by choosing a chart of accounts and the first fiscal year. That is done by someone with the permission “{permission}”. You do not have that permission.",
+      "holders": "These people can turn it on:",
+      "nobody": "Nobody in the club has the permission yet.",
+      "roles": "The permission is part of: {roles}.",
+      "noRole": "No role has the permission. Add it to a role first.",
+      "self": "You can give such a role to someone else or to yourself. If you give it to yourself, the other administrators are told. Both that and turning on bookkeeping need two-step verification.",
+      "give": "Give someone the role",
+      "openRoles": "Open the roles",
+      "ask": "The club's administrators give it to whoever is to keep the books."
+    },
     "enabledNotice": "Bookkeeping is on.",
     "updatedNotice": "Saved.",
     "yearCreatedNotice": "The fiscal year was created.",
@@ -8765,11 +8786,10 @@
       "leaders": "Leaders only"
     },
     "admin": {
-      "title": "Activity profiles",
+      "title": "Sport and activities",
       "intro": "A profile says what a group does: what its members are called, which kinds of activities it has and which tools it can use. Choose one for the club, and another one for the groups that do something else.",
       "clubDefault": "The club's profile",
       "clubDefaultHint": "It applies to every group that has not chosen its own, and has no section above it that has.",
-      "useForClub": "Use for the club",
       "own": "The club's own profiles",
       "noOwn": "The club has no profiles of its own yet. Copy one of the built-in ones and change it, or start from nothing.",
       "shipped": "Built-in profiles",
@@ -8815,7 +8835,14 @@
       "memberNoText": "There is no free text about a person.",
       "addField": "Add a detail",
       "remove": "Remove",
-      "save": "Save profile"
+      "save": "Save profile",
+      "choose": "What does the club do?",
+      "notChosen": "Nothing is chosen yet. Tap what most people in the club do.",
+      "brings": "What the groups get with {name}",
+      "several": "Do you have several sports, or something else besides? Make a section for each and choose what it does on the section's page.",
+      "all": "All profiles and their tools",
+      "none": "Not chosen yet",
+      "pick": "Choose"
     },
     "group": {
       "title": "Activity profile",
@@ -9986,8 +10013,15 @@
     "unlock": "Unlock for the team",
     "unlockHelp": "The lines are accepted. Unlock them if the team needs to change something.",
     "lockedHelp": "The lines are accepted and cannot be changed here. Ask whoever keeps the budget to unlock them if something is wrong.",
-    "linesHelp": "Enter the amounts for the whole period, costs too without a minus sign. Empty a field to remove the line.",
-    "newRow": "Add a line …",
+    "linesHelp": "Enter the amounts for the whole period, costs too without a minus sign. Add and remove lines as you like.",
+    "newRow": "Choose an account …",
+    "addRow": {
+      "income": "Add an income line",
+      "cost": "Add a cost line"
+    },
+    "removeRow": "Remove the line",
+    "rowRemoved": "{item} is removed when you save.",
+    "undoRemove": "Undo",
     "monthsOpen": "Split by month",
     "monthsSet": "Split by month (set)",
     "monthsHelp": "Empty months mean the amount is spread evenly over the period. If you only change the amount, the months keep their shares.",
@@ -10346,8 +10380,8 @@
         "words": "home calendar week training matches answer coming call-up"
       },
       "myAccount": {
-        "title": "My account: everything about it",
-        "words": "account settings user"
+        "title": "My page: everything about me",
+        "words": "account my account settings user"
       },
       "myProfile": {
         "title": "Change my details",
@@ -10626,8 +10660,8 @@
         "words": "name language time zone address phone email organisation number country"
       },
       "clubProfiles": {
-        "title": "Choose what the club does",
-        "words": "activity sport choir scouts profile tools"
+        "title": "Choose the club’s sport or activity",
+        "words": "activity activities sport volleyball football floorball handball hockey basketball choir orchestra scouts profile package tools"
       },
       "clubProfileNew": {
         "title": "Create an activity profile of your own",
@@ -10695,7 +10729,7 @@
       },
       "clubAccounting": {
         "title": "Bookkeeping",
-        "words": "accounting closing chart of accounts financial year vat"
+        "words": "accounting closing chart of accounts financial year vat start turn on"
       },
       "clubVouchers": {
         "title": "Vouchers",

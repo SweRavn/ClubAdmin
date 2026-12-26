@@ -303,6 +303,72 @@ test("keyboard: skip link and the user menu", async ({ browser }) => {
   await page.context().close();
 });
 
+test("keyboard: the submenu about oneself", async ({ browser }) => {
+  const page = await asPersona(browser, PERSONAS.erik);
+  // The earlier address leads there, with what it said.
+  await page.goto("/me?saved=name");
+  await expect(page).toHaveURL(/\/me\/profile\?saved=name$/);
+  await page.getByTestId("user-menu").focus();
+  await page.keyboard.press("Enter");
+  const entry = page.getByRole("menuitem", { name: "Min profil" });
+  await expect(entry).toBeVisible();
+  await page.keyboard.press("ArrowDown");
+  await expect(entry).toBeFocused();
+  await expect(entry).toHaveAttribute("aria-haspopup", "menu");
+  await expect(entry).toHaveAttribute("aria-current", "true");
+  await page.keyboard.press("ArrowRight");
+  const sub = page.getByRole("menu", { name: "Min profil" });
+  await expect(sub.getByRole("menuitem")).toHaveCount(13);
+  await expect(sub.getByRole("menuitem").first()).toBeFocused();
+  await expect(sub.locator("[aria-current]")).toHaveText("Namn, bild och kontakt");
+  const results = await new AxeBuilder({ page }).include("[role=menu]").analyze();
+  expect(results.violations.map((v) => v.id)).toEqual([]);
+  // Back to the menu, in again, and to the sizes.
+  await page.keyboard.press("ArrowLeft");
+  await expect(sub).toHaveCount(0);
+  await expect(entry).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(sub.getByRole("menuitem").first()).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await expect(sub.getByRole("menuitem", { name: "Storlekar" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/me\/sizes$/);
+  await page.context().close();
+});
+
+test("on a phone the submenu unfolds inside the screen", async ({ browser }) => {
+  const page = await asPersona(browser, PERSONAS.erik);
+  await page.setViewportSize({ width: 360, height: 640 });
+  for (const path of ["/me/profile", `/clubs/${CLUBS.ikn}`]) {
+    await page.goto(path);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      path,
+    ).toBeLessThanOrEqual(360);
+  }
+  await page.getByTestId("user-menu").click();
+  const entry = page.getByRole("menuitem", { name: "Min profil" });
+  await expect(entry).toHaveAttribute("aria-expanded", "false");
+  await entry.click();
+  await expect(entry).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("group", { name: "Min profil" }).getByRole("menuitem")).toHaveCount(
+    13,
+  );
+  const menu = (await page.getByRole("menu").boundingBox())!;
+  expect(menu.x).toBeGreaterThanOrEqual(0);
+  expect(menu.x + menu.width).toBeLessThanOrEqual(360);
+  expect(menu.y + menu.height).toBeLessThanOrEqual(640);
+  // By keyboard it unfolds and folds too.
+  await entry.focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(entry).toHaveAttribute("aria-expanded", "false");
+  await page.keyboard.press("ArrowRight");
+  await page.getByRole("menuitem", { name: "Där jag är inloggad" }).click();
+  await expect(page).toHaveURL(/\/me\/sessions$/);
+  await page.context().close();
+});
+
 test("no serious accessibility violations (axe)", async ({ browser }) => {
   const page = await asPersona(browser, PERSONAS.erik);
   const pages = [
@@ -311,7 +377,7 @@ test("no serious accessibility violations (axe)", async ({ browser }) => {
     `/clubs/${CLUBS.ikn}/groups`,
     `/groups/${GROUPS.iknF2015}`,
     `/people/${PERSONAS.erik.id}?clubId=${CLUBS.ikn}`,
-    "/me",
+    "/me/profile",
     "/me/sessions",
     "/me/preferences",
     "/groups/00000000-0000-7000-8000-000000000000",

@@ -124,6 +124,7 @@ prompt (like P1.14) before Phase 2 starts.
 | [P3.25 My training](P3.25-my-training.md) (parts A–F) | P3.9–P3.15 |
 | [P3.26 The operator console and the care of the database](P3.26-operator-console.md) (parts A–F) | part A: —; B–E: P3.16, P3.17; part F: D.1 |
 | [P3.27 Service providers: travel first](P3.27-service-providers.md) (parts A–D) | the first clubs running, P2.5, P3.26 part B; part C: D.1 |
+| [P3.29 A group's files, and a blog for whom it chooses](P3.29-group-files-and-blog.md) (parts A–D) | P2.2, P3.11 part B, P3.20; parts B–D: P3.28 part B |
 
 The prompts are numbered in the order they are built. Each prompt is checked against the code as it is when it
 starts (as P1.15 B was) and adjusted before it is implemented. Permissions

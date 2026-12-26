@@ -413,12 +413,20 @@ file clones it (`createTestDatabase()`, about 0.1 s). Helpers:
   `/search?q=`. The pages check permissions themselves, as always.
 - **Frame:** club switcher (`GET /me/clubs`), main navigation (Home,
   Groups; Members only with `club.members.read`), "Viewing as" switcher for
-  guardians with `act_on_behalf`, user menu (profile, account, language and
-  time zone, sessions, privacy and protection, About, log out), footer with
+  guardians with `act_on_behalf`, user menu ("Min profil" with a submenu of
+  everything about oneself, help, About, log out), footer with
   the hosting organisation, the manifesto's first sentence and links to About,
   the help, the privacy page and the "Source code" (`/api/v1/meta/source`,
   AGPL-3.0 section 13). The web server keeps the footer's data for half a
   minute (`src/server/installation.ts`), so it adds no request to a page view.
+- **Min profil** (`/me/profile`; `/me` leads there): one's own details, who is
+  logged in, what is in progress, and links to every page about oneself. The
+  same list (`components/my-pages.ts`) is the submenu, which opens beside the
+  menu, or unfolds in it below 640 px. Its code is in the menu's lazily
+  loaded part.
+- **Administration** (`/clubs/[id]/administration`): the links, who sees them
+  and who may change something there are in `components/administration.ts`
+  ("Ändra" only with a permission to change).
 - **About** (`/about`, `/about/licences`, open to everyone): the version and
   commit with a link to exactly that source, the licence, the third-party
   licences (`src/licenses.json`, `licenses:generate`), who runs the service,
@@ -435,7 +443,7 @@ file clones it (`createTestDatabase()`, about 0.1 s). Helpers:
   with email"; `/auth/login` redirects there), `/` (my clubs, my groups, my
   children's groups; onboarding placeholder without a club), `/clubs/[id]`,
   `/clubs/[id]/groups` (tree), `/clubs/[id]/members` (placeholder until
-  P1.2), `/groups/[id]`, `/people/[id]?clubId=`, `/me`, `/me/sessions`,
+  P1.2), `/groups/[id]`, `/people/[id]?clubId=`, `/me/profile`, `/me/sessions`,
   `/me/preferences`. Activities (P1.4): `/schedule` ("My schedule", four
   weeks at a time, chips per person; the home page shows what is coming),
   the calendar on `/groups/[id]` with "New activity" and "New series" for

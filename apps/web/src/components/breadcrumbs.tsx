@@ -9,6 +9,8 @@ import { currentPath } from "../server/data.ts";
 
 /** The page's crumb: the message key of the first path segment after the club or group. */
 const CLUB_PAGES: Record<string, string> = {
+  accounting: "accounting.title",
+  "activity-profiles": "profiles.admin.title",
   administration: "administration.title",
   administrators: "administrators.title",
   announcements: "announcements.archive",
@@ -45,6 +47,8 @@ const CLUB_PAGES: Record<string, string> = {
 };
 /** Club pages reached from "Administration" (P2.7c): Förening › Administration › page. */
 const ADMINISTRATION_PAGES = new Set([
+  "accounting",
+  "activity-profiles",
   "administrators",
   "audit",
   "billing",

@@ -21,6 +21,7 @@ import {
 import { ActionForm } from "./action-form.tsx";
 import { ADMINISTRATION_PERMISSIONS } from "./administration.ts";
 import { FunctionSearch } from "./function-search/box.tsx";
+import { MY_PAGES, myPageOf } from "./my-pages.ts";
 import { wardEntries } from "./ward-labels.ts";
 
 export const LOGOUT_FORM = "logout-form";
@@ -29,7 +30,7 @@ const ALL_CLUBS_FORM = "all-clubs-form";
 
 /** The club pages that belong to "Administration" (the tab is current there). */
 const ADMINISTRATION_PATH =
-  /^\/(administration|administrators|audit|billing|duplicates|grants|history|invitations|locations|plugins|privacy|profile-views|protected|roles|settings|storage|waitlists)(\/|$)/;
+  /^\/(accounting|activity-profiles|administration|administrators|audit|billing|duplicates|grants|history|invitations|locations|plugins|privacy|profile-views|protected|roles|settings|storage|waitlists)(\/|$)/;
 
 export async function AppFrame({ children }: { children: ReactNode }) {
   const session = await requireSession();
@@ -231,21 +232,30 @@ export async function AppFrame({ children }: { children: ReactNode }) {
     }
   }
 
+  // What is about oneself is a submenu of its own; the same list as on /me/profile.
+  const myPage = myPageOf(pathname);
   const userMenu: MenuItem[] = [
-    { kind: "link", key: "profile", label: t("userMenu.profile"), href: "/me/profile" },
-    { kind: "link", key: "account", label: t("userMenu.account"), href: "/me" },
-    { kind: "link", key: "language", label: t("userMenu.language"), href: "/me/preferences" },
+    {
+      kind: "sub",
+      key: "me",
+      label: t("userMenu.profile"),
+      current: myPage !== undefined,
+      items: MY_PAGES.map((group) =>
+        group.pages.map(([key, path, label]) => ({
+          label: t(label),
+          href: `/me/${path}`,
+          ...(key === myPage ? { current: true } : {}),
+        })),
+      ),
+    },
+    { kind: "link", key: "help", label: t("userMenu.help"), href: helpHome(locale) },
     {
       kind: "link",
-      key: "notifications",
-      label: t("userMenu.notifications"),
-      href: "/me/notifications/settings",
+      key: "about",
+      label: t("userMenu.about"),
+      href: "/about",
+      ...(pathname === "/about" ? { current: true } : {}),
     },
-    { kind: "link", key: "calendar", label: t("userMenu.calendar"), href: "/me/calendar" },
-    { kind: "link", key: "privacy", label: t("userMenu.privacy"), href: "/me/privacy" },
-    { kind: "link", key: "sessions", label: t("userMenu.sessions"), href: "/me/sessions" },
-    { kind: "link", key: "help", label: t("userMenu.help"), href: helpHome(locale) },
-    { kind: "link", key: "about", label: t("userMenu.about"), href: "/about" },
     { kind: "separator", key: "sep" },
     { kind: "submit", key: "logout", label: t("userMenu.logout"), form: LOGOUT_FORM },
   ];
