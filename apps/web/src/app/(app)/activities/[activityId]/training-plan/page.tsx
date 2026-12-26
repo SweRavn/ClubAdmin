@@ -11,9 +11,10 @@ import { ClubTime } from "../../../../../components/club-time.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { type Query, stringOf } from "../../../../../components/history-filters.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
+import { PlanEditor } from "../../../../../components/plan-editor.tsx";
 import { PrintButton } from "../../../../../components/print-button.tsx";
 import { trainingFacts, TrainingVersionView } from "../../../../../components/training.tsx";
-import { PlanEditor, planLength, planSource } from "../../../../../components/training-plans.tsx";
+import { planLength, planSource } from "../../../../../components/training-plans.tsx";
 import {
   getActivity,
   getActivityTrainingPlans,

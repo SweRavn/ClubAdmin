@@ -615,7 +615,8 @@ const ACTIVITY_ACTIONS: Record<string, FormAction> = {
         body: { ...kind, ...details, ...fields },
       };
     },
-    done: (form) => withParam(back(form), "updated", "1"),
+    // The page without its form (`?edit=1`).
+    done: (form) => `/activities/${id(form, "activityId") ?? ""}?updated=1`,
   },
   "cancel-activity": {
     call: (form) => {

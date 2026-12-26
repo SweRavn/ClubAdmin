@@ -1864,6 +1864,7 @@
     "detachedHint": "This session was changed separately; changes to the series leave it alone.",
     "changeFollowing": "Change this and following sessions",
     "edit": "Edit",
+    "editCancel": "Cancel",
     "save": "Save",
     "saved": "The activity was created.",
     "updated": "The change was saved.",

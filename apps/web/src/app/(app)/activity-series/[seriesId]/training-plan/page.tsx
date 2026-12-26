@@ -16,7 +16,7 @@ import {
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { type Query, stringOf } from "../../../../../components/history-filters.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
-import { PlanEditor } from "../../../../../components/training-plans.tsx";
+import { PlanEditor } from "../../../../../components/plan-editor.tsx";
 import {
   getGroupIfAllowed,
   getSeries,

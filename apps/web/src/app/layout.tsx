@@ -3,6 +3,7 @@ import "./globals.css";
 import "../i18n/types.ts";
 
 import { isProductLook } from "@laganda/shared";
+import { DismissTooltips } from "@laganda/ui/dismiss-tooltips";
 import { buttonClass } from "@laganda/ui/links";
 import { headers } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -69,6 +70,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body className="flex min-h-dvh flex-col bg-bg text-fg antialiased">
         {/* A public page has no form that posts (ADR 0077). */}
         {publicPage ? null : <EarlySubmits nonce={nonce} />}
+        {publicPage ? null : <DismissTooltips />}
         <a
           href="#main"
           className={`${buttonClass} sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50`}
