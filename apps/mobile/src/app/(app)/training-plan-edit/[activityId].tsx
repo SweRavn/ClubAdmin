@@ -3,14 +3,14 @@
 // out, add one from the club's library or write one. Each tap is saved at
 // once, for this time only; it needs a connection. Notes and the series'
 // plan are changed on the web.
-import { enumKey } from "@laganda/i18n";
-import { TRAINING_PLANS_MAX } from "@laganda/shared";
+import { enumKey, profileName } from "@laganda/i18n";
+import { shippedKeyOf, TRAINING_PLANS_MAX } from "@laganda/shared";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { useTranslations } from "use-intl";
 
-import { useActivity } from "../../../api/queries.ts";
+import { useActivity, useGroup } from "../../../api/queries.ts";
 import {
   planItems,
   usePutTrainingPlans,
@@ -25,7 +25,16 @@ import {
   usePlanTexts,
   useTrainingFacts,
 } from "../../../components/training-plan.tsx";
-import { Body, Button, Loading, Muted, Row, Screen, Section } from "../../../components/ui.tsx";
+import {
+  Body,
+  Button,
+  LinkButton,
+  Loading,
+  Muted,
+  Row,
+  Screen,
+  Section,
+} from "../../../components/ui.tsx";
 import NotFound from "../../+not-found.tsx";
 
 /** A search is sent when the typing has paused. */
@@ -52,7 +61,23 @@ function Editor({ activityId }: { activityId: string }) {
     return () => clearTimeout(timer);
   }, [search]);
   const offered = activity.data !== undefined && plansOffered(activity.data);
-  const found = useTrainingItems(activity.data?.clubId ?? "", sent, offered);
+  // First what is for the group's sport; everything when asked, or when there is none of it.
+  const [all, setAll] = useState(false);
+  const group = useGroup(activity.data?.groups?.[0]?.id ?? "", offered).data;
+  const sport = group?.profile ? shippedKeyOf(group.profile, group.sport) : null;
+  const own = useTrainingItems(
+    activity.data?.clubId ?? "",
+    sent,
+    offered && sport !== null && !all,
+    sport,
+  );
+  const narrowed = sport !== null && !all && (own.data?.items.length ?? 0) > 0;
+  const every = useTrainingItems(
+    activity.data?.clubId ?? "",
+    sent,
+    offered && (sport === null || all || own.data?.items.length === 0),
+  );
+  const found = narrowed ? own : every;
   const failed = activity.data ? plans : activity;
   if (activity.data && !activity.data.canPlan) return <NotFound />;
   if (!activity.data || !plans.data)
@@ -156,10 +181,24 @@ function Editor({ activityId }: { activityId: string }) {
               onChange={setSearch}
               maxLength={100}
             />
-            {(found.data?.items ?? []).map((item, i, all) => (
+            {narrowed ? (
+              <>
+                <Muted testID="plan-sport">
+                  {t("training.plan.onlySport", {
+                    name: profileName(t, { key: sport, name: sport }),
+                  })}
+                </Muted>
+                <LinkButton
+                  label={t("training.plan.allSports")}
+                  onPress={() => setAll(true)}
+                  testID="plan-all-sports"
+                />
+              </>
+            ) : null}
+            {(found.data?.items ?? []).map((item, i, list) => (
               <Row
                 key={item.id}
-                last={i === all.length - 1}
+                last={i === list.length - 1}
                 accessibilityLabel={t("training.addNamed", { title: item.title })}
                 testID={`plan-add-${item.id}`}
                 {...(busy

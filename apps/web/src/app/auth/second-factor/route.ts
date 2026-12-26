@@ -22,7 +22,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
   const config = webConfig();
-  const returnTo = safeReturnTo(request.nextUrl.searchParams.get("returnTo"), "/me");
+  const returnTo = safeReturnTo(request.nextUrl.searchParams.get("returnTo"), "/me/profile");
   const session = await loadSession(request.cookies.get(SESSION_COOKIE)?.value);
   const loginName = loginNameOf(session?.record.idToken ?? null);
   if (!oidcConfigured(config) || !config.AUTH_ISSUER || !loginName) {

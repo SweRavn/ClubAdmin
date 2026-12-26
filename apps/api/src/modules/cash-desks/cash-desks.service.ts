@@ -60,7 +60,12 @@ import {
 
 import { DomainError, isDomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
-import type { AccountingService, PostingInput } from "../accounting/index.ts";
+import {
+  type AccountingService,
+  activeObjects,
+  assertActiveObject,
+  type PostingInput,
+} from "../accounting/index.ts";
 import type { DocumentsService } from "../documents/index.ts";
 import type { FeesService } from "../fees/index.ts";
 import type { PaymentsService } from "../payments/index.ts";
@@ -129,12 +134,15 @@ export interface GroupDeskView {
   totals: CategoryTotal[];
   openContributions: repo.ContributionRow[];
   categories: repo.CategoryRow[];
+  /** The club's active projects; none without books. */
+  projects: { id: string; name: string }[];
   lastReconciliation: { throughDate: string; differenceMinor: number } | null;
 }
 
 export interface EntryView {
   entry: repo.EntryRow;
   receipts: { documentId: string; name: string; ready: boolean }[];
+  project: { id: string; name: string } | null;
   reversedByEntryId: string | null;
 }
 
@@ -340,6 +348,7 @@ export class CashDesksService {
         totals: await this.totalsOf(tx, desk.id, period, categories),
         openContributions: await repo.contributionsPage(tx, desk.id, null, 20, true),
         categories: categories.filter((c) => c.active),
+        projects: activeObjects(await this.deps.accounting.objectsInTx(tx), "project"),
         lastReconciliation: (await repo.lastReconciliations(tx, [desk.id])).get(desk.id) ?? null,
       };
     });
@@ -537,6 +546,10 @@ export class CashDesksService {
       if (!category || !category.active || category.kind !== wanted) {
         throw new DomainError("cash_desk_category_invalid");
       }
+      const projectId = data.projectId ?? null;
+      if (projectId) {
+        assertActiveObject(await this.deps.accounting.objectsInTx(tx), "project", projectId);
+      }
       const documentIds = [...new Set(data.receiptDocumentIds ?? [])];
       await this.checkReceipts(tx, desk, documentIds);
       const explanation = data.explanation ?? null;
@@ -557,6 +570,7 @@ export class CashDesksService {
                 : "missing",
         explanation,
         documentIds,
+        projectId,
         idempotencyKey: data.idempotencyKey ?? null,
         by: personId,
         post: true,
@@ -1103,6 +1117,7 @@ export class CashDesksService {
   ): Promise<{
     rows: Awaited<ReturnType<typeof repo.entriesForExport>>;
     categories: repo.CategoryRow[];
+    projects: Map<string, { id: string; name: string }>;
   }> {
     return this.db.withTenant(context, async (tx) => {
       const out: Awaited<ReturnType<typeof repo.entriesForExport>> = [];
@@ -1121,7 +1136,11 @@ export class CashDesksService {
         const last = page.at(-1)!;
         after = { deskId: last.deskId, date: last.date, id: last.id };
       }
-      return { rows: out, categories: await repo.categories(tx) };
+      return {
+        rows: out,
+        categories: await repo.categories(tx),
+        projects: await this.projectNames(tx, out),
+      };
     });
   }
 
@@ -1194,6 +1213,7 @@ export class CashDesksService {
       explanation: string | null;
       /** Mileage lines have no category. */
       lines: readonly { categoryId: string | null; description: string; amountMinor: number }[];
+      projectId: string | null;
     },
   ): Promise<boolean> {
     const desk = await repo.deskOfGroup(tx, claim.groupId, true);
@@ -1228,6 +1248,7 @@ export class CashDesksService {
         payee: null,
         personId: claim.personId,
         claimId: claim.claimId,
+        projectId: claim.projectId,
         receiptStatus: claim.receiptStatus,
         explanation: claim.explanation,
         by: claim.by,
@@ -1529,6 +1550,8 @@ export class CashDesksService {
       transferId?: string | null;
       claimId?: string | null;
       buyoutId?: string | null;
+      /** A reversal keeps the project of what it reverses. */
+      projectId?: string | null;
       reverses?: repo.EntryRow;
       reason?: string | null;
       heldMinor?: number;
@@ -1538,6 +1561,7 @@ export class CashDesksService {
   ): Promise<repo.EntryRow> {
     const number = await repo.moveBalance(tx, desk.id, e.amountMinor, e.heldMinor ?? 0);
     const id = uuidv7();
+    const projectId = e.projectId ?? e.reverses?.projectId ?? null;
     await repo.insertEntry(tx, {
       id,
       deskId: desk.id,
@@ -1561,6 +1585,7 @@ export class CashDesksService {
       reversalReason: e.reason ?? null,
       receiptStatus: e.receiptStatus,
       explanation: e.explanation,
+      projectId,
       idempotencyKey: e.idempotencyKey ?? null,
       recordedByPersonId: e.by,
     });
@@ -1587,6 +1612,7 @@ export class CashDesksService {
               category.kind === "income" ? "cash_desk_income" : "cash_desk_costs",
               -e.amountMinor,
               centre,
+              projectId,
             ),
           ],
         };
@@ -1615,7 +1641,8 @@ export class CashDesksService {
   }
 
   /**
-   * The category's line (credit negative), with the group's cost centre;
+   * The category's line (credit negative), with the group's cost centre
+   * and the entry's project;
    * a category with VAT splits the VAT out onto its own line.
    */
   private categoryLines(
@@ -1624,6 +1651,7 @@ export class CashDesksService {
     fallback: PostingRole,
     amountMinor: number,
     costCentreId: string | null,
+    projectId: string | null = null,
   ): PostingInput["lines"] {
     const target = category?.accountNumber
       ? { accountNumber: category.accountNumber }
@@ -1637,7 +1665,7 @@ export class CashDesksService {
     const rate = known?.kind === "exempt" ? 0 : (known?.rate ?? 0);
     const vat = rate > 0 ? Math.round((amountMinor * rate) / (100 + rate)) : 0;
     const lines: PostingInput["lines"][number][] = [
-      { ...target, amountMinor: amountMinor - vat, vatCode, costCentreId },
+      { ...target, amountMinor: amountMinor - vat, vatCode, costCentreId, projectId },
     ];
     if (vat !== 0 && known?.vatRole) {
       lines.push({ role: known.vatRole as PostingRole, amountMinor: vat, vatCode });
@@ -1687,7 +1715,9 @@ export class CashDesksService {
         : [],
     );
     const reversals = await repo.reversalsOf(tx, ids);
+    const projects = await this.projectNames(tx, rows);
     return rows.map((entry) => ({
+      project: projects.get(entry.projectId ?? "") ?? null,
       entry,
       receipts: (receipts.get(entry.id) ?? []).flatMap((documentId) => {
         const d = documents.get(documentId);
@@ -1695,6 +1725,16 @@ export class CashDesksService {
       }),
       reversedByEntryId: reversals.get(entry.id) ?? null,
     }));
+  }
+
+  /** The projects of these entries, by ID; asked for only when one has any. */
+  private async projectNames(
+    tx: Tx,
+    rows: readonly { projectId: string | null }[],
+  ): Promise<Map<string, { id: string; name: string }>> {
+    if (!rows.some((r) => r.projectId)) return new Map();
+    const objects = (await this.deps.accounting.objectsInTx(tx)) ?? [];
+    return new Map(objects.map((o) => [o.id, { id: o.id, name: o.name }]));
   }
 
   private async checkReceipts(

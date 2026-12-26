@@ -79,7 +79,7 @@ several; load tests show where one machine breaks first.
    `docs/performance.md`; errors and checks fail the run; CPU per
    container and database connections are sampled. Nightly in CI against
    the production stack with `load --size 10` (relative numbers, budgets
-   doubled); `pnpm load:run` on the reference machine (Hetzner, 4 vCPU /
+   doubled); `pnpm load:run` on the reference machine (rented, 4 vCPU /
    8 GB, the maintainer's decision 4) for the published numbers. k6
    (AGPL-3.0) runs as a Docker image and is never a dependency.
 9. **Observability is optional and local first.** The apps export

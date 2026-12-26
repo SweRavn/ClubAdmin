@@ -66,6 +66,26 @@ test("signed-in pages run without CSP or Trusted Types violations", async ({ pag
   expect(blocked).toEqual([]);
 });
 
+test("the text editor is fetched when used, and reads what is pasted, under the strict CSP", async ({
+  page,
+}) => {
+  const blocked = violations(page);
+  await signIn(page, PERSONAS.erik.id);
+  await page.goto(`/clubs/${CLUBS.svk}/training/new`);
+  const field = page.getByTestId("editor-instructions");
+  await expect(field).toHaveAttribute("data-editor", "on");
+  // Nothing is saved: the page is left as it was.
+  await field.getByRole("textbox").evaluate((el) => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData("text/html", '<p style="color:red">Hej <b onclick="x()">alla</b></p>');
+    el.dispatchEvent(
+      new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }),
+    );
+  });
+  await expect(field.locator("textarea")).toHaveValue("Hej **alla**");
+  expect(blocked).toEqual([]);
+});
+
 test("the public help runs under the strict CSP, without cookies", async ({ page }) => {
   const blocked = violations(page);
   await page.goto("/help/sv");

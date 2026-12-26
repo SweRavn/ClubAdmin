@@ -8,7 +8,7 @@ import { type NextRequest, NextResponse } from "next/server";
 
 import { checkoutOrigins, isTestServer } from "./server/config.ts";
 import { PATH_HEADER } from "./server/data.ts";
-import { isPublicPagePath, PUBLIC_PAGE_HEADER } from "./server/public-path.ts";
+import { isPublicPagePath, isPublicReportPath, PUBLIC_PAGE_HEADER } from "./server/public-path.ts";
 import { contentSecurityPolicy, newNonce } from "./server/security-headers.ts";
 
 /**
@@ -54,7 +54,8 @@ const formActions = (): string[] => {
  * A club's public page (P3.11, ADR 0077) is the same for everyone: the
  * request's cookies are taken away before anything can read them, so no page
  * under /c/ can know who the visitor is, and the layout is told not to ask.
- * It loads nothing from other addresses, connects nowhere and posts nothing.
+ * It loads nothing from other addresses, connects nowhere and posts nothing,
+ * except the report form (part B).
  */
 function publicPage(request: NextRequest): NextResponse {
   const csp = contentSecurityPolicy({
@@ -62,6 +63,7 @@ function publicPage(request: NextRequest): NextResponse {
     development: process.env.NODE_ENV === "development",
     formActions: [],
     publicPage: true,
+    publicForm: isPublicReportPath(request.nextUrl.pathname),
   });
   const requestHeaders = new Headers(request.headers);
   requestHeaders.delete("cookie");
@@ -77,6 +79,13 @@ function publicPage(request: NextRequest): NextResponse {
 
 export function proxy(request: NextRequest): NextResponse {
   if (isPublicPagePath(request.nextUrl.pathname)) return publicPage(request);
+  // A browser guessing what is opened next (from the address bar): a page
+  // here belongs to one moment and opening it chooses its club, so nothing
+  // is prepared. The browser then asks as usual when the page is opened.
+  if (
+    /\bprefetch\b/.test(request.headers.get("sec-purpose") ?? request.headers.get("purpose") ?? "")
+  )
+    return new NextResponse(null, { status: 503, headers: { "cache-control": "no-store" } });
   const csp = contentSecurityPolicy({
     nonce: newNonce(),
     development: process.env.NODE_ENV === "development",
@@ -100,14 +109,9 @@ export const config = {
   matcher: [
     // Every request for a club's public pages, prefetches too: their cookies are taken away.
     { source: "/c/:path*" },
-    {
-      // Pages only: not the API proxy, static files or prefetches.
-      source: "/((?!api/|_next/static|_next/image|favicon.ico|robots.txt).*)",
-      missing: [
-        { type: "header", key: "next-router-prefetch" },
-        { type: "header", key: "purpose", value: "prefetch" },
-      ],
-    },
+    // Pages only: not the API proxy or static files. No request is left out: one without
+    // the path header would be shown as the start page, with its menu.
+    "/((?!api/|_next/static|_next/image|favicon.ico|robots.txt).*)",
     // Public pages always: the server must know that the page is public
     // before anything asks for the session (src/server/help-path.ts).
     "/help/:path*",

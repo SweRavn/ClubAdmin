@@ -1,0 +1,44 @@
+# My own name: Johan opens Settings → Name, changes his first name and
+# changes it back; the settings show the name at once.
+appId: ${APP_ID}
+name: Change my own name
+---
+- runFlow:
+    file: subflows/login-as.yaml
+    env:
+      PERSONA: 0199a000-0000-7000-8000-000000000010
+- tapOn:
+    id: "open-settings"
+- scrollUntilVisible:
+    element:
+      id: "open-name"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "open-name"
+- extendedWaitUntil:
+    visible:
+      id: "field-name-own-givenName"
+    timeout: 20000
+- tapOn:
+    id: "field-name-own-givenName"
+- eraseText
+- inputText: "Jon"
+- hideKeyboard
+- tapOn:
+    id: "name-own-save"
+- extendedWaitUntil:
+    visible:
+      text: "Jon Nilsson"
+    timeout: 20000
+- tapOn:
+    id: "field-name-own-givenName"
+- eraseText
+- inputText: "Johan"
+- hideKeyboard
+- tapOn:
+    id: "name-own-save"
+- extendedWaitUntil:
+    visible:
+      text: "Johan Nilsson"
+    timeout: 20000

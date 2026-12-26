@@ -6,6 +6,7 @@
 
 import { enumKey } from "@laganda/i18n";
 import { personLabel } from "@laganda/ui";
+import { secondaryButtonClass } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { getClubPrivacy, getPersonConsents } from "../server/data.ts";
@@ -42,7 +43,7 @@ export async function PersonConsents({ personId, clubId }: { personId: string; c
                 <input type="hidden" name="personId" value={personId} />
                 <input type="hidden" name="clubId" value={clubId} />
                 <input type="hidden" name="purpose" value={p.purpose} />
-                <button type="submit" className="rounded-md border border-border px-2 py-1">
+                <button type="submit" className={secondaryButtonClass}>
                   {t("privacy.withdrawOnRequest")}
                 </button>
               </ActionForm>

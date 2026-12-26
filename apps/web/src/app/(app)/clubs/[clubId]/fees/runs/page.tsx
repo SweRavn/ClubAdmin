@@ -6,12 +6,13 @@
 // joined. The runs under way and those sent below. For club.fees.manage.
 import { enumKey } from "@laganda/i18n";
 import { FEE_INVOICE_GROUPINGS } from "@laganda/shared";
+import { RowLink } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../../../components/action-form.tsx";
 import { money } from "../../../../../../components/billing.tsx";
-import { date, feeAccess, FeesNav } from "../../../../../../components/fees.tsx";
+import { date, feeAccess } from "../../../../../../components/fees.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { getFeePlans, getFeeRuns, getOpenFeeRuns } from "../../../../../../server/data.ts";
@@ -45,7 +46,6 @@ export default async function FeeRunsPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6" data-testid="fee-runs">
       <PageHeading helpTopic="fees.runs">{t("fees.runsTitle")}</PageHeading>
-      <FeesNav clubId={club.id} current="runs" manage />
       <FormError code={query.error} />
       {query.cancelled ? <Notice>{t("fees.runCancelled")}</Notice> : null}
 
@@ -115,10 +115,8 @@ export default async function FeeRunsPage({ params, searchParams }: Props) {
                 data-testid="fee-run-open"
                 data-status={r.status}
               >
-                <a href={`${base}/${r.id}`} className="font-medium underline">
-                  {r.name}
-                </a>{" "}
-                · {date(locale, r.onDate)} · {t(enumKey("fees.runStatus", r.status))}
+                <RowLink href={`${base}/${r.id}`}>{r.name}</RowLink> · {date(locale, r.onDate)} ·{" "}
+                {t(enumKey("fees.runStatus", r.status))}
               </li>
             ))}
           </ul>
@@ -135,13 +133,8 @@ export default async function FeeRunsPage({ params, searchParams }: Props) {
           <ul className="divide-y divide-border rounded-lg border border-border bg-raised">
             {runs.items.map((r) => (
               <li key={r.id} className="p-3 text-sm" data-testid="fee-run">
-                <a
-                  href={`/clubs/${club.id}/fees/invoices?runId=${r.id}`}
-                  className="font-medium underline"
-                >
-                  {r.name}
-                </a>{" "}
-                · {date(locale, r.onDate)} ·{" "}
+                <RowLink href={`/clubs/${club.id}/fees/invoices?runId=${r.id}`}>{r.name}</RowLink> ·{" "}
+                {date(locale, r.onDate)} ·{" "}
                 {t("fees.runSummary", {
                   invoices: r.invoiceCount,
                   total: money(locale, r.totalMinor, r.currency),

@@ -57,27 +57,29 @@
     "carpools": "Mine samkjøringer",
     "expenses": "Utlegg",
     "breadcrumbs": "Brødsmuler",
-    "facilities": "Lokaler"
+    "facilities": "Lokaler",
+    "overview": "Oversikt",
+    "more": "Mer",
+    "club": "Klubben",
+    "sizes": "Størrelser",
+    "ops": "Drift"
   },
   "clubSwitcher": {
     "label": "Klubb: {club}",
-    "choose": "Velg klubb",
-    "none": "Ingen klubb",
     "prefix": "Klubb:",
     "all": "Alle klubber"
   },
   "userMenu": {
     "label": "Kontomeny",
     "profile": "Min profil",
-    "account": "Min konto",
     "language": "Språk og tidssone",
     "sessions": "Hvor jeg er logget inn",
     "logout": "Logg ut",
     "notifications": "Varsler",
-    "privacy": "Personvern",
+    "privacy": "Personvern og beskyttelse",
     "calendar": "Kalenderabonnementer",
-    "protection": "Personvern og beskyttelse",
-    "help": "Hjelp"
+    "help": "Hjelp",
+    "about": "Om"
   },
   "viewingAs": {
     "label": "Viser som",
@@ -92,7 +94,27 @@
     "version": "Versjon {version}",
     "licence": "Fri programvare under AGPL-3.0",
     "privacy": "Personvern",
-    "help": "Hjelp"
+    "help": "Hjelp",
+    "philosophy": "{product} skal bli de frivillige foreningenes Wikipedia: et felles verktøy som alle kan bruke, granske og forbedre.",
+    "about": "Om {product}"
+  },
+  "aboutPage": {
+    "title": "Om {product}",
+    "version": "Versjon",
+    "versionText": "{version} ({commit})",
+    "sourceText": "Kildekoden til akkurat denne versjonen er åpen.",
+    "source": "Hent kildekoden",
+    "licence": "Lisens",
+    "licenceText": "{product} er fri programvare under GNU Affero General Public License versjon 3 (AGPL-3.0). Du kan bruke, granske, endre og dele programmet. Den som driver en endret versjon, skal vise endringene til dem som bruker den.",
+    "licenceLink": "Les lisensen",
+    "thirdParty": "Programvare fra andre",
+    "thirdPartyText": "{product} bygger på åpen kildekode fra mange andre. Listen viser pakkene i nettstedet, serveren og bakgrunnsjobbene, med lisensene deres. Lisenstekstene følger med hver pakke.",
+    "thirdPartyLink": "Vis alle {count} pakker",
+    "package": "Pakke",
+    "hosting": "Hvem som driver tjenesten",
+    "manifesto": "Manifestet",
+    "more": "Mer",
+    "back": "Tilbake til Om {product}"
   },
   "devBanner": "Utviklingsinnlogging: logget inn som {name}",
   "login": {
@@ -115,13 +137,19 @@
     "otherAccount": "Logg inn med en annen konto"
   },
   "account": {
-    "title": "Min konto",
     "loggedInAs": "Logget inn som {name}",
     "mfa": {
       "on": "Du logget inn med tofaktorautentisering.",
       "off": "Du logget inn uten tofaktorautentisering."
     },
-    "backgroundChecks": "Politiattester"
+    "backgroundChecks": "Politiattester",
+    "groups": {
+      "me": "Om meg og familien",
+      "settings": "Innstillinger",
+      "security": "Personvern og sikkerhet"
+    },
+    "pages": "Mer om meg",
+    "details": "Navn, bilde og kontakt"
   },
   "secondFactor": {
     "title": "Totrinnsbekreftelse",
@@ -235,7 +263,49 @@
     "capacity": "Plasser",
     "subgroups": "Grupper i {group}",
     "addGuest": "Legg til gjest",
-    "guestHint": "En gjest fra en annen gruppe trener her: deltar og svarer, men tar ingen plass i gruppen."
+    "guestHint": "En gjest fra en annen gruppe trener her: deltar og svarer, men tar ingen plass i gruppen.",
+    "tabs": {
+      "activities": "Aktiviteter",
+      "match": "Kamp",
+      "money": "Økonomi",
+      "settings": "Innstillinger"
+    },
+    "rows": {
+      "calendar": "Hva som skjer, uke for uke",
+      "attendance": "Hvem som var med, og statistikk",
+      "duties": "Kiosk, kampvert og annet som skal bemannes",
+      "bookings": "Tider i klubbens lokaler",
+      "programmes": "Leirer, cuper og andre dager med flere punkter",
+      "carpools": "Hvem som har kjørt og sittet på",
+      "collection": "Gruppene som hører til her",
+      "rosterTitle": "Alle i gruppen",
+      "roster": "Medlemmer, ledere og eiere",
+      "manage": "Legg til, fjern og gi verv",
+      "parts": "Mindre deler av gruppen",
+      "memberDetails": "For eksempel posisjon eller stemme",
+      "waitlist": "De som venter på en plass",
+      "sizes": "Klær og draktnummer",
+      "dietary": "Allergier og spesialkost",
+      "consents": "Hva foreldre og medlemmer har sagt ja til",
+      "reached": "Alle i gruppene under",
+      "rules": "Kampreglene for gruppens nivå",
+      "playingTime": "Hvem som har spilt hvor mye",
+      "matchFormats": "Oppstillinger å velge mellom",
+      "works": "Stykker og noter",
+      "badges": "Merker gruppen kan gi",
+      "moneySummary": "Gruppene under, samlet",
+      "cashDesk": "Saldo, innkjøp og innsamlinger",
+      "budget": "Årets budsjett og resultat",
+      "fees": "Hva gruppens medlemmer betaler",
+      "edit": "Navn, årskull, plasser og hvem som kan bli med",
+      "profile": "Hva gruppen driver med",
+      "automations": "Det som skjer av seg selv i gruppen",
+      "publicPage": "Hva alle ser på klubbens nettsted",
+      "publicPosts": "Skriv om en kamp eller en reise",
+      "subgroup": "En gruppe under denne",
+      "move": "Til en annen plass blant gruppene",
+      "archive": "Når gruppen er avsluttet"
+    }
   },
   "protected": {
     "label": "Beskyttet identitet",
@@ -643,6 +713,11 @@
         "body": "Her er kreditnota {number} til {club}: {amount}. Den krediterer faktura {credited}.\n\nKreditnotaen er vedlagt som PDF.{hasLink, select, yes {\n\nKlubbens faktureringsside (innlogging kreves):\n{url}} other {}}"
       },
       "footer": "Denne e-posten ble sendt av {seller} til fakturaadressen til {club} i {product}."
+    },
+    "inEnglish": "In English",
+    "test": {
+      "subject": "Test-e-post fra {product}",
+      "body": "Dette er en test-e-post fra {product} på {url}. Serveren kan sende e-post."
     }
   },
   "profileForm": {
@@ -651,7 +726,14 @@
     "givenName": "Fornavn",
     "familyName": "Etternavn",
     "birthDate": "Fødselsdato",
-    "save": "Lagre"
+    "save": "Lagre",
+    "nameTitle": "Navn",
+    "nameHelp": "Slik vises du i foreningene dine. Endringen vises i foreningenes historikk, men ikke hva du het før.",
+    "wardNameHelp": "Slik vises barnet i foreningene sine. Endringen vises i foreningenes historikk, men ikke hva barnet het før.",
+    "saveName": "Lagre navnet",
+    "nameSaved": "Navnet er endret.",
+    "askTitle": "Hva heter du?",
+    "askText": "Kontoen har et midlertidig navn. Skriv ditt eget, så ser andre hvem du er."
   },
   "pending": {
     "title": "Pågående",
@@ -693,11 +775,12 @@
     "joinPolicy": "Hvordan man blir med",
     "create": "Opprett klubben",
     "request": "Send søknaden",
-    "secondAdministrator": "Andre administrator (e-post)",
-    "secondAdministratorHint": "En klubb trenger minst to administratorer for å kunne ta imot medlemmer. Personen får en invitasjon når klubben opprettes; du kan også invitere senere.",
     "clubType": "Klubbtype",
     "clubTypeHint": "Klubben får typens roller. Dere kan endre dem etterpå.",
-    "clubTypeRoles": "Roller: {roles}"
+    "clubTypeRoles": "Roller: {roles}",
+    "administrators": "Flere administratorer (e-post)",
+    "administratorsHint": "Skriv én eller flere e-postadresser, høyst {max}, med komma eller linjeskift mellom. Hver av dem får en invitasjon når foreningen opprettes. En forening trenger minst to administratorer for å kunne ta imot medlemmer; dere kan også invitere senere.",
+    "notAddresses": "{count, plural, one {Dette er ikke en e-postadresse: {addresses}} other {Disse er ikke e-postadresser: {addresses}}}"
   },
   "joinPolicies": {
     "open": "Alle blir med med en gang",
@@ -1088,7 +1171,7 @@
     "event_session": "Innkallingen til en arrangementsøkt endres på arrangementet.",
     "not_callable": "Den personen kan ikke innkalles hit.",
     "jersey_number_taken": "Nummeret brukes allerede av en annen i laget.",
-    "pictures_storage_unavailable": "Bilder kan ikke lastes opp akkurat nå. Prøv igjen senere.",
+    "pictures_storage_unavailable": "Bilder kan ikke lastes opp akkurat nå.",
     "picture_type_not_allowed": "Last opp et bilde i JPEG, PNG eller WebP.",
     "picture_too_large": "Bildet er for stort (maks 10 MB).",
     "picture_child_needs_guardian": "En foresatt velger og fjerner et barns bilde.",
@@ -1222,6 +1305,7 @@
     "match_not_a_match": "Bare kamper kan dokumenteres.",
     "match_started": "Kampen har begynt, så idrett og oppstilling kan ikke endres her.",
     "match_format_unknown": "Idretten eller oppstillingen finnes ikke lenger. Velg en annen.",
+    "match_format_other_sport": "Spillformen hører til en annen idrett enn gruppens. Bytt idrett først, eller velg en annen spillform.",
     "match_formation_size": "En oppstilling trenger én posisjon for hver spiller på banen.",
     "match_format_in_use": "Antall spillere kan ikke endres så lenge idretten har oppstillinger. Fjern dem først.",
     "match_formats_full": "Klubben har så mange idretter eller oppstillinger den kan ha. Fjern en først.",
@@ -1319,7 +1403,27 @@
     "automation_group_scope": "Denne automatiseringen kan ikke legges til for en gruppe: den ville nådd andre enn gruppens egne.",
     "applet_unreviewed": "Appleten kommer fra en fil. Noen må lese og godkjenne den først.",
     "applet_foreign_ids": "Filen peker på grupper eller roller i en annen klubb. Be om en versjon der de velges når den legges til.",
-    "applet_file_invalid": "Filen kan ikke leses som en applet."
+    "applet_file_invalid": "Filen kan ikke leses som en applet.",
+    "own_post_approval": "Noen andre må lese det du selv har skrevet.",
+    "public_post_adult_needed": "En voksen på laget eller i klubben må godkjenne det.",
+    "public_post_club_approves": "Klubben godkjenner alle innlegg selv.",
+    "public_post_not_waiting": "Innlegget venter ikke lenger. Last inn siden på nytt.",
+    "public_post_not_draft": "Innlegget er tatt bort. Skriv et nytt.",
+    "public_post_limit": "Du har skrevet mange innlegg i dag. Prøv igjen i morgen.",
+    "public_pictures_full": "Et innlegg kan ha høyst ti bilder. Fjern ett først.",
+    "match_report_exists": "Kampen har allerede et referat på nettsiden.",
+    "match_report_match": "Velg en kamp som laget spiller.",
+    "picture_answer_required": "Svar på hvem som kan kjennes igjen på bildet. Velg minst én person hvis det er noen på laget.",
+    "alt_text_required": "Beskriv bildet med noen få ord, for dem som ikke kan se det.",
+    "public_post_changed": "Innlegget er endret siden du åpnet det. Les det på nytt.",
+    "hosting_logo_too_large": "Bildet er for stort (høyst 2 MB).",
+    "hosting_url_invalid": "Skriv en adresse som begynner med https://",
+    "emails_invalid": "Ikke alle e-postadressene kunne leses. Rett dem som står under feltet, og prøv igjen; ingenting annet du skrev er borte.",
+    "emails_too_many": "Det er for mange e-postadresser på en gang. Fjern noen; de andre kan dere invitere etterpå.",
+    "account_kind_unknown": "Nummeret sier ikke hvilken type konto det er. Velg type.",
+    "project_invalid": "Velg et av klubbens aktive prosjekter.",
+    "cost_centre_invalid": "Velg et av klubbens aktive kostnadssteder.",
+    "claim_booked": "Utlegget er allerede bokført. Lag et bilag som flytter kostnaden i stedet."
   },
   "memberExport": {
     "columns": {
@@ -1719,7 +1823,8 @@
     "earlier": "← Tidligere",
     "later": "Senere →",
     "now": "Nå",
-    "moreWeeks": "Vis flere uker"
+    "moreWeeks": "Vis flere uker",
+    "showAll": "Vis alle {count} aktiviteter"
   },
   "activities": {
     "calendar": "Kalender",
@@ -2803,6 +2908,36 @@
         "title": "Avbestilt: {place}",
         "body": "{when}{count, plural, one {} other { og # tider totalt}}. {club}"
       }
+    },
+    "public_post": {
+      "waiting": {
+        "title": "Noe til nettsiden venter på deg",
+        "body": "Les gjennom det før alle kan se det. {club}"
+      },
+      "reported": {
+        "title": "Noen har meldt fra om noe på nettsiden",
+        "body": "Se på det og bestem om det skal bli værende. {club}"
+      },
+      "published": {
+        "title": "Innlegget ditt er publisert",
+        "body": "Nå kan alle lese det på nettsiden. {club}"
+      },
+      "returned": {
+        "title": "Innlegget ditt må endres",
+        "body": "Du har fått et svar. Endre det og send det på nytt. {club}"
+      }
+    },
+    "public_picture": {
+      "held": {
+        "title": "Et bilde i innlegget ditt vises ikke",
+        "body": "Åpne innlegget for å se hva du kan gjøre. {club}"
+      }
+    },
+    "public_page": {
+      "shown": {
+        "title": "Du eller barnet ditt vises på en nettside",
+        "body": "Se hvor, og ta det bort hvis du vil. {club}"
+      }
     }
   },
   "notifyCategories": {
@@ -2820,7 +2955,8 @@
     "announcements": "Kunngjøringer",
     "carpool": "Samkjøring",
     "duties": "Dugnad",
-    "club": "Fra klubben"
+    "club": "Fra klubben",
+    "website": "Nettsiden"
   },
   "notifications": {
     "title": "Varsler",
@@ -3049,7 +3185,7 @@
       },
       "deletion": {
         "title": "Slett kontoen din",
-        "body": "I appen: Innstillinger og deretter Slett kontoen min. På nettet: Min konto, Personvern og deretter Slett kontoen min. Opplysningene slettes normalt etter 14 dager, og du kan ombestemme deg fram til da. Foreningen beholder bare det loven krever, for eksempel regnskap, uten navnet ditt. Kan du ikke logge inn, skriv til adressen nedenfor."
+        "body": "I appen: Innstillinger og deretter Slett kontoen min. På nettet: Min profil, Personvern og beskyttelse og deretter Slett kontoen min. Opplysningene slettes normalt etter 14 dager, og du kan ombestemme deg fram til da. Foreningen beholder bare det loven krever, for eksempel regnskap, uten navnet ditt. Kan du ikke logge inn, skriv til adressen nedenfor."
       },
       "children": {
         "title": "Barn",
@@ -3064,8 +3200,8 @@
     "open": "Til Slett kontoen min"
   },
   "privacy": {
-    "title": "Personvern",
-    "intro": "Velg hva klubbene dine kan gjøre med dine og barnas opplysninger, les personvernerklæringene og meld deg ut av en klubb.",
+    "title": "Personvern og beskyttelse",
+    "intro": "Velg hva klubbene dine kan gjøre med dine og barnas opplysninger, beskytt identiteten din, se hvem som har åpnet profilen din, last ned opplysningene dine eller meld deg ut av en klubb.",
     "consents": "Samtykker",
     "noClubs": "Du er ikke medlem i noen klubb.",
     "noneAsked": "Klubben ber ikke om noen samtykker.",
@@ -3215,7 +3351,8 @@
     },
     "waitingForPerson": "Den foresatte har sagt ja. Barnet må også si ja, med sin egen innlogging.",
     "waitingForGuardian": "Barnet har sagt ja. En foresatt må også si ja.",
-    "confirm": "Jeg sier også ja"
+    "confirm": "Jeg sier også ja",
+    "onThisPage": "På denne siden"
   },
   "dataExport": {
     "title": "Opplysninger om {name}",
@@ -3297,7 +3434,9 @@
       "dutyBuyouts": "Frikjøpt dugnad",
       "expensePayouts": "Utbetalinger av utlegg",
       "payoutAccount": "Konto for utbetalinger",
-      "trainingItems": "Øvelser og treningsøkter"
+      "trainingItems": "Øvelser og treningsøkter",
+      "publicPosts": "Innlegg på nettsiden",
+      "publicAppearances": "Hvor personen vises på nettsiden"
     },
     "fields": {
       "givenName": "Fornavn",
@@ -3909,7 +4048,22 @@
       "activity_training_plans_changed": "{actor} endret treningsplanen for en aktivitet",
       "activity_series_training_plans_changed": "{actor} endret treningsplanen for en aktivitetsserie",
       "applet_imported": "{actor} leste inn en applet fra en fil",
-      "applet_import_reviewed": "{actor} godkjente en innlest applet"
+      "applet_import_reviewed": "{actor} godkjente en innlest applet",
+      "public_post_submitted": "{actor} sendte inn et innlegg til nettsiden",
+      "public_post_published": "Et innlegg ble publisert på nettsiden",
+      "public_post_approved": "{actor} godkjente et innlegg til nettsiden",
+      "public_post_returned": "{actor} sendte et innlegg tilbake til den som skrev det",
+      "public_post_withdrawn": "{actor} tok bort et innlegg fra nettsiden",
+      "public_post_reported": "En besøkende meldte fra om et innlegg på nettsiden",
+      "public_post_reports_handled": "{actor} gikk gjennom en melding om et innlegg",
+      "public_post_mention_removed": "{actor} tok et navn ut av et innlegg",
+      "public_picture_added": "{actor} la til et bilde i et innlegg",
+      "public_picture_held": "Et bilde i et innlegg ble holdt tilbake",
+      "public_picture_reviewed": "{actor} godkjente et bilde i et innlegg",
+      "public_picture_face_hidden": "{actor} skjulte et ansikt på et bilde",
+      "public_picture_reported": "En besøkende meldte fra om et bilde på nettsiden",
+      "public_picture_removed": "{actor} fjernet et bilde fra et innlegg",
+      "expense_claim_accounting_changed": "{actor} endret hva et utlegg bokføres på"
     }
   },
   "groupAdmin": {
@@ -4106,7 +4260,6 @@
       "created": "Abonnementet er klart. Kopier lenken nå: den vises bare én gang.",
       "warning": "Den som har lenken ser disse aktivitetene og kan svare for barna dine. Ikke del den.",
       "protectedWarning": "{names} har beskyttet identitet: lenken viser hvor og når. I kalenderen vises bare initialer.",
-      "copy": "Kopier",
       "openInCalendar": "Åpne i kalenderen",
       "webcal": "Apple Kalender og Outlook",
       "https": "Google Kalender og andre",
@@ -4129,7 +4282,6 @@
       "removed": "Abonnementet ble fjernet. Lenken virker ikke lenger.",
       "updated": "Lagret.",
       "max": "Høyst {max} abonnementer.",
-      "copied": "Kopiert",
       "list": "Mine abonnementer",
       "everyoneShort": "Meg og alle barna mine",
       "manageOnWeb": "Administrer på nettet"
@@ -4156,7 +4308,6 @@
     }
   },
   "protection": {
-    "title": "Personvern og beskyttelse",
     "name": "Beskyttet identitet",
     "stateOn": "Beskyttet identitet er på.",
     "stateOff": "Beskyttet identitet er av.",
@@ -4241,7 +4392,8 @@
     "viewsLogged": "Profilvisninger logges: personen kan se hvem som har åpnet profilen.",
     "help": "Hva betyr dette?",
     "openOnWeb": "Åpne på nettet",
-    "cancel": "Avbryt"
+    "cancel": "Avbryt",
+    "accessLogOpen": "Se hvem som har åpnet profilen din"
   },
   "billing": {
     "pdf": {
@@ -4379,8 +4531,6 @@
     "payTo": "Betal {amount} innen {due} til bankgiro med OCR-referansen:",
     "bankgiro": "Bankgiro",
     "ocr": "OCR-referanse",
-    "copy": "Kopier",
-    "copied": "Kopiert",
     "showMore": "Vis flere",
     "saved": {
       "plan": "Valget ditt er lagret.",
@@ -5067,6 +5217,16 @@
         "name": "Administrere treningsbanken",
         "description": "Kan endre og arkivere alle øvelser og treningsøkter i klubbens bank, også andres.",
         "example": "For eksempel kan den som har rollen, rette en øvelse som en tidligere leder skrev."
+      },
+      "club_public_posts_publish": {
+        "name": "Publisere på klubbens nettside",
+        "description": "Kan skrive nyheter og lese og godkjenne det lagene vil vise for alle på internett.",
+        "example": "For eksempel kan den som har ansvar for klubbens informasjon, skrive en nyhet om årsmøtet."
+      },
+      "group_public_posts_publish": {
+        "name": "Publisere for laget på nettsiden",
+        "description": "Kan skrive kampreferater og innlegg som alle på internett kan lese, og godkjenne det andre på laget har skrevet.",
+        "example": "For eksempel kan en trener legge ut et kort referat med et bilde etter kampen."
       }
     }
   },
@@ -5507,7 +5667,10 @@
       "name": "Navn (valgfritt, ellers filens navn)",
       "notify": "Send et varsel til dem som ser filen",
       "help": "Maks {mb} MB. PDF, Office- og OpenDocument-filer, tekst, CSV og bilder.",
-      "submit": "Last opp"
+      "submit": "Last opp",
+      "folder": "Mappe",
+      "open": "Last opp en fil",
+      "newFolder": "Filen legges i en ny mappe som vises for gruppen. Du kan endre det i mappen etterpå."
     },
     "notice": {
       "title": "Dokumenter",
@@ -5532,7 +5695,8 @@
     },
     "folders": "Mapper",
     "files": "Filer",
-    "openFailed": "Filen kunne ikke åpnes. Prøv igjen."
+    "openFailed": "Filen kunne ikke åpnes. Prøv igjen.",
+    "groupTitle": "Filer"
   },
   "announcements": {
     "title": "Kunngjøringer",
@@ -5961,6 +6125,23 @@
       "addLine": "Legg til en linje",
       "removeLine": "Fjern linjen",
       "accountOnWeb": "Kontoen klubben betaler til, oppgir du på nettet, under Mine utlegg."
+    },
+    "project": {
+      "label": "Prosjekt",
+      "hint": "Valgfritt. Velg ett bare hvis det hører til noe spesielt, som en cup eller en leir.",
+      "none": "Ikke noe prosjekt",
+      "is": "Prosjekt: {name}",
+      "all": "Alle prosjekter",
+      "show": "Vis"
+    },
+    "booking": {
+      "change": "Endre kostnadssted og prosjekt",
+      "costCentre": "Kostnadssted",
+      "groupOwn": "Gruppens eget ({group})",
+      "none": "Ikke noe kostnadssted",
+      "costCentreIs": "Kostnadssted: {name}",
+      "save": "Lagre",
+      "saved": "Utlegget bokføres på det du valgte."
     }
   },
   "duties": {
@@ -6170,6 +6351,16 @@
       "rejected": "Avslått"
     }
   },
+  "forms": {
+    "saved": "Lagret",
+    "done": "Ferdig",
+    "copyWhat": "Kopier {what}",
+    "copied": "Kopiert",
+    "link": "lenken",
+    "address": "adressen",
+    "invitation": "invitasjonen",
+    "errorId": "feilkoden"
+  },
   "unsaved": {
     "question": "Du har endringer som ikke er lagret. Vil du forlate siden?",
     "draftKept": "Det du har skrevet lagres som et utkast på denne enheten.",
@@ -6202,7 +6393,12 @@
     "booking_units": "Velg minst én del for hver flate.",
     "booking_space_name": "Flatene må ha ulike navn.",
     "booking_hours": "Stengetiden må være etter åpningstiden.",
-    "booking_end": "Slutten må være etter starten."
+    "booking_end": "Slutten må være etter starten.",
+    "emails_invalid": "Her er det noe som ikke er en e-postadresse",
+    "pictures_full": "For mange bilder. En øvelse kan ha høyst åtte.",
+    "emails_too_many": "For mange adresser",
+    "accounting_code": "Skriv en kode: A–Z, sifre, bindestrek og understrek, høyst 20 tegn.",
+    "account_number": "Skriv bare sifre, høyst ti."
   },
   "administration": {
     "nav": "Administrasjon",
@@ -6248,7 +6444,13 @@
     "matchFormats": "Kampoppstillinger",
     "publicSite": "Nettside",
     "facilities": "Lokaler",
-    "budget": "Budsjett"
+    "budget": "Budsjett",
+    "publicPosts": "Nyheter og innlegg",
+    "setup": "Guide for nye foreninger",
+    "activity": "Idrett og virksomhet",
+    "activities": "Aktiviteter og steder",
+    "money": "Økonomi",
+    "tools": "Verktøy"
   },
   "roleMatrix": {
     "title": "Rolleoversikt",
@@ -6272,7 +6474,7 @@
   },
   "contact": {
     "title": "Kontaktopplysninger",
-    "intro": "Telefonnummeret og adressen din. Klubbenes medlemsansvarlige ser dem; hva andre medlemmer og ledere ser, velger du under Personvern.",
+    "intro": "Telefonnummeret og adressen din. Klubbenes medlemsansvarlige ser dem; hva andre medlemmer og ledere ser, velger du under Personvern og beskyttelse.",
     "phone": "Telefon",
     "address": "Adresse",
     "street": "Gateadresse",
@@ -6665,7 +6867,19 @@
   "accounting": {
     "title": "Regnskap",
     "intro": "Klubbens regnskap: bilag, rapporter, årsavslutning og fastsettelse.",
-    "off": "Klubben fører ikke regnskapet her.",
+    "off": {
+      "title": "Regnskapet er ikke slått på",
+      "gives": "Når det er på, kan klubben føre regnskapet her: bilag med kvitteringer, rapporter, årsavslutning og SIE-filer til revisoren eller et annet regnskapsprogram.",
+      "who": "Det slås på her på siden, ved å velge en kontoplan og det første regnskapsåret. Det gjør den som har tilgangen «{permission}». Du har ikke den tilgangen.",
+      "holders": "Disse kan slå det på:",
+      "nobody": "Ingen i klubben har tilgangen ennå.",
+      "roles": "Tilgangen finnes i: {roles}.",
+      "noRole": "Ingen rolle har tilgangen. Legg den først til i en rolle.",
+      "self": "Du kan gi en slik rolle til noen andre eller til deg selv. Gir du den til deg selv, får de andre administratorene vite det. Både det og å slå på regnskapet krever totrinnsbekreftelse.",
+      "give": "Gi noen rollen",
+      "openRoles": "Åpne rollene",
+      "ask": "Klubbens administratorer gir den til den som skal føre regnskapet."
+    },
     "enabledNotice": "Regnskapet er slått på.",
     "updatedNotice": "Lagret.",
     "yearCreatedNotice": "Regnskapsåret er opprettet.",
@@ -6679,7 +6893,9 @@
     "tabs": {
       "overview": "Oversikt",
       "vouchers": "Bilag",
-      "reports": "Rapporter"
+      "reports": "Rapporter",
+      "accounts": "Kontoplan",
+      "objects": "Kostnadssteder og prosjekter"
     },
     "yearStatuses": {
       "open": "Åpent",
@@ -6765,7 +6981,11 @@
       "addLine": "Legg til linje",
       "removeLine": "Fjern linjen",
       "balanceHint": "Debet og kredit må være like før bilaget kan bokføres.",
-      "saveDraft": "Lagre som utkast"
+      "saveDraft": "Lagre som utkast",
+      "noObjects": "Vil du følge kostnader per lag eller per arrangement? Legg til kostnadssteder og prosjekter, så kan du velge dem på hver linje.",
+      "missing": "Mangler det noe å velge?",
+      "toAccounts": "Kontoplan",
+      "toObjects": "Kostnadssteder og prosjekter"
     },
     "voucher": {
       "title": "Bilag",
@@ -6828,7 +7048,10 @@
       "vatCode": "Mva-kode",
       "vatBase": "Grunnlag",
       "vat": "Mva",
-      "vatNet": "Å betale (negativt: til gode): {amount}"
+      "vatNet": "Å betale (negativt: til gode): {amount}",
+      "filteredCostCentre": "Kostnadssted: {name}",
+      "filteredProject": "Prosjekt: {name}",
+      "manageObjects": "Kostnadssteder og prosjekter"
     },
     "yearPage": {
       "title": "Regnskapsår",
@@ -6936,6 +7159,128 @@
       "exportTitle": "SIE-fil",
       "exportIntro": "Året som SIE 4-fil til revisoren eller et annet program (krever tofaktorinnlogging).",
       "export": "Last ned SIE-filen"
+    },
+    "accountKinds": {
+      "asset": "Eiendel",
+      "liability": "Gjeld",
+      "equity": "Egenkapital",
+      "income": "Inntekt",
+      "expense": "Kostnad"
+    },
+    "postingRoles": {
+      "cash": "kontanter",
+      "bank": "betalinger i banken",
+      "receivables": "fakturerte avgifter som ikke er betalt",
+      "payables": "gjeld til leverandører",
+      "member_payables": "utlegg som skal betales tilbake",
+      "prepaid_income": "avgifter betalt på forskudd",
+      "output_vat_25": "mva på salg, 25 %",
+      "output_vat_15": "mva på salg, 15 %",
+      "output_vat_12": "mva på salg, 12 %",
+      "output_vat_6": "mva på salg, 6 %",
+      "input_vat": "mva på kjøp",
+      "vat_settlement": "mva til oppgjør",
+      "retained_result": "resultat fra tidligere år",
+      "year_result": "årsresultatet",
+      "result_transfer": "årsavslutningen",
+      "membership_fees": "medlemskontingent",
+      "training_fees": "treningsavgifter",
+      "event_fees": "påmeldingsavgifter til arrangementer",
+      "other_income": "andre inntekter",
+      "exchange_gain": "valutagevinster",
+      "exchange_loss": "valutatap",
+      "bank_charges": "bankgebyrer",
+      "mileage": "kjøregodtgjørelse",
+      "other_costs": "andre kostnader",
+      "cash_desk_income": "lagkassenes inntekter",
+      "cash_desk_contributions": "lagbidrag",
+      "cash_desk_costs": "lagkassenes kostnader og utlegg uten egen konto",
+      "duty_buyouts": "frikjøp fra vakter",
+      "payer_credits": "betalernes tilgodehavender"
+    },
+    "dimensions": {
+      "title": "Konto, kostnadssted og prosjekt: hva er forskjellen?",
+      "account": "Kontoen sier hva pengene gikk til: halleie, dommere, baller. Hver linje i et bilag har en konto.",
+      "costCentre": "Kostnadsstedet sier hvem det gjelder: et lag, en seksjon eller kontoret. Det består år etter år.",
+      "project": "Prosjektet sier hvilken særskilt satsing det gjelder: en cup, en leir, en oppussing. Det har en begynnelse og en slutt.",
+      "together": "En linje kan ha alle tre samtidig: dommere (konto) for F2017 (kostnadssted) under høstcupen (prosjekt). Kostnadssted og prosjekt er valgfrie."
+    },
+    "chart": {
+      "title": "Kontoplan",
+      "intro": "Klubbens kontoer i nummerrekkefølge. Legg til egne kontoer, gi dem nye navn og gjør dem du ikke bruker, inaktive.",
+      "search": "Søk på nummer eller navn",
+      "searchSubmit": "Søk",
+      "clear": "Vis alle",
+      "none": "Ingen kontoer funnet.",
+      "add": "Legg til konto",
+      "number": "Kontonummer",
+      "name": "Navn",
+      "kind": "Type",
+      "kindFromNumber": "Foreslå ut fra nummeret",
+      "kindHint": {
+        "SE": "Det første sifferet avgjør: 1 eiendeler, 2 gjeld og egenkapital, 3 inntekter, 4–7 kostnader, 8 renter og årsavslutning.",
+        "NO": "Det første sifferet avgjør: 1 eiendeler, 2 gjeld og egenkapital, 3 inntekter, 4–7 kostnader, 8 finansposter."
+      },
+      "vatCode": "Mva-kode",
+      "noVatCode": "Ingen",
+      "addSubmit": "Legg til kontoen",
+      "edit": "Endre",
+      "editName": "Endre {number}",
+      "save": "Lagre",
+      "deactivate": "Gjør inaktiv",
+      "activate": "Gjør aktiv",
+      "inactive": "Inaktiv",
+      "delete": "Slett kontoen",
+      "deleteHint": "Kontoen har aldri vært brukt og kan slettes.",
+      "usedHint": "Kontoen har vært brukt og beholdes derfor. Gjør den inaktiv hvis den ikke skal kunne velges lenger.",
+      "roleHint": "Kontoen trengs: {product} bokfører selv på den. Du kan gi den nytt navn, men ikke gjøre den inaktiv eller slette den.",
+      "roles": "Bokføres automatisk: {roles}",
+      "vatTag": "Mva: {name}",
+      "currencyTag": "Føres i {currency}",
+      "ledger": "Hovedbok",
+      "notices": {
+        "added": "Kontoen er lagt til.",
+        "saved": "Kontoen er lagret.",
+        "deleted": "Kontoen er slettet."
+      }
+    },
+    "objects": {
+      "title": "Kostnadssteder og prosjekter",
+      "intro": "Følg inntekter og kostnader per lag, seksjon eller arrangement. Velg dem på linjene når du bokfører, og filtrer deretter rapportene.",
+      "costCentres": "Kostnadssteder",
+      "noCostCentres": "Det finnes ingen kostnadssteder ennå.",
+      "projects": "Prosjekter",
+      "noProjects": "Det finnes ingen prosjekter ennå.",
+      "forGroups": "Kostnadssteder for grupper",
+      "forGroupsIntro": "Disse gruppene har ikke noe kostnadssted. Lag havner under seksjonen sin. Ellers opprettes de første gang noe bokføres på gruppen.",
+      "forGroupsSubmit": "Opprett kostnadssteder",
+      "addCostCentre": "Legg til kostnadssted",
+      "addCostCentreSubmit": "Legg til kostnadsstedet",
+      "addProject": "Legg til prosjekt",
+      "addProjectSubmit": "Legg til prosjektet",
+      "name": "Navn",
+      "code": "Kode",
+      "codeHint": "Kort kode for rapporter og SIE-filer. La feltet stå tomt, så lages den av navnet.",
+      "codeRule": "A–Z, sifre, bindestrek og understrek.",
+      "group": "Gruppe",
+      "noGroup": "Ingen gruppe",
+      "event": "Arrangement",
+      "noEvent": "Ikke noe arrangement",
+      "groupTag": "Gruppe",
+      "eventTag": "Arrangement",
+      "inactive": "Inaktivt",
+      "edit": "Endre",
+      "editName": "Endre {name}",
+      "save": "Lagre",
+      "activate": "Gjør aktivt",
+      "deactivate": "Gjør inaktivt",
+      "report": "Inntekter og kostnader",
+      "notices": {
+        "cost_centre": "Kostnadsstedet er lagt til.",
+        "project": "Prosjektet er lagt til.",
+        "saved": "Lagret.",
+        "created": "{count, plural, =0 {Gruppene har allerede kostnadssteder.} one {# kostnadssted ble opprettet.} other {# kostnadssteder ble opprettet.}}"
+      }
     }
   },
   "payments": {
@@ -7296,6 +7641,7 @@
     "runExempted": "{count, plural, one {# person er fritatt} other {# personer er fritatt}}.",
     "runSend": "Send {count, plural, one {# faktura} other {# fakturaer}}",
     "runNothing": "Det er ingenting nytt å fakturere.",
+    "runToInvoices": "Vis fakturaene",
     "runsSent": "Utsendelser",
     "runsEmpty": "Ingen utsendelser ennå.",
     "runSummary": "{invoices, plural, one {# faktura} other {# fakturaer}}, {total}",
@@ -7369,7 +7715,6 @@
     "runResumeHint": "{done} av {total} fakturaer ble laget. De sendes ikke på nytt.",
     "runCancel": "Fjern forslaget",
     "runCancelled": "Forslaget er fjernet. Ingenting ble sendt.",
-    "runBack": "Tilbake til Fakturering",
     "runWithoutPayerTitle": "Ingen kan betale for",
     "runWithoutPayerHint": "Barna har ingen foresatt som representerer dem her, så de får ingen faktura.",
     "runMore": "Vis flere",
@@ -7760,13 +8105,11 @@
     "noWatches": "Klubben overvåker ingen kilder ennå.",
     "forGroup": "Bare for {group}",
     "group": {
-      "link": "Automatiseringer",
       "intro": "Noe som skjer i gruppen, kan gi en melding til den det gjelder, et varsel til gruppens ansvarlige eller et utkast til en kunngjøring. En automatisering for gruppen når bare dem som hører til gruppen.",
       "empty": "Gruppen har ingen automatiseringer ennå.",
       "add": "Legg til for gruppen",
       "nothing": "Det finnes ingenting du kan legge til for denne gruppen akkurat nå.",
-      "runAsYou": "Den sender i ditt navn og slutter hvis du ikke lenger har ansvar for gruppen. Klubben ser den og kan slå den av.",
-      "back": "Tilbake til gruppens automatiseringer"
+      "runAsYou": "Den sender i ditt navn og slutter hvis du ikke lenger har ansvar for gruppen. Klubben ser den og kan slå den av."
     }
   },
   "watches": {
@@ -8158,6 +8501,28 @@
     "removeShort": "Fjern",
     "until": "Til {date}",
     "more": "Vis flere"
+  },
+  "hostingOrganization": {
+    "title": "Hvem som driver tjenesten",
+    "intro": "Vises nederst på alle sider, også for den som ikke er innlogget. Skriv ikke noe om enkeltpersoner. La et felt stå tomt for ikke å vise det.",
+    "name": "Organisasjonens navn",
+    "url": "Nettadresse",
+    "urlHelp": "Må begynne med https://",
+    "texts": "Kort tekst",
+    "textsHelp": "For eksempel hva tjenesten omfatter eller hvem som er ansvarlig. Høyst {max} tegn per språk. Mangler et språk, vises et av de andre.",
+    "save": "Lagre",
+    "saved": "Lagret. Det vises på alle sider innen et minutt.",
+    "logo": "Logo",
+    "logoAlt": "Logoen som vises nå",
+    "logoNone": "Ingen logo.",
+    "logoHelp": "PNG, JPEG eller WebP, høyst {mb} MB. En PNG med gjennomsiktig bakgrunn passer best.",
+    "choose": "Velg et bilde",
+    "upload": "Last opp",
+    "processing": "Bildet kontrolleres. Det vises om en liten stund.",
+    "failed": "Bildet kunne ikke brukes. Prøv et annet PNG-, JPEG- eller WebP-bilde.",
+    "remove": "Fjern logoen",
+    "removed": "Logoen er fjernet.",
+    "hostedBy": "Drives av"
   },
   "matches": {
     "title": "Kampdokumentasjon",
@@ -8704,11 +9069,10 @@
       "leaders": "Bare lederne"
     },
     "admin": {
-      "title": "Aktivitetsprofiler",
+      "title": "Idrett og virksomhet",
       "intro": "En profil sier hva en gruppe driver med: hva medlemmene kalles, hvilke typer aktiviteter som finnes og hvilke verktøy gruppen kan bruke. Velg en for klubben, og en annen for gruppene som gjør noe annet.",
       "clubDefault": "Klubbens profil",
       "clubDefaultHint": "Den gjelder alle grupper som ikke har valgt en egen, og ikke ligger under en seksjon som har det.",
-      "useForClub": "Bruk for klubben",
       "own": "Klubbens egne profiler",
       "noOwn": "Klubben har ingen egne profiler ennå. Kopier en av de innebygde og endre den, eller start fra bunnen av.",
       "shipped": "Innebygde profiler",
@@ -8754,24 +9118,52 @@
       "memberNoText": "Fritekst om en person finnes ikke.",
       "addField": "Legg til en opplysning",
       "remove": "Fjern",
-      "save": "Lagre profilen"
+      "save": "Lagre profilen",
+      "choose": "Hva driver klubben med?",
+      "notChosen": "Ingenting er valgt ennå. Trykk på det de fleste hos dere driver med.",
+      "brings": "Dette får gruppene med {name}",
+      "several": "Har dere flere idretter, eller noe annet ved siden av? Lag en seksjon for hver og velg virksomhet på seksjonens side.",
+      "all": "Alle profiler og verktøyene deres",
+      "none": "Ikke valgt ennå",
+      "pick": "Velg"
     },
     "group": {
       "title": "Aktivitetsprofil",
       "change": "Bytt",
       "above": "fra {group}",
       "club": "klubbens",
-      "choose": "Hva driver {group} med?",
-      "chooseHint": "Det gjelder også gruppene under den, med mindre de velger noe eget.",
+      "choose": "Hva gjør {group}?",
+      "chooseHint": "Velg, så følger riktige ord, regler, spilleformer og øvelser med. Det gjelder også gruppene under den, hvis de ikke velger noe eget.",
       "now": "Nå: {name}",
       "inherit": "Samme som gruppen over eller klubben",
-      "missing": "Finnes ikke aktiviteten din her?",
-      "missingManager": "Lag en profil for den",
+      "missing": "Finnes ikke det dere gjør her?",
+      "missingManager": "Lag en egen profil",
       "missingOther": "Be klubbens administratorer om å legge til en.",
       "details": "Opplysninger om gruppen",
       "activityDetails": "Mer om aktiviteten",
       "notGiven": "Ikke oppgitt",
-      "leadersOnly": "Bare lederne ser dette."
+      "leadersOnly": "Bare lederne ser dette.",
+      "otherSport": "En annen idrett? Skriv hva den heter",
+      "otherSportAdd": "Velg den",
+      "otherSportHint": "For eksempel judo eller orientering. Navnet brukes i tilskuddsrapportene.",
+      "sportMissing": "Idretten har ikke noe navn. Den mangler derfor i tilskuddsrapportene. Skriv hva den heter nedenfor.",
+      "sportMissingOther": "Idretten har ikke noe navn. Den mangler derfor i tilskuddsrapportene.",
+      "forms": "Spilleform",
+      "formsHint": "Trykk på det dere spiller. Velger dere flere, foreslås den første ved kamp.",
+      "formsAbove": "Nå gjelder det {group} har valgt: {forms}. Velger dere noe her, gjelder det i stedet.",
+      "formsOnly": "Det finnes én spilleform, {form}, så dere trenger ikke velge.",
+      "formsOwn": "Foreningens egne",
+      "formsReplaced": "Bytter dere idrett, forsvinner lagets spilleformer: {forms}. Kamper som allerede finnes, endres ikke.",
+      "has": "Dette har gruppen nå",
+      "hasKinds": "Typer aktiviteter",
+      "hasWords": "Ord",
+      "hasTraining": "Øvelser og økter for {name}",
+      "offer": "Velg hva gruppen gjør",
+      "offerHint": "så følger riktige ord, regler og øvelser med.",
+      "inheritFrom": "Samme som {group}: {name}",
+      "inheritClub": "Samme som gruppen over, ellers foreningens: {name}",
+      "selectOther": "Annet",
+      "new": "Hva gjør gruppen?"
     },
     "parts": {
       "title": "Gruppens deler",
@@ -8872,6 +9264,40 @@
     "manageOnWeb": "Legg til og endre foreningens merker på nettet.",
     "everyoneIn": "Alle i {name}"
   },
+  "editor": {
+    "toolbar": "Formatering: {field}",
+    "heading": "Overskrift",
+    "subheading": "Underoverskrift",
+    "strong": "Fet",
+    "strongSign": "F",
+    "em": "Kursiv",
+    "emSign": "K",
+    "bullets": "Punktliste",
+    "numbers": "Nummerert liste",
+    "undo": "Angre",
+    "redo": "Gjør om",
+    "link": "Lenke",
+    "linkAddress": "Nettadresse eller e-postadresse",
+    "linkText": "Tekst som vises",
+    "linkWrong": "Skriv en nettadresse, for eksempel https://example.org, eller en e-postadresse.",
+    "linkRemove": "Fjern lenken",
+    "picture": "Bilde",
+    "pictureChoose": "Velg et bilde",
+    "pictureHelp": "JPEG, PNG eller WebP, høyst {mb} MB. Du kan også dra eller lime inn et bilde i teksten.",
+    "pictureKnown": "Eller bruk et som allerede finnes her",
+    "pictureNumber": "Bilde {number}",
+    "pictureNone": "Velg et bilde først.",
+    "pictureRemove": "Fjern bildet fra teksten",
+    "picturesFull": "Her er det plass til høyst {max} bilder. Fjern et først.",
+    "alt": "Beskriv bildet for den som ikke ser det",
+    "altMissing": "Bilde uten beskrivelse",
+    "insert": "Sett inn",
+    "uploading": "Laster opp …",
+    "done": "Ferdig",
+    "cancel": "Avbryt",
+    "tooLong": "Det er ikke plass til teksten. Feltet rommer høyst {max} tegn.",
+    "hint": "Skriv **fet skrift** med to stjerner og *kursiv* med én. Begynn linjer med - eller 1. for en liste. En linje som begynner med ![ er et bilde; la den stå som den er."
+  },
   "training": {
     "title": "Treningsbank",
     "intro": "Øvelser og treningsøkter som klubbens ledere har skrevet. Kopier det du vil bruke, og gjør det til ditt.",
@@ -8951,7 +9377,6 @@
       "area": "Område",
       "tags": "Del av treningen"
     },
-    "markdownHint": "Skriv **fet skrift** med to stjerner. Begynn linjer med - eller 1. for en liste.",
     "noNames": "Ikke skriv navn på barn.",
     "years": {
       "range": "{from, number}–{to, number} år",
@@ -8971,6 +9396,9 @@
     "pictureUpload": "Legg til bildet",
     "pictureChoose": "Velg en tegning eller et bilde",
     "pictureHelp": "JPEG, PNG eller WebP, høyst {mb} MB. Ikke vis personer som kan kjennes igjen.",
+    "pictureRule": "Ikke vis personer som kan kjennes igjen.",
+    "picturesBeside": "Bilder før teksten",
+    "picturesBesideHint": "Disse bildene vises øverst i øvelsen. Et bilde som skal stå på et bestemt sted, legger du inn i teksten.",
     "pictureProcessing": "Bildet kontrolleres. Det vises om en liten stund.",
     "pictureFailed": "Bildet kunne ikke brukes. Fjern det og prøv et annet.",
     "pictureRemove": "Fjern bilde {number, number}",
@@ -9004,7 +9432,7 @@
     "newMinutes": "Minutter",
     "blocksFull": "En økt kan ha høyst {max, number} deler.",
     "create": "Lagre utkast",
-    "createHint": "Du kan legge til bilder når øvelsen er lagret.",
+    "createHint": "Bilder legger du inn direkte i teksten.",
     "createSessionHint": "Du legger til øvelsene i neste steg.",
     "save": "Lagre",
     "saved": "Lagret.",
@@ -9075,7 +9503,9 @@
       "photoChoose": "Velg et bilde",
       "photoRemove": "Fjern bildet",
       "photoFailed": "Øvelsen er lagret, men bildet kunne ikke lastes opp. Legg det til på nettet.",
-      "saveExercise": "Lagre og legg til"
+      "saveExercise": "Lagre og legg til",
+      "allSports": "Vis alle øvelser og økter",
+      "onlySport": "Viser det som gjelder {name}."
     }
   },
   "matchRules": {
@@ -9105,8 +9535,6 @@
     "noForms": "Laget har ikke valgt spilleform ennå.",
     "teamForms": "Lagets spilleformer",
     "teamFormsHelp": "Den første foreslås ved kamp. Alle i gruppen ser reglene.",
-    "savedForms": "Lagret.",
-    "addForm": "Legg til",
     "removeForm": "Fjern {form}",
     "firstForm": "Gjør {form} til den første",
     "suggested": "Foreslås ved kamp",
@@ -9279,14 +9707,16 @@
       "events": "Arrangementer",
       "documents": "Dokumenter",
       "contact": "Kontakt",
-      "privacy": "Slik behandler vi personopplysninger"
+      "privacy": "Slik behandler vi personopplysninger",
+      "news": "Nyheter"
     },
     "blocks": {
       "groups": "Lag og grupper",
       "open_places": "Begynn hos oss",
       "events": "Kommende arrangementer",
       "documents": "Dokumenter",
-      "contacts": "Kontakt"
+      "contacts": "Kontakt",
+      "news": "Nyheter"
     },
     "parts": {
       "leaders": "Ledere",
@@ -9294,7 +9724,8 @@
       "upcoming": "Kommende kamper",
       "trainingTimes": "Treningstider",
       "events": "Arrangementer",
-      "contacts": "Kontakt"
+      "contacts": "Kontakt",
+      "posts": "Siste nytt"
     },
     "places": {
       "open": "Det er ledig plass",
@@ -9313,7 +9744,45 @@
     "welcome": "Velkommen til {club}. Her kommer det snart mer om oss.",
     "nothingYet": "Her er det ingenting å vise akkurat nå.",
     "privacyIntro": "{club} har ansvaret for opplysningene på denne siden. Den som vises her, eller barnets foresatte, kan når som helst få fjernet navnet: logg inn og trekk samtykket tilbake, eller kontakt klubben. Siden bruker ingen informasjonskapsler og teller ingen besøkende.",
-    "noPolicy": "Klubben har ikke publisert noen lengre tekst om personopplysninger."
+    "noPolicy": "Klubben har ikke publisert noen lengre tekst om personopplysninger.",
+    "post": {
+      "someone": "en spiller"
+    },
+    "kinds": {
+      "match_report": "Kampreferat",
+      "blog": "Innlegg",
+      "news": "Nyhet"
+    },
+    "older": "Vis eldre",
+    "by": "Av {name}",
+    "sets": "i sett",
+    "report": {
+      "link": "Meld fra om innhold",
+      "title": "Meld fra om innhold",
+      "intro": "Er det noe som ikke burde vises her? Si fra til klubben. Du trenger ikke å si hvem du er, og vi lagrer ingenting om deg.",
+      "pictureHidden": "Et bilde som det meldes fra om, skjules med en gang, til noen i klubben har sett på det.",
+      "choose": "Hvilket innlegg gjelder det?",
+      "other": "Gjelder det noe annet på siden? Skriv til klubben, adressen står under Kontakt.",
+      "about": "Hva gjelder det?",
+      "wholePost": "Teksten",
+      "picture": "Bildet: {alt}",
+      "reason": "Hvorfor?",
+      "reasons": {
+        "me_or_my_child": "Det handler om meg eller barnet mitt",
+        "offensive": "Det er krenkende",
+        "wrong": "Det er feil",
+        "other": "Noe annet"
+      },
+      "message": "Vil du fortelle mer? (Trengs ikke)",
+      "messageHint": "Ikke skriv noe sensitivt.",
+      "send": "Send",
+      "sentHidden": "Takk. Bildet er skjult, og noen i klubben ser på det.",
+      "sent": "Takk. Noen i klubben leser det du skrev.",
+      "gone": "Det du meldte fra om, finnes ikke lenger på siden.",
+      "tooMany": "Det kom for mange meldinger herfra. Prøv igjen om en stund, eller skriv til klubben.",
+      "failed": "Det gikk ikke å sende. Prøv igjen om en stund.",
+      "back": "Tilbake til innlegget"
+    }
   },
   "publicSiteAdmin": {
     "title": "Nettside",
@@ -9408,6 +9877,14 @@
       "training_times": {
         "name": "Treningstider",
         "hint": "Ukens tider og steder."
+      },
+      "match_reports": {
+        "name": "Kampreferater",
+        "hint": "Tekster og bilder fra kamper. Navn og bilder vises bare med et ja."
+      },
+      "blog": {
+        "name": "Innlegg",
+        "hint": "Det laget selv forteller. Det unge skriver, leses alltid av en voksen først."
       }
     },
     "teams": {
@@ -9482,7 +9959,24 @@
       "toConsents": "Se samtykker",
       "introduction": "Kort om laget",
       "introductionHint": "Ikke skriv noen barns navn her.",
-      "saveIntroduction": "Lagre teksten"
+      "saveIntroduction": "Lagre teksten",
+      "posts": {
+        "title": "Kampreferater og innlegg",
+        "link": "Skriv eller les innlegg",
+        "members": "Får spillerne og medlemmene i laget skrive?",
+        "membersHint": "En leder leser alltid det de skriver før det publiseres.",
+        "yes": "Ja",
+        "no": "Nei"
+      }
+    },
+    "posts": {
+      "title": "Nyheter og innlegg",
+      "text": "Skriv en nyhet, og les det som venter på å bli publisert.",
+      "open": "Åpne nyheter og innlegg",
+      "approval": "Hvem leser lagenes innlegg først?",
+      "approvalText": "Lagets ledere kan publisere direkte, eller klubben leser alt først. Det unge skriver, leses alltid av en voksen, uansett hva dere velger.",
+      "team": "Lagets ledere",
+      "club": "Klubben"
     }
   },
   "facilities": {
@@ -9745,6 +10239,9 @@
       "mine": "Her er alle chattene du er med i, fra alle gruppene og klubbene dine.",
       "room": "Alle som er med i chatten, ser det du skriver. Er barn med, kan foreldrene deres se hvem som er med, og bli med selv."
     },
+    "groups": {
+      "profile": "Velg det gruppen gjør, for eksempel volleyball 4 mot 4 nivå 6. Regler, øvelser og ord følger med."
+    },
     "protection": {
       "badge": "Det overstrøkne kameraet viser hvem som har beskyttet identitet. Ikke fotografer personen, og ikke fortell andre hvor personen er.",
       "members": "Disse medlemmene har beskyttet identitet. Andre medlemmer ser dem ikke, og ingen får spre hvor de er.",
@@ -9752,7 +10249,8 @@
     },
     "public-site": {
       "club": "Her bestemmer du hva alle på internett får se om klubben. Bare den som har sagt ja, vises med navn.",
-      "team": "Velg hva laget viser for alle på internett, av det klubben tillater. Et barnelag viser navn eller tider, aldri begge."
+      "team": "Velg hva laget viser for alle på internett, av det klubben tillater. Et barnelag viser navn eller tider, aldri begge.",
+      "posts": "Alle på internett kan lese det du publiserer. Navn og bilder vises bare for dem som har sagt ja, og det unge skriver, leses alltid av en voksen først."
     },
     "roles": {
       "club": "En rolle er en samling tillatelser med et navn. Gi rollen til en person, så får personen gjøre det rollen tillater.",
@@ -9793,6 +10291,16 @@
     "automations": {
       "files": "En fil fra en annen klubb blir et utkast. Ingenting skjer før noen har lest og godkjent den.",
       "group": "Automatiseringer her gjelder bare denne gruppen og sender i ditt navn."
+    },
+    "search": {
+      "functions": "Skriv hva du vil gjøre, så kommer du rett dit. Trykk / eller Ctrl+K for å begynne å søke."
+    },
+    "club": {
+      "setup": "Åtte korte steg for en ny forening. Hopp over det dere ikke trenger, og fortsett senere: guiden husker hva som er ferdig."
+    },
+    "accounting": {
+      "accounts": "Kontoplanen er listen over klubbens kontoer. En konto sier hva pengene gikk til, for eksempel halleie eller dommere.",
+      "objects": "Et kostnadssted viser hvem en kostnad gjelder, for eksempel et lag. Et prosjekt viser hvilken satsing den hører til, for eksempel en cup."
     }
   },
   "budgets": {
@@ -9857,8 +10365,15 @@
     "unlock": "Lås opp for laget",
     "unlockHelp": "Linjene er godkjent. Lås dem opp hvis laget trenger å endre noe.",
     "lockedHelp": "Linjene er godkjent og kan ikke endres her. Be den som har ansvar for budsjettet om å låse dem opp hvis noe er feil.",
-    "linesHelp": "Skriv beløpene for hele perioden, også kostnader uten minustegn. Tøm et felt for å fjerne linjen.",
-    "newRow": "Legg til en linje …",
+    "linesHelp": "Skriv beløpene for hele perioden, også kostnader uten minustegn. Legg til og fjern linjer som du vil.",
+    "newRow": "Velg konto …",
+    "addRow": {
+      "income": "Legg til en inntekt",
+      "cost": "Legg til en kostnad"
+    },
+    "removeRow": "Fjern linjen",
+    "rowRemoved": "{item} fjernes når du lagrer.",
+    "undoRemove": "Angre",
     "monthsOpen": "Fordel på måneder",
     "monthsSet": "Fordelt på måneder",
     "monthsHelp": "Tomme måneder betyr at beløpet fordeles jevnt over perioden. Endrer du bare beløpet, beholder månedene andelene sine.",
@@ -10064,5 +10579,919 @@
     "backToBatch": "Tilbake til utbetalingen",
     "to": "Til",
     "message": "Melding"
+  },
+  "publicPosts": {
+    "title": "Innlegg på nettsiden",
+    "groupIntro": "Kampreferater og innlegg fra {group}. Alle på internett kan lese det som er publisert.",
+    "clubIntro": "Klubbens nyheter og det lagene skriver. Alle på internett kan lese det som er publisert.",
+    "new": {
+      "match_report": "Skriv et kampreferat",
+      "blog": "Skriv et innlegg",
+      "news": "Skriv en nyhet"
+    },
+    "notAllowed": "Du kan lese innleggene her, men ikke skrive nye.",
+    "nothingOn": "Klubben eller laget har ikke slått på innlegg.",
+    "chooseMatch": "Hvilken kamp?",
+    "noMatches": "Laget har ikke spilt noen kamp de siste 30 dagene.",
+    "waiting": "Venter på at noen leser",
+    "waitingNone": "Ingenting venter akkurat nå.",
+    "all": "Alle innlegg",
+    "mine": "Dine innlegg",
+    "none": "Her finnes det ingen innlegg ennå.",
+    "older": "Vis eldre",
+    "reportedCount": "{count, plural, one {# melding} other {# meldinger}}",
+    "statuses": {
+      "draft": "Utkast",
+      "submitted": "Sendt, publiseres straks",
+      "waiting": "Venter",
+      "published": "Publisert",
+      "returned": "Sendt tilbake",
+      "withdrawn": "Fjernet"
+    },
+    "reasons": {
+      "needs_approval": "En leder må lese det først.",
+      "minor_author": "En voksen leder leser alltid det unge skriver, før det publiseres.",
+      "name_in_text": "Teksten har et navn eller kontaktopplysninger som kanskje ikke kan vises. Noen andre som kan publisere, må lese den.",
+      "match_not_over": "Det publiseres når kampen er slutt.",
+      "club_approves": "Klubben leser alt før det publiseres."
+    },
+    "returned": "Sendt tilbake: {message}",
+    "pending": "Du ser en endring som ikke er publisert ennå. På nettsiden står den tidligere teksten.",
+    "seeOnSite": "Se det på nettsiden",
+    "by": "Skrevet av {name}",
+    "heading": "Overskrift",
+    "headingHint": "Ikke skriv barns navn i overskriften.",
+    "text": "Tekst",
+    "textHint": "Skriv @ foran navnet på noen i laget. Navnet vises bare hvis personen har sagt ja, ellers står det «en spiller». **To stjerner** gjør teksten fet, og en strek først på linjen lager en liste.",
+    "textHintClub": "Ikke skriv navn på barn. **To stjerner** gjør teksten fet, og en strek først på linjen lager en liste.",
+    "mention": "Nevn noen",
+    "removedPerson": "noen",
+    "save": "Lagre",
+    "saveAndGoOn": "Lagre og gå videre",
+    "saved": "Lagret.",
+    "publish": "Publiser",
+    "sendIn": "Send til godkjenning",
+    "publishHint": "Det du har skrevet, lagres, og innlegget vises for alle på internett i løpet av et minutt eller to.",
+    "sendInHint": "Det du har skrevet, lagres, og en leder leser innlegget før det publiseres.",
+    "pictures": {
+      "title": "Bilder",
+      "none": "Ingen bilder.",
+      "add": "Legg til et bilde",
+      "choose": "Velg et bilde (JPEG, PNG eller WebP, høyst {mb} MB)",
+      "who": "Hvem kan kjennes igjen?",
+      "nobody": "Ingen",
+      "picked": "Disse i laget:",
+      "others": "Andre, for eksempel motstandere eller publikum",
+      "whoHint": "Bildet vises bare når alle som kan kjennes igjen, har sagt ja.",
+      "alt": "Beskriv bildet for dem som ikke ser det",
+      "altHint": "Ikke skriv navn.",
+      "upload": "Last opp",
+      "change": "Endre hvem som vises, og beskrivelsen",
+      "save": "Lagre",
+      "remove": "Fjern bildet",
+      "checking": "Bildet kontrolleres. Det tar som regel noen sekunder.",
+      "failed": "Bildet kunne ikke brukes. Fjern det og prøv et annet.",
+      "shown": "Bildet vises når innlegget er publisert.",
+      "hidden": "Bildet er skjult, fordi en besøkende har meldt fra om det.",
+      "held": {
+        "not_ready": "Bildet kontrolleres. Det tar som regel noen sekunder.",
+        "cannot_be_shown": "Bildet kan ikke vises som det er. Skjul ansikter eller velg et annet bilde.",
+        "not_available_in_country": "Bilder der barn kan kjennes igjen, kan ikke vises i landet deres ennå. Skjul ansikter eller velg et annet bilde.",
+        "others_recognisable": "Noen som kan publisere, må se på bildet først.",
+        "needs_approval": "Bildet vises når noen har lest innlegget."
+      },
+      "hide": "Skjul et ansikt",
+      "hideHint": "Legg til en rute og dra den over ansiktet. Med tastaturet flytter pilene ruten, og Skift med pilene endrer størrelsen. Når du lagrer, fjernes ansiktet fra bildet for alltid.",
+      "addBox": "Legg til en rute",
+      "box": "Rute {n}",
+      "removeBox": "Fjern rute {n}",
+      "saveBoxes": "Skjul det som er under rutene"
+    },
+    "review": {
+      "title": "Les og bestem",
+      "text": "Les teksten og se på bildene før du publiserer. Et navn med @ vises bare hvis personen har sagt ja. Ellers står det «en spiller».",
+      "confirm": "Jeg vet at de andre på bildet har sagt ja, eller at de ikke kan kjennes igjen: {alt}",
+      "message": "Hva må endres?",
+      "sendBack": "Send tilbake",
+      "show": "Vis bildet"
+    },
+    "reports": {
+      "title": "Meldt fra av besøkende",
+      "picture": "Bildet ble skjult med en gang. Vis det igjen eller fjern det ovenfor.",
+      "keep": "Innlegget er greit",
+      "someoneElse": "En annen som kan publisere avgjør om det skal bli stående, siden du har skrevet det."
+    },
+    "withdraw": {
+      "title": "Fjern innlegget",
+      "text": "Innlegget og bildene forsvinner med en gang, og det kan ikke angres. Søkemotorer og andre kan ha kopier.",
+      "button": "Fjern"
+    },
+    "fromAnnouncement": "Vis også på nettsiden",
+    "fromAnnouncementHint": "Du kan skrive om teksten før den publiseres.",
+    "appearances": {
+      "title": "Her vises du",
+      "intro": "Det alle på internett kan se om deg, og om barn du er foresatt for. Det du fjerner, forsvinner med en gang.",
+      "none": "Verken du eller barna dine vises på noen nettside her.",
+      "kinds": {
+        "mention": "Navnet i en tekst",
+        "picture": "På et bilde",
+        "author": "Skrev innlegget"
+      },
+      "squad": "Navnet i lagets tropp. Trekk tilbake ja-et til å vise navn ovenfor, så forsvinner det.",
+      "notShown": "Vises ikke for noen akkurat nå",
+      "remove": {
+        "mention": "Fjern navnet",
+        "picture": "Fjern bildet",
+        "author": "Fjern innlegget"
+      },
+      "removed": "Fjernet.",
+      "more": "Vis flere"
+    }
+  },
+  "functionSearch": {
+    "label": "Søk etter funksjoner",
+    "placeholder": "Hva vil du gjøre?",
+    "submit": "Søk",
+    "title": "Søk etter funksjoner og hjelp",
+    "intro": "Skriv hva du vil gjøre, for eksempel «inviter», «betale» eller «oppmøte F2015». Du ser bare det du kan gjøre i klubben du har valgt.",
+    "functions": "Funksjoner",
+    "help": "Hjelp",
+    "loading": "Henter …",
+    "failed": "Søket kunne ikke hentes. Trykk Enter for å søke på en egen side.",
+    "none": "Ingenting ble funnet. Prøv et annet ord.",
+    "count": "{count, plural, =0 {Ingen treff} one {# treff} other {# treff}}",
+    "mine": "For deg",
+    "chooseGroup": "Velg gruppe",
+    "chooseClub": "Velg klubb",
+    "chooseTitle": "{name}: hvor?",
+    "operator": "Drift",
+    "all": "Alt du kan gjøre her",
+    "items": {
+      "home": {
+        "title": "Min timeplan og startsiden",
+        "words": "hjem kalender uke treninger kamper kommer svare innkalling"
+      },
+      "myAccount": {
+        "title": "Min side: alt om meg",
+        "words": "konto min konto innstillinger bruker"
+      },
+      "myProfile": {
+        "title": "Endre opplysningene mine",
+        "words": "profil navn bytte telefon mobilnummer adresse kontaktopplysninger flytte"
+      },
+      "myName": {
+        "title": "Endre navn",
+        "words": "bytte fornavn etternavn heter"
+      },
+      "myPicture": {
+        "title": "Bytte profilbildet mitt",
+        "words": "foto portrett laste opp bilde"
+      },
+      "myEmail": {
+        "title": "Bytte e-postadressen min",
+        "words": "epost mail innlogging"
+      },
+      "myLanguage": {
+        "title": "Bytte språk og tidssone",
+        "words": "svensk engelsk norsk innstillinger mørkt lyst tema"
+      },
+      "myInbox": {
+        "title": "Lese varslene mine",
+        "words": "meldinger klokke nyheter"
+      },
+      "myNotificationSettings": {
+        "title": "Velge hvilke varsler jeg får",
+        "words": "meldinger e-post push slå av sammendrag"
+      },
+      "myCalendar": {
+        "title": "Abonnere på kalenderen min",
+        "words": "ical ics google outlook apple telefon synke lenke"
+      },
+      "myPrivacy": {
+        "title": "Personvern: opplysninger og samtykker",
+        "words": "gdpr personopplysninger samtykke bilde"
+      },
+      "myExport": {
+        "title": "Laste ned opplysningene mine",
+        "words": "gdpr innsyn eksport kopi"
+      },
+      "myDeletion": {
+        "title": "Slette kontoen min",
+        "words": "fjerne avslutte gdpr"
+      },
+      "myProtection": {
+        "title": "Skjermede opplysninger og hvem som har sett profilen min",
+        "words": "skjermet identitet hemmelig skjule"
+      },
+      "mySessions": {
+        "title": "Se hvor jeg er logget inn",
+        "words": "økter enheter logge ut overalt sikkerhet"
+      },
+      "mySecondFactor": {
+        "title": "Tryggere innlogging i to trinn",
+        "words": "tofaktor mfa kode passord passkey authenticator"
+      },
+      "myRoles": {
+        "title": "Rollene mine og hva jeg kan gjøre",
+        "words": "tillatelser rettigheter verv"
+      },
+      "myFamily": {
+        "title": "Barna og familien min",
+        "words": "barn forelder foresatt verge legge til"
+      },
+      "myAdult": {
+        "title": "La noen følge meg som voksen",
+        "words": "familie forelder myndig 18 dele"
+      },
+      "myChats": {
+        "title": "Chatte",
+        "words": "kanalene mine melding skrive snakke"
+      },
+      "myAnnouncements": {
+        "title": "Lese oppslagstavla",
+        "words": "oppslag nyheter informasjon"
+      },
+      "myTasks": {
+        "title": "Oppgavene og vaktene mine",
+        "words": "å gjøre dugnad kiosk vakt"
+      },
+      "myCarpools": {
+        "title": "Samkjøringene mine",
+        "words": "skyss bil sitte på plass kjøre"
+      },
+      "myExpenses": {
+        "title": "Kreve refusjon for utlegg og reiser",
+        "words": "utlegg kvittering kjøregodtgjørelse kjøp reiseregning"
+      },
+      "myPayoutAccount": {
+        "title": "Oppgi konto for utbetalinger til meg",
+        "words": "bankkonto kontonummer"
+      },
+      "myDocuments": {
+        "title": "Dokumentene mine",
+        "words": "filer siste"
+      },
+      "myPayments": {
+        "title": "Betale avgifter og se fakturaene mine",
+        "words": "betaling medlemskontingent treningsavgift faktura vipps kort"
+      },
+      "myBookings": {
+        "title": "Bestillingene mine av lokaler",
+        "words": "hall bane leie avbestille"
+      },
+      "mySizes": {
+        "title": "Oppgi klesstørrelser",
+        "words": "klær trøye sko drakt"
+      },
+      "myDietary": {
+        "title": "Oppgi matallergier og kosthold",
+        "words": "allergi kost vegetar mat"
+      },
+      "myBackgroundChecks": {
+        "title": "Vise politiattesten min",
+        "words": "politiattest kontroll"
+      },
+      "myWaitlists": {
+        "title": "Søknadene og ventelisteplassene mine",
+        "words": "venteliste kø påmelding"
+      },
+      "myLeave": {
+        "title": "Melde meg ut av klubben",
+        "words": "slutte avslutte medlemskap si opp"
+      },
+      "about": {
+        "title": "Om {product}",
+        "words": "versjon lisens lisenser kildekode manifest hvem drifter"
+      },
+      "findClub": {
+        "title": "Finne en klubb å bli med i",
+        "words": "søke bli medlem melde inn"
+      },
+      "joinCode": {
+        "title": "Bli med med en invitasjonskode",
+        "words": "invitasjon kode lenke"
+      },
+      "createClub": {
+        "title": "Opprette en ny klubb",
+        "words": "starte forening registrere"
+      },
+      "clubHome": {
+        "title": "Klubbens startside og kontaktopplysninger",
+        "words": "om kontakt telefon adresse styre"
+      },
+      "clubGroups": {
+        "title": "Se klubbens grupper og lag",
+        "words": "treningsgruppe liste seksjoner koble lag til idrett spilleform nivå"
+      },
+      "clubEvents": {
+        "title": "Se og melde seg på arrangementer",
+        "words": "cup leir årsmøte påmelding"
+      },
+      "clubDocuments": {
+        "title": "Klubbens dokumenter",
+        "words": "filer mapper laste opp arkiv"
+      },
+      "clubGoverning": {
+        "title": "Vedtekter, protokoller og andre styringsdokumenter",
+        "words": "lover policy årsmøte styremøte virksomhetsplan organisasjon"
+      },
+      "clubFacilities": {
+        "title": "Bestille et lokale eller en bane",
+        "words": "hall leie booking ledig tid"
+      },
+      "clubPrivacy": {
+        "title": "Hvordan klubben behandler personopplysninger",
+        "words": "personvernerklæring gdpr"
+      },
+      "clubCalendar": {
+        "title": "Hele klubbens kalender",
+        "words": "timeplan alle grupper aktiviteter oversikt"
+      },
+      "clubProgrammes": {
+        "title": "Program og maler for leirer og cuper",
+        "words": "timeplan konkurranse kjøreplan"
+      },
+      "clubTraining": {
+        "title": "Finne øvelser i treningsbiblioteket",
+        "words": "øvelsesbank treningsøkt drill"
+      },
+      "clubTrainingNew": {
+        "title": "Skrive en ny øvelse eller treningsøkt",
+        "words": "drill lage"
+      },
+      "clubEventNew": {
+        "title": "Opprette et arrangement",
+        "words": "cup leir konkurranse årsmøte fest nytt"
+      },
+      "clubAnnouncements": {
+        "title": "Klubbens oppslag og utkast",
+        "words": "utsendelse nyhetsbrev sendt arkiv"
+      },
+      "clubAnnouncementNew": {
+        "title": "Skrive et oppslag til hele klubben",
+        "words": "sende informasjon e-post nyhet melding alle medlemmer"
+      },
+      "clubChannelNew": {
+        "title": "Opprette en chattekanal i klubben",
+        "words": "chat kanal ny"
+      },
+      "clubGroupNew": {
+        "title": "Opprette en gruppe eller et lag",
+        "words": "ny treningsgruppe seksjon legge til"
+      },
+      "clubMatchFormats": {
+        "title": "Kampformer og lagoppstillinger",
+        "words": "spillform oppstilling formasjon regler idrett"
+      },
+      "clubMembers": {
+        "title": "Søke i medlemsregisteret",
+        "words": "medlemmer finne person liste"
+      },
+      "clubMemberNew": {
+        "title": "Legge til et medlem",
+        "words": "nytt registrere person"
+      },
+      "clubMemberImport": {
+        "title": "Importere medlemmer fra en fil",
+        "words": "excel csv flytte register lese inn"
+      },
+      "clubMemberExport": {
+        "title": "Eksportere medlemsregisteret",
+        "words": "excel csv laste ned liste"
+      },
+      "clubInvitations": {
+        "title": "Invitere medlemmer og ledere",
+        "words": "invitasjon lenke kode e-post sende"
+      },
+      "clubJoinRequests": {
+        "title": "Svare på søknader om medlemskap",
+        "words": "godkjenne avslå nye medlemmer"
+      },
+      "clubWaitlists": {
+        "title": "Klubbens ventelister",
+        "words": "kø tilby plass"
+      },
+      "clubDuplicates": {
+        "title": "Slå sammen duplikater av personer",
+        "words": "dublett samme person to ganger"
+      },
+      "clubSizes": {
+        "title": "Liste over klesstørrelser",
+        "words": "klær bestille trøyer drakter"
+      },
+      "clubRoleMatrix": {
+        "title": "Gi noen en rolle i klubben",
+        "words": "tillatelse rollematrise styre kasserer sekretær leder tildele rettigheter"
+      },
+      "clubRoles": {
+        "title": "Roller og hva de kan gjøre",
+        "words": "tillatelser rettigheter opprette rolle endre organisasjon"
+      },
+      "clubRoleHolders": {
+        "title": "Se hvem som kan gjøre hva",
+        "words": "tillatelse rettigheter"
+      },
+      "administrators": {
+        "title": "Klubbens administratorer",
+        "words": "admin ansvarlig minst to"
+      },
+      "clubManagers": {
+        "title": "Legge til eller bytte klubbansvarlig",
+        "words": "overlate admin administrator"
+      },
+      "administration": {
+        "title": "Administrasjon: alt på ett sted",
+        "words": "admin innstillinger drive klubben"
+      },
+      "clubSetup": {
+        "title": "Kom i gang med klubben: veiviseren",
+        "words": "ny klubb starte steg oppsett grunnleggende"
+      },
+      "clubSettings": {
+        "title": "Klubbens innstillinger",
+        "words": "navn språk tidssone adresse telefon e-post organisasjonsnummer land"
+      },
+      "clubProfiles": {
+        "title": "Velge klubbens idrett eller virksomhet",
+        "words": "virksomhet idrett sport volleyball fotball innebandy håndball ishockey basketball kor orkester speider aktivitet aktiviteter aktivitetspakke aktivitetsprofil verktøy driver"
+      },
+      "clubProfileNew": {
+        "title": "Lage en egen aktivitetsprofil",
+        "words": "egne ord felt"
+      },
+      "clubBadges": {
+        "title": "Klubbens merker",
+        "words": "speidermerke utmerkelse"
+      },
+      "clubLocations": {
+        "title": "Legge til og endre steder",
+        "words": "sted hall bane adresse kart anlegg"
+      },
+      "clubBookingRequests": {
+        "title": "Svare på bestillinger",
+        "words": "booking lokale leie godkjenne"
+      },
+      "clubDuties": {
+        "title": "Dugnad og vakter",
+        "words": "kiosk sekretariat bemanning"
+      },
+      "clubPlugins": {
+        "title": "Tillegg og landspakker",
+        "words": "plugin integrasjon kobling land vipps"
+      },
+      "clubAutomations": {
+        "title": "Automatiske utsendelser og hendelser",
+        "words": "automatisering velkomstbrev påminnelse regel"
+      },
+      "clubAutomationCatalogue": {
+        "title": "Velge en ferdig automatisering",
+        "words": "mal katalog"
+      },
+      "clubApplets": {
+        "title": "Klubbens egne automatiseringer",
+        "words": "applet egen"
+      },
+      "clubAppletNew": {
+        "title": "Bygge en egen automatisering",
+        "words": "applet lage regel"
+      },
+      "clubWatches": {
+        "title": "Nyheter fra forbundene",
+        "words": "overvåking tilskudd stiftelser rss"
+      },
+      "clubWatchSources": {
+        "title": "Velge hvilke nyhetskilder som følges",
+        "words": "overvåking forbund rss kilde"
+      },
+      "clubPublicSite": {
+        "title": "Klubbens nettside, logo og farger",
+        "words": "hjemmeside offentlig klubbmerke tema utseende"
+      },
+      "clubPublicPosts": {
+        "title": "Nyheter på nettsiden",
+        "words": "publisere hjemmeside artikkel"
+      },
+      "clubPublicPostNew": {
+        "title": "Skrive en nyhet på nettsiden",
+        "words": "publisere hjemmeside artikkel"
+      },
+      "clubStorage": {
+        "title": "Klubbens lagringsplass",
+        "words": "filer plass fullt"
+      },
+      "clubAccounting": {
+        "title": "Regnskap",
+        "words": "bokføring årsoppgjør kontoplan regnskapsår økonomi mva starte slå på"
+      },
+      "clubVouchers": {
+        "title": "Bilag",
+        "words": "bokføring regnskap"
+      },
+      "clubVoucherNew": {
+        "title": "Føre et bilag",
+        "words": "bokføre nytt kvittering kontere"
+      },
+      "clubAccountingReports": {
+        "title": "Resultatregnskap, balanse og hovedbok",
+        "words": "økonomisk rapport mva"
+      },
+      "clubBudget": {
+        "title": "Klubbens budsjett",
+        "words": "økonomi plan prognose"
+      },
+      "clubBudgetCompare": {
+        "title": "Sammenligne budsjetter",
+        "words": "økonomi forskjell år"
+      },
+      "clubBudgetCategories": {
+        "title": "Budsjettets poster",
+        "words": "kategorier kontoer"
+      },
+      "clubFees": {
+        "title": "Medlemskontingent og treningsavgifter",
+        "words": "avgift ubetalte oversikt"
+      },
+      "clubFeePlans": {
+        "title": "Bestemme avgiftenes beløp",
+        "words": "pris avgiftsplan kontingent familierabatt"
+      },
+      "clubFeeRuns": {
+        "title": "Sende fakturaer til medlemmene",
+        "words": "fakturere utsendelse avgifter"
+      },
+      "clubInvoices": {
+        "title": "Medlemmenes fakturaer",
+        "words": "ubetalt betalt registrere betaling kreditere"
+      },
+      "clubFeeReminders": {
+        "title": "Purre på ubetalte avgifter",
+        "words": "påminnelse purring forfalt"
+      },
+      "clubFeeCredits": {
+        "title": "Medlemmenes tilgodehavender",
+        "words": "kreditt til gode"
+      },
+      "clubFeeSettings": {
+        "title": "Innstillinger for fakturaer og avgifter",
+        "words": "betalingsvilkår bankkonto forfallsdato"
+      },
+      "clubPayments": {
+        "title": "Innbetalinger til klubben",
+        "words": "betaling refundere vipps kort"
+      },
+      "clubExpenses": {
+        "title": "Attestere utlegg og reiseregninger",
+        "words": "godkjenne kvittering kjøregodtgjørelse"
+      },
+      "clubPayouts": {
+        "title": "Utbetalinger",
+        "words": "utlegg betale ut bankfil"
+      },
+      "clubPayoutNew": {
+        "title": "Betale ut godkjente utlegg",
+        "words": "utbetaling bankfil ny"
+      },
+      "clubCashDesks": {
+        "title": "Lagkasser",
+        "words": "lagkasse lagets penger"
+      },
+      "clubCashDeskCategories": {
+        "title": "Lagkassenes kategorier",
+        "words": "lagkasse konto"
+      },
+      "clubGrants": {
+        "title": "Rapportere aktivitetstilskudd",
+        "words": "lam støtte kommune tilskudd"
+      },
+      "clubBilling": {
+        "title": "Klubbens abonnement på {product}",
+        "words": "betale lisens plan oppgradere pris"
+      },
+      "clubAudit": {
+        "title": "Logg over hvem som har gjort hva",
+        "words": "revisjon hendelseslogg sikkerhet"
+      },
+      "clubHistory": {
+        "title": "Alle endringer i klubben",
+        "words": "historikk endringslogg angre tidligere"
+      },
+      "clubProtected": {
+        "title": "Medlemmer med skjermede opplysninger",
+        "words": "skjermet identitet"
+      },
+      "clubProfileViews": {
+        "title": "Se hvem som har åpnet medlemmers profiler",
+        "words": "visninger tilgang logg"
+      },
+      "clubSafeguarding": {
+        "title": "Trygghetssaker",
+        "words": "melding krenkelse mobbing barn vern"
+      },
+      "clubBackgroundChecks": {
+        "title": "Følge opp politiattester",
+        "words": "politiattest ledere kontroll"
+      },
+      "groupHome": {
+        "title": "Åpne en gruppe eller et lag",
+        "words": "gå til laget side"
+      },
+      "groupActivityNew": {
+        "title": "Legge inn en ny trening eller kamp",
+        "words": "aktivitet opprette innkalling konkurranse møte"
+      },
+      "groupSeriesNew": {
+        "title": "Legge inn faste treninger",
+        "words": "serie hver uke gjenta timeplan sesong"
+      },
+      "groupAttendance": {
+        "title": "Se gruppens oppmøte",
+        "words": "fravær oppmøteliste statistikk"
+      },
+      "groupMembers": {
+        "title": "Legge til og fjerne medlemmer i en gruppe",
+        "words": "spillere ledere trener laget tropp"
+      },
+      "groupGuest": {
+        "title": "Legge til en gjest i en gruppe",
+        "words": "gjestespiller låne spiller prøvetrene"
+      },
+      "groupEdit": {
+        "title": "Endre en gruppes opplysninger",
+        "words": "navn alder antall plasser redigere laget"
+      },
+      "groupAutomations": {
+        "title": "Automatiske utsendelser i en gruppe",
+        "words": "automatisering påminnelse lagbidrag velkomst"
+      },
+      "groupMove": {
+        "title": "Flytte en gruppe til en annen seksjon",
+        "words": "organisasjon"
+      },
+      "groupArchive": {
+        "title": "Arkivere en gruppe",
+        "words": "fjerne slette avslutte legge ned lag"
+      },
+      "groupProfile": {
+        "title": "Koble et lag eller en gruppe til idrett, spilleform og nivå",
+        "words": "idrett sport koble lag spilleform nivå volleyball virksomhet aktivitetsprofil"
+      },
+      "groupParts": {
+        "title": "Dele gruppen inn i deler",
+        "words": "patruljer stemmer rekker"
+      },
+      "groupMemberDetails": {
+        "title": "Opplysninger om medlemmene i en gruppe",
+        "words": "posisjon rolle felt"
+      },
+      "groupWaitlist": {
+        "title": "En gruppes venteliste",
+        "words": "kø tilby plass"
+      },
+      "groupAnnouncements": {
+        "title": "Skrive et oppslag til en gruppe",
+        "words": "sende informasjon laget e-post foreldre melding"
+      },
+      "groupChannelNew": {
+        "title": "Opprette en chattekanal for en gruppe",
+        "words": "chat kanal laget ny"
+      },
+      "groupDocuments": {
+        "title": "En gruppes dokumenter",
+        "words": "filer mapper laste opp laget"
+      },
+      "groupBookings": {
+        "title": "Bestille lokale for en gruppe",
+        "words": "hall bane booking"
+      },
+      "groupCarpools": {
+        "title": "En gruppes samkjøring",
+        "words": "skyss bil statistikk"
+      },
+      "groupDuties": {
+        "title": "Fordele dugnad i en gruppe",
+        "words": "kiosk vakter foreldre bemanning"
+      },
+      "groupProgrammes": {
+        "title": "En gruppes program",
+        "words": "leir cup kjøreplan"
+      },
+      "groupSizes": {
+        "title": "Klesstørrelser og draktnummer i en gruppe",
+        "words": "klær drakter nummer"
+      },
+      "groupDietary": {
+        "title": "Matallergier i en gruppe",
+        "words": "kosthold kost mat leir"
+      },
+      "groupConsents": {
+        "title": "Se hvem som kan være med på bilde",
+        "words": "samtykke foto gdpr"
+      },
+      "groupFees": {
+        "title": "Se hvem i gruppen som har betalt",
+        "words": "avgifter ubetalt"
+      },
+      "groupCashDesk": {
+        "title": "En gruppes lagkasse",
+        "words": "lagets penger kasse inntekter utgifter"
+      },
+      "groupBudget": {
+        "title": "En gruppes budsjett",
+        "words": "lagets økonomi"
+      },
+      "groupMoney": {
+        "title": "Seksjonens økonomi",
+        "words": "penger kasser sum"
+      },
+      "groupReached": {
+        "title": "Alle medlemmer i en seksjon",
+        "words": "når personer samling"
+      },
+      "groupCollection": {
+        "title": "Velge hvilke grupper som er med i en samling",
+        "words": "samlingsgruppe"
+      },
+      "groupPlayingTime": {
+        "title": "Spilletid i sesongen",
+        "words": "kamp bytter minutter statistikk"
+      },
+      "groupRules": {
+        "title": "Kampregler for laget",
+        "words": "spillform regelkort dommer"
+      },
+      "groupWorks": {
+        "title": "Repertoar og noter",
+        "words": "kor orkester musikk stykke"
+      },
+      "groupBadges": {
+        "title": "Dele ut merker",
+        "words": "speidermerke utmerkelse"
+      },
+      "groupPublicPage": {
+        "title": "Lagets side på nettsiden",
+        "words": "offentlig hjemmeside vise tropp"
+      },
+      "groupPublicPosts": {
+        "title": "Lagets innlegg på nettsiden",
+        "words": "kampreferat blogg hjemmeside"
+      },
+      "groupPublicPostNew": {
+        "title": "Skrive et innlegg eller kampreferat",
+        "words": "blogg nettside publisere"
+      },
+      "groupHistory": {
+        "title": "Endringer i en gruppe",
+        "words": "historikk logg tidligere"
+      },
+      "opsClubTypes": {
+        "title": "Driftskonsoll: klubbtyper",
+        "words": "operatør installasjon"
+      },
+      "opsHosting": {
+        "title": "Hvem som driver tjenesten: logo og tekst nederst på siden",
+        "words": "operatør drift vert organisasjon"
+      },
+      "opsPlugins": {
+        "title": "Installerte tillegg",
+        "words": "operatør drift plugin"
+      },
+      "opsApplets": {
+        "title": "Vurdere delte automatiseringer",
+        "words": "operatør drift applet"
+      },
+      "opsSources": {
+        "title": "Nyhetskilder for alle klubber",
+        "words": "operatør drift"
+      },
+      "opsNetworks": {
+        "title": "Mistenkelige nettverk",
+        "words": "operatør drift sikkerhet"
+      },
+      "opsBilling": {
+        "title": "Klubbenes abonnementer",
+        "words": "operatør drift fakturering"
+      },
+      "clubAccounts": {
+        "title": "Kontoplan: legge til og endre kontoer",
+        "words": "konto ny konto kontonummer ns 4102 regnskap"
+      },
+      "clubAccountingObjects": {
+        "title": "Kostnadssteder og prosjekter i regnskapet",
+        "words": "kostnadssted prosjekt resultatenhet dimensjon avdeling cup lag regnskap"
+      }
+    }
+  },
+  "mailDelivery": {
+    "withheld": "Dette er en testserver, og den sender ikke e-post til {email}. Kopier lenken og send den selv.",
+    "off": "Serveren er ikke satt opp til å sende e-post, så {email} får ingen. Kopier lenken og send den selv.",
+    "withheldNoLink": "Dette er en testserver, og den sender ikke e-post til {email}. Be den som driver serveren om å legge til adressen.",
+    "offNoLink": "Serveren er ikke satt opp til å sende e-post, så {email} får ingen.",
+    "onlyThatAddress": "Lenken fungerer bare for den som logger inn med den adressen.",
+    "link": "Lenken i invitasjonen",
+    "testServer": "Dette er en testserver: den sender e-post bare til noen få adresser. Blir e-posten ikke sendt, får du en lenke du kan sende selv.",
+    "createdNotSent": "Invitasjonen er klar, men serveren sender ikke e-post til den adressen. Lenken står i listen nedenfor.",
+    "testServerImport": "Dette er en testserver: den sender e-post bare til noen få adresser. De andre invitasjonene lages, men kommer ikke frem."
+  },
+  "clubSetup": {
+    "title": "Kom i gang med foreningen",
+    "intro": "Åtte korte steg gjennom det en ny forening pleier å bestemme. Alle kan hoppes over, og det dere velger kan endres senere. Bare landet og nettadressen ligger fast.",
+    "shared": "Guiden er felles: alle som får endre foreningens innstillinger, ser hvor langt dere har kommet og kan fortsette.",
+    "progress": "{done} av {total} steg ferdige",
+    "step": "Steg {step} av {total}",
+    "start": "Begynn",
+    "continue": "Fortsett",
+    "next": "Ferdig, neste steg",
+    "finish": "Ferdig, avslutt guiden",
+    "skip": "Hopp over",
+    "all": "Alle steg",
+    "done": "Ferdig",
+    "banner": "Gå gjennom det viktigste for en ny forening, steg for steg.",
+    "dismiss": "Ikke vis guiden mer",
+    "dismissHint": "Guiden finnes fortsatt under Administrasjon.",
+    "closed": "Guiden er avsluttet. Dere kan åpne den igjen når dere vil, under Administrasjon.",
+    "saved": "Lagret.",
+    "permission": "Dette gjøres av den som har tilgangen: {permission}.",
+    "giveRole": "Gi noen rollen",
+    "steps": {
+      "language": {
+        "title": "Land og språk",
+        "short": "Språket i invitasjoner og utsendelser",
+        "intro": "Foreningens språk brukes i invitasjoner, på den offentlige siden og for den som ikke har valgt noe selv. Alle kan likevel lese på sitt eget språk.",
+        "country": "Landet er {country}. Det styrer blant annet aldersgrenser, kontoplan og maler, og kan ikke endres etterpå. Ble det feil land, må foreningen opprettes på nytt.",
+        "timeZone": "Tidssonen er {timeZone}. Den endrer dere sammen med adresse og telefon under Innstillinger."
+      },
+      "activity": {
+        "title": "Virksomhet",
+        "short": "Hvilken idrett, eller noe annet",
+        "intro": "Velg det de fleste i foreningen driver med. Det styrer ordene, slagene av aktiviteter og hvilke verktøy gruppene får. Er det en idrett, velger dere den her.",
+        "several": "Har dere flere idretter eller noe annet ved siden av? Lag en seksjon for hver i et senere steg, og gi den en egen profil.",
+        "more": "Se hva profilene inneholder, eller lag en egen"
+      },
+      "year": {
+        "title": "År og sesong",
+        "short": "Trengs først når dere teller plasser eller fører regnskap",
+        "intro": "En sesong brukes når dere teller plasser i lagene og fordeler dugnadsvakter. Den kan følge kalenderåret eller spilleåret. Dere trenger ingen for å begynne.",
+        "accounting": "Skal dere føre regnskap i {product}, velger dere regnskapsåret når dere slår på regnskapet. Følg det som står i vedtektene deres.",
+        "seasons": "Sesonger"
+      },
+      "groups": {
+        "title": "Seksjoner og grupper",
+        "short": "Lagene, styret og det som finnes fra starten",
+        "intro": "Begynn med noen få: et par lag og styret er nok. Seksjoner trengs bare hvis dere har flere idretter eller store deler som styrer seg selv.",
+        "name": "Navn",
+        "kind": "Hva det er",
+        "add": "Legg til",
+        "none": "Ingen grupper ennå.",
+        "existing": "Foreningens grupper"
+      },
+      "organisation": {
+        "title": "Styringsdokumenter og roller",
+        "short": "Vedtekter, protokoller, styret og hvem som gjør hva",
+        "documents": "Vedtekter, retningslinjer og protokoller",
+        "documentsIntro": "Her samler dere det som styrer foreningen. Når et dokument er vedtatt, ser alle medlemmer det, med dato og tidligere versjoner. Utkast ser bare de som tar seg av dokumentene.",
+        "create": "Lag en plass for:",
+        "boardMinutes": "Styrets protokoller havner hos gruppen {group}, så bare den leser dem.",
+        "boardFirst": "Skal bare styret lese protokollene sine? Legg til styret som gruppe i steget før, så kan dere lage en plass til dem her.",
+        "open": "Åpne styringsdokumentene",
+        "upload": "Last opp filer, for eksempel en pdf",
+        "roles": "Hvem som gjør hva",
+        "rolesIntro": "En rolle sier hva noen får gjøre, for eksempel kasserer eller sekretær. Gi rollene til dem som har oppgavene, når de er med i foreningen. Dere kan endre rollene og lage egne.",
+        "rolesLink": "Se rollene og hva de får gjøre",
+        "giveRoles": "Gi noen en rolle"
+      },
+      "tools": {
+        "title": "Verktøy",
+        "short": "Hva foreningen vil bruke",
+        "intro": "Slå på det dere trenger nå. Resten finnes fortsatt, og ingenting forsvinner når dere slår av noe.",
+        "more": "Mer å bruke når dere vil",
+        "publicSite": "En egen side for alle, med nyheter og lag",
+        "duties": "Kiosk, vask og annet som medlemmene hjelpes åt med",
+        "fees": "Medlemskontingent og påminnelser",
+        "facilities": "Reserver baner, saler og lokaler",
+        "automations": "Ting som skjer av seg selv, for eksempel en hilsen til nye medlemmer",
+        "plugins": "Koblinger til andre tjenester og rapporter"
+      },
+      "invite": {
+        "title": "Inviter flere",
+        "short": "Administratorer, ledere og medlemmer",
+        "intro": "Begynn med dem som skal drive foreningen sammen med deg. Det trengs minst to administratorer før foreningen kan ta imot medlemmer.",
+        "byInvitation": "Inviter med e-post, lenke eller kode",
+        "byInvitationHint": "Hver lager sin egen innlogging og får rollen og gruppene du velger.",
+        "import": "Hent medlemmer fra en fil",
+        "importHint": "Har dere allerede et medlemsregister, leser dere det inn som regneark eller csv-fil. Ingenting lagres før dere har sett det.",
+        "add": "Legg til et medlem for hånd",
+        "addHint": "For eksempel fra et papirskjema, også for barn uten egen innlogging."
+      },
+      "help": {
+        "title": "Hjelp og innstillinger",
+        "short": "Hvor dere finner svar og endrer ting",
+        "intro": "Dette er greit å vite når dere setter i gang.",
+        "question": "Spørsmålstegnet ved siden av en overskrift forklarer akkurat den siden.",
+        "help": "All hjelp, med søk og guider",
+        "settings": "Foreningens innstillinger: språk, adresse, telefon og hvordan gruppene drives",
+        "administration": "Administrasjon: medlemmer, roller, økonomi og alt annet på ett sted",
+        "own": "Dine egne opplysninger, språket ditt og varslene dine ligger i menyen med navnet ditt."
+      }
+    }
   }
 }

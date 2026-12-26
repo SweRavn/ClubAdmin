@@ -90,6 +90,7 @@ jobs:
           set -euo pipefail
           . scripts/lib/common.sh
           env_set LOAD_TEST true
+          env_set FEATURE_PUBLIC_PAGES true
           env_set DEV_AUTH true
           env_set DEV_AUTH_KEY "$(openssl rand -hex 32)"
           tools "$(env_get LAGANDA_VERSION)" -e NODE_ENV=development -- seed --scenario load --size 10

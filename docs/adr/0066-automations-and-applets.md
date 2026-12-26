@@ -300,4 +300,7 @@ approved it. The approval names the version, so a newer one is read too.
 **"Från föreningen" lists the automations.** The notification settings (web
 and app) name the enabled automations that message the reader or the children
 they receive messages for, by club; a group's only for those in the group.
-`app.my_message_automations()` reads them club by club.
+`app.my_message_automations()` reads them club by club, starting from the
+memberships of the reader and their children. They have an endpoint of their
+own, `GET /me/message-automations`: the settings never wait for them, and are
+shown also when it does not answer.

@@ -7,7 +7,10 @@ import { enumKey } from "@laganda/i18n";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
+export { buttonClass, secondaryButtonClass } from "@laganda/ui/look";
+
 import { currentPath, requireSession } from "../server/data.ts";
+import { EDIT_ACTIONS } from "../server/edit-forms.ts";
 import { EnhancedForm } from "./enhanced-form.tsx";
 import { fieldCodesOf } from "./field-errors.ts";
 
@@ -70,36 +73,41 @@ export async function ActionForm({
   const url = new URL(back ?? path, "https://internal.invalid");
   for (const key of NOTICE_PARAMS) url.searchParams.delete(key);
   const guarded = Boolean(guard || draft);
+  // Whether the save button rests until something is changed (ADR 0055, rule 10).
+  const edits = EDIT_ACTIONS.has(action);
   return (
     <EnhancedForm
       action={to ?? `/actions/${action}`}
-      className={className}
-      testId={testId}
-      multipart={multipart}
-      id={id}
-      fieldErrors={fieldErrors.length > 0 ? fieldErrors : undefined}
-      guard={
-        guarded
-          ? {
+      csrf={session.record.csrf}
+      back={`${url.pathname}${url.search}`}
+      savedText={tAll(edits ? "forms.saved" : "forms.done")}
+      // Only what the form has: a list with a form per row sends these for each.
+      {...(className ? { className } : {})}
+      {...(testId ? { testId } : {})}
+      {...(multipart ? { multipart } : {})}
+      {...(id ? { id } : {})}
+      {...(edits ? { edits } : {})}
+      {...(fieldErrors.length > 0 ? { fieldErrors } : {})}
+      {...(guarded
+        ? {
+            guard: {
               question: t("question"),
               draftKept: draft ? t("draftKept") : null,
               stay: t("stay"),
               leave: t("leave"),
-            }
-          : null
-      }
-      draft={
-        draft
-          ? {
+            },
+          }
+        : {})}
+      {...(draft
+        ? {
+            draft: {
               // Per person: another person on this browser never sees it.
               key: `${session.record.personId}.${draft}`,
               messages: { found: t("draftFound"), resume: t("resume"), discard: t("discard") },
-            }
-          : null
-      }
+            },
+          }
+        : {})}
     >
-      <input type="hidden" name="csrf" value={session.record.csrf} />
-      <input type="hidden" name="back" value={`${url.pathname}${url.search}`} />
       {children}
     </EnhancedForm>
   );
@@ -107,6 +115,7 @@ export async function ActionForm({
 
 /** Result flags the actions add to the return path (shown once as a notice). */
 const NOTICE_PARAMS = [
+  "undelivered",
   "error",
   "invalid",
   "fields",
@@ -173,7 +182,4 @@ const NOTICE_PARAMS = [
   "buyoutCancelled",
 ];
 
-export const buttonClass = "rounded-md bg-accent px-4 py-2 text-sm text-accent-fg";
-export const secondaryButtonClass =
-  "rounded-md border border-border px-3 py-1.5 text-sm hover:bg-surface";
 export const inputClass = "w-full rounded-md border border-border bg-bg px-3 py-2";

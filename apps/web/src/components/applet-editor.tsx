@@ -18,6 +18,7 @@ import {
   AUTOMATION_TRIGGERS,
   type AutomationStep,
 } from "@laganda/shared";
+import { openerClass } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { EDITOR_CONDITIONS, EDITOR_STEPS } from "../server/automation-actions.ts";
@@ -217,9 +218,7 @@ export async function AppletEditor({
           </select>
         </label>
         <details className="space-y-2" open={Boolean(trigger && Object.keys(trigger).length > 1)}>
-          <summary className="cursor-pointer text-sm text-accent underline">
-            {t("automations.editor.filters")}
-          </summary>
+          <summary className={openerClass}>{t("automations.editor.filters")}</summary>
           <p className="text-sm text-muted">{t("automations.editor.filtersHelp")}</p>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="space-y-1">
@@ -490,9 +489,7 @@ export async function AppletEditor({
                 testId={`step-${i}-body`}
               />
               <details className="text-sm">
-                <summary className="cursor-pointer text-accent underline">
-                  {t("automations.editor.more")}
-                </summary>
+                <summary className={openerClass}>{t("automations.editor.more")}</summary>
                 <div className="mt-2 grid gap-2 sm:grid-cols-3">
                   <label className="space-y-1">
                     <span className="block">{t("automations.editor.dueInDays")}</span>

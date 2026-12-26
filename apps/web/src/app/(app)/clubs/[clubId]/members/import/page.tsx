@@ -17,6 +17,7 @@ import {
   parseImportTarget,
 } from "@laganda/shared";
 import { EmptyState, personLabel, RoleBadge } from "@laganda/ui";
+import { BackLink, Choices, GoLink, LinkButton, openerClass } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -30,6 +31,7 @@ import { ClubTime } from "../../../../../../components/club-time.tsx";
 import { FormError } from "../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { SecondFactorLink } from "../../../../../../components/second-factor-link.tsx";
+import { isTestServer } from "../../../../../../server/config.ts";
 import {
   getClub,
   getMemberImport,
@@ -64,15 +66,13 @@ export default async function MemberImportPage({ params, searchParams }: Props) 
   return (
     <div className="space-y-6">
       <p className="text-sm text-muted">
-        <a href={`/clubs/${club.id}/members`} className="underline">
-          {t("nav.members")}
-        </a>
+        <BackLink href={`/clubs/${club.id}/members`}>{t("nav.members")}</BackLink>
         {importId ? (
           <>
             {" / "}
-            <a href={`/clubs/${club.id}/members/import`} className="underline">
+            <LinkButton href={`/clubs/${club.id}/members/import`}>
               {t("memberImport.title")}
-            </a>
+            </LinkButton>
           </>
         ) : null}
       </p>
@@ -146,9 +146,9 @@ async function StartView({
           <ul className="divide-y divide-border" data-testid="imports">
             {imports.map((i) => (
               <li key={i.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2">
-                <a href={`/clubs/${clubId}/members/import?import=${i.id}`} className="underline">
+                <GoLink href={`/clubs/${clubId}/members/import?import=${i.id}`}>
                   <ClubTime value={i.createdAt} timeZone={timeZone} />
-                </a>
+                </GoLink>
                 <span>
                   {i.createdBy ? personLabel(i.createdBy) : t("memberImport.byProtected")}
                 </span>
@@ -258,9 +258,7 @@ async function ImportView({
       ) : null}
       {imported.status === "done" ? (
         <p>
-          <a href={`/clubs/${clubId}/members`} className="text-accent underline">
-            {t("memberImport.toRegister")}
-          </a>
+          <LinkButton href={`/clubs/${clubId}/members`}>{t("memberImport.toRegister")}</LinkButton>
         </p>
       ) : null}
 
@@ -329,7 +327,7 @@ async function Mapping({ imported, hidden }: { imported: MemberImport; hidden: R
   const o = imported.options;
   return (
     <details open={imported.counts.error > 0} className="rounded-md border border-border p-3">
-      <summary className="cursor-pointer font-medium">{t("memberImport.mapping")}</summary>
+      <summary className={openerClass}>{t("memberImport.mapping")}</summary>
       <ActionForm action="update-import-mapping" className="mt-3 space-y-4" testId="import-mapping">
         {hidden}
         <table className="w-full text-sm">
@@ -411,7 +409,14 @@ async function Mapping({ imported, hidden }: { imported: MemberImport; hidden: R
               className="mt-1"
               data-testid="import-invitations"
             />
-            <span>{t("memberImport.sendInvitations")}</span>
+            <span>
+              {t("memberImport.sendInvitations")}
+              {isTestServer() ? (
+                <span className="block text-sm text-muted">
+                  {t("mailDelivery.testServerImport")}
+                </span>
+              ) : null}
+            </span>
           </label>
         </fieldset>
         <button type="submit" className={secondaryButtonClass} data-testid="import-mapping-submit">
@@ -450,18 +455,13 @@ async function Rows({
       <h2 id="import-rows" className="text-lg font-semibold">
         {t("memberImport.rows")}
       </h2>
-      <nav className="flex flex-wrap gap-3 text-sm" aria-label={t("memberImport.filter")}>
+      <Choices aria-label={t("memberImport.filter")}>
         {["", ...MEMBER_IMPORT_ROW_STATUSES].map((s) => (
-          <a
-            key={s || "all"}
-            href={link(s)}
-            aria-current={s === filter ? "page" : undefined}
-            className={s === filter ? "font-semibold" : "underline"}
-          >
+          <a key={s || "all"} href={link(s)} aria-current={s === filter ? "page" : undefined}>
             {s ? t(enumKey("memberImport.rowStatus", s)) : t("memberImport.all")}
           </a>
         ))}
-      </nav>
+      </Choices>
       {page.items.length === 0 ? (
         <EmptyState title={t("memberImport.noRows")} headingLevel={3} />
       ) : (
@@ -545,9 +545,9 @@ async function Rows({
         </ul>
       )}
       {page.nextCursor !== null ? (
-        <a href={`${link(filter)}&cursor=${page.nextCursor}`} className="underline">
+        <LinkButton href={`${link(filter)}&cursor=${page.nextCursor}`}>
           {t("memberImport.more")}
-        </a>
+        </LinkButton>
       ) : null}
     </section>
   );

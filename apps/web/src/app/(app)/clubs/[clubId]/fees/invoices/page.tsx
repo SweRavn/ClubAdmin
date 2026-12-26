@@ -6,12 +6,13 @@
 import { enumKey } from "@laganda/i18n";
 import { FEE_EXPORT_KINDS, FEE_INVOICE_KINDS, FEE_INVOICE_STATUSES, isUuid } from "@laganda/shared";
 import { PersonName } from "@laganda/ui";
+import { GoLink, LinkButton } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { inputClass, secondaryButtonClass } from "../../../../../../components/action-form.tsx";
 import { money } from "../../../../../../components/billing.tsx";
-import { date, feeAccess, FeesNav, invoiceStateText } from "../../../../../../components/fees.tsx";
+import { date, feeAccess, invoiceStateText } from "../../../../../../components/fees.tsx";
 import { FormError } from "../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { getClubFeeInvoices } from "../../../../../../server/data.ts";
@@ -58,11 +59,6 @@ export default async function ClubInvoicesPage({ params, searchParams }: Props) 
   return (
     <div className="space-y-6" data-testid="club-fee-invoices">
       <PageHeading helpTopic="fees.invoices">{t("fees.invoicesTitle")}</PageHeading>
-      <FeesNav
-        clubId={club.id}
-        current="invoices"
-        manage={permissions.includes("club.fees.manage")}
-      />
       <FormError code={query.error} />
       <form method="get" action={base} className="flex flex-wrap items-end gap-3">
         {runId ? <input type="hidden" name="runId" value={runId} /> : null}
@@ -122,11 +118,11 @@ export default async function ClubInvoicesPage({ params, searchParams }: Props) 
                   data-payer-id={i.payer.id}
                 >
                   <td className="p-2">
-                    <a href={`${base}/${i.id}`} className="underline">
+                    <GoLink href={`${base}/${i.id}`}>
                       {t(i.kind === "invoice" ? "fees.invoiceTitle" : "fees.creditNoteTitle", {
                         number: i.number,
                       })}
-                    </a>
+                    </GoLink>
                   </td>
                   <td className="p-2">
                     <PersonName person={i.payer} protectedLabel={protectedLabel} />
@@ -148,12 +144,9 @@ export default async function ClubInvoicesPage({ params, searchParams }: Props) 
         </div>
       )}
       {page.nextCursor ? (
-        <a
-          href={`${base}?${filters.toString()}&cursor=${page.nextCursor}`}
-          className={secondaryButtonClass}
-        >
+        <LinkButton href={`${base}?${filters.toString()}&cursor=${page.nextCursor}`}>
           {t("payments.more")}
-        </a>
+        </LinkButton>
       ) : null}
       <section className="space-y-2" aria-labelledby="fee-export">
         <h2 id="fee-export" className="text-lg font-semibold">

@@ -4,6 +4,7 @@
 // jersey numbers, exported as CSV; for those who change the club's settings
 // also when the sizes are checked and from which age a child is asked.
 import { formatDateTime, personLabel, PersonName } from "@laganda/ui";
+import { LinkButton } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -78,9 +79,9 @@ export default async function ClubSizesPage({ params, searchParams }: Props) {
           {t("sizes.show")}
         </button>
       </form>
-      <a href={exportUrl} className="text-sm underline" data-testid="sizes-export">
+      <LinkButton href={exportUrl} data-testid="sizes-export">
         {t("sizes.export")}
-      </a>
+      </LinkButton>
       <div className="overflow-x-auto">
         <table className="w-full text-sm" data-testid="sizes-table">
           <thead>
@@ -121,15 +122,14 @@ export default async function ClubSizesPage({ params, searchParams }: Props) {
         <p className="text-sm text-muted">{t("sizes.hidden", { count: list.hiddenCount })}</p>
       ) : null}
       {list.nextCursor ? (
-        <a
+        <LinkButton
           href={`/clubs/${clubId}/sizes?${new URLSearchParams({
             ...(groupId ? { groupId } : {}),
             after: list.nextCursor,
           })}`}
-          className="underline"
         >
           {t("sizes.more")}
-        </a>
+        </LinkButton>
       ) : null}
 
       {mayConfigure && club.sizeCheck ? (

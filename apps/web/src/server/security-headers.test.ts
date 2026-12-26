@@ -38,6 +38,14 @@ describe("content security policy", () => {
     expect(production.get("require-trusted-types-for")).toEqual(["'script'"]);
   });
 
+  it("lets the text editor read what is pasted on signed-in pages only (ADR 0088)", () => {
+    expect(production.get("trusted-types")).toContain("ProseMirrorClipboard");
+    const open = directives(
+      contentSecurityPolicy({ nonce, development: false, formActions: [], publicPage: true }),
+    );
+    expect(open.get("trusted-types")).toEqual(["nextjs", "nextjs#bundler", "'allow-duplicates'"]);
+  });
+
   it("relaxes only next dev (eval and the error overlay's styles), never inline scripts", () => {
     const dev = directives(contentSecurityPolicy({ nonce, development: true, formActions: [] }));
     expect(dev.get("script-src")).toContain("'unsafe-eval'");

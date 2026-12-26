@@ -17,9 +17,11 @@ import {
   type z,
 } from "@laganda/shared";
 import { PersonName, RoleBadge } from "@laganda/ui";
+import { openerClass } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./action-form.tsx";
+import { EmailNotSent } from "./undelivered-emails.tsx";
 
 const LINK_KINDS = LINKED_GUARDIANSHIP_KINDS;
 
@@ -99,7 +101,7 @@ export async function GuardianRow({
       ) : null}
       {entry.canChangeRights ? (
         <details>
-          <summary className="cursor-pointer text-sm">{t("family.changeRights")}</summary>
+          <summary className={openerClass}>{t("family.changeRights")}</summary>
           <ActionForm action="update-guardian-rights" className="mt-2 space-y-2">
             <input type="hidden" name="guardianshipId" value={entry.guardianshipId} />
             <RightsFields
@@ -164,6 +166,7 @@ export async function PendingInvitations({
           <RoleBadge label={t(enumKey("guardianKinds", i.kind))} />
           {i.email ? <span>{i.email}</span> : null}
           <span className="text-muted">{t("family.expires", { date: new Date(i.expiresAt) })}</span>
+          {i.email ? <EmailNotSent email={i.email} delivery={i.delivery} url={i.url} /> : null}
           {i.canManage ? (
             <>
               <ActionForm action="resend-guardian-invitation">

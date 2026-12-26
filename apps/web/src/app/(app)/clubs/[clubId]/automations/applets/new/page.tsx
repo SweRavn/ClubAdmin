@@ -26,11 +26,6 @@ export default async function NewAppletPage({ params, searchParams }: Props) {
   const defaultKey = `club${club.id.replaceAll("-", "").slice(-8)}.automation-${Date.now().toString(36)}`;
   return (
     <div className="space-y-6" data-testid="applet-new-page">
-      <p className="text-sm">
-        <a href={`/clubs/${club.id}/automations/applets`} className="text-accent underline">
-          {t("automations.own.title")}
-        </a>
-      </p>
       <div>
         <PageHeading helpTopic="automations.build">{t("automations.editor.newTitle")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("automations.editor.intro")}</p>

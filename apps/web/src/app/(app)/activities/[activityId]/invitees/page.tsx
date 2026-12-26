@@ -8,6 +8,7 @@
 // activity change it; the other leaders see it. Works without client
 // JavaScript.
 import { PersonName } from "@laganda/ui";
+import { BackLink, LinkButton } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -52,9 +53,7 @@ export default async function InviteesPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6">
       <p className="text-sm text-muted">
-        <a href={`/activities/${activity.id}`} className="underline">
-          {activity.title}
-        </a>
+        <BackLink href={`/activities/${activity.id}`}>{activity.title}</BackLink>
         {" · "}
         <ClubTime
           value={activity.startsAt}
@@ -85,9 +84,9 @@ export default async function InviteesPage({ params, searchParams }: Props) {
       {invitees.seriesId ? (
         <p className="text-sm text-muted">
           {t("invitees.followsSeries")}{" "}
-          <a href={`/activity-series/${invitees.seriesId}/invitees`} className="underline">
+          <LinkButton href={`/activity-series/${invitees.seriesId}/invitees`}>
             {t("invitees.seriesLink")}
-          </a>
+          </LinkButton>
         </p>
       ) : null}
       {invitees.inviteesOnly ? (

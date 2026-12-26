@@ -7,6 +7,7 @@
 // claim of their own in it can do none of it, and the page says why.
 import { enumKey } from "@laganda/i18n";
 import { PersonName, RoleBadge } from "@laganda/ui";
+import { LinkButton, openerClass, TextLink } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -63,9 +64,6 @@ export default async function PayoutBatchPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6" data-testid="payout-batch-page" data-status={batch.status}>
       <div className="space-y-1">
-        <a href={base} className="text-sm underline">
-          {t("payouts.back")}
-        </a>
         <PageHeading helpTopic="payouts.batch">
           {t("payouts.batchTitle", { label: batch.label })}
         </PageHeading>
@@ -144,13 +142,13 @@ export default async function PayoutBatchPage({ params, searchParams }: Props) {
             )
           ) : (
             <p className="text-sm">
-              <a
+              <LinkButton
                 href={`${here}/payments`}
-                className={batch.method === "manual" ? buttonClass : "underline"}
+                look={batch.method === "manual" ? "primary" : undefined}
                 data-testid="payout-list"
               >
                 {t("payouts.openList")}
-              </a>
+              </LinkButton>
             </p>
           )}
           {batch.method !== "swish" ? (
@@ -237,20 +235,19 @@ export default async function PayoutBatchPage({ params, searchParams }: Props) {
         </ul>
         {batch.voucherId && access.accounting ? (
           <p>
-            <a
+            <TextLink
               href={`/clubs/${clubId}/accounting/vouchers/${batch.voucherId}`}
-              className="underline"
               data-testid="payout-voucher"
             >
               {t("payments.openVoucher")}
-            </a>
+            </TextLink>
           </p>
         ) : null}
       </section>
 
       {open && access.pay && !(batch.method === "swish" && batch.status === "sent") ? (
         <details data-testid="payout-cancel">
-          <summary className="cursor-pointer text-sm underline">{t("payouts.cancelTitle")}</summary>
+          <summary className={openerClass}>{t("payouts.cancelTitle")}</summary>
           <p className="mt-2 max-w-prose text-sm text-muted">{t("payouts.cancelHelp")}</p>
           <ActionForm action="payout-cancel" className="mt-2 flex flex-wrap items-end gap-3">
             {common}

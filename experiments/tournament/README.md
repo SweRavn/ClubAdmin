@@ -99,7 +99,7 @@ Run it locally: `node experiments/tournament/server/server.mjs` (port 8080,
 data in `./data`), then open http://localhost:8080. Test:
 `node --test experiments/tournament/server/server.test.mjs`.
 
-### On a Hetzner server
+### On a server
 
 1. A DNS A record (and AAAA) for the name, e.g. `turnering.example.se`, to
    the server's address.

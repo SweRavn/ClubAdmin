@@ -78,7 +78,9 @@ test("the group has its words, its kind and its details", async ({ page }) => {
   // Back to the section's.
   await page.goto(`${F2015}/profile`);
   await page.getByTestId("group-profile-inherit").click();
-  await expect(page.getByTestId("group-profile-now")).toContainText("Innebandy (från Innebandy)");
+  await expect(page.getByTestId("group-profile-now")).toContainText(
+    /^Nu: Innebandy.* \(från Innebandy\)$/,
+  );
 });
 
 test("a group in parts, and its attendance by part", async ({ page }) => {
@@ -107,13 +109,38 @@ test("a group in parts, and its attendance by part", async ({ page }) => {
   await expect(parts.nth(1)).toContainText(PERSONAS.liam.name);
 });
 
+test("a club manager finds what the club does in Administration and chooses volleyball", async ({
+  page,
+}) => {
+  await loginAs(page, PERSONAS.goran, {
+    returnTo: `/clubs/${CLUBS.ikn}/administration`,
+    mfa: true,
+  });
+  await page.getByTestId("administration-link-activity").click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Idrott och verksamhet");
+  const choice = page.getByTestId("club-activity");
+  const before = await choice.locator('button[aria-pressed="true"]').getAttribute("data-testid");
+  const volleyball = page.getByTestId("club-profile-volleyball");
+  await volleyball.click();
+  await expect(volleyball).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("club-activity-brings")).toContainText("Volleyboll");
+  // It is on the club's own page, with the way to change it.
+  await page.goto(`/clubs/${CLUBS.ikn}`);
+  await expect(page.getByTestId("club-activity")).toContainText("Volleyboll");
+  await page.getByTestId("club-activity-change").click();
+  // As it was.
+  await page.getByTestId(before!).click();
+  await expect(page.getByTestId(before!)).toHaveAttribute("aria-pressed", "true");
+});
+
 test("others read, but neither choose nor divide", async ({ page }) => {
   await loginAs(page, PERSONAS.oskar, { returnTo: P2012 });
   await expect(page.getByTestId("group-activity-profile")).toContainText("Fotboll");
   await expect(page.getByTestId("group-profile-link")).toHaveCount(0);
   await page.goto(PAGE);
   await expect(page.getByTestId("profile-new")).toHaveCount(0);
-  await expect(page.getByTestId("profile-use")).toHaveCount(0);
+  await expect(page.getByTestId("club-activity")).toBeVisible();
+  await expect(page.getByTestId("club-activity").getByRole("button")).toHaveCount(0);
 });
 
 test("the copy is put away again", async ({ page }) => {

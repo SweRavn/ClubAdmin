@@ -2,6 +2,7 @@
 // Adding an automation for one group (P3.10, ADR 0066): what the applet
 // does, its settings, and that it sends in the leader's name. For
 // group.automations.manage.
+import { BackLink } from "@laganda/ui/links";
 import { forbidden, notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -41,10 +42,8 @@ export default async function InstallForGroupPage({ params, searchParams }: Prop
   const name = localized(applet.name, locale);
   return (
     <div className="space-y-6" data-testid="group-applet-detail">
-      <p className="text-sm">
-        <a href={`/groups/${group.id}/automations`} className="text-accent underline">
-          {t("automations.group.back")}
-        </a>
+      <p>
+        <BackLink href={`/groups/${group.id}/automations`}>{t("automations.title")}</BackLink>
       </p>
       <div>
         <PageHeading helpTopic="automations.group">{name}</PageHeading>

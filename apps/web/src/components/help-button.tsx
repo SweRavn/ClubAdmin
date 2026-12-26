@@ -8,6 +8,7 @@
 // Beside a heading through PageHeading; for a field or a notice, put it
 // after the label, never inside it (a tap on a label chooses the field).
 import { HELP_TOPICS, helpAddress, type HelpTopic } from "@laganda/help";
+import { secondaryButtonClass, TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 export async function HelpButton({
@@ -49,18 +50,18 @@ export async function HelpButton({
       >
         <span className="block">{t(`helpTopics.${topic}`)}</span>
         <span className="mt-3 flex items-center justify-between gap-4">
-          <a
+          <TextLink
             href={helpAddress(locale, page, section)}
-            className="inline-flex min-h-11 items-center text-accent underline"
+            className="inline-flex min-h-11 items-center"
             data-testid="help-more"
           >
             {t("help.more")}
-          </a>
+          </TextLink>
           <button
             type="button"
             popoverTarget={id}
             popoverTargetAction="hide"
-            className="min-h-11 rounded-md border border-border px-3"
+            className={secondaryButtonClass}
             data-testid="help-close"
           >
             {t("help.close")}

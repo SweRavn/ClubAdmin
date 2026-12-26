@@ -66,34 +66,3 @@ export async function SourceStatus({
     </span>
   );
 }
-
-export async function WatchesNav({
-  clubId,
-  current,
-}: {
-  clubId: string;
-  current: "inbox" | "sources";
-}) {
-  const t = await getTranslations();
-  const tabs = [
-    ["inbox", `/clubs/${clubId}/watches`],
-    ["sources", `/clubs/${clubId}/watches/sources`],
-  ] as const;
-  return (
-    <nav className="flex flex-wrap gap-2 border-b border-border pb-2 text-sm">
-      {tabs.map(([key, href]) => (
-        <a
-          key={key}
-          href={href}
-          aria-current={key === current ? "page" : undefined}
-          className={
-            key === current ? "rounded bg-accent-soft px-2 py-1 font-medium" : "px-2 py-1 underline"
-          }
-          data-testid={`watches-tab-${key}`}
-        >
-          {t(`watches.${key}`)}
-        </a>
-      ))}
-    </nav>
-  );
-}

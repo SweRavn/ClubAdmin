@@ -4,6 +4,7 @@
 // the tool. The match itself is documented in the app.
 import { MATCH_NOTE_RETENTION_DAYS, MATCH_NOTE_TEXT_MAX } from "@laganda/shared";
 import { PersonName } from "@laganda/ui";
+import { BackLink } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -48,9 +49,7 @@ export default async function MatchPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6">
       <p className="text-sm text-muted">
-        <a href={`/activities/${activity.id}`} className="underline">
-          {activity.title}
-        </a>
+        <BackLink href={`/activities/${activity.id}`}>{activity.title}</BackLink>
         {" · "}
         <ClubTime
           value={activity.startsAt}

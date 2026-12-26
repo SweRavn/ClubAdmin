@@ -23,7 +23,6 @@ test("pages show their heading and forms without JavaScript", async ({ page }) =
   await loginAs(page, PERSONAS.erik);
   for (const path of [
     "/",
-    "/me",
     "/me/profile",
     `/clubs/${CLUBS.svk}/training`,
     `/groups/${GROUPS.svkF2017}`,
@@ -34,12 +33,19 @@ test("pages show their heading and forms without JavaScript", async ({ page }) =
     await page.goto(path);
     await expectWhole(page, path);
   }
+  // The user menu needs JavaScript: "Min profil" links to all of it.
+  await page.goto("/me");
+  expect(new URL(page.url()).pathname).toBe("/me/profile");
+  await expect(page.getByTestId("my-pages").getByRole("link")).toHaveCount(12);
   // An activity of the group, reached by its link.
   await page.goto(`/groups/${GROUPS.svkF2017}`);
   const item = await firstUpcoming(page.getByTestId("group-calendar").getByTestId("agenda-item"));
   await item.getByRole("link").first().click();
   await page.waitForURL(/\/activities\//);
   await expectWhole(page, "an activity");
+  // What only a script can do is not offered (ADR 0055, rule 11).
+  await page.goto(`/clubs/${CLUBS.svk}`);
+  await expect(page.getByTestId("copy-button").first()).toBeHidden();
 });
 
 test("a page that does not exist, or has moved, answers so", async ({ page }) => {

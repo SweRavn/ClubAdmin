@@ -857,28 +857,24 @@ describe("screens", () => {
     mockParams = {};
   });
 
-  it("the notification settings name what the clubs send (P3.10), also from an older cache", () => {
+  it("the notification settings show at once, then what the clubs send (P3.10)", async () => {
     type Module = { default: () => ReactNode };
     // eslint-disable-next-line @typescript-eslint/no-require-imports -- after the mocks
     const Settings = (require("./app/(app)/notifications/settings.tsx") as Module).default;
-    const withSettings = (more: object) => {
-      const client = seededClient();
-      client.setQueryData(["me", ANNA, "notification-settings"], {
-        channels: ["email"],
-        categories: [],
-        quietHours: null,
-        pushPreview: true,
-        ...more,
-      });
-      return client;
-    };
-    const view = renderScreen(<Settings />, withSettings({}));
+    const client = seededClient();
+    client.setQueryData(["me", ANNA, "notification-settings"], {
+      channels: ["email"],
+      categories: [],
+      quietHours: { from: "21:00", to: "07:00" },
+      pushPreview: true,
+    });
+    // The settings are shown before the clubs' automations have arrived.
+    renderScreen(<Settings />, client);
+    expect(screen.getByTestId("notification-settings-screen")).toBeTruthy();
     expect(screen.queryByTestId("from-clubs")).toBeNull();
-    view.unmount();
-    renderScreen(
-      <Settings />,
-      withSettings({
-        fromClubs: [
+    act(() => {
+      client.setQueryData(["me", ANNA, "message-automations"], {
+        clubs: [
           {
             club: { id: SVK, name: "Strandvikens Volleybollklubb" },
             automations: [
@@ -887,9 +883,9 @@ describe("screens", () => {
             ],
           },
         ],
-      }),
-    );
-    expect(screen.getByText("Lagbidrag (F2017)")).toBeTruthy();
+      });
+    });
+    expect(await screen.findByText("Lagbidrag (F2017)")).toBeTruthy();
   });
 
   it("an invalid ID in a deep link shows not found", () => {

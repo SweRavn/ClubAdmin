@@ -8,6 +8,7 @@
 // it made. For club.watches.read; handling and forwarding for
 // club.watches.manage (forwarding also club.announcements.send).
 import { isUuid, WATCH_ITEM_STATES } from "@laganda/shared";
+import { Choices, LinkButton, openerClass, TextLink } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
@@ -18,7 +19,7 @@ import {
 } from "../../../../../components/action-form.tsx";
 import { FormError } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
-import { sourceName, watchAccess, WatchesNav } from "../../../../../components/watches.tsx";
+import { sourceName, watchAccess } from "../../../../../components/watches.tsx";
 import { getClubGroups, getWatches, getWatchItems } from "../../../../../server/data.ts";
 
 type Props = {
@@ -63,8 +64,6 @@ export default async function WatchesPage({ params, searchParams }: Props) {
   };
   const date = (iso: string) =>
     new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone }).format(new Date(iso));
-  const chip = (current: boolean) =>
-    current ? "rounded bg-accent-soft px-2 py-1 font-medium" : "rounded px-2 py-1 underline";
 
   return (
     <div className="space-y-6" data-testid="watches">
@@ -72,37 +71,32 @@ export default async function WatchesPage({ params, searchParams }: Props) {
         <PageHeading helpTopic="watches.club">{t("watches.title")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("watches.intro")}</p>
       </div>
-      <WatchesNav clubId={clubId} current="inbox" />
       <FormError code={query.error} />
       {watches.items.length === 0 ? (
         <p className="text-muted" data-testid="watches-none">
           {t("watches.noWatches")}{" "}
-          <a href={`${base}/sources`} className="text-accent underline">
-            {t("watches.chooseSources")}
-          </a>
+          <TextLink href={`${base}/sources`}>{t("watches.chooseSources")}</TextLink>
         </p>
       ) : (
         <div className="space-y-2 text-sm">
-          <p className="flex flex-wrap items-center gap-2" data-testid="watches-filter-state">
+          <Choices data-testid="watches-filter-state">
             <span className="text-muted">{t("watches.filterState")}</span>
             {WATCH_ITEM_STATES.map((s) => (
               <a
                 key={s}
                 href={href({ state: s, cursor: null })}
                 aria-current={s === state ? "page" : undefined}
-                className={chip(s === state)}
                 data-testid={`watches-state-${s}`}
               >
                 {t(`watches.states.${s}`)}
               </a>
             ))}
-          </p>
-          <p className="flex flex-wrap items-center gap-2" data-testid="watches-filter-source">
+          </Choices>
+          <Choices data-testid="watches-filter-source">
             <span className="text-muted">{t("watches.filterSource")}</span>
             <a
               href={href({ source: null, cursor: null })}
               aria-current={source === null ? "page" : undefined}
-              className={chip(source === null)}
             >
               {t("watches.allSources")}
             </a>
@@ -111,13 +105,12 @@ export default async function WatchesPage({ params, searchParams }: Props) {
                 key={w.id}
                 href={href({ source: w.source.id, cursor: null })}
                 aria-current={source === w.source.id ? "page" : undefined}
-                className={chip(source === w.source.id)}
                 data-testid="watches-source-filter"
               >
                 {sourceName(w.source.name, locale)}
               </a>
             ))}
-          </p>
+          </Choices>
         </div>
       )}
       {watches.items.length > 0 && page.items.length === 0 ? (
@@ -156,16 +149,15 @@ export default async function WatchesPage({ params, searchParams }: Props) {
                 </p>
                 <h2 className={unread ? "font-semibold" : "font-medium"}>
                   {item.link ? (
-                    <a
+                    <TextLink
                       href={item.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-accent underline-offset-2 hover:underline"
                       data-testid="watch-item-link"
                     >
                       {item.title}
                       <span className="sr-only"> {t("watches.newTab")}</span>
-                    </a>
+                    </TextLink>
                   ) : (
                     item.title
                   )}
@@ -178,12 +170,11 @@ export default async function WatchesPage({ params, searchParams }: Props) {
                 {item.forwardedAnnouncementId ? (
                   <p className="text-sm" data-testid="watch-item-forwarded">
                     {t("watches.forwarded")} ·{" "}
-                    <a
+                    <LinkButton
                       href={`/clubs/${clubId}/announcements/${item.forwardedAnnouncementId}`}
-                      className="text-accent underline"
                     >
                       {t("watches.openDraft")}
-                    </a>
+                    </LinkButton>
                   </p>
                 ) : null}
                 <div className="flex flex-wrap items-end gap-2">
@@ -216,9 +207,7 @@ export default async function WatchesPage({ params, searchParams }: Props) {
                 </div>
                 {access.forward ? (
                   <details className="text-sm" data-testid="watch-item-forward">
-                    <summary className="cursor-pointer text-accent underline">
-                      {t("watches.forwardAction")}
-                    </summary>
+                    <summary className={openerClass}>{t("watches.forwardAction")}</summary>
                     <ActionForm
                       action="watch-item-forward"
                       className="mt-2 flex flex-wrap items-end gap-2"
@@ -258,13 +247,9 @@ export default async function WatchesPage({ params, searchParams }: Props) {
         </ul>
       ) : null}
       {page.nextCursor ? (
-        <a
-          href={href({ cursor: page.nextCursor })}
-          className="text-sm text-accent underline"
-          data-testid="watches-more"
-        >
+        <LinkButton href={href({ cursor: page.nextCursor })} data-testid="watches-more">
           {t("watches.showMore")}
-        </a>
+        </LinkButton>
       ) : null}
     </div>
   );

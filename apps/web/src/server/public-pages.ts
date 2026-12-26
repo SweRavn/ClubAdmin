@@ -11,6 +11,8 @@ import {
   PublicEventListSchema,
   PublicGroupListSchema,
   PublicGroupSchema,
+  PublicPostListSchema,
+  PublicPostSchema,
   PublicPrivacyPolicySchema,
   PublicSiteSchema,
   PublicSquadSchema,
@@ -68,6 +70,16 @@ export const getPublicSquad = cache((slug: string, group: string) =>
 );
 export const getPublicEvents = cache((slug: string, cursor: string | null) =>
   found(slug, `events${cursor ? `?cursor=${cursor}` : ""}`, PublicEventListSchema),
+);
+export const getPublicPosts = cache((slug: string, cursor: string | null) =>
+  found(slug, `posts${cursor ? `?cursor=${cursor}` : ""}`, PublicPostListSchema),
+);
+export const getPublicPost = cache((slug: string, post: string) =>
+  isSlug(post) ? found(slug, `posts/${post}`, PublicPostSchema) : notFound(),
+);
+/** The post a report is about; null when it is not shown (any more). */
+export const findPublicPost = cache((slug: string, post: string) =>
+  isSlug(post) ? read(slug, `posts/${post}`, PublicPostSchema) : Promise.resolve(null),
 );
 export const getPublicContacts = cache((slug: string) =>
   found(slug, "contacts", PublicContactListSchema),

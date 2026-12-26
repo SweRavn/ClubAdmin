@@ -1,11 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// What a team may show today (P3.11): match reports and the blog come with
-// part B, and have no words here before that.
+// What a team may show today (P3.11): the registry's items that are built.
 import { PUBLIC_GROUP_ITEMS, PUBLIC_ITEMS, type PublicGroupItem } from "@laganda/shared";
 
-export type AvailableGroupItem = Exclude<PublicGroupItem, "match_reports" | "blog">;
-
-export const isAvailableGroupItem = (item: PublicGroupItem): item is AvailableGroupItem =>
+export const isAvailableGroupItem = (item: PublicGroupItem): boolean =>
   PUBLIC_ITEMS[item].available;
-export const availableGroupItems = (): AvailableGroupItem[] =>
+export const availableGroupItems = (): PublicGroupItem[] =>
   PUBLIC_GROUP_ITEMS.filter(isAvailableGroupItem);

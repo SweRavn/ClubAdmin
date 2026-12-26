@@ -6,6 +6,7 @@
 // role filter narrows the rows. Group roles are given in each group's
 // administration (a membership with a role), linked from here.
 import { personLabel } from "@laganda/ui";
+import { GoLink, LinkButton, TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {
@@ -152,13 +153,12 @@ export default async function RoleMatrixPage({ params, searchParams }: Props) {
                     {personLabel(m.person)} ({t("roleMatrix.inTable")})
                   </span>
                 ) : (
-                  <a
+                  <LinkButton
                     href={link({ include: [...include, m.person.id].join(","), add: null })}
-                    className="text-accent underline"
                     data-testid="role-matrix-add"
                   >
                     {t("roleMatrix.addRow", { name: personLabel(m.person) })}
-                  </a>
+                  </LinkButton>
                 )}
               </li>
             ))
@@ -189,9 +189,9 @@ export default async function RoleMatrixPage({ params, searchParams }: Props) {
                       scope="col"
                       className="sticky top-0 z-10 bg-raised px-2 py-2 text-left font-medium"
                     >
-                      <a href={`/clubs/${clubId}/roles/${r.id}`} className="underline">
+                      <GoLink href={`/clubs/${clubId}/roles/${r.id}`}>
                         {roleName(t, locale, r)}
-                      </a>
+                      </GoLink>
                     </th>
                   ))}
                 </tr>
@@ -209,9 +209,7 @@ export default async function RoleMatrixPage({ params, searchParams }: Props) {
                         scope="row"
                         className="sticky left-0 z-10 border-t border-border bg-raised px-3 py-1 text-left font-normal"
                       >
-                        <a href={`/people/${row.person.id}?clubId=${clubId}`} className="underline">
-                          {name}
-                        </a>
+                        <GoLink href={`/people/${row.person.id}?clubId=${clubId}`}>{name}</GoLink>
                       </th>
                       {clubRoles.map((role, colIndex) => {
                         const assignment = row.assignments.find((a) => a.roleId === role.id);
@@ -275,19 +273,16 @@ export default async function RoleMatrixPage({ params, searchParams }: Props) {
         </RoleMatrixKeys>
       )}
       {matrix.nextCursor ? (
-        <a
+        <LinkButton
           href={link({ cursor: matrix.nextCursor, include: null })}
-          className="text-sm underline"
           data-testid="role-matrix-next"
         >
           {t("roleMatrix.next")}
-        </a>
+        </LinkButton>
       ) : null}
       <p className="text-sm text-muted">
         {t("roleMatrix.groupRoles", { club: club.name })}{" "}
-        <a href={`/clubs/${clubId}/groups`} className="underline">
-          {t("nav.groups")}
-        </a>
+        <TextLink href={`/clubs/${clubId}/groups`}>{t("nav.groups")}</TextLink>
       </p>
     </div>
   );

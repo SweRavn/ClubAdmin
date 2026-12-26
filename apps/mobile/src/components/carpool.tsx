@@ -33,6 +33,7 @@ import { useTheme } from "../theme.ts";
 import { defaultReturnTime, timeOnDay } from "./activity-logic.ts";
 import {
   DateTimeField,
+  EditButton,
   FormError,
   formErrorsOf,
   SwitchField,
@@ -179,6 +180,7 @@ function Car({
   const book = useBookCarpoolSeat(activityId);
   const cancel = useCancelCarpoolSeat(activityId);
   const [editing, setEditing] = useState(false);
+  const [saved, setSaved] = useState(false);
   const booked = new Set(offer.bookings.flatMap((b) => (b.passenger ? [b.passenger.id] : [])));
   const bookable = open && !offer.mine && offer.freeSeats > 0 && !offer.willingOnly;
   return (
@@ -261,13 +263,19 @@ function Car({
             offer={offer}
             timeZone={timeZone}
             startsAt={startsAt}
-            onDone={() => setEditing(false)}
+            onDone={() => {
+              setEditing(false);
+              setSaved(true);
+            }}
           />
         ) : (
-          <Button
-            kind="secondary"
+          <EditButton
             label={t("carpool.edit")}
-            onPress={() => setEditing(true)}
+            saved={saved}
+            onPress={() => {
+              setSaved(false);
+              setEditing(true);
+            }}
             testID={`carpool-edit-${offer.direction}`}
           />
         )

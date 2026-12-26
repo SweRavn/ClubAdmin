@@ -41,11 +41,6 @@ export default async function GroupCarpoolStatsPage({ params, searchParams }: Pr
   const back = `/groups/${group.id}/carpools?from=${from}&to=${to}`;
   return (
     <div className="space-y-6">
-      <p className="text-sm">
-        <a href={`/groups/${group.id}`} className="underline">
-          {group.name}
-        </a>
-      </p>
       <PageHeading helpTopic="carpools.group">{t("carpool.stats")}</PageHeading>
       <FormError code={query.error} />
       {query.saved ? <Notice>{t("carpool.saved")}</Notice> : null}

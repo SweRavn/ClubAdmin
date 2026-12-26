@@ -5,10 +5,10 @@ test. Här står ordningen; detaljerna finns i guiderna som länkas.
 
 ## 0. Innan du börjar
 
-- [ ] Två servrar hos Hetzner med Ubuntu 24.04: den skarpa med minst 4 vCPU,
+- [ ] Två servrar i EU med Ubuntu 24.04: den skarpa med minst 4 vCPU,
       8 GB minne och 80 GB disk, testservern med minst 2 vCPU och 4 GB.
 - [ ] En SSH-nyckel, skapad på din egen dator och inlagd när servern skapas:
-      `ssh-keygen -t ed25519 -f ~/.ssh/laganda_hetzner -C "laganda-prod"`
+      `ssh-keygen -t ed25519 -f ~/.ssh/laganda_server -C "laganda-prod"`
 - [ ] Brandvägg: bara 22 (SSH), 80 och 443 öppna in.
 - [ ] En e-postleverantör, med SMTP-adress, användare och lösenord.
 - [ ] En lösenordshanterare för `.env`, nycklar och engångslösenord.
@@ -20,6 +20,8 @@ test. Här står ordningen; detaljerna finns i guiderna som länkas.
       `s3.laganda.eu`.
 - [ ] Testserver: `test.laganda.eu`, `api.test.laganda.eu`,
       `auth.test.laganda.eu` och `s3.test.laganda.eu`.
+- [ ] `updates.` framför båda serveradresserna, för appens uppdateringar
+      (steg 6).
 - [ ] SPF och DKIM enligt e-postleverantören, och DMARC
       (`_dmarc.laganda.eu`, börja med `v=DMARC1; p=none; rua=mailto:<din adress>`).
 
@@ -78,7 +80,7 @@ Checklista: [second-factor.md](second-factor.md).
 
 Guide: [infra/backup/README.md](../../infra/backup/README.md).
 
-- [ ] Tre låsta lagringsytor hos en annan leverantör än Hetzner: kopior, filer
+- [ ] Tre låsta lagringsytor hos en annan leverantör än servrarnas: kopior, filer
       och granskningslogg. `pnpm ops:object-lock` ska godkänna dem.
 - [ ] En låst lagringsyta till för serverns loggar, med en nyckel som bara får
       skriva: ["The logs outside the
@@ -102,6 +104,12 @@ Guide: [google-play.md](google-play.md).
       Organisationskonton uppges slippa det; kontrollera hos Google.
 - [ ] Läs igenom `https://laganda.eu/privacy` och ändra det som inte stämmer.
 - [ ] Skapa uppladdningsnyckeln och lägg in den på GitHub.
+- [ ] Slå på appens egna uppdateringar **före det första bygget**: nyckeln,
+      certifikatet och adressen byggs in i appen, och en app som byggts utan dem
+      kan bara uppdateras genom butiken
+      ([production.md, "Updating the mobile app"](production.md#updating-the-mobile-app)).
+- [ ] Bestäm ikonen före det första bygget: en ny ikon kräver en ny version i
+      butiken.
 - [ ] Bygg med **Android store bundle** på GitHub och ladda upp filen till
       intern testning.
 - [ ] Lägg in fingeravtrycket från Google i serverns `.env`.

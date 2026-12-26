@@ -5,6 +5,7 @@
 // person acting and period; "Show older" pages by cursor.
 import { AUDIT_CATEGORIES, type AuditItem, auditSentenceKey, auditVerbOf } from "@laganda/shared";
 import { EmptyState } from "@laganda/ui";
+import { LinkButton } from "@laganda/ui/links";
 import { getLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 
@@ -117,9 +118,7 @@ export default async function AuditPage({ params, searchParams }: Props) {
                     {href ? (
                       <>
                         {" · "}
-                        <a href={href} className="text-accent underline">
-                          {t("history.open")}
-                        </a>
+                        <LinkButton href={href}>{t("history.open")}</LinkButton>
                       </>
                     ) : null}
                     <div className="text-xs text-muted">
@@ -141,9 +140,6 @@ export default async function AuditPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6" data-testid="audit-page">
       <div>
-        <a href={`/clubs/${club.id}`} className="text-sm text-accent underline">
-          ← {club.name}
-        </a>
         <PageHeading helpTopic="history.audit" className="mt-2 text-2xl font-semibold">
           {t("audit.title")}
         </PageHeading>
@@ -160,12 +156,7 @@ export default async function AuditPage({ params, searchParams }: Props) {
       />
       {body}
       {result.page?.nextCursor ? (
-        <a
-          href={older(result.page.nextCursor)}
-          className="inline-block text-sm text-accent underline"
-        >
-          {t("history.showOlder")}
-        </a>
+        <LinkButton href={older(result.page.nextCursor)}>{t("history.showOlder")}</LinkButton>
       ) : null}
       {result.page ? (
         <p className="text-sm text-muted">

@@ -6,14 +6,14 @@ guides: member 50, leader 50
 screens: /clubs/[clubId]/facilities, /booking-requests/[requestId], /me/bookings, /groups/[groupId]/bookings
 keywords: hall, bane, leie, bursdag, booking, idrettshall, avbestilling
 related: manage-bookings
-updated: 2026-12-24
+updated: 2026-12-26
 ---
 
 Du booker på nettet. Lokalene er ikke i appen ennå.
 
 ## Be om en tid {#ask}
 
-1. Velg klubben og åpne «Lokaler». Der ser du hvilke tider som er opptatt.
+1. Velg klubben, åpne «Kalender» og velg fanen «Lokaler». Der ser du hvilke tider som er opptatt.
 2. Fyll ut hvem tiden er for, hvilken flate og når under «Book en tid». Du kan også velge «Ledig» i dagens kalender.
 3. Velg «Se om tiden er ledig». Er den opptatt, får du ofte forslag under «Nærmeste ledige tider».
 4. Fortell hva dere skal gjøre, og velg «Send forespørselen». Står det «Book» på knappen, får du tiden med en gang.
@@ -31,7 +31,7 @@ Alle i klubben ser hvilken gruppe som har en tid, og hva den er til. Leier du fo
 
 ## Svaret {#answer}
 
-Du får en melding når noen har svart. Gruppens bookinger ligger under «Lokalbookinger» på gruppens side, og dine egne under «Mine bookinger».
+Du får en melding når noen har svart. Gruppens bookinger ligger på gruppens side under fanen «Aktiviteter», «Lokalbookinger», og dine egne under «Mine bookinger».
 
 Er bare noen av ukene ledige, kan du få «Delvis booket». Da ser du hvilke datoer som gjelder. Har ingen svart når tiden begynner, blir det «Ikke svar i tide».
 

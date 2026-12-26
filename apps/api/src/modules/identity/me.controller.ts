@@ -36,7 +36,7 @@ import {
   tenantContext,
 } from "../authorization/index.ts";
 import { ClubsService } from "../clubs/index.ts";
-import { type Group, GroupsService, toGroupResponse } from "../groups/index.ts";
+import { GroupsService, type GroupWithSport, toGroupResponse } from "../groups/index.ts";
 import { PeopleService } from "../people/index.ts";
 import { actorOf, CurrentPrincipal, type Principal, RequireMfa } from "./principal.ts";
 import { SessionsService } from "./sessions.service.ts";
@@ -175,10 +175,10 @@ export class MeController {
     const [clubs, ...loaded] = await Promise.all([
       this.clubs.findClubs(authz.context, [...byClub.keys()]),
       ...[...byClub].map(([clubId, ids]) =>
-        this.groups.findGroups(tenantContext(authz, clubId), [...ids]),
+        this.groups.findGroupsWithSports(tenantContext(authz, clubId), [...ids]),
       ),
     ]);
-    const groups = new Map<string, Group>(loaded.flat().map((g) => [g.id, g]));
+    const groups = new Map<string, GroupWithSport>(loaded.flat().map((g) => [g.id, g]));
     const clubNames = new Map(clubs.map((c) => [c.id, c.name]));
     const entries = (rows: readonly { groupId: string; function: GroupFunction }[]) => {
       const functions = new Map<string, GroupFunction[]>();

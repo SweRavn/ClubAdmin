@@ -53,3 +53,15 @@ describe("event forms with field errors (P2.7c)", () => {
     expect(FORM_ACTIONS["update-event"]!.apiFields).toBe(create.apiFields);
   });
 });
+
+describe("the club's carpool settings", () => {
+  it("send the default minutes home, from the form's own field", () => {
+    const settings = FORM_ACTIONS["carpool-club-settings"]!;
+    expect(settings.call(form({ returnMinutes: "20" }))).toMatchObject({
+      body: { returnMinutes: 20 },
+    });
+    expect(settings.call(form({ returnMinutes: "" }))).toMatchObject({
+      body: { returnMinutes: null },
+    });
+  });
+});

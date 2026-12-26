@@ -11,6 +11,7 @@ import {
 } from "../../../../../components/action-form.tsx";
 import { DetailFields } from "../../../../../components/activity-profiles.tsx";
 import { FormError } from "../../../../../components/form-error.tsx";
+import { GroupActivityLine } from "../../../../../components/group-activity.tsx";
 import { GroupFields } from "../../../../../components/group-fields.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { formDraft, getClubGroups, getGroup, getMyClubs } from "../../../../../server/data.ts";
@@ -47,6 +48,7 @@ export default async function EditGroupPage({ params, searchParams }: Props) {
           </a>
         </p>
         <PageHeading helpTopic="groups.edit">{t("groupForm.editTitle")}</PageHeading>
+        <GroupActivityLine group={group} />
         <FormError code={query.error} />
       </div>
       {group.archived ? (

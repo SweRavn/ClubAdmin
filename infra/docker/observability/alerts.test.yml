@@ -44,6 +44,24 @@ tests:
             exp_annotations:
               summary: "An account deletion does not finish (idp_unavailable)"
               runbook: docs/operations/production.md
+  # The mail server refuses the login; one wrong recipient is no alert.
+  - interval: 1m
+    input_series:
+      - series: 'laganda_mail_messages_total{outcome="failed",reason="login"}'
+        values: "0x9 1x9 2x9 3x9 4x9 5x9 6x9"
+      - series: 'laganda_mail_messages_total{outcome="failed",reason="recipient_refused"}'
+        values: "0+1x60"
+      - series: 'laganda_mail_messages_total{outcome="sent",reason="none"}'
+        values: "0+1x60"
+    alert_rule_test:
+      - { eval_time: 5m, alertname: LagandaMailFailing, exp_alerts: [] }
+      - eval_time: 60m
+        alertname: LagandaMailFailing
+        exp_alerts:
+          - exp_labels: { severity: warning, reason: login }
+            exp_annotations:
+              summary: "Emails cannot be sent (login); scripts/test-mail.sh says why"
+              runbook: docs/operations/production.md
   # A later event, and exports: 60 an hour alerts, 6 an hour does not.
   - interval: 1m
     input_series:

@@ -2,6 +2,7 @@
 // An activity's training plan (P3.13 part B), whole, for its leaders: read,
 // printed and changed here. A change is for this activity only; its series
 // keeps its plan.
+import { LinkButton, openerClass } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -13,7 +14,11 @@ import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { PrintButton } from "../../../../../components/print-button.tsx";
 import { trainingFacts, TrainingVersionView } from "../../../../../components/training.tsx";
 import { PlanEditor, planLength, planSource } from "../../../../../components/training-plans.tsx";
-import { getActivity, getActivityTrainingPlans } from "../../../../../server/data.ts";
+import {
+  getActivity,
+  getActivityTrainingPlans,
+  getGroupIfAllowed,
+} from "../../../../../server/data.ts";
 
 type Props = { params: Promise<{ activityId: string }>; searchParams: Promise<Query> };
 
@@ -28,16 +33,12 @@ export default async function ActivityTrainingPlanPage({ params, searchParams }:
     getActivityTrainingPlans(activityId),
   ]);
   if (!plans) notFound();
+  const group = activity.groups[0] ? await getGroupIfAllowed(activity.groups[0].id) : null;
   const offered = (activity.tools ?? []).includes("training_plans");
   const source = planSource(t, plans);
-  const open = plans.items.length === 0 || Boolean(query.edit ?? query.q);
+  const open = plans.items.length === 0 || Boolean(query.edit ?? query.q ?? query.all);
   return (
     <article className="space-y-6" data-testid="training-plan-page">
-      <p className="text-sm print:hidden">
-        <a href={`/activities/${activityId}`} className="text-accent underline">
-          {t("training.plan.backToActivity")}
-        </a>
-      </p>
       <div className="space-y-1">
         <PageHeading helpTopic="training.plan">{t("training.plan.title")}</PageHeading>
         <p>
@@ -81,9 +82,11 @@ export default async function ActivityTrainingPlanPage({ params, searchParams }:
         <details
           className="rounded-lg border border-border p-3 print:hidden"
           open={open}
+          // A plan is put together in several steps, each saved.
+          data-stays-open
           data-testid="training-plan-change"
         >
-          <summary className="cursor-pointer font-medium">
+          <summary className={openerClass}>
             {t(plans.items.length > 0 ? "training.plan.change" : "training.plan.choose")}
           </summary>
           <div className="mt-3 space-y-4">
@@ -103,6 +106,8 @@ export default async function ActivityTrainingPlanPage({ params, searchParams }:
               fields={{ activityId }}
               keep={{ edit: "1" }}
               q={stringOf(query.q)}
+              group={group}
+              all={stringOf(query.all) === "1"}
             />
             {plans.source === "activity" && plans.seriesHasPlan ? (
               <ActionForm action="training-plan-save">
@@ -120,13 +125,12 @@ export default async function ActivityTrainingPlanPage({ params, searchParams }:
             ) : null}
             {activity.seriesId ? (
               <p className="text-sm">
-                <a
+                <LinkButton
                   href={`/activity-series/${activity.seriesId}/training-plan`}
-                  className="text-accent underline"
                   data-testid="training-plan-series"
                 >
                   {t("training.plan.changeSeries")}
-                </a>
+                </LinkButton>
               </p>
             ) : null}
           </div>

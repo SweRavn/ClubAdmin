@@ -889,9 +889,13 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   "public.guardian_invitations":
     "invitations by email with a token; the guardianship they create is shown",
   "public.club_creation_requests": "requests to the platform operators, before a club exists",
+  "public.club_setups":
+    "how far a new club has come in its guide (ADR 0087): names of steps, no people and no settings",
   "public.people_merges": "global merge bookkeeping; its effect shows on the merged records",
   "public.platform_operators": "the platform's operators; never shown to clubs",
   "public.suspicious_networks": "the operators' address ranges (S.1); never shown to clubs",
+  "public.hosting_organizations":
+    "the installation's hosting organisation (global, operators); changes are in the audit log (hosting_organization.*)",
   "public.push_devices": "device tokens of an account; never shown to clubs",
   "public.notifications": "a person's inbox (inserts are not recorded); never shown to clubs",
   "public.data_exports": "a person's own requests for their data (global, ADR 0041)",
@@ -1141,7 +1145,13 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   "public.public_contacts":
     "the public contacts, roles and functions (no people): on the settings page (public_site.contacts_changed)",
   "public.public_pictures":
-    "the public page's pictures (type and size): on the settings page (public_site.logo_added)",
+    "the public page's pictures (what they show in words, type and size): in the post or on the settings page (public_picture.*, public_site.logo_added)",
+  "public.public_posts":
+    "what is written for the public page: the post's page has it as it is (public_post.*); earlier texts are not shown",
+  "public.public_post_mentions": "who is written about (IDs only): in the post (public_post.*)",
+  "public.public_picture_people": "who is in a picture (IDs only): in the post (public_picture.*)",
+  "public.public_reports":
+    "what visitors reported, with their own words: in the post while it is open (public_post.reported, public_picture.reported)",
   // The training library (P3.13, ADR 0078).
   "public.training_items":
     "the club's exercises and session plans (texts, the author's ID): on their pages (training_item.*)",

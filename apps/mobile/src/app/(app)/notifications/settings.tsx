@@ -11,6 +11,7 @@ import { useTranslations } from "use-intl";
 
 import {
   type NotificationSettings,
+  useMessageAutomations,
   useNotificationSettings,
   useUpdateNotificationSettings,
 } from "../../../api/queries.ts";
@@ -29,6 +30,8 @@ export default function NotificationSettingsScreen() {
   const t = useTranslations();
   const theme = useTheme();
   const settings = useNotificationSettings();
+  // What clubs' automations send (P3.10): shown when it is there, never waited for.
+  const fromClubs = useMessageAutomations().data?.clubs ?? [];
   const update = useUpdateNotificationSettings();
   const [permission, setPermission] = useState<string | null>(null);
   useEffect(() => {
@@ -46,8 +49,6 @@ export default function NotificationSettingsScreen() {
     return <Loading label={t("common.loading")} />;
   }
   const s = settings.data;
-  // What clubs' automations send (P3.10); missing in settings cached before it.
-  const fromClubs = (s as Partial<NotificationSettings>).fromClubs ?? [];
   const save = (next: ReturnType<typeof toUpdate>) => update.mutate(next);
   const push = s.channels.includes("push");
   const switchRow = (

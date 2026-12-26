@@ -36,11 +36,6 @@ export default async function StoragePage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-sm text-muted">
-          <a href={`/clubs/${club.id}/documents`} className="underline">
-            {t("documents.title")}
-          </a>
-        </p>
         <PageHeading helpTopic="documents.storage">{t("documents.storage.title")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("documents.storage.intro")}</p>
       </div>

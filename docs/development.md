@@ -201,6 +201,25 @@ found, thresholds or operators' addresses.
 `![Alt text](shot:<id>)` is a place for a picture. It is left out until there
 is a screenshot with that ID (P3.14 part D).
 
+## A new web page
+
+Besides its help topic, a page says two things about itself, and a test fails
+until it does:
+
+- **In the function search:** an entry in `FUNCTIONS`
+  (`apps/web/src/server/function-catalogue.ts`: address, permissions, feature)
+  with `functionSearch.items.<key>` in sv, en and nb. The title says what one
+  does ("Bjuda in medlemmar"), `words` what else people would write. A page
+  about one thing that needs another ID goes to `NOT_FUNCTIONS` with the reason.
+- **Whose menu it has:** a page whose address has an ID but neither
+  `/clubs/:id` nor `/groups/:id` gets a line in `CLUB_OF_PAGE`
+  (`apps/web/src/server/club-of-page.ts`) that finds its club, or in `CHOSEN`
+  with the reason why it belongs to none. Never decide the menu's club in a page.
+
+How one gets there and what its links and buttons look like: ADR 0055, rule 12
+(tabs in `sections.ts`, `group-header.tsx` or `thing-header.tsx`; the looks in
+`@laganda/ui/links`; lint rule `laganda/navigation-look`).
+
 ## API and worker
 
 `pnpm dev` also starts the API (port 4000) and the worker in watch mode; they
@@ -351,7 +370,9 @@ APP_SCHEME=laganda-dev apps/mobile/maestro/03-language.yaml`; CI runs
 - **Checks:** `pnpm --filter @laganda/mobile bundle:check` (production
   bundle without development code, size budget), `pnpm licenses:check
 --mobile`, and after changing dependencies `pnpm --filter
-@laganda/mobile licenses:generate` (the About screen's licence list).
+@laganda/mobile licenses:generate` (the About screen's licence list; the
+  web's About page has its own: `pnpm --filter @laganda/web licenses:generate`
+  after changing dependencies of the web, the API or the worker).
 
 ### App updates (P3.17)
 `apps/updates` is not started by `pnpm dev`: development builds take no

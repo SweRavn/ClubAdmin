@@ -6,6 +6,7 @@
 import type { HelpTopicId } from "@laganda/help";
 import type { AppletManifest, AutomationInstallation, AutomationRunPage } from "@laganda/shared";
 import { PersonName } from "@laganda/ui";
+import { GoLink, LinkButton } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./action-form.tsx";
@@ -55,13 +56,9 @@ export async function AutomationList({
           data-automation-id={a.id}
         >
           <div className="min-w-0 flex-1">
-            <a
-              href={`${pathOf(place)}/${a.id}`}
-              className="font-medium text-accent underline-offset-2 hover:underline"
-              data-testid="automation-sentence"
-            >
+            <GoLink href={`${pathOf(place)}/${a.id}`} data-testid="automation-sentence">
               {automationSentence(t, a.trigger, a.name)}
-            </a>
+            </GoLink>
             <p className="text-sm text-muted">
               {a.group && !place.groupId ? (
                 <span data-testid="automation-group">
@@ -275,12 +272,9 @@ export async function AutomationDetail({
           )}
         />
         {runs.nextCursor ? (
-          <a
-            href={`${pathOf(place)}/${a.id}?cursor=${runs.nextCursor}`}
-            className="text-sm text-accent underline"
-          >
+          <LinkButton href={`${pathOf(place)}/${a.id}?cursor=${runs.nextCursor}`}>
             {t("automations.olderRuns")}
-          </a>
+          </LinkButton>
         ) : null}
       </section>
 

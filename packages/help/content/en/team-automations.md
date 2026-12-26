@@ -14,7 +14,7 @@ Those who lead a group can add ready-made automations for that group alone.
 
 ## Add one {#add}
 
-1. Open the group and choose “Automations”.
+1. Open the group, “Settings” and then “Automations”.
 2. Choose one under “Add for the group” and read what it does.
 3. Change the settings if you need to and choose “Add for the group”.
 

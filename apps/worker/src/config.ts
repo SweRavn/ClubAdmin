@@ -1,12 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import {
-  baseConfigShape,
-  billingSellerIssues,
-  envBoolean,
-  envList,
-  parseConfig,
-} from "@laganda/server-kit";
+import { baseConfigShape, billingSellerIssues, parseConfig } from "@laganda/server-kit";
 import { auditStreamConfigIssues, auditStreamConfigShape } from "@laganda/server-kit/audit-stream";
+import { mailConfigShape } from "@laganda/server-kit/mail";
 import { notificationsConfigShape } from "@laganda/server-kit/notifications";
 import {
   objectStorageConfigIssues,
@@ -37,14 +32,7 @@ export const workerConfigSchema = z
     /** Fallback polling interval; jobs are normally picked up instantly via LISTEN/NOTIFY. */
     WORKER_POLL_INTERVAL_MS: z.coerce.number().int().positive().default(2_000),
     HISTORY_PARTITIONS_AHEAD: z.coerce.number().int().min(1).max(24).default(3),
-    /** Transactional email (ADR 0032): an SMTP URL (smtp:// or smtps://, with credentials if needed). */
-    SMTP_URL: z.string().optional(),
-    /**
-     * A test server (ADR 0075) sends email only to these: addresses or
-     * "@domain", comma-separated. Required with TEST_SERVER=true.
-     */
-    MAIL_ALLOWED_RECIPIENTS: envList(),
-    TEST_SERVER: envBoolean(false),
+    ...mailConfigShape,
     MAIL_FROM_ADDRESS: z.email().default("noreply@laganda.invalid"),
     /** Links in emails point here. */
     PUBLIC_WEB_URL: z.url().default("https://laganda.localhost"),

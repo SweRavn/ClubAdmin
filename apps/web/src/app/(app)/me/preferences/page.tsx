@@ -3,6 +3,7 @@
 // The time zone is a list with "The club's time zone" first (P1.6b).
 import { enumKey } from "@laganda/i18n";
 import { UI_LOCALES } from "@laganda/shared";
+import { buttonClass, LinkButton } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { PageHeading } from "../../../../components/page-heading.tsx";
@@ -74,14 +75,12 @@ export default async function PreferencesPage({ searchParams }: Props) {
             {t("preferences.timeZoneHint")}
           </p>
         </div>
-        <button type="submit" className="rounded-md bg-accent px-4 py-2 text-accent-fg">
+        <button type="submit" className={buttonClass}>
           {t("common.save")}
         </button>
       </form>
       <p>
-        <a href="/me/calendar" className="underline">
-          {t("calendar.ui.subscribe")}
-        </a>
+        <LinkButton href="/me/calendar">{t("calendar.ui.subscribe")}</LinkButton>
       </p>
     </div>
   );

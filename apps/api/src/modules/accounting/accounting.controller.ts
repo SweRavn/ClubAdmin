@@ -21,6 +21,8 @@ import {
   CreateAccountingObjectSchema,
   type CreateFiscalYearInput,
   CreateFiscalYearSchema,
+  type CreateGroupCostCentresInput,
+  CreateGroupCostCentresSchema,
   type CreateLedgerAccountInput,
   CreateLedgerAccountSchema,
   type CreateRevaluationInput,
@@ -451,6 +453,29 @@ export class AccountingController {
     @Body() body: CreateAccountingObjectInput,
   ): Promise<AccountingObject> {
     return toObject(await this.accounting.createObject(tenantContext(authz, params.clubId), body));
+  }
+
+  @Endpoint({
+    method: "POST",
+    path: `${BASE}/group-cost-centres`,
+    summary: "Create the cost centres that groups (and the groups above them) lack",
+    tags: TAGS,
+    access: { permission: "club.accounting.manage", resource: "club" },
+    request: { params: ClubParamsSchema, body: CreateGroupCostCentresSchema },
+    response: AccountingObjectListSchema,
+    status: 201,
+  })
+  @RequiresEntitlement("accounting")
+  async createGroupCostCentres(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: { clubId: string },
+    @Body() body: CreateGroupCostCentresInput,
+  ): Promise<AccountingObjectList> {
+    const rows = await this.accounting.createGroupCostCentres(
+      tenantContext(authz, params.clubId),
+      body,
+    );
+    return { items: rows.map(toObject) };
   }
 
   @Endpoint({

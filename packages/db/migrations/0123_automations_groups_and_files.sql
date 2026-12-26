@@ -41,6 +41,8 @@ ALTER TABLE public.applets
 -- club of theirs and their wards' (guardians who receive messages), the names
 -- of the enabled automations that send a message to the person it is about. A
 -- group's only when one of them is in the group or below it. Names only.
+-- Starts from the readers' memberships. `app.lookup` lets the row security of
+-- the applets answer without a check of each applet there is.
 CREATE FUNCTION app.my_message_automations()
   RETURNS TABLE (club_id uuid, club_name text, name text, group_name text)
   LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
@@ -49,6 +51,7 @@ DECLARE
   v_me uuid := app.current_person_id();
   v_people uuid[];
   v_prev text := coalesce(current_setting('app.club_id', true), '');
+  v_prev_lookup text := coalesce(current_setting('app.lookup', true), '');
   v_club uuid;
 BEGIN
   IF v_me IS NULL THEN
@@ -58,6 +61,7 @@ BEGIN
   FROM public.guardianships g
   WHERE g.guardian_person_id = v_me AND g.status = 'active' AND g.valid_to IS NULL
     AND 'receive_messages' = ANY (g.rights);
+  PERFORM set_config('app.lookup', 'applet_key', true);
   FOREACH v_club IN ARRAY app.my_clubs_for(v_people) LOOP
     PERFORM set_config('app.club_id', v_club::text, true);
     RETURN QUERY
@@ -67,14 +71,15 @@ BEGIN
     JOIN public.applet_versions v ON v.id = i.applet_version_id
     WHERE i.club_id = v_club AND i.enabled
       AND v.manifest -> 'steps' @> '[{"action": "message"}]'
-      AND (i.group_id IS NULL OR EXISTS (
-        SELECT 1 FROM public.group_memberships gm
-        JOIN public.group_ancestors ga ON ga.group_id = gm.group_id AND ga.ancestor_id = i.group_id
-        WHERE gm.club_id = v_club AND gm.person_id = ANY (v_people) AND gm.valid_to IS NULL))
+      AND (i.group_id IS NULL OR i.group_id IN (
+        SELECT ga.ancestor_id FROM public.group_memberships gm
+        JOIN public.group_ancestors ga ON ga.group_id = gm.group_id
+        WHERE gm.person_id = ANY (v_people) AND gm.club_id = v_club AND gm.valid_to IS NULL))
     ORDER BY i.name, i.id
     LIMIT 100;
   END LOOP;
   PERFORM set_config('app.club_id', v_prev, true);
+  PERFORM set_config('app.lookup', v_prev_lookup, true);
 END
 $$;
 REVOKE ALL ON FUNCTION app.my_message_automations() FROM PUBLIC;

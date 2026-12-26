@@ -340,7 +340,7 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   | A group's budget, its lines in a draft, saving them (P3.10) | 17, 6, 9 | budget 200, 90, 140 |
   | The fee runs waiting, one run, 50 of its invoices, a year's CSV (P3.10) | 2, 2, 4, 2 | 3 → 4, 3 → 4, 56 → 82, 22 → 23 |
   | What a group's leader can automate, the group's automations, one of them, its run log (P3.10) | 3, 3, 3, 3 | 52 → 89, 38 → 72, 45 → 72, 44 → 70 |
-  | The notification settings, with the automations that write to the reader and their children (P3.10) | 2 | 42 → 65 |
+  | What the clubs' automations send me and my children, beside the notification settings, which never wait for it (P3.10) | 1 | 43 → 54 |
   | `GET /me/documents` (one statement more since SVK's welcome folder in the seed) | 3 | budget 280 |
   | A match's documentation, choosing its format, recording events, the formats (P3.22) | 11, 18, 12, 2 | budget 260, 410, 250, 20 |
   | A match's notes, writing one, a season's playing time (P3.22) | 6, 8, 7 | budget 130, 200, 115 |
@@ -349,9 +349,13 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   | Choosing a group's profile, dividing it, a member's details (P3.23) | 6, 11, 5 | budget 130, 750, 130 |
   | A choir's works, a concert's programme, changing it, opening sheet music (P3.23 B) | 5, 5, 12, 6 | budget 120, 110, 380, 90 |
   | A troop's badges, giving one, taking it back, a person's (P3.23 C) | 6, 11, 5, 3 | budget 260, 480, 190, 60 |
-  | A club's public page, uncached: home, groups, a group, its squad (P3.11) | 2, 2, 2, 2 | budget 560, 340, 1,240, 400; from the cache: none |
+  | A club's public page, uncached: home, groups, a group, its squad (P3.11) | 2, 2, 2, 2 | budget 670, 340, 760, 400; from the cache: none |
   | The same: events, contacts, privacy policy | 2, 2, 2 | budget 30, 110, 30 |
-  | Setting up the club's page, its preview, a group's page (P3.11) | 5, 2, 6 | budget 150, 860, 210 |
+  | Setting up the club's page, its preview, a group's page (P3.11) | 5, 2, 6 | budget 150, 1100, 210 |
+  | A club's posts, one post, whether a picture may be shown, uncached (P3.11 B) | 2, 2, 2 | budget 390, 260, 155; from the cache: none |
+  | A team's posts, the club's, one as its writer sees it (P3.11 B) | 7, 6, 8 | budget 260, 70, 190 |
+  | Where one's family is shown, "Här syns du" (P3.11 B) | 2 | budget 1050 |
+  | Writing a post, sending it in, approving it (P3.11 B) | 13, 13, 15 | budget 300, 330, 420 |
   | Places that can be booked, a week of a hall's calendar, checking 55 dates (P3.15) | 3, 3, 2 | budget 40, 220, 420 |
   | A group asking for 55 dates, answering a request, the request (P3.15) | 16, 18, 7 | budget 11000, 2700, 340 |
   | The club's, a group's and one's own booking requests (P3.15) | 1, 2, 1 | budget 260, 320, 120 |
@@ -578,7 +582,11 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
     every library on all pages counts: next-intl stays on the server (client
     components get translated texts as props), the Radix UI menus load on
     first use, TanStack Query and the API client only for rosters longer
-    than one page, list virtualisation only above 200 rows.
+    than one page, list virtualisation only above 200 rows. The data for
+    client components in the page's HTML counts as well: a group page shows
+    the first five activities with their answers and car pools and the rest
+    with a tap. CI measures the heaviest group page of the demo data (F2017
+    as Erik) beside an ordinary one.
   - Lighthouse CI (`pnpm --filter @laganda/web lighthouse`,
     `apps/web/lighthouserc.json`): home and a group page, three runs each on
     the mobile profile (simulated 4G, 4× CPU slowdown); medians must meet

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The load test (P3.16, load/README.md): the four scenarios at a fixed
+// The load test (P3.16, load/README.md): the scenarios at a fixed
 // arrival rate, thresholds from docs/performance.md, and a summary per
 // route. Run through `pnpm load:run` (load/run.sh), which writes the users
 // file and starts k6.
@@ -10,14 +10,16 @@ import {
   checkRush,
   listen,
   prepareAccounting,
+  prepareReport,
   prepareRush,
+  sharedReport,
   signUp,
   sundayEvening,
   treasurer,
 } from "./scenarios.js";
 import { BUDGETS, FACTOR, RATE, ROUTES, users } from "./lib.js";
 
-export { attendance, chat, listen, signUp, sundayEvening, treasurer };
+export { attendance, chat, listen, sharedReport, signUp, sundayEvening, treasurer };
 
 const DURATION = __ENV.DURATION || "2m";
 const LISTENERS = Number(__ENV.LISTENERS || "100");
@@ -61,6 +63,8 @@ export const options = {
           },
         }
       : {}),
+    // A match report is shared (P3.11): 500 visitors a minute on one post.
+    shared: rate("sharedReport", 500, 10, { timeUnit: "1m" }),
     // Sign-up rush: one minute in, everyone tries for the few places.
     signup: rate("signUp", 15, 30, { startTime: "30s", duration: "30s" }),
     // The treasurer: the big register, exports and reports.
@@ -82,7 +86,7 @@ export const options = {
 };
 
 export function setup() {
-  return { rush: prepareRush(), accounting: prepareAccounting() };
+  return { rush: prepareRush(), accounting: prepareAccounting(), report: prepareReport() };
 }
 
 export function teardown(data) {

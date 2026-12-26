@@ -52,11 +52,6 @@ export default async function NewEventPage({ params, searchParams }: Props) {
 
   return (
     <div className="space-y-6">
-      <p className="text-sm text-muted">
-        <a href={`/clubs/${club.id}/events`} className="underline">
-          {t("events.title")}
-        </a>
-      </p>
       <PageHeading helpTopic="events.plan">{t("events.newTitle")}</PageHeading>
       <FormError code={query.error} />
       <ActionForm

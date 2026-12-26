@@ -68,11 +68,6 @@ export default async function NewSeriesPage({ params, searchParams }: Props) {
 
   return (
     <div className="space-y-6">
-      <p className="text-sm text-muted">
-        <a href={`/groups/${group.id}`} className="underline">
-          {group.name}
-        </a>
-      </p>
       <PageHeading helpTopic="activities.series">{t("series.newTitle")}</PageHeading>
       <p>{t("series.intro")}</p>
       <FormError code={preview && "error" in preview ? preview.error : query.error} />

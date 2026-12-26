@@ -6,7 +6,7 @@ import { getTranslations } from "next-intl/server";
 
 import { FormError } from "../../../components/form-error.tsx";
 import { InvitationChallenge } from "../../../components/invitation-challenge.tsx";
-import { InvitationGifts } from "../../../components/invitation-gifts.tsx";
+import { InvitationText } from "../../../components/invitation-text.tsx";
 import { JoinActions } from "../../../components/join-actions.tsx";
 import { lookupInvitation } from "../../../server/data.ts";
 
@@ -43,13 +43,14 @@ export default async function JoinPage({ params, searchParams }: Props) {
         </>
       ) : (
         <>
-          <h1 className="text-2xl font-semibold" data-testid="invitation-club">
-            {t("joinLanding.title", { club: invitation.clubName })}
-          </h1>
-          <p>{t("joinLanding.intro", { club: invitation.clubName })}</p>
-          <InvitationGifts invitation={invitation} />
+          <InvitationText invitation={invitation} />
           <FormError code={query.error} />
-          <JoinActions clubName={invitation.clubName} here={here} secret={{ token }} />
+          <JoinActions
+            clubLocale={invitation.clubLocale}
+            clubName={invitation.clubName}
+            here={here}
+            secret={{ token }}
+          />
         </>
       )}
     </main>

@@ -7,9 +7,17 @@ import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass } from "../../../../../../components/action-form.tsx";
 import { FormError } from "../../../../../../components/form-error.tsx";
+import { ActivitySelect } from "../../../../../../components/group-activity.tsx";
 import { GroupFields } from "../../../../../../components/group-fields.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
-import { formDraft, getClub, getClubGroups, getMyClubs } from "../../../../../../server/data.ts";
+import {
+  formDraft,
+  getActivityProfiles,
+  getClub,
+  getClubGroups,
+  getGroup,
+  getMyClubs,
+} from "../../../../../../server/data.ts";
 
 type Props = {
   params: Promise<{ clubId: string }>;
@@ -46,14 +54,13 @@ export default async function NewGroupPage({ params, searchParams }: Props) {
     typeof query.parentGroupId === "string" && isUuid(query.parentGroupId)
       ? query.parentGroupId
       : null;
+  const [profiles, above] =
+    only === "collection"
+      ? [null, null]
+      : await Promise.all([getActivityProfiles(club.id, false), parent ? getGroup(parent) : null]);
 
   return (
     <div className="space-y-6">
-      <p className="text-sm text-muted">
-        <a href={`/clubs/${club.id}/groups`} className="underline">
-          {t("groups.title", { club: club.name })}
-        </a>
-      </p>
       <PageHeading helpTopic="groups.create">{t(titleKey(only))}</PageHeading>
       {only ? (
         <p className="text-sm text-muted">
@@ -73,6 +80,16 @@ export default async function NewGroupPage({ params, searchParams }: Props) {
           }}
           draft={draft}
           only={only}
+          activity={
+            profiles ? (
+              <ActivitySelect
+                clubId={club.id}
+                list={profiles}
+                parent={above}
+                value={draft?.get("activity")?.[0]}
+              />
+            ) : null
+          }
         />
         <button type="submit" className={buttonClass} data-testid="group-create">
           {t("groupForm.create")}

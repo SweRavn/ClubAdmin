@@ -106,6 +106,7 @@ export function CashEntryRow({
           `${entry.label} · ${date(entry.date)}`,
           t(enumKey("cashDesks.kinds", entry.kind)),
           category,
+          entry.project ? t("expenses.project.is", { name: entry.project.name }) : "",
           entry.reversedByEntryId ? t("cashDesks.reversed") : "",
         ]
           .filter(Boolean)

@@ -5,6 +5,7 @@
 // editions laid out from it, and "Lägg ut". No people are ever in it.
 import { enumKey } from "@laganda/i18n";
 import type { ProgrammeTemplate } from "@laganda/shared";
+import { BackLink, LinkButton, quietButtonClass, RowLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import {
@@ -77,16 +78,15 @@ export default async function TemplatePage({ params, searchParams }: Props) {
     <div className="space-y-6" data-testid="programme-template-page">
       <div className="space-y-1">
         <p className="text-sm text-muted">
-          <a
+          <BackLink
             href={
               template.groupId
                 ? `/groups/${template.groupId}/programmes`
                 : `/clubs/${club.id}/programmes`
             }
-            className="underline"
           >
             {template.groupId ? (groupName.get(template.groupId) ?? club.name) : club.name}
-          </a>
+          </BackLink>
           {" · "}
           {template.groupId ? t("programmes.groupTemplate") : t("programmes.clubTemplate")}
         </p>
@@ -111,9 +111,9 @@ export default async function TemplatePage({ params, searchParams }: Props) {
         <Notice>{t(enumKey("programmes.saved", query.saved))}</Notice>
       ) : null}
       {!template.archived ? (
-        <a href={`${here}/apply`} className={buttonClass} data-testid="programme-template-apply">
+        <LinkButton href={`${here}/apply`} look="primary" data-testid="programme-template-apply">
           {t("programmes.layOut")}
-        </a>
+        </LinkButton>
       ) : null}
 
       <section className="space-y-3" aria-labelledby="template-items">
@@ -173,7 +173,7 @@ export default async function TemplatePage({ params, searchParams }: Props) {
                                 </option>
                               ))}
                             </select>
-                            <button type="submit" className="underline">
+                            <button type="submit" className={quietButtonClass}>
                               {t("programmes.move")}
                             </button>
                           </ActionForm>
@@ -184,7 +184,7 @@ export default async function TemplatePage({ params, searchParams }: Props) {
                             <input type="hidden" name="ref" value={item.id} />
                             <button
                               type="submit"
-                              className="underline"
+                              className={quietButtonClass}
                               data-testid={`template-remove-${item.id}`}
                             >
                               {t("programmes.remove")}
@@ -464,7 +464,7 @@ export default async function TemplatePage({ params, searchParams }: Props) {
               <ActionForm action="programme-template-event" back={here}>
                 {ids}
                 <input type="hidden" name="remove" value="1" />
-                <button type="submit" className="text-sm underline">
+                <button type="submit" className={quietButtonClass}>
                   {t("programmes.removeEvent")}
                 </button>
               </ActionForm>
@@ -483,9 +483,7 @@ export default async function TemplatePage({ params, searchParams }: Props) {
           <ul className="space-y-1" data-testid="template-editions">
             {template.editions.map((e) => (
               <li key={e.programmeId}>
-                <a href={`/clubs/${club.id}/programmes/${e.programmeId}`} className="underline">
-                  {e.title}
-                </a>
+                <RowLink href={`/clubs/${club.id}/programmes/${e.programmeId}`}>{e.title}</RowLink>
                 <span className="text-sm text-muted">
                   {" "}
                   {e.edition ?? ""} · {e.firstDay}
@@ -543,7 +541,7 @@ export default async function TemplatePage({ params, searchParams }: Props) {
           {!template.archived ? (
             <ActionForm action="programme-template-archive" back={here}>
               {ids}
-              <button type="submit" className="text-sm underline">
+              <button type="submit" className={quietButtonClass}>
                 {t("programmes.archive")}
               </button>
             </ActionForm>

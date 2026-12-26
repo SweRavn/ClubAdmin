@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copying a programme to a new date (P2.9, ADR 0054 decision 9): a template
 // made on the fly and not kept; everything but people.
+import { BackLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { PageHeading } from "../../../../../../../components/page-heading.tsx";
@@ -53,9 +54,9 @@ export default async function CopyProgrammePage({ params, searchParams }: Props)
     <div className="space-y-6" data-testid="programme-copy-page">
       <div className="space-y-1">
         <p className="text-sm text-muted">
-          <a href={`/clubs/${club.id}/programmes/${programme.id}`} className="underline">
+          <BackLink href={`/clubs/${club.id}/programmes/${programme.id}`}>
             {programme.title}
-          </a>
+          </BackLink>
         </p>
         <PageHeading helpTopic="programmes.plan">
           {t("programmes.copyTitle", { title: programme.title })}

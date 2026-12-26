@@ -6,6 +6,7 @@
 // or chosen lines (a second factor). Club managers and registrars see it
 // without the forms. People only as the API presented them (ADR 0022).
 import { PersonName } from "@laganda/ui";
+import { LinkButton, TextLink } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -16,10 +17,10 @@ import {
   secondaryButtonClass,
 } from "../../../../../../../components/action-form.tsx";
 import { money } from "../../../../../../../components/billing.tsx";
+import { Copy } from "../../../../../../../components/copy.tsx";
 import {
   date,
   feeAccess,
-  FeesNav,
   InvoiceHistory,
   InvoiceLines,
   invoiceStateText,
@@ -71,9 +72,6 @@ export default async function ClubInvoicePage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6" data-testid="club-fee-invoice" data-status={invoice.status}>
       <div className="space-y-1">
-        <a href={base} className="text-sm underline">
-          {t("fees.backToInvoices")}
-        </a>
         <PageHeading helpTopic="fees.invoices">
           {t(invoice.kind === "invoice" ? "fees.invoiceTitle" : "fees.creditNoteTitle", {
             number: invoice.number,
@@ -83,13 +81,17 @@ export default async function ClubInvoicePage({ params, searchParams }: Props) {
           {t("fees.payer")} <PersonName person={invoice.payer} protectedLabel={protectedLabel} /> ·{" "}
           {t("fees.issued", { date: date(locale, invoice.issueDate) })} ·{" "}
           {t("payments.due", { date: date(locale, invoice.dueDate) })}
-          {invoice.reference ? ` · ${t("fees.referenceLabel")} ${invoice.reference}` : ""}
+          {invoice.reference ? (
+            <>
+              {` · ${t("fees.referenceLabel")} ${invoice.reference} `}
+              <Copy text={invoice.reference} what={t("fees.referenceLabel")} />
+            </>
+          ) : null}
         </p>
         <p className="font-medium" data-testid="fee-invoice-state">
           {await invoiceStateText(invoice)}
         </p>
       </div>
-      <FeesNav clubId={club.id} current="invoices" manage={manage} />
       <FormError code={query.error} />
       {query.registered ? <Notice>{t("fees.registered")}</Notice> : null}
       {query.credited ? <Notice>{t("fees.creditedNotice")}</Notice> : null}
@@ -97,9 +99,9 @@ export default async function ClubInvoicePage({ params, searchParams }: Props) {
       <InvoiceTotals invoice={invoice} />
       {invoice.credits ? (
         <p className="text-sm">
-          <a href={`${base}/${invoice.credits.id}`} className="underline">
+          <TextLink href={`${base}/${invoice.credits.id}`}>
             {t("fees.creditsInvoice", { number: invoice.credits.number })}
-          </a>
+          </TextLink>
           {invoice.reason ? ` · ${invoice.reason}` : ""}
         </p>
       ) : null}
@@ -107,9 +109,9 @@ export default async function ClubInvoicePage({ params, searchParams }: Props) {
         <ul className="text-sm" data-testid="fee-credit-notes">
           {invoice.creditNotes.map((c) => (
             <li key={c.id}>
-              <a href={`${base}/${c.id}`} className="underline">
+              <TextLink href={`${base}/${c.id}`}>
                 {t("fees.creditNoteTitle", { number: c.number })}
-              </a>
+              </TextLink>
             </li>
           ))}
         </ul>
@@ -117,12 +119,9 @@ export default async function ClubInvoicePage({ params, searchParams }: Props) {
       <div className="flex flex-wrap gap-3">
         <PdfLink invoice={invoice} href={pdfHref(null)} />
         {invoice.voucherId && permissions.includes("club.accounting.read") ? (
-          <a
-            href={`/clubs/${club.id}/accounting/vouchers/${invoice.voucherId}`}
-            className={secondaryButtonClass}
-          >
+          <LinkButton href={`/clubs/${club.id}/accounting/vouchers/${invoice.voucherId}`}>
             {t("payments.openVoucher")}
-          </a>
+          </LinkButton>
         ) : null}
       </div>
       <InvoiceHistory invoice={invoice} pdfHref={pdfHref} />

@@ -58,6 +58,7 @@ jest.mock("../api/queries.ts", () => ({
       id: GROUP,
       clubId: CLUB,
       name: "P2012",
+      sport: "Fotboll",
       canManage: true,
       canManageMembers: true,
       archived: false,
@@ -65,6 +66,7 @@ jest.mock("../api/queries.ts", () => ({
         key: "football",
         id: null,
         name: "Fotboll",
+        family: "sport",
         words: { member: null, leader: null, part: null },
         fields: [mockField({})],
         source: mockSource,
@@ -91,6 +93,27 @@ jest.mock("../api/queries.ts", () => ({
 }));
 const mockMutate = jest.fn<undefined, [unknown, unknown?]>();
 const mockMutation = () => ({ mutate: mockMutate, isPending: false, error: null });
+const mockForm = (key: string, name: string, sport: string) => ({ id: null, key, name, sport });
+const mockSaveForms = jest.fn();
+jest.mock("../api/match-rules.ts", () => ({
+  useTeamForms: () => ({
+    data: {
+      canManage: true,
+      source: "group",
+      items: [{ format: mockForm("football_7", "Football 7v7", "Football") }],
+    },
+  }),
+  useFormsOfClub: () => ({
+    data: {
+      items: [
+        { format: mockForm("football_7", "Football 7v7", "Football") },
+        { format: mockForm("football_9", "Football 9v9", "Football") },
+        { format: mockForm("volleyball_4v4_6", "Volleyball", "Volleyball") },
+      ],
+    },
+  }),
+  useSetTeamForms: () => ({ mutate: mockSaveForms, isPending: false, error: null }),
+}));
 jest.mock("../api/profiles.ts", () => ({
   useSetGroupProfile: () => mockMutation(),
   usePutGroupParts: () => mockMutation(),
@@ -198,7 +221,9 @@ it("saves a member's choice with one tap", () => {
 
 it("chooses the club's own profile, or the same as above again", () => {
   show(<GroupProfileScreen />);
-  expect(screen.getByTestId("group-profile-now")).toHaveTextContent(/Fotboll \(från Fotboll\)/);
+  expect(screen.getByTestId("group-profile-now")).toHaveTextContent(
+    /Fotboll 7 mot 7 \(från Fotboll\)/,
+  );
   fireEvent.press(screen.getByTestId(`profile-choice-${CLUB}`));
   expect(mockMutate).toHaveBeenLastCalledWith({ id: CLUB });
   mockSource = "group";
@@ -206,4 +231,14 @@ it("chooses the club's own profile, or the same as above again", () => {
   show(<GroupProfileScreen />);
   fireEvent.press(screen.getByTestId("profile-choice-inherit"));
   expect(mockMutate).toHaveBeenLastCalledWith(null);
+});
+
+it("offers the sport's forms, and a tap adds one or takes it away", () => {
+  show(<GroupProfileScreen />);
+  expect(screen.getByTestId("group-profile-now")).toHaveTextContent(/Fotboll 7 mot 7/);
+  expect(screen.queryByTestId("group-form-volleyball_4v4_6")).toBeNull();
+  fireEvent.press(screen.getByTestId("group-form-football_9"));
+  expect(mockSaveForms).toHaveBeenLastCalledWith([{ key: "football_7" }, { key: "football_9" }]);
+  fireEvent.press(screen.getByTestId("group-form-football_7"));
+  expect(mockSaveForms).toHaveBeenLastCalledWith([]);
 });

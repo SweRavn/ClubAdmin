@@ -3,6 +3,7 @@
 // programmes by first day, templates (the group's and the club's) with what
 // they hold, and a new empty template.
 import type { ProgrammeSummary, ProgrammeTemplateSummary } from "@laganda/shared";
+import { GoLink, LinkButton, RowLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { ActionForm, inputClass, secondaryButtonClass } from "./action-form.tsx";
@@ -27,13 +28,12 @@ export async function ProgrammeList({
     >
       {programmes.map((p) => (
         <li key={p.id} className="p-3">
-          <a
+          <RowLink
             href={`/clubs/${clubId}/programmes/${p.id}`}
-            className="font-medium underline"
             data-testid={`programme-link-${p.id}`}
           >
             {p.title}
-          </a>
+          </RowLink>
           <p className="text-sm text-muted">
             {p.firstDay === p.lastDay ? day(p.firstDay) : `${day(p.firstDay)} – ${day(p.lastDay)}`}
             {p.edition ? ` · ${p.edition}` : ""}
@@ -62,13 +62,12 @@ export async function TemplateList({
       {templates.map((x) => (
         <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
           <div>
-            <a
+            <GoLink
               href={`/clubs/${clubId}/programme-templates/${x.id}`}
-              className="font-medium underline"
               data-testid={`template-link-${x.id}`}
             >
               {x.name}
-            </a>
+            </GoLink>
             <p className="text-sm text-muted">
               {x.groupId ? t("programmes.groupTemplate") : t("programmes.clubTemplate")} ·{" "}
               {t("programmes.dayCount", { count: x.dayCount })} ·{" "}
@@ -76,12 +75,9 @@ export async function TemplateList({
               {x.hasEvent ? ` · ${t("programmes.withEvent")}` : ""}
             </p>
           </div>
-          <a
-            href={`/clubs/${clubId}/programme-templates/${x.id}/apply`}
-            className={secondaryButtonClass}
-          >
+          <LinkButton href={`/clubs/${clubId}/programme-templates/${x.id}/apply`}>
             {t("programmes.layOut")}
-          </a>
+          </LinkButton>
         </li>
       ))}
     </ul>

@@ -16,12 +16,7 @@ import {
 } from "../../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
-import {
-  sourceName,
-  SourceStatus,
-  watchAccess,
-  WatchesNav,
-} from "../../../../../../components/watches.tsx";
+import { sourceName, SourceStatus, watchAccess } from "../../../../../../components/watches.tsx";
 import { getWatches, getWatchSources } from "../../../../../../server/data.ts";
 
 type Props = {
@@ -63,7 +58,6 @@ export default async function WatchSourcesPage({ params, searchParams }: Props) 
           {access.manage ? t("watches.keywordsHelp") : t("watches.readOnly")}
         </p>
       </div>
-      <WatchesNav clubId={clubId} current="sources" />
       <FormError code={query.error} />
       {query.added ? <Notice>{t("watches.added")}</Notice> : null}
       {query.saved ? <Notice>{t("watches.saved")}</Notice> : null}

@@ -7,12 +7,71 @@
 // - IKN's page is on with squads of adults only, so P2012 shows its results
 //   and training times and never its players. Oskar said yes to his name; no
 //   guardian has yet.
+// - Posts (part B), written as the worker leaves them (the seed runs none):
+//   Erik's match report of F2017 with a picture names Elsa and Maja, and calls
+//   Alva "en spelare"; Anna's news; Johan's post in Herr senior waits for
+//   somebody who may publish. In IKN Oskar's post waits for Ahmed, with a
+//   picture he is in and has no guardian's yes for; a visitor has reported the
+//   picture of Ahmed's report, which is hidden until somebody has looked. The
+//   pictures are drawn (docs/demodata/pictures/), nobody is in them, and they
+//   are only there when the seed has object storage.
 // - FIL has chosen its look and not turned the page on: only the preview.
 
-import type { TenantContext } from "@laganda/db";
-import type { ConsentPurpose } from "@laganda/shared";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
+import { sql, type TenantContext } from "@laganda/db";
+import {
+  type ConsentPurpose,
+  mentionToken,
+  PUBLIC_POST_PICTURE_SIZES,
+  publicPictureKey,
+  type PublicPostKind,
+} from "@laganda/shared";
+
+import { demoDataDir } from "../demodata.ts";
 import type { DemoStep } from "../environment.ts";
+import { DEMO_MATCH_IDS } from "./matches.ts";
+
+const HOUR = 3_600_000;
+
+/** Fixed IDs the request budgets, the load test and the e2e tests find. */
+export const DEMO_POST_IDS = {
+  report: "0199a000-0000-7000-8011-000000000001",
+  news: "0199a000-0000-7000-8011-000000000002",
+  waitingSenior: "0199a000-0000-7000-8011-000000000003",
+  waitingTeen: "0199a000-0000-7000-8011-000000000004",
+  reported: "0199a000-0000-7000-8011-000000000005",
+} as const;
+export const DEMO_POST_PICTURE_IDS = {
+  report: "0199a000-0000-7000-8011-000000000011",
+  held: "0199a000-0000-7000-8011-000000000012",
+  reported: "0199a000-0000-7000-8011-000000000013",
+} as const;
+
+interface DemoPost {
+  id: string;
+  club: "svk" | "ikn";
+  /** Null: the club's news. */
+  group: string | null;
+  author: string;
+  kind: PublicPostKind;
+  title: string;
+  body: string;
+  /** The club's news have their title in the address, a team's posts the team and the day. */
+  slug?: string;
+  activityId?: string;
+  /** Hours since it was published, or why it waits (sent in three hours ago). */
+  state: { publishedHoursAgo: number } | { waiting: "minor_author" | "needs_approval" };
+  picture?: {
+    id: string;
+    drawing: "volleyball" | "football";
+    alt: string;
+    /** Who is in it (the demo's drawings show nobody). */
+    person?: string;
+    state: "shown" | "consent_missing" | "reported";
+  };
+}
 
 export const publicPagesDemoStep: DemoStep = {
   name: "public-pages",
@@ -58,13 +117,22 @@ export const publicPagesDemoStep: DemoStep = {
         "Vi är volleybollklubben vid havet. Hos oss spelar barn från sju år, och vuxna som vill fortsätta eller börja om.\n\nKom och prova: de första tre gångerna är gratis.",
       blocks: [
         { key: "about", shown: true },
+        { key: "news", shown: true },
         { key: "open_places", shown: true },
         { key: "groups", shown: true },
         { key: "events", shown: true },
         { key: "documents", shown: true },
         { key: "contacts", shown: true },
       ],
-      groupItems: ["leaders", "squad", "results", "upcoming", "training_times"],
+      groupItems: [
+        "leaders",
+        "squad",
+        "results",
+        "match_reports",
+        "blog",
+        "upcoming",
+        "training_times",
+      ],
       squads: "all",
     });
     await s.publicSite.createContact(anna, {
@@ -83,7 +151,7 @@ export const publicPagesDemoStep: DemoStep = {
       as("erik", "svk"),
       id("svk-f2017"),
       {
-        items: ["squad", "upcoming"],
+        items: ["squad", "match_reports", "blog", "upcoming"],
         introduction: "Vi tränar två gånger i veckan och har roligt tillsammans.",
       },
       counts,
@@ -91,7 +159,18 @@ export const publicPagesDemoStep: DemoStep = {
     await s.publicSite.updateGroupPage(
       anna,
       id("svk-herr"),
-      { items: ["leaders", "squad", "results", "upcoming", "training_times"] },
+      {
+        items: [
+          "leaders",
+          "squad",
+          "results",
+          "match_reports",
+          "blog",
+          "upcoming",
+          "training_times",
+        ],
+        memberPosts: true,
+      },
       counts,
     );
     await s.publicSite.turn(anna, true);
@@ -101,7 +180,18 @@ export const publicPagesDemoStep: DemoStep = {
       theme: "clear",
       primaryColour: "#1b7f3b",
       about: "Fotboll och innebandy i Norrbacka, för alla åldrar.",
-      groupItems: ["leaders", "squad", "results", "upcoming", "training_times"],
+      blocks: ["about", "news", "open_places", "groups", "events", "documents", "contacts"].map(
+        (key) => ({ key: key as "news", shown: true }),
+      ),
+      groupItems: [
+        "leaders",
+        "squad",
+        "results",
+        "match_reports",
+        "blog",
+        "upcoming",
+        "training_times",
+      ],
       squads: "adults",
     });
     await s.publicSite.createContact(karin, {
@@ -111,7 +201,11 @@ export const publicPagesDemoStep: DemoStep = {
     await s.publicSite.updateGroupPage(
       as("ahmed", "ikn"),
       id("ikn-p2012"),
-      { shows: "times", items: ["leaders", "results", "upcoming", "training_times"] },
+      {
+        shows: "times",
+        items: ["leaders", "results", "match_reports", "blog", "upcoming", "training_times"],
+        memberPosts: true,
+      },
       counts,
     );
     await s.publicSite.turn(karin, true);
@@ -120,6 +214,149 @@ export const publicPagesDemoStep: DemoStep = {
       theme: "classic",
       primaryColour: "#8c1d40",
       about: "Håndball for hele bygda.",
+    });
+
+    const now = env.clock.now.getTime();
+    const at = (hoursAgo: number) => new Date(now - hoursAgo * HOUR).toISOString();
+    const post = async (p: DemoPost) => {
+      const context = as(p.author, p.club);
+      const access = { as: null, keepsScore: false };
+      const text = { title: p.title, body: p.body };
+      if (p.group === null) {
+        await s.publicPosts.putClubPost(context, p.id, text, { ...access, as: "club" });
+      } else {
+        await s.publicPosts.putGroupPost(
+          context,
+          id(p.group),
+          p.id,
+          {
+            ...text,
+            kind: p.kind === "blog" ? "blog" : "match_report",
+            activityId: p.activityId ?? null,
+          },
+          { ...access, as: "publishedHoursAgo" in p.state ? "group" : null },
+        );
+      }
+      // From here on as the worker's check and its pictures leave it.
+      const { state, picture } = p;
+      await env.db.withTenant(context, async (tx) => {
+        if ("waiting" in state) {
+          await tx.execute(sql`
+            UPDATE public.public_posts SET status = 'waiting', waiting_reason = ${state.waiting},
+              submitted_at = ${at(3)}::timestamptz WHERE id = ${p.id}::uuid`);
+        } else {
+          const when = at(state.publishedHoursAgo);
+          await tx.execute(sql`
+            UPDATE public.public_posts SET status = 'published', published_at = ${when}::timestamptz,
+              submitted_at = ${when}::timestamptz, submitted_as = ${p.group ? "group" : "club"},
+              slug = coalesce(${p.slug ?? null}, (SELECT g.slug FROM public.group_public_settings g
+                WHERE g.group_id = public_posts.group_id) || '-' || ${when.slice(0, 10)}::text)
+            WHERE id = ${p.id}::uuid`);
+        }
+        if (!picture || !env.storage) return;
+        const shown = picture.state === "shown";
+        await tx.execute(sql`
+          INSERT INTO public.public_pictures (id, club_id, purpose, post_id, content_type, size,
+            status, width, height, visibility, held_reason, held_at, recognisable, alt,
+            uploaded_by_person_id, stored_bytes)
+          VALUES (${picture.id}::uuid, ${id(p.club)}::uuid, 'post', ${p.id}::uuid, 'image/webp', 20000,
+            'ready', 1600, 900, ${shown ? "shown" : picture.state === "reported" ? "hidden" : "held"},
+            ${picture.state === "consent_missing" ? "consent_missing" : null},
+            ${shown ? null : at(1)}::timestamptz, ${picture.person ? "picked" : "nobody"},
+            ${picture.alt}, ${id(p.author)}::uuid, 30000)`);
+        if (picture.person) {
+          await tx.execute(sql`
+            INSERT INTO public.public_picture_people (club_id, picture_id, person_id)
+            VALUES (${id(p.club)}::uuid, ${picture.id}::uuid, ${id(picture.person)}::uuid)`);
+        }
+        if (picture.state === "reported") {
+          await tx.execute(sql`
+            INSERT INTO public.public_reports (club_id, post_id, picture_id, reason, message, hid)
+            VALUES (${id(p.club)}::uuid, ${p.id}::uuid, ${picture.id}::uuid, 'other',
+              'Är det här verkligen vår plan?', true)`);
+        }
+      });
+      if (picture && env.storage) {
+        for (const px of PUBLIC_POST_PICTURE_SIZES) {
+          await env.storage.putObject(
+            publicPictureKey(picture.id, px),
+            readFileSync(join(demoDataDir(), "pictures", `post-${picture.drawing}-${px}.webp`)),
+            "image/webp",
+          );
+        }
+      }
+    };
+    await post({
+      id: DEMO_POST_IDS.report,
+      club: "svk",
+      group: "svk-f2017",
+      author: "erik",
+      kind: "match_report",
+      title: "Tajt match mot Kustens VK",
+      body: `Vi spelade två jämna set hemma i sporthallen. ${mentionToken(id("elsa"))} servade modigt, ${mentionToken(id("maja"))} räddade boll efter boll och ${mentionToken(id("alva"))} gjorde sin första smash.\n\n**Tack till alla** som hejade och till dem som stod i kiosken!`,
+      activityId: DEMO_MATCH_IDS.volleyballPlayed,
+      state: { publishedHoursAgo: 90 },
+      picture: {
+        id: DEMO_POST_PICTURE_IDS.report,
+        drawing: "volleyball",
+        alt: "En gul boll precis ovanför nätet i sporthallen",
+        state: "shown",
+      },
+    });
+    await post({
+      id: DEMO_POST_IDS.news,
+      club: "svk",
+      group: null,
+      author: "anna",
+      kind: "news",
+      title: "Prova på volleyboll i höst",
+      slug: "prova-pa-volleyboll-i-host",
+      body: "Alla mellan sju och tolv år är välkomna att prova. De första tre gångerna är gratis.\n\n- Ta med inneskor och vattenflaska\n- Bollar finns på plats",
+      state: { publishedHoursAgo: 30 },
+    });
+    await post({
+      id: DEMO_POST_IDS.waitingSenior,
+      club: "svk",
+      group: "svk-herr",
+      author: "johan",
+      kind: "blog",
+      title: "Så laddar vi för säsongen",
+      body: "Försäsongen är hårdast i benen och roligast i laget. Här är tre saker vi har lärt oss.",
+      state: { waiting: "needs_approval" },
+    });
+    await post({
+      id: DEMO_POST_IDS.reported,
+      club: "ikn",
+      group: "ikn-p2012",
+      author: "ahmed",
+      kind: "match_report",
+      title: "Rättvist mot Åbro BK",
+      body: "En match som levde till slutet. Killarna kämpade och hjälptes åt hela vägen.",
+      activityId: DEMO_MATCH_IDS.lastWeek,
+      state: { publishedHoursAgo: 8 * 24 },
+      picture: {
+        id: DEMO_POST_PICTURE_IDS.reported,
+        drawing: "football",
+        alt: "Ett mål på en grön plan i solsken",
+        state: "reported",
+      },
+    });
+    await post({
+      id: DEMO_POST_IDS.waitingTeen,
+      club: "ikn",
+      group: "ikn-p2012",
+      author: "oskar",
+      kind: "blog",
+      title: "Min första träning som målvakt",
+      body: "Jag trodde att det skulle vara lugnt. Det var det inte!",
+      state: { waiting: "minor_author" },
+      picture: {
+        id: DEMO_POST_PICTURE_IDS.held,
+        drawing: "football",
+        alt: "Målet sett från straffpunkten",
+        person: "oskar",
+        state: "consent_missing",
+      },
     });
   },
 };

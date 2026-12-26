@@ -7,6 +7,7 @@
 // that is written there. Shown when the agenda has an item for the budget.
 import type { Agenda, Budget } from "@laganda/shared";
 import { formatDateTime } from "@laganda/ui";
+import { openerClass, TextLink } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { getBudgets, getBudgetSettings, getMyClubs } from "../server/data.ts";
@@ -81,9 +82,7 @@ export async function MeetingBudget({
       data-testid="meeting-budget"
     >
       <h2 id="meeting-budget" className="flex flex-wrap items-center gap-2 font-semibold">
-        <a href={`/clubs/${clubId}/budget/versions/${version.id}`} className="underline">
-          {budget.name}
-        </a>
+        <TextLink href={`/clubs/${clubId}/budget/versions/${version.id}`}>{budget.name}</TextLink>
         <VersionStatus version={version} />
       </h2>
       {query.adopted ? <Notice>{t("budgets.adoptedNotice")}</Notice> : null}
@@ -94,9 +93,7 @@ export async function MeetingBudget({
       <BudgetPapers clubId={clubId} versionId={version.id} meetingId={agenda.meeting.id} />
       {manage && version.status !== "draft" ? (
         <details>
-          <summary className="cursor-pointer text-accent underline">
-            {t("budgets.papers.make")}
-          </summary>
+          <summary className={openerClass}>{t("budgets.papers.make")}</summary>
           <PapersForm clubId={clubId} versionId={version.id} meeting={meeting} />
         </details>
       ) : null}

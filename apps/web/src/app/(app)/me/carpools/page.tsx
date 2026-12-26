@@ -4,6 +4,7 @@
 // for first (with the driver's name, which a notice never carries).
 import { enumKey } from "@laganda/i18n";
 import { formatDateTime, personLabel, RoleBadge } from "@laganda/ui";
+import { GoLink, LinkButton } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass } from "../../../../components/action-form.tsx";
@@ -60,9 +61,7 @@ export default async function MyCarpoolsPage({ searchParams }: Props) {
                 data-testid="my-carpool"
               >
                 <p className="font-medium">
-                  <a href={`/activities/${item.activityId}`} className="underline">
-                    {item.activityTitle}
-                  </a>
+                  <GoLink href={`/activities/${item.activityId}`}>{item.activityTitle}</GoLink>
                 </p>
                 <p className="text-sm text-muted">
                   {item.clubName} · {when(item.startsAt, item.clubId)} ·{" "}
@@ -104,9 +103,7 @@ export default async function MyCarpoolsPage({ searchParams }: Props) {
         </ul>
       )}
       <p className="text-sm">
-        <a href="/me/expenses" className="underline">
-          {t("expenses.mine")}
-        </a>
+        <LinkButton href="/me/expenses">{t("expenses.mine")}</LinkButton>
       </p>
     </div>
   );

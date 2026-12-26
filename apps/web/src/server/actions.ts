@@ -17,6 +17,7 @@ import {
   CHAT_PUSH_SETTINGS,
   CHAT_REPORT_OUTCOMES,
   CHAT_REPORT_REASONS,
+  CLUB_ADMINISTRATORS_MAX,
   CLUB_PHONE_NUMBERS_MAX,
   CLUB_SETTINGS,
   type ClubSettingDefinition,
@@ -38,11 +39,14 @@ import {
   isLinkedGuardianshipKind,
   isUuid,
   linkedPersonInput,
+  type MatchFormatReference,
   MEMBER_EXPORT_COLUMNS,
   type MemberExportColumn,
   MEMBERSHIP_TYPES,
   NOTIFICATION_CATEGORIES,
+  parseEmailList,
   PICTURE_REMOVAL_REASONS,
+  type ProfileReference,
   QUESTION_TYPES,
   RegisterFilterSchema,
   RESPONSE_MODES,
@@ -62,18 +66,21 @@ import { BUDGET_ACTIONS } from "./budget-actions.ts";
 import { CASH_DESK_ACTIONS } from "./cash-desk-actions.ts";
 import { collectionInputOf } from "./collection-form.ts";
 import { FEE_ACTIONS } from "./fee-actions.ts";
-import { MATCH_ACTIONS } from "./match-actions.ts";
+import { HOSTING_ACTIONS } from "./hosting-actions.ts";
+import { formatReference, MATCH_ACTIONS } from "./match-actions.ts";
 import { PAYMENT_ACTIONS } from "./payment-actions.ts";
 import { PAYOUT_ACTIONS } from "./payout-actions.ts";
-import { detailsOf, PROFILE_ACTIONS } from "./profile-actions.ts";
+import { detailsOf, PROFILE_ACTIONS, profileReference } from "./profile-actions.ts";
+import { PUBLIC_POST_ACTIONS } from "./public-post-actions.ts";
 import { PUBLIC_SITE_ACTIONS } from "./public-site-actions.ts";
 import { safeReturnTo } from "./return-to.ts";
 import { recurrenceFrom, requestLeadFrom } from "./series-form.ts";
+import { SETUP_ACTIONS } from "./setup-actions.ts";
 import { TRAINING_ACTIONS } from "./training-actions.ts";
 import { WATCH_ACTIONS } from "./watch-actions.ts";
 
 export type { ApiCall, FormAction, InvalidForm } from "./form-action.ts";
-import type { FormAction, InvalidForm } from "./form-action.ts";
+import type { ApiCall, FormAction, InvalidForm } from "./form-action.ts";
 
 const text = (form: FormData, name: string): string => {
   const value = form.get(name);
@@ -84,6 +91,11 @@ const id = (form: FormData, name: string): string | null => {
   return isUuid(value) ? value : null;
 };
 const optional = (value: string) => (value === "" ? undefined : value);
+/** A person's name from a form, or null when a part is missing. */
+const nameFields = (form: FormData): Record<string, string> | null => {
+  const fields = ["givenName", "familyName"].map((field) => [field, text(form, field)] as const);
+  return fields.every(([, value]) => value !== "") ? Object.fromEntries(fields) : null;
+};
 const back = (form: FormData, fallback = "/") => safeReturnTo(text(form, "back"), fallback);
 const withParam = (path: string, key: string, value: string) =>
   `${path}${path.includes("?") ? "&" : "?"}${key}=${encodeURIComponent(value)}`;
@@ -484,9 +496,9 @@ function activityFieldsOf(form: FormData, clear: boolean) {
   };
 }
 /** The way home's minutes after the end (P2.7f); empty: none (cleared on edit). */
-function returnMinutesOf(form: FormData, clear: boolean) {
-  if (!form.has("carpoolReturnMinutes")) return {};
-  const value = text(form, "carpoolReturnMinutes");
+function returnMinutesOf(form: FormData, clear: boolean, field = "carpoolReturnMinutes") {
+  if (!form.has(field)) return {};
+  const value = text(form, field);
   const minutes = Number(value);
   if (value === "" || !Number.isInteger(minutes) || minutes < 0 || minutes > 240) {
     return clear ? { carpoolReturnMinutes: null } : {};
@@ -1398,7 +1410,6 @@ function groupFields(form: FormData) {
     name,
     kind,
     parentGroupId: id(form, "parentGroupId"),
-    sport: text(form, "sport") || null,
     level: text(form, "level") || null,
     genderCategory: oneOf(GENDER_CATEGORIES, text(form, "genderCategory")),
     ...numbers,
@@ -1414,18 +1425,48 @@ function groupFields(form: FormData) {
   };
 }
 
+/** What a new group does, as `ActivitySelect` writes it: a profile, and maybe a form of it. */
+export function groupActivity(
+  value: string,
+): { profile: ProfileReference | null; form: MatchFormatReference | null } | null {
+  if (!value) return { profile: null, form: null };
+  const [first = "", second, ...rest] = value.split(" ");
+  const profile = profileReference(first);
+  const form = second ? formatReference(second) : null;
+  return profile && (form || !second) && rest.length === 0 ? { profile, form } : null;
+}
+
+/** After the group is made: without its form it is still there, so the page to choose on follows. */
+const formOfNewGroup = (form: MatchFormatReference): ApiCall => ({
+  path: "",
+  pathFrom: (group) => {
+    const groupId = resultId(group);
+    return groupId && `/api/v1/groups/${groupId}/match-formats`;
+  },
+  method: "PUT",
+  body: { formats: [form] },
+  failedAt: (group) => `/groups/${resultId(group) ?? ""}/profile`,
+});
+
 const GROUP_ACTIONS: Record<string, FormAction> = {
   "create-group": {
     call: (form) => {
       const clubId = id(form, "clubId");
       const fields = groupFields(form);
-      return clubId && fields
-        ? { path: `/api/v1/clubs/${clubId}/groups`, method: "POST", body: fields }
-        : null;
+      const activity = groupActivity(text(form, "activity"));
+      if (!clubId || !fields || !activity) return null;
+      const created: ApiCall = {
+        path: `/api/v1/clubs/${clubId}/groups`,
+        method: "POST",
+        body: { ...fields, ...(activity.profile ? { profile: activity.profile } : {}) },
+      };
+      return activity.form ? [created, formOfNewGroup(activity.form)] : created;
     },
-    done: (form, result) => {
-      const created = resultId(result);
+    done: (form, _result, answers) => {
+      const created = resultId(answers?.[0]);
       if (!created) return back(form);
+      // The guide for new clubs adds several, one after the other.
+      if (text(form, "stay") === "1") return withParam(back(form), "added", "1");
       // A new collection goes on to its groups (P3.20).
       return text(form, "kind") === "collection"
         ? `/groups/${created}/collection?saved=1`
@@ -1691,8 +1732,16 @@ const CLUB_ACTIONS: Record<string, FormAction> = {
   "update-club-settings": {
     call: (form) => {
       const clubId = id(form, "clubId");
-      const timeZone = text(form, "timeZone");
       const defaultLocale = text(form, "defaultLocale");
+      // The guide for new clubs saves the language alone (one tap, ADR 0087).
+      if (clubId && defaultLocale && !form.has("timeZone")) {
+        return {
+          path: `/api/v1/clubs/${clubId}/settings`,
+          method: "PATCH",
+          body: { defaultLocale },
+        };
+      }
+      const timeZone = text(form, "timeZone");
       const address = {
         street: text(form, "street"),
         postalCode: text(form, "postalCode"),
@@ -3610,7 +3659,10 @@ const CARPOOL_ACTIONS: Record<string, FormAction> = {
           startLocationId: id(form, "startLocationId"),
           // The way home's default minutes (P2.7f); empty: none (15).
           ...(form.has("returnMinutes")
-            ? { returnMinutes: returnMinutesOf(form, true).carpoolReturnMinutes ?? null }
+            ? {
+                returnMinutes:
+                  returnMinutesOf(form, true, "returnMinutes").carpoolReturnMinutes ?? null,
+              }
             : {}),
         },
       };
@@ -3639,10 +3691,29 @@ const CARPOOL_ACTIONS: Record<string, FormAction> = {
       return {
         path: "/api/v1/me/expense-claims",
         method: "POST",
-        body: { clubId, groupId, offerIds },
+        body: {
+          clubId,
+          groupId,
+          offerIds,
+          ...(id(form, "projectId") ? { projectId: id(form, "projectId") } : {}),
+        },
       };
     },
     done: (form) => withParam(back(form, "/me/expenses"), "submitted", "1"),
+  },
+  // What a claim is booked on; an empty choice is none (or the group's own).
+  "expense-accounting": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const claimId = id(form, "claimId");
+      if (!clubId || !claimId) return null;
+      return {
+        path: `/api/v1/clubs/${clubId}/expense-claims/${claimId}/accounting`,
+        method: "PATCH",
+        body: { projectId: id(form, "projectId"), costCentreId: id(form, "costCentreId") },
+      };
+    },
+    done: (form) => withParam(back(form), "accountingSaved", "1"),
   },
   "expense-decide": {
     call: (form) => {
@@ -4179,12 +4250,15 @@ const PICTURE_ACTIONS: Record<string, FormAction> = {
 
 export const FORM_ACTIONS: Record<string, FormAction> = {
   ...ACCOUNTING_ACTIONS,
+  ...SETUP_ACTIONS,
   ...PAYMENT_ACTIONS,
   ...PAYOUT_ACTIONS,
   ...FEE_ACTIONS,
   ...AUTOMATION_ACTIONS_MAP,
   ...WATCH_ACTIONS,
+  ...HOSTING_ACTIONS,
   ...PUBLIC_SITE_ACTIONS,
+  ...PUBLIC_POST_ACTIONS,
   ...CASH_DESK_ACTIONS,
   ...BUDGET_ACTIONS,
   ...MATCH_ACTIONS,
@@ -4238,6 +4312,16 @@ export const FORM_ACTIONS: Record<string, FormAction> = {
     },
     done: (form) => withParam(back(form), "saved", "contact"),
   },
+  "update-name": {
+    call: (form) => {
+      const personId = id(form, "personId");
+      const body = nameFields(form);
+      return personId && body
+        ? { path: `/api/v1/people/${personId}/name`, method: "PATCH", body }
+        : null;
+    },
+    done: (form) => withParam(back(form), "saved", "name"),
+  },
   "request-email-change": {
     call: (form) => {
       const email = text(form, "email");
@@ -4262,7 +4346,10 @@ export const FORM_ACTIONS: Record<string, FormAction> = {
     call: (form) => ({
       path: "/api/v1/me/profile",
       method: "PUT",
-      body: { birthDate: text(form, "birthDate") },
+      body: {
+        birthDate: text(form, "birthDate"),
+        ...nameFields(form),
+      },
     }),
     done: (form) => back(form),
   },
@@ -4334,23 +4421,31 @@ export const FORM_ACTIONS: Record<string, FormAction> = {
     done: (form) => back(form),
   },
   "create-club": {
-    call: (form) => ({
-      path: "/api/v1/clubs",
-      method: "POST",
-      body: {
-        name: text(form, "name"),
-        shortName: optional(text(form, "shortName")),
-        slug: text(form, "slug"),
-        country: text(form, "country"),
-        joinPolicy: optional(text(form, "joinPolicy")),
-        secondAdministratorEmail: optional(text(form, "secondAdministratorEmail")),
-        clubTypeId: id(form, "clubTypeId") ?? undefined,
-      },
-    }),
+    call: (form) => {
+      // Several addresses in one field; the page names those that are not
+      // addresses, from the kept form (never in the URL).
+      const list = parseEmailList(text(form, "administratorEmails"));
+      const refused = (code: string) => ({ invalid: code, fields: { administratorEmails: code } });
+      if (list.invalid.length > 0) return refused("emails_invalid");
+      if (list.emails.length > CLUB_ADMINISTRATORS_MAX) return refused("emails_too_many");
+      return {
+        path: "/api/v1/clubs",
+        method: "POST",
+        body: {
+          name: text(form, "name"),
+          shortName: optional(text(form, "shortName")),
+          slug: text(form, "slug"),
+          country: text(form, "country"),
+          joinPolicy: optional(text(form, "joinPolicy")),
+          ...(list.emails.length > 0 ? { administratorEmails: list.emails } : {}),
+          clubTypeId: id(form, "clubTypeId") ?? undefined,
+        },
+      };
+    },
     done: (_form, result) => {
       const r = result as { outcome?: string; club?: { id: string } } | null;
       return r?.outcome === "created" && r.club && isUuid(r.club.id)
-        ? `/clubs/${r.club.id}?created=1`
+        ? `/clubs/${r.club.id}/setup?created=1`
         : "/?creationRequested=1";
     },
   },

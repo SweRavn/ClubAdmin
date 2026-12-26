@@ -18,6 +18,11 @@
 // `## Heading {#section}`, pictures by the ID of a screenshot, alone on
 // their line, `![what it shows](shot:id)`, and a note "worth knowing", the
 // lines of which start with `> `. Elsewhere all of these are plain text.
+//
+// P3.28 adds, only where the text can have pictures (`{ pictures: true }`,
+// ADR 0088): a picture alone on its line, `![what it shows](picture:<uuid>)`.
+// Whoever stores the text checks that the pictures are its own. The way back
+// from the tree to text is markdown-write.ts.
 
 type InlineOf<Extra> =
   | { type: "text"; text: string }
@@ -39,8 +44,18 @@ interface SettingMarker {
 
 export type MarkdownInline = InlineOf<SettingMarker>;
 
+/** A picture of the text's own, by its ID; `alt` says what it shows and may be empty. */
+export interface MarkdownPicture {
+  type: "picture";
+  id: string;
+  alt: string;
+}
+
 export type MarkdownBlock =
-  { type: "heading"; level: 1 | 2 | 3; children: MarkdownInline[] } | BlockOf<MarkdownInline>;
+  | { type: "heading"; level: 1 | 2 | 3; children: MarkdownInline[] }
+  | BlockOf<MarkdownInline>
+  /** Only with `{ pictures: true }`. */
+  | MarkdownPicture;
 
 /** A link to another help page, or to a section of it (`page` is null: of the same page). */
 export interface HelpLink {
@@ -64,7 +79,7 @@ type AnyBlock =
   | { type: "heading"; level: 1 | 2 | 3; section?: string | null; children: AnyInline[] }
   | BlockOf<AnyInline>
   | { type: "note"; children: AnyInline[] }
-  | { type: "picture"; id: string; alt: string };
+  | MarkdownPicture;
 
 /** Whether a link target is allowed (https or mailto). */
 export function safeHref(href: string): string | null {
@@ -82,6 +97,8 @@ export function safeHref(href: string): string | null {
 export interface MarkdownOptions {
   /** Parse settings markers (governing documents). */
   settings?: boolean;
+  /** Parse pictures alone on their line (texts with pictures of their own, ADR 0088). */
+  pictures?: boolean;
   /** Parse the help pages' additions (packages/help only). */
   help?: boolean;
 }
@@ -90,6 +107,8 @@ const HELP_ID = "[a-z][a-z0-9]*(?:-[a-z0-9]+)*";
 const HELP_HREF = new RegExp(`^help:(${HELP_ID})?(?:#(${HELP_ID}))?$`);
 const HELP_SECTION = new RegExp(`^(.*\\S)\\s+\\{#(${HELP_ID})\\}$`);
 const HELP_PICTURE = new RegExp(`^!\\[([^\\]\\n]+)\\]\\(shot:(${HELP_ID})\\)$`);
+const PICTURE =
+  /^!\[([^\]\n]*)\]\(picture:([0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})\)\s*$/;
 const HELP_NOTE = /^>\s?(.*)$/;
 const SETTING_MARKER = /^\{\{setting\s+([a-z][a-z0-9_]{0,63})\s*=\s*([^{}\n]{0,500}?)\s*\}\}/;
 const HEADING = /^(#{1,3})\s+(.*)$/;
@@ -202,8 +221,56 @@ export function parseMarkdown(
   source: string,
   options: MarkdownOptions = {},
 ): MarkdownBlock[] | HelpBlock[] {
-  const blocks: AnyBlock[] = [];
-  const lines = source.replace(/\r\n?/g, "\n").split("\n");
+  return blocksOf(linesOf(source), options).map(({ block }) => block) as
+    MarkdownBlock[] | HelpBlock[];
+}
+
+/** A block with the text it was read from, and what stood between it and the block before. */
+export interface MarkdownPart {
+  block: MarkdownBlock;
+  text: string;
+  before: string;
+}
+
+/** As parseMarkdown, for the editor: a block nobody changed is written back as it was. */
+export function markdownParts(
+  source: string,
+  options: Omit<MarkdownOptions, "help"> = {},
+): MarkdownPart[] {
+  const lines = linesOf(source);
+  let next = 0;
+  return blocksOf(lines, options).map(({ block, first, last }) => {
+    const text = lines.slice(first, last + 1).join("\n");
+    const before = lines.slice(next, first).map((line) => `${line}\n`);
+    // The break that ends the line of the block before.
+    const gap = `${next > 0 ? "\n" : ""}${before.join("")}`;
+    next = last + 1;
+    return { block: block as MarkdownBlock, text, before: gap };
+  });
+}
+
+const linesOf = (source: string) => source.replace(/\r\n?/g, "\n").split("\n");
+
+/** The blocks with their first and last line. */
+function blocksOf(
+  lines: readonly string[],
+  options: MarkdownOptions,
+): { block: AnyBlock; first: number; last: number }[] {
+  const found: { block: AnyBlock; first: number; last: number }[] = [];
+  // The lines of the block being read.
+  let first = -1;
+  let last = -1;
+  const blocks = {
+    push(block: AnyBlock) {
+      found.push({ block, first, last });
+      first = -1;
+    },
+  };
+  /** The line belongs to the block being read, or begins one. */
+  const take = (at: number) => {
+    if (first < 0) first = at;
+    last = at;
+  };
   let paragraph: string[] = [];
   let list: { ordered: boolean; items: string[] } | null = null;
   let note: string[] = [];
@@ -229,7 +296,7 @@ export function parseMarkdown(
     }
     note = [];
   };
-  for (const raw of lines) {
+  for (const [at, raw] of lines.entries()) {
     const line = raw.replace(/\s+$/, "");
     if (options.help) {
       const noted = HELP_NOTE.exec(line);
@@ -239,14 +306,24 @@ export function parseMarkdown(
         endList();
       }
       if (noted) {
+        take(at);
         note.push(noted[1]!);
         continue;
       }
       endNote();
       if (picture) {
+        take(at);
         blocks.push({ type: "picture", id: picture[2]!, alt: picture[1]! });
         continue;
       }
+    }
+    const picture = options.pictures ? PICTURE.exec(line) : null;
+    if (picture) {
+      endParagraph();
+      endList();
+      take(at);
+      blocks.push({ type: "picture", id: picture[2]!.toLowerCase(), alt: picture[1]!.trim() });
+      continue;
     }
     const heading = HEADING.exec(line);
     const bullet = heading ? null : BULLET.exec(line);
@@ -259,6 +336,7 @@ export function parseMarkdown(
       endList();
       const level = heading[1]!.length as 1 | 2 | 3;
       const title = heading[2]!.trim();
+      take(at);
       const named = options.help ? HELP_SECTION.exec(title) : null;
       blocks.push({
         type: "heading",
@@ -270,23 +348,26 @@ export function parseMarkdown(
       endParagraph();
       const ordered = numbered !== null;
       if (list && list.ordered !== ordered) endList();
+      take(at);
       list ??= { ordered, items: [] };
       list.items.push((bullet ?? numbered)![1]!);
     } else if (list && /^\s{2,}\S/.test(raw)) {
       // An indented line continues the list item.
+      take(at);
       list.items[list.items.length - 1] += `\n${line.trim()}`;
     } else {
       endList();
+      take(at);
       paragraph.push(line);
     }
   }
   endParagraph();
   endList();
   endNote();
-  return blocks as MarkdownBlock[] | HelpBlock[];
+  return found;
 }
 
-/** The text without markup (previews, push never uses it). */
+/** The text without markup (previews, search; push never uses it); a picture is its description. */
 export function markdownToPlain(
   source: string,
   options: Omit<MarkdownOptions, "help"> = {},
@@ -305,7 +386,11 @@ export function markdownToPlain(
       .join("");
   return parseMarkdown(source, options)
     .map((b) =>
-      b.type === "list" ? b.items.map((i) => inline(i)).join(" · ") : inline(b.children),
+      b.type === "list"
+        ? b.items.map((i) => inline(i)).join(" · ")
+        : b.type === "picture"
+          ? b.alt
+          : inline(b.children),
     )
     .join(" ")
     .replace(/\s+/g, " ")
@@ -323,7 +408,34 @@ export function settingMarkers(source: string): { key: string; value: string }[]
   };
   for (const block of parseMarkdown(source, { settings: true })) {
     if (block.type === "list") block.items.forEach(walk);
-    else walk(block.children);
+    else if (block.type !== "picture") walk(block.children);
   }
   return out;
+}
+
+/** The pictures a text refers to, each once, in order, with the first description there is. */
+export function pictureReferences(source: string): { id: string; alt: string }[] {
+  const found = new Map<string, string>();
+  // Most texts have none: they are not parsed.
+  if (!source.includes("](picture:")) return [];
+  for (const block of parseMarkdown(source, { pictures: true })) {
+    if (block.type === "picture") found.set(block.id, found.get(block.id) || block.alt);
+  }
+  return [...found].map(([id, alt]) => ({ id, alt }));
+}
+
+/**
+ * The text with its pictures' IDs exchanged (a copy with pictures of its
+ * own); everything else is as it was, to the byte. A picture that is not in
+ * the map keeps its ID: whoever copies the pictures has all of them.
+ */
+export function remapPictures(source: string, ids: ReadonlyMap<string, string>): string {
+  return source
+    .split(/(\r\n?|\n)/)
+    .map((line) => {
+      const id = PICTURE.exec(line)?.[2];
+      const to = id && ids.get(id.toLowerCase());
+      return to ? line.replace(`](picture:${id})`, `](picture:${to})`) : line;
+    })
+    .join("");
 }

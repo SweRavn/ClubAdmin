@@ -6,11 +6,11 @@
 // marked, and copy it, save it as a template or remove it while untouched.
 import { enumKey } from "@laganda/i18n";
 import type { ProgrammeTimeline } from "@laganda/shared";
+import { BackLink, Choices, LinkButton, TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {
   ActionForm,
-  buttonClass,
   inputClass,
   secondaryButtonClass,
 } from "../../../../../../components/action-form.tsx";
@@ -59,19 +59,15 @@ export default async function ProgrammePage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6" data-testid="programme-page">
       <div className="space-y-1">
-        <p className="text-sm text-muted">
-          <a href={`/clubs/${club.id}`} className="underline">
-            {club.name}
-          </a>
-          {programme.groups.map((g) => (
-            <span key={g.id}>
-              {" · "}
-              <a href={`/groups/${g.id}/programmes`} className="underline">
+        {programme.groups.length > 0 ? (
+          <p className="flex flex-wrap gap-x-4">
+            {programme.groups.map((g) => (
+              <BackLink key={g.id} href={`/groups/${g.id}/programmes`}>
                 {g.name}
-              </a>
-            </span>
-          ))}
-        </p>
+              </BackLink>
+            ))}
+          </p>
+        ) : null}
         <PageHeading
           helpTopic="programmes.plan"
           className="text-2xl font-semibold"
@@ -87,9 +83,7 @@ export default async function ProgrammePage({ params, searchParams }: Props) {
           {programme.eventId ? (
             <>
               {" · "}
-              <a href={`/events/${programme.eventId}`} className="underline">
-                {t("programmes.event")}
-              </a>
+              <TextLink href={`/events/${programme.eventId}`}>{t("programmes.event")}</TextLink>
             </>
           ) : null}
         </p>
@@ -100,19 +94,18 @@ export default async function ProgrammePage({ params, searchParams }: Props) {
       ) : null}
 
       {programme.days.length > 1 ? (
-        <nav className="flex flex-wrap gap-2" aria-label={t("programmes.days")}>
+        <Choices aria-label={t("programmes.days")}>
           {programme.days.map((d) => (
             <a
               key={d}
               href={`/clubs/${club.id}/programmes/${programme.id}?day=${d}`}
               aria-current={d === day ? "page" : undefined}
-              className={d === day ? buttonClass : secondaryButtonClass}
               data-testid={`programme-day-${d}`}
             >
               {dayName(d)}
             </a>
           ))}
-        </nav>
+        </Choices>
       ) : null}
 
       {columns.length === 0 ? (
@@ -136,9 +129,9 @@ export default async function ProgrammePage({ params, searchParams }: Props) {
                     <p className="text-sm text-muted">
                       {time(item.activity.startsAt)}–{time(item.activity.endsAt)}
                     </p>
-                    <a href={`/activities/${item.activity.id}`} className="font-medium underline">
+                    <TextLink href={`/activities/${item.activity.id}`}>
                       {item.activity.title}
-                    </a>
+                    </TextLink>
                     {item.activity.status === "cancelled" ? (
                       <span className="ml-2 text-sm text-danger">{t("activities.cancelled")}</span>
                     ) : null}
@@ -167,13 +160,12 @@ export default async function ProgrammePage({ params, searchParams }: Props) {
 
       {programme.canManage ? (
         <section className="max-w-lg space-y-4 border-t border-border pt-4">
-          <a
+          <LinkButton
             href={`/clubs/${club.id}/programmes/${programme.id}/copy`}
-            className={secondaryButtonClass}
             data-testid="programme-copy"
           >
             {t("programmes.copy")}
-          </a>
+          </LinkButton>
           <ActionForm
             action="programme-template-create"
             back={here}

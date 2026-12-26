@@ -3,6 +3,7 @@
 // who manage it upload a new version, rename it, set a deletion date,
 // change to whom it is shown and delete it.
 import { formatDateTime, personLabel } from "@laganda/ui";
+import { GoLink, LinkButton } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import {
@@ -57,10 +58,8 @@ export default async function DocumentPage({ params, searchParams }: Props) {
         <nav aria-label={t("documents.path")} className="text-sm text-muted">
           {detail.path.map((p, i) => (
             <span key={p.id}>
-              {i > 0 ? " / " : ""}
-              <a href={`/clubs/${clubId}/folders/${p.id}`} className="underline">
-                {p.name}
-              </a>
+              {i > 0 ? " " : ""}
+              <GoLink href={`/clubs/${clubId}/folders/${p.id}`}>{p.name}</GoLink>
             </span>
           ))}
         </nav>
@@ -82,13 +81,13 @@ export default async function DocumentPage({ params, searchParams }: Props) {
       {query.uploaded ? <Notice>{t("documents.uploaded")}</Notice> : null}
       {query.saved ? <Notice>{t("documents.saved")}</Notice> : null}
       {document.current ? (
-        <a
+        <LinkButton
           href={downloadHref(clubId, document.id)}
-          className={buttonClass}
+          look="primary"
           data-testid="download-current"
         >
           {t("documents.downloadCurrent", { size: formatSize(document.current.size, locale) })}
-        </a>
+        </LinkButton>
       ) : (
         <p className="text-sm text-muted">{t("documents.notReady")}</p>
       )}
@@ -109,9 +108,9 @@ export default async function DocumentPage({ params, searchParams }: Props) {
               </span>
               <VersionState version={v} />
               {v.status === "clean" ? (
-                <a href={downloadHref(clubId, document.id, v.id)} className="ml-auto underline">
+                <LinkButton href={downloadHref(clubId, document.id, v.id)} className="ml-auto">
                   {t("documents.download")}
-                </a>
+                </LinkButton>
               ) : null}
             </li>
           ))}

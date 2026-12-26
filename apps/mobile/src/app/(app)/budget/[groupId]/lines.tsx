@@ -27,6 +27,7 @@ import {
   FormError,
   formErrorsOf,
   mergeErrors,
+  SaveButton,
   TextField,
   useOnline,
 } from "../../../../components/form.tsx";
@@ -168,12 +169,11 @@ function Lines({
       <ActionError error={save.error} retry={() => save.reset()}>
         <FormError errors={mergeErrors({}, formErrorsOf(save.error))} />
       </ActionError>
-      {save.isSuccess && changes.length === 0 ? (
-        <Muted testID="budget-lines-saved">{t("budgets.saved")}</Muted>
-      ) : null}
       {!online ? <Muted>{t("cashDesks.app.needsCoverage")}</Muted> : null}
-      <Button
+      <SaveButton
         label={t("budgets.save")}
+        changed={changes.length > 0 || invalid.length > 0}
+        saved={save.isSuccess}
         onPress={() => save.mutate(changes, { onSuccess: () => setTyped({}) })}
         busy={save.isPending}
         disabled={!online || changes.length === 0 || invalid.length > 0}

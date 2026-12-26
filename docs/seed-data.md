@@ -341,7 +341,7 @@ schedule (Ola left two years ago).
   Erik has written six exercises for SVK and the session "Volleyboll 9 år —
   hösttermin" of them (80 of 90 minutes, with a break), shown to the club's
   leaders, and "Hoppserve steg för steg", still his draft. "Fingerslag i
-  trianglar" has a film link and a drawing made for the demo
+  trianglar" has a film link and, inside its instructions, a drawing made for the demo
   (`docs/demodata/training/`, written only when the seed has object storage).
   Open `/clubs/<svk>/training` as Erik, or as Johan, who does not see the
   draft. The session is the plan of F2017's weekly series from today, with the
@@ -568,8 +568,9 @@ schedule (Ola left two years ago).
   meeting ("Årsmöte", its decision linked, discharge granted); this year has
   about thirty posted vouchers (fees, grants, hall rent, a DKK cup fee at
   the manual rate 1.55, a wrong voucher and its reversal), cost centres for
-  F2017, Minivolley and Herr, periods locked through the end of the month
-  before last and two drafts. Sara (treasurer) has asked to **reopen** last
+  F2017, Minivolley and Herr, two projects (the autumn cup, linked to its
+  event, and the cup in Odense) with posted income and costs, periods locked
+  through the end of the month before last and two drafts. Sara (treasurer) has asked to **reopen** last
   year with Anna and Mikael (auditor) as signers; Anna has approved, so the
   request waits for Mikael. FIL keeps its books in NOK with the Norwegian
   chart (`no.sports_club`, accrual), with a SEK voucher at the rate 0.98,
@@ -609,7 +610,7 @@ schedule (Ola left two years ago).
   `/clubs/<ikn>/activity-profiles` as Göran, and the group's profile and
   parts from P2012's page as Göran or Ahmed.
 - **Volleyball's forms** (P3.24, `apps/api/src/seed/steps/matches.ts`):
-  Minivolley plays Kidsvolley level 2, F2017 4 v 4 levels 5 and 4, Herr
+  Minivolley plays Kidsvolley level 2, F2017 4 v 4 levels 5 and 6, Herr
   senior six a side and beach. F2017 has played Kustens VK at level 5 (25–17,
   21–25), with six players who rotated: `/activities/<match>/match` as Erik.
   They meet Norrby VK today, with nothing documented yet, and Anna has added the club's words to level 5's card. Try
@@ -640,6 +641,15 @@ schedule (Ola left two years ago).
   preview in Norwegian in `classic`. Try the settings as Anna
   (`/clubs/<svk>/public-site`) and the team's as Erik
   (`/groups/<svk-f2017>/public-page`).
+  Posts (part B): Erik's match report about F2017's match against Kustens VK
+  with a drawing, naming Elsa and Maja and calling Alva "en spelare"; Anna's
+  news "Prova på volleyboll i höst"; and Johan's post in Herr senior, whose
+  members may write, waiting for somebody who may publish (Anna or Sara). In
+  IK Norrbacka Oskar's post waits for Ahmed, who sees that its picture cannot
+  be shown (Oskar has said yes, no guardian has), and a visitor has reported
+  the picture of Ahmed's match report, so it is hidden until Karin has looked.
+  Read them as a visitor at `/c/strandvikens-vk/news`, and decide on
+  `/clubs/<club>/public-site` or the team's page.
 - **Facility booking** (P3.15 part A, `apps/api/src/seed/steps/bookings.ts`):
   Strandvikens sporthall can be booked as the whole hall, two halves and
   three courts (six units), open 07–22. Groups book directly except on

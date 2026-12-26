@@ -6,6 +6,7 @@
 // ADR 0022): those the viewer may not see are left out.
 import { enumKey } from "@laganda/i18n";
 import { PersonName, RoleBadge } from "@laganda/ui";
+import { LinkButton, RowLink } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -31,11 +32,6 @@ export default async function ReachedMembersPage({ params, searchParams }: Props
   return (
     <div className="space-y-6" data-testid="reached-page">
       <div className="space-y-2">
-        <p className="text-sm text-muted">
-          <a href={`/groups/${group.id}`} className="underline">
-            {group.name}
-          </a>
-        </p>
         <PageHeading helpTopic="groups.sections">
           {t("sections.reachedHeading", { group: group.name })}
         </PageHeading>
@@ -56,9 +52,7 @@ export default async function ReachedMembersPage({ params, searchParams }: Props
                 href={`/people/${m.person.id}?clubId=${group.clubId}`}
                 protectedLabel={protectedLabel}
               />
-              <a href={`/groups/${m.group.id}`} className="text-sm text-accent underline">
-                {m.group.name}
-              </a>
+              <RowLink href={`/groups/${m.group.id}`}>{m.group.name}</RowLink>
               {m.functions
                 .filter((fn) => fn !== "member")
                 .map((fn) => (
@@ -70,13 +64,12 @@ export default async function ReachedMembersPage({ params, searchParams }: Props
       )}
       {page.nextCursor ? (
         <p>
-          <a
+          <LinkButton
             href={`/groups/${group.id}/reached?cursor=${page.nextCursor}`}
-            className="underline"
             data-testid="reached-more"
           >
             {t("common.loadMore")}
-          </a>
+          </LinkButton>
         </p>
       ) : null}
     </div>

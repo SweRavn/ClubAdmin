@@ -9,13 +9,44 @@ import { useLocale, useTranslations } from "use-intl";
 import { type MyClaim, useClaimReceipt } from "../api/expenses.ts";
 import type { PurchaseClaimWrite } from "../api/purchase-claims.ts";
 import { categoryLabel, parseAmountInput, useCalendarDate, useCashMoney } from "./cash-desks.tsx";
-import { FormError, formErrorsOf, useOnline } from "./form.tsx";
+import { Choice, FormError, formErrorsOf, useOnline } from "./form.tsx";
 import { Body, LinkButton, Muted, Row } from "./ui.tsx";
 
 type Claim = Pick<
   MyClaim,
   "id" | "clubId" | "currency" | "lines" | "receipts" | "receiptStatus" | "explanation"
 >;
+
+/** "No project" among the choices. */
+const NO_PROJECT = "none";
+
+/** The project a claim or a cash desk entry belongs to, by name; nothing in a club without projects. */
+export function ProjectChoice({
+  projects,
+  value,
+  onChange,
+}: {
+  /** Missing in what an app update finds in the phone's cache. */
+  projects: readonly { id: string; name: string }[] | undefined;
+  value: string | null;
+  onChange: (projectId: string | null) => void;
+}) {
+  const t = useTranslations();
+  if (!projects || projects.length === 0) return null;
+  return (
+    <Choice<string>
+      label={t("expenses.project.label")}
+      hint={t("expenses.project.hint")}
+      name="expense-project"
+      value={value ?? NO_PROJECT}
+      onChange={(next) => onChange(next === NO_PROJECT ? null : next)}
+      options={[
+        { value: NO_PROJECT, label: t("expenses.project.none") },
+        ...projects.map((p) => ({ value: p.id, label: p.name })),
+      ]}
+    />
+  );
+}
 
 export function ClaimLines({ claim }: { claim: Claim }) {
   const t = useTranslations();

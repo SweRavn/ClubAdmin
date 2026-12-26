@@ -11,6 +11,7 @@ import { randomUUID } from "node:crypto";
 import { enumKey } from "@laganda/i18n";
 import { DUTY_VISIBILITIES } from "@laganda/shared";
 import { personLabel } from "@laganda/ui";
+import { LinkButton, openerClass } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -95,11 +96,6 @@ export default async function GroupDutiesPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-8">
       <div>
-        <p className="text-sm">
-          <a href={`/groups/${group.id}`} className="underline">
-            {group.name}
-          </a>
-        </p>
         <PageHeading helpTopic="duties.plan">{t("duties.title")}</PageHeading>
       </div>
       <FormError code={query.error} />
@@ -247,9 +243,7 @@ export default async function GroupDutiesPage({ params, searchParams }: Props) {
           {clubs.clubs
             .find((c) => c.club.id === group.clubId)
             ?.permissions.includes("club.duty_types.manage") ? (
-            <a href={`/clubs/${group.clubId}/duties`} className="underline">
-              {t("duties.addTypes")}
-            </a>
+            <LinkButton href={`/clubs/${group.clubId}/duties`}>{t("duties.addTypes")}</LinkButton>
           ) : null}
         </p>
       ) : null}
@@ -389,13 +383,12 @@ export default async function GroupDutiesPage({ params, searchParams }: Props) {
               </tbody>
             </table>
           ) : null}
-          <a
+          <LinkButton
             href={`/api/v1/clubs/${group.clubId}/groups/${group.id}/duty-stats?seasonId=${season.id}`}
-            className="text-sm underline"
             data-testid="duty-stats"
           >
             {t("duties.statistics")}
-          </a>
+          </LinkButton>
         </section>
       ) : null}
 
@@ -444,9 +437,7 @@ export default async function GroupDutiesPage({ params, searchParams }: Props) {
           )}
           {players.length > 0 ? (
             <details data-testid="duty-buyout-by-hand">
-              <summary className="cursor-pointer text-sm underline">
-                {t("duties.buyout.markTitle")}
-              </summary>
+              <summary className={openerClass}>{t("duties.buyout.markTitle")}</summary>
               <p className="mt-2 max-w-prose text-sm text-muted">{t("duties.buyout.markHint")}</p>
               <ActionForm
                 key={buyouts.items[0]?.id ?? "none"}

@@ -17,7 +17,7 @@ import type {
   AutomationInstallationList,
   AutomationRunPage,
   GroupAppletList,
-  NotificationSettingsResponse,
+  MessageAutomations,
 } from "@laganda/shared";
 import { clubAppletPrefix, uuidv7 } from "@laganda/shared";
 import type { InjectOptions } from "fastify";
@@ -624,9 +624,9 @@ describe("what the club sends, in the notification settings (#34)", () => {
   it("names the enabled automations that write to the reader, a group's in the group only", async () => {
     const b = await clubWithTeams();
     const settings = async (person: string) => {
-      const res = await api(person, "GET", "/me/notification-settings");
+      const res = await api(person, "GET", "/me/message-automations");
       expect(res.statusCode, res.body).toBe(200);
-      return res.json<NotificationSettingsResponse>().fromClubs;
+      return res.json<MessageAutomations>().clubs;
     };
     expect(await settings(b.player.id)).toEqual([]);
     const page = (await api(b.club.manager.id, "GET", "/applets?limit=50")).json<AppletPage>();

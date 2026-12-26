@@ -3,6 +3,7 @@
 // day with a column per space or a week, and asking for a time. Everyone in
 // the club sees which group has a time, and otherwise only that it is let.
 import { addDays, isoWeekday, isUuid, localDate } from "@laganda/shared";
+import { Choices, LinkButton } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { inputClass, secondaryButtonClass } from "../../../../../components/action-form.tsx";
@@ -59,9 +60,9 @@ export default async function FacilitiesPage({ params, searchParams }: Props) {
         {places?.canManage ? (
           <p>
             {t("facilities.noneManage")}{" "}
-            <a href={`/clubs/${club.id}/locations`} className="underline">
+            <LinkButton href={`/clubs/${club.id}/locations`}>
               {t("facilities.toLocations")}
-            </a>
+            </LinkButton>
           </p>
         ) : null}
       </div>
@@ -104,44 +105,37 @@ export default async function FacilitiesPage({ params, searchParams }: Props) {
         <p className="max-w-prose text-sm text-muted">{t("facilities.intro")}</p>
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           {places.canRead ? (
-            <a href={`${path}/requests`} className="underline" data-testid="booking-requests-link">
+            <LinkButton href={`${path}/requests`} data-testid="booking-requests-link">
               {places.waiting
                 ? t("facilities.requestsWaiting", { count: places.waiting })
                 : t("facilities.requests")}
-            </a>
+            </LinkButton>
           ) : null}
-          <a href="/me/bookings" className="underline">
-            {t("facilities.mine")}
-          </a>
+          <LinkButton href="/me/bookings">{t("facilities.mine")}</LinkButton>
           {places.canManage ? (
-            <a
+            <LinkButton
               href={`${path}/${place.locationId}/settings`}
-              className="underline"
               data-testid="booking-settings-link"
             >
               {t("facilities.settings", { place: place.name })}
-            </a>
+            </LinkButton>
           ) : null}
         </p>
       </div>
       {whos.length === 0 ? <FormError code={query.error} /> : null}
 
       {places.items.length > 1 ? (
-        <nav aria-label={t("facilities.places")}>
-          <ul className="flex flex-wrap gap-2">
-            {places.items.map((p) => (
-              <li key={p.id}>
-                <a
-                  href={link({ placeId: p.id })}
-                  aria-current={p.id === place.id ? "page" : undefined}
-                  className={`inline-block ${secondaryButtonClass} ${p.id === place.id ? "bg-accent-soft font-medium" : ""}`}
-                >
-                  {p.name}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <Choices aria-label={t("facilities.places")}>
+          {places.items.map((p) => (
+            <a
+              key={p.id}
+              href={link({ placeId: p.id })}
+              aria-current={p.id === place.id ? "page" : undefined}
+            >
+              {p.name}
+            </a>
+          ))}
+        </Choices>
       ) : null}
 
       <section aria-labelledby="calendar-title" className="space-y-3">
@@ -154,15 +148,15 @@ export default async function FacilitiesPage({ params, searchParams }: Props) {
               )}
         </h2>
         <div className="flex flex-wrap items-end gap-3 text-sm">
-          <a href={link({ date: addDays(date, -step) })} className="underline">
+          <LinkButton href={link({ date: addDays(date, -step) })}>
             {view === "week" ? t("facilities.earlierWeek") : t("facilities.earlierDay")}
-          </a>
-          <a href={link({ date: addDays(date, step) })} className="underline">
+          </LinkButton>
+          <LinkButton href={link({ date: addDays(date, step) })}>
             {view === "week" ? t("facilities.laterWeek") : t("facilities.laterDay")}
-          </a>
-          <a href={link({ view: view === "week" ? "day" : "week" })} className="underline">
+          </LinkButton>
+          <LinkButton href={link({ view: view === "week" ? "day" : "week" })}>
             {view === "week" ? t("facilities.day") : t("facilities.week")}
-          </a>
+          </LinkButton>
           <form method="get" className="flex items-end gap-2">
             <input type="hidden" name="placeId" value={place.id} />
             <input type="hidden" name="view" value={view} />

@@ -136,6 +136,23 @@ const groupBookingR: Resource = {
   renterPersonId: null,
 };
 const rentalR: Resource = { ...groupBookingR, group: null, renterPersonId: renterSet.personId };
+// Posts on the public page (P3.11 part B): the team's, by a member of it, by
+// a young member, and the club's news.
+const writerSet = relationships({
+  ...member(),
+  groups: [{ clubId: club, groupId: team, function: "member" }],
+});
+const formerWriterSet = relationships({ ...member() });
+const teamPostR: Resource = {
+  kind: "public_post",
+  clubId: club,
+  postId: uuidv7(),
+  group: { clubId: club, groupId: team, ancestorIds: [section] },
+  authorPersonId: writerSet.personId,
+};
+const wardsPostR: Resource = { ...teamPostR, authorPersonId: ward };
+const formerWritersPostR: Resource = { ...teamPostR, authorPersonId: formerWriterSet.personId };
+const newsPostR: Resource = { ...teamPostR, group: null, authorPersonId: null };
 const archivedTeamR = groupResource(club, team, { ancestorIds: [section], archived: true });
 const coOwnersTeamR = groupResource(club, team, {
   ancestorIds: [section],
@@ -433,6 +450,12 @@ const CASES: Record<Permission, Case[]> = {
     { name: "manager", actor: manager, resource: clubR, allowed: true },
     { name: "treasurer", actor: treasurer, resource: clubR, allowed: false },
     { name: "member", actor: plainMember, resource: clubR, allowed: false },
+  ],
+  "club.setup.manage": [
+    { name: "manager", actor: manager, resource: clubR, allowed: true },
+    { name: "manager without MFA", actor: managerWithoutMfa, resource: clubR, allowed: true },
+    { name: "treasurer", actor: treasurer, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
   ],
   "club.roles.manage": [
     { name: "manager", actor: manager, resource: clubR, allowed: true },
@@ -2180,6 +2203,11 @@ const CASES: Record<Permission, Case[]> = {
     { name: "club manager", actor: manager, resource: platformR, allowed: false },
     { name: "outsider", actor: outsider, resource: platformR, allowed: false },
   ],
+  "ops.hosting.manage": [
+    { name: "platform operator", actor: operatorWithoutGrant, resource: platformR, allowed: true },
+    { name: "club manager", actor: manager, resource: platformR, allowed: false },
+    { name: "outsider", actor: outsider, resource: platformR, allowed: false },
+  ],
   "ops.sources.manage": [
     { name: "platform operator", actor: operatorWithoutGrant, resource: platformR, allowed: true },
     { name: "club manager", actor: manager, resource: platformR, allowed: false },
@@ -2318,6 +2346,18 @@ const CASES: Record<Permission, Case[]> = {
     { name: "coach on a ward's behalf", actor: onBehalf, resource: teamR, allowed: false },
     { name: "coach of another team", actor: otherTeamCoach, resource: teamR, allowed: false },
   ],
+  "group.match_formats.choose": [
+    { name: "head coach", actor: coach, resource: teamR, allowed: true },
+    { name: "assistant coach", actor: assistantCoach, resource: teamR, allowed: true },
+    { name: "club manager", actor: manager, resource: teamR, allowed: true },
+    { name: "owner of the parent group", actor: sectionOwner, resource: teamR, allowed: true },
+    { name: "team manager", actor: teamManager, resource: teamR, allowed: false },
+    { name: "other leader", actor: otherLeader, resource: teamR, allowed: false },
+    { name: "parent", actor: parent, resource: teamR, allowed: false },
+    { name: "player", actor: teammate, resource: teamR, allowed: false },
+    { name: "coach on a ward's behalf", actor: onBehalf, resource: teamR, allowed: false },
+    { name: "coach of another team", actor: otherTeamCoach, resource: teamR, allowed: false },
+  ],
   "group.match_score.record": [
     { name: "head coach", actor: coach, resource: teamR, allowed: true },
     { name: "assistant coach", actor: assistantCoach, resource: teamR, allowed: true },
@@ -2436,6 +2476,98 @@ const CASES: Record<Permission, Case[]> = {
     { name: "parent who is no member", actor: parent, resource: clubR, allowed: false },
     { name: "guardian acting for a ward", actor: onBehalf, resource: clubR, allowed: false },
     { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "club.public_posts.publish": [
+    { name: "club manager", actor: manager, resource: clubR, allowed: true },
+    { name: "coach", actor: coach, resource: clubR, allowed: false },
+    { name: "plain member", actor: plainMember, resource: clubR, allowed: false },
+    { name: "acting for a ward", actor: onBehalf, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "group.public_posts.publish": [
+    { name: "head coach", actor: coach, resource: teamR, allowed: true },
+    { name: "assistant coach", actor: assistantCoach, resource: teamR, allowed: true },
+    { name: "owner of the parent group", actor: sectionOwner, resource: teamR, allowed: true },
+    { name: "club manager", actor: manager, resource: teamR, allowed: true },
+    { name: "teammate", actor: teammate, resource: teamR, allowed: false },
+    { name: "parent of a member", actor: parent, resource: teamR, allowed: false },
+    { name: "coach of another team", actor: otherTeamCoach, resource: teamR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: teamR, allowed: false },
+  ],
+  "group.public_posts.write": [
+    { name: "head coach", actor: coach, resource: teamR, allowed: true },
+    { name: "a member of the team", actor: actorOf(writerSet), resource: teamR, allowed: true },
+    { name: "club manager", actor: manager, resource: teamR, allowed: true },
+    { name: "parent of a member", actor: parent, resource: teamR, allowed: false },
+    { name: "a member outside the team", actor: plainMember, resource: teamR, allowed: false },
+    { name: "coach of another team", actor: otherTeamCoach, resource: teamR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: teamR, allowed: false },
+  ],
+  "public_post.read": [
+    { name: "the writer", actor: actorOf(writerSet), resource: teamPostR, allowed: true },
+    { name: "the team's coach", actor: coach, resource: teamPostR, allowed: true },
+    { name: "a young writer's parent", actor: parent, resource: wardsPostR, allowed: true },
+    { name: "a young writer's relative", actor: relative, resource: wardsPostR, allowed: false },
+    { name: "another member of the team", actor: teammate, resource: teamPostR, allowed: false },
+    { name: "coach, the club's news", actor: coach, resource: newsPostR, allowed: false },
+    { name: "coach of another team", actor: otherTeamCoach, resource: teamPostR, allowed: false },
+    {
+      name: "manager of another club",
+      actor: otherClubManager,
+      resource: newsPostR,
+      allowed: false,
+    },
+  ],
+  "public_post.write": [
+    { name: "the writer", actor: actorOf(writerSet), resource: teamPostR, allowed: true },
+    { name: "the team's coach", actor: coach, resource: teamPostR, allowed: true },
+    {
+      name: "a writer who has left the team",
+      actor: actorOf(formerWriterSet),
+      resource: formerWritersPostR,
+      allowed: false,
+    },
+    { name: "a young writer's parent", actor: parent, resource: wardsPostR, allowed: false },
+    { name: "another member of the team", actor: teammate, resource: teamPostR, allowed: false },
+    { name: "coach of another team", actor: otherTeamCoach, resource: teamPostR, allowed: false },
+  ],
+  "public_post.approve": [
+    { name: "the team's coach", actor: coach, resource: teamPostR, allowed: true },
+    { name: "club manager, the club's news", actor: manager, resource: newsPostR, allowed: true },
+    { name: "the writer", actor: actorOf(writerSet), resource: teamPostR, allowed: false },
+    { name: "coach, the club's news", actor: coach, resource: newsPostR, allowed: false },
+    {
+      name: "assistant coach of the team",
+      actor: assistantCoach,
+      resource: teamPostR,
+      allowed: true,
+    },
+    { name: "coach of another team", actor: otherTeamCoach, resource: teamPostR, allowed: false },
+    {
+      name: "manager of another club",
+      actor: otherClubManager,
+      resource: teamPostR,
+      allowed: false,
+    },
+  ],
+  "public_post.withdraw": [
+    { name: "the writer", actor: actorOf(writerSet), resource: teamPostR, allowed: true },
+    {
+      name: "a writer who has left the team",
+      actor: actorOf(formerWriterSet),
+      resource: formerWritersPostR,
+      allowed: true,
+    },
+    { name: "a young writer's parent", actor: parent, resource: wardsPostR, allowed: true },
+    { name: "a young writer's relative", actor: relative, resource: wardsPostR, allowed: false },
+    { name: "the team's coach", actor: coach, resource: teamPostR, allowed: true },
+    { name: "another member of the team", actor: teammate, resource: teamPostR, allowed: false },
+    {
+      name: "manager of another club",
+      actor: otherClubManager,
+      resource: teamPostR,
+      allowed: false,
+    },
   ],
   "booking_request.read": [
     { name: "club manager", actor: manager, resource: groupBookingR, allowed: true },

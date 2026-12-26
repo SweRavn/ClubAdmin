@@ -9,6 +9,7 @@
 import { ACTIVITY_KINDS } from "../domain/activities.ts";
 import { z } from "../zod.ts";
 import { PROFILE_FIELDS_MAX, ProfileFieldSchema } from "./fields.ts";
+import { profileKey as key } from "./reference.ts";
 import basketball from "./shipped/basketball.json" with { type: "json" };
 import choir from "./shipped/choir.json" with { type: "json" };
 import floorball from "./shipped/floorball.json" with { type: "json" };
@@ -38,7 +39,6 @@ const OWN = "own_";
 /** A key of a club's own profile; its text is shown as it is. */
 export const isOwnProfileKey = (key: string): boolean => key.startsWith(OWN);
 
-const key = z.string().regex(/^[a-z][a-z0-9_]{1,39}$/);
 const text = (max: number) => z.string().trim().min(1).max(max);
 
 /** `key`: the shipped word it is (profiles.wordOne, profiles.wordMany); null in a club's own. */
@@ -74,7 +74,7 @@ export const ActivityProfileContentSchema = z
   .object({
     family: z.enum(PROFILE_FAMILIES),
     name: text(60),
-    /** The text `groups.sport` gets when the profile is chosen; null: left alone. */
+    /** What the sport is called, in grants and lists; null: none, or not said. */
     sport: text(50).nullable().default(null),
     words: ProfileWordsSchema,
     kinds: z.array(ProfileKindSchema).max(PROFILE_KINDS_MAX).refine(once, "a kind once"),
@@ -128,9 +128,3 @@ export const SHIPPED_PROFILES: readonly ShippedProfile[] = [
 
 export const shippedProfile = (profileKey: string): ShippedProfile | undefined =>
   SHIPPED_PROFILES.find((p) => p.key === profileKey);
-
-/** Which profile: a shipped one's key or a club's own by ID. */
-export const ProfileReferenceSchema = z
-  .union([z.object({ key }).strict(), z.object({ id: z.uuid() }).strict()])
-  .openapi("ProfileReference");
-export type ProfileReference = z.infer<typeof ProfileReferenceSchema>;

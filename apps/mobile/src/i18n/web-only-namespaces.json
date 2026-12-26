@@ -11,6 +11,7 @@
   "devBanner",
   "duplicateReasons",
   "email",
+  "functionSearch",
   "groupForm",
   "invitationStates",
   "joinCode",
@@ -21,10 +22,11 @@
   "memberImport",
   "notify",
   "privacyPolicy",
-  "profileForm",
   "safeguarding",
   "series",
   "time",
   "timeZones",
-  "facilities"
+  "facilities",
+  "aboutPage",
+  "hostingOrganization"
 ]

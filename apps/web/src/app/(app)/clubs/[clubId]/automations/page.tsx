@@ -5,11 +5,12 @@
 // (paused with the reason) and when it last ran. For
 // club.automations.manage; the catalogue and the club's own applets are
 // the other tabs.
+import { LinkButton } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { AutomationList } from "../../../../../components/automation-pages.tsx";
-import { automationAccess, AutomationsNav } from "../../../../../components/automations.tsx";
+import { automationAccess } from "../../../../../components/automations.tsx";
 import { FormError } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getAutomations } from "../../../../../server/data.ts";
@@ -34,14 +35,13 @@ export default async function AutomationsPage({ params, searchParams }: Props) {
         <PageHeading helpTopic="automations.club">{t("automations.title")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("automations.intro")}</p>
       </div>
-      <AutomationsNav clubId={club.id} current="installed" />
       <FormError code={query.error} />
       {items.length === 0 ? (
         <p className="text-muted" data-testid="automations-empty">
           {t("automations.empty")}{" "}
-          <a href={`/clubs/${club.id}/automations/catalogue`} className="text-accent underline">
+          <LinkButton href={`/clubs/${club.id}/automations/catalogue`}>
             {t("automations.toCatalogue")}
-          </a>
+          </LinkButton>
         </p>
       ) : (
         <AutomationList place={{ clubId: club.id }} items={items} />

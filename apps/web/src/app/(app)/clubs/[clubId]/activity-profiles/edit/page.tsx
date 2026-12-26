@@ -8,11 +8,9 @@ import { forbidden, notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass } from "../../../../../../components/action-form.tsx";
-import {
-  OwnProfileFields,
-  profileReferenceOf,
-} from "../../../../../../components/activity-profiles.tsx";
+import { profileReferenceOf } from "../../../../../../components/activity-profiles.tsx";
 import { FormError } from "../../../../../../components/form-error.tsx";
+import { OwnProfileFields } from "../../../../../../components/own-profile-fields.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { getActivityProfiles } from "../../../../../../server/data.ts";
 
@@ -46,11 +44,6 @@ export default async function EditActivityProfilePage({ params, searchParams }: 
   const content = editing ? editing.content : profile ? copiedProfile(t, profile) : EMPTY;
   return (
     <div className="space-y-6" data-testid="activity-profile-edit">
-      <p className="text-sm text-muted">
-        <a href={`/clubs/${clubId}/activity-profiles`} className="underline">
-          {t("profiles.admin.title")}
-        </a>
-      </p>
       <div className="space-y-1">
         <PageHeading helpTopic="groups.profile">
           {t(editing ? "profiles.admin.editTitle" : "profiles.admin.newTitle")}

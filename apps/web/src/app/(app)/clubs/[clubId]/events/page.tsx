@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The club's events (P1.6): those the viewer may see, open for sign-up
 // first; "New event" for those who may create one.
+import { LinkButton } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
-import { secondaryButtonClass } from "../../../../../components/action-form.tsx";
 import { EventList } from "../../../../../components/event-list.tsx";
 import { Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
@@ -31,21 +31,12 @@ export default async function ClubEventsPage({ params, searchParams }: Props) {
     false;
   return (
     <div className="space-y-6">
-      <p className="text-sm text-muted">
-        <a href={`/clubs/${club.id}`} className="underline">
-          {club.name}
-        </a>
-      </p>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <PageHeading helpTopic="events.club">{t("events.title")}</PageHeading>
         {canCreate ? (
-          <a
-            href={`/clubs/${club.id}/events/new`}
-            className={secondaryButtonClass}
-            data-testid="new-event"
-          >
+          <LinkButton href={`/clubs/${club.id}/events/new`} data-testid="new-event">
             {t("events.newTitle")}
-          </a>
+          </LinkButton>
         ) : null}
       </div>
       {query.deleted ? <Notice>{t("events.deleted")}</Notice> : null}

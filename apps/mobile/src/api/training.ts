@@ -100,16 +100,29 @@ export function usePutTrainingPlans(activityId: string) {
 }
 
 /** The club's items and one's own drafts that match; the newest without a search. */
-export function useTrainingItems(clubId: string, search: string, enabled: boolean) {
+export function useTrainingItems(
+  clubId: string,
+  search: string,
+  enabled: boolean,
+  /** Only those of this sport (a shipped profile). */
+  profileKey: string | null = null,
+) {
   const { api } = useSession();
   const scope = useScope();
   const q = search.trim();
   return useQuery({
-    queryKey: ["trainingItems", clubId, q.length >= 2 ? q : "", ...scope],
+    queryKey: ["trainingItems", clubId, q.length >= 2 ? q : "", profileKey, ...scope],
     queryFn: async () =>
       data(
         await api.GET("/api/v1/clubs/{clubId}/training-items", {
-          params: { path: { clubId }, query: { limit: 20, ...(q.length >= 2 ? { q } : {}) } },
+          params: {
+            path: { clubId },
+            query: {
+              limit: 20,
+              ...(q.length >= 2 ? { q } : {}),
+              ...(profileKey ? { profileKey } : {}),
+            },
+          },
         }),
       ),
     enabled: enabled && clubId !== "",

@@ -5,6 +5,7 @@
 // Entries never carry names; people only through PersonName (ADR 0022).
 import { enumKey } from "@laganda/i18n";
 import type { CashDeskCategory, CashDeskEntry } from "@laganda/shared";
+import { TextLink } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -58,16 +59,15 @@ export async function ReceiptState({
     return (
       <span className="space-x-2" data-testid="cash-entry-receipt" data-state="attached">
         {entry.receipts.map((r, i) => (
-          <a
+          <TextLink
             key={r.documentId}
             href={`/clubs/${clubId}/cash-desks/${entry.deskId}/receipts/${r.documentId}?back=${encodeURIComponent(back)}`}
-            className="text-accent underline"
             data-testid="cash-entry-receipt-link"
           >
             {r.ready
               ? t("cashDesks.receiptLink", { number: i + 1 })
               : t("cashDesks.receiptScanning")}
-          </a>
+          </TextLink>
         ))}
       </span>
     );
@@ -80,37 +80,6 @@ export async function ReceiptState({
     >
       {t(enumKey("cashDesks.receiptStates", entry.receiptStatus))}
     </span>
-  );
-}
-
-export async function CashDesksNav({
-  clubId,
-  current,
-}: {
-  clubId: string;
-  current: "overview" | "categories";
-}) {
-  const t = await getTranslations();
-  const tabs = [
-    ["overview", `/clubs/${clubId}/cash-desks`],
-    ["categories", `/clubs/${clubId}/cash-desks/categories`],
-  ] as const;
-  return (
-    <nav className="flex flex-wrap gap-2 border-b border-border pb-2 text-sm">
-      {tabs.map(([key, href]) => (
-        <a
-          key={key}
-          href={href}
-          aria-current={key === current ? "page" : undefined}
-          className={
-            key === current ? "rounded bg-accent-soft px-2 py-1 font-medium" : "px-2 py-1 underline"
-          }
-          data-testid={`cash-desks-tab-${key}`}
-        >
-          {t(`cashDesks.tabs.${key}`)}
-        </a>
-      ))}
-    </nav>
   );
 }
 

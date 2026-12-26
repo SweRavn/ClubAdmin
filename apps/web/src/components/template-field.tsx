@@ -5,6 +5,7 @@
 // it would read beside it, with example values filled in. Without
 // JavaScript it is a plain text field per language (the variables written
 // by hand). The server translates every label (docs/performance.md).
+import { openerClass, secondaryButtonClass } from "@laganda/ui/look";
 import { useRef, useState } from "react";
 
 export interface TemplateFieldTexts {
@@ -54,13 +55,13 @@ export function TemplateField({
     <div className="space-y-2" data-testid={testId}>
       {texts.variables.length > 0 ? (
         <details className="text-sm">
-          <summary className="cursor-pointer text-accent underline">{texts.insert}</summary>
+          <summary className={openerClass}>{texts.insert}</summary>
           <ul className="mt-1 flex flex-wrap gap-2">
             {texts.variables.map((v) => (
               <li key={v.name}>
                 <button
                   type="button"
-                  className="rounded border border-border px-2 py-0.5"
+                  className={secondaryButtonClass}
                   onClick={() => insert(v.name)}
                   data-testid={`insert-${v.name}`}
                 >

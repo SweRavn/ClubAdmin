@@ -8,15 +8,10 @@
 // attendance". A call-up (#19) is linked for leaders and noted for everyone.
 // The car pool (P2.5) when the activity has own transport.
 // Calendar data never lists participants.
-import { activityKindName, enumKey } from "@laganda/i18n";
-import {
-  fieldValues,
-  localDate,
-  localTime,
-  MATCH_TOOL_PERMISSIONS,
-  MATCH_TOOLS,
-} from "@laganda/shared";
+import { activityKindName, enumKey, matchFormName } from "@laganda/i18n";
+import { fieldValues, localDate, localTime } from "@laganda/shared";
 import { personLabel, PersonName, RoleBadge } from "@laganda/ui";
+import { LinkButton, openerClass, TextLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import {
@@ -32,14 +27,14 @@ import { ClubTime } from "../../../../components/club-time.tsx";
 import { NoticeDocuments } from "../../../../components/documents.tsx";
 import { ActivityDuties } from "../../../../components/duties.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
-import { HistoryLink } from "../../../../components/history-view.tsx";
-import { AgendaLink } from "../../../../components/meetings.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
 import { PublicMarkChoice } from "../../../../components/public-mark.tsx";
 import { recurrenceText, requestLeadText } from "../../../../components/recurrence-summary.ts";
 import { ActivityRepertoire } from "../../../../components/repertoire.tsx";
 import { ResponseButtons, ResponseForm } from "../../../../components/response-buttons.tsx";
+import { activityParts, GroupBackLinks, PageHeader } from "../../../../components/thing-header.tsx";
 import { ActivityPlanSummary } from "../../../../components/training-plans.tsx";
+import { WriteReportLink } from "../../../../components/write-post-link.tsx";
 import {
   getActivity,
   getActivityDutyShifts,
@@ -47,10 +42,10 @@ import {
   getGroupProfile,
   getLocations,
   getMe,
-  getMyPermissions,
   getMyWards,
   getResponseList,
   getResponseSummary,
+  getTeamForms,
 } from "../../../../server/data.ts";
 
 type Props = {
@@ -91,15 +86,11 @@ export default async function ActivityPage({ params, searchParams }: Props) {
     kinds: once(profiles.flatMap((p) => p?.kinds ?? [])),
     fields: once(profiles.flatMap((p) => p?.fields ?? [])),
   };
-  // Match documentation (P3.22): for those with a match tool in one of the teams.
-  const documents =
-    activity.kind === "match" &&
-    (activity.tools ?? []).some((tool) => tool in MATCH_TOOLS) &&
-    (await getMyPermissions(activity.clubId)).groups.some(
-      (g) =>
-        MATCH_TOOL_PERMISSIONS.some((p) => g.permissions.includes(p)) &&
-        activity.groups.some((a) => a.id === g.groupId),
-    );
+  // The rules of the form the team plays.
+  const rulesOf =
+    (activity.tools ?? []).includes("rules") && activity.groups[0]
+      ? { group: activity.groups[0], form: (await getTeamForms(activity.groups[0].id))?.items[0] }
+      : null;
   const asked = answers.responseMode !== "none";
   const zone = activity.timeZone;
   const start = new Date(activity.startsAt);
@@ -114,53 +105,32 @@ export default async function ActivityPage({ params, searchParams }: Props) {
 
   return (
     <div className="space-y-6">
-      <p className="text-sm text-muted">
-        {activity.groups.map((g, i) => (
-          <span key={g.id}>
-            {i > 0 ? ", " : null}
-            <a href={`/groups/${g.id}`} className="underline">
-              {g.name}
-            </a>
-          </span>
-        ))}
-      </p>
-      <PageHeading
-        helpTopic="activities.answer"
-        className={`flex flex-wrap items-center gap-2 text-2xl font-semibold ${cancelled ? "line-through" : ""}`}
-        data-testid="activity-heading"
-      >
-        {activity.title}
-        <RoleBadge label={activityKindName(t, activity)} />
-        {cancelled ? <RoleBadge tone="accent" label={t("activities.cancelled")} /> : null}
-      </PageHeading>
-      <HistoryLink clubId={activity.clubId} href={`/activities/${activity.id}/history`} />
-      {documents ? (
-        <a
-          href={`/activities/${activity.id}/match`}
-          className="block text-sm text-accent underline"
-          data-testid="activity-match-link"
-        >
-          {t("matches.title")}
-        </a>
-      ) : null}
-      {(activity.tools ?? []).includes("rules") && activity.groups[0] ? (
-        <a
-          href={`/groups/${activity.groups[0].id}/rules`}
-          className="block text-sm text-accent underline"
-          data-testid="activity-rules-link"
-        >
-          {t("profiles.toolNames.rules")}
-        </a>
-      ) : null}
-      {activity.programmeId ? (
-        <a
-          href={`/clubs/${activity.clubId}/programmes/${activity.programmeId}`}
-          className="text-sm text-accent underline"
-          data-testid="activity-programme"
-        >
-          {t("programmes.openProgramme")}
-        </a>
-      ) : null}
+      <PageHeader
+        above={<GroupBackLinks groups={activity.groups} />}
+        heading={
+          <PageHeading
+            helpTopic="activities.answer"
+            className={`flex flex-wrap items-center gap-2 text-2xl font-semibold ${cancelled ? "line-through" : ""}`}
+            data-testid="activity-heading"
+          >
+            {activity.title}
+            <RoleBadge label={activityKindName(t, activity)} />
+            {cancelled ? <RoleBadge tone="accent" label={t("activities.cancelled")} /> : null}
+          </PageHeading>
+        }
+        actions={
+          rulesOf ? (
+            <LinkButton
+              href={`/groups/${rulesOf.group.id}/rules`}
+              data-testid="activity-rules-link"
+            >
+              {t("profiles.toolNames.rules")}
+              {rulesOf.form ? `: ${matchFormName(t, rulesOf.form.format)}` : ""}
+            </LinkButton>
+          ) : null
+        }
+        parts={await activityParts(activity)}
+      />
       {query.saved ? <Notice>{t("activities.saved")}</Notice> : null}
       {query.answered ? <Notice>{t("responses.saved")}</Notice> : null}
       {query.updated ? <Notice>{t("activities.updated")}</Notice> : null}
@@ -252,14 +222,14 @@ export default async function ActivityPage({ params, searchParams }: Props) {
                     <span className="block text-sm">{location.directions}</span>
                   ) : null}
                   {location.mapUrl ? (
-                    <a
+                    <TextLink
                       href={location.mapUrl}
-                      className="text-sm text-accent underline"
+                      className="text-sm"
                       rel="noopener noreferrer"
                       target="_blank"
                     >
                       {t("activities.map")}
-                    </a>
+                    </TextLink>
                   ) : null}
                 </>
               ) : (
@@ -288,9 +258,9 @@ export default async function ActivityPage({ params, searchParams }: Props) {
           <>
             <dt className="text-muted">{t("series.rule")}</dt>
             <dd data-testid="activity-recurrence">
-              <a href={`/activity-series/${activity.seriesId}`} className="underline">
+              <TextLink href={`/activity-series/${activity.seriesId}`}>
                 {await recurrenceText(activity.recurrence)}
-              </a>
+              </TextLink>
             </dd>
           </>
         ) : null}
@@ -488,26 +458,15 @@ export default async function ActivityPage({ params, searchParams }: Props) {
           canManage={activity.canManage}
         />
       ) : null}
-
-      {list || activity.canManage ? (
-        <p className="flex flex-wrap gap-4">
-          <a
-            href={`/activities/${activity.id}/attendance`}
-            className="text-accent underline"
-            data-testid="take-attendance"
-          >
-            {t("attendance.take")}
-          </a>
-          {list ? (
-            <a
-              href={`/activities/${activity.id}/invitees`}
-              className="text-accent underline"
-              data-testid="invitees-link"
-            >
-              {t("invitees.link")}
-            </a>
-          ) : null}
-        </p>
+      {activity.kind === "match" &&
+      activity.status !== "cancelled" &&
+      Date.parse(activity.startsAt) < Date.now() &&
+      Date.parse(activity.startsAt) > Date.now() - 30 * 86_400_000 ? (
+        <WriteReportLink
+          clubId={activity.clubId}
+          groupIds={activity.groups.map((g) => g.id)}
+          activityId={activity.id}
+        />
       ) : null}
 
       <CarpoolSection activity={activity} carpool={carpool} />
@@ -517,9 +476,6 @@ export default async function ActivityPage({ params, searchParams }: Props) {
         back={`/activities/${activity.id}`}
       />
       <NoticeDocuments kind="activities" noticeId={activity.id} clubId={activity.clubId} />
-      {activity.kind === "meeting" ? (
-        <AgendaLink href={`/activities/${activity.id}/agenda`} />
-      ) : null}
 
       <section aria-labelledby="activity-leaders">
         <h2 id="activity-leaders" className="mb-2 text-lg font-semibold">
@@ -577,17 +533,16 @@ export default async function ActivityPage({ params, searchParams }: Props) {
           {activity.seriesId ? (
             <p className="text-sm">
               {activity.detached ? t("activities.detachedHint") : t("activities.seriesHint")}{" "}
-              <a
+              <LinkButton
                 href={`/activity-series/${activity.seriesId}?split=${activity.id}`}
-                className="text-accent underline"
                 data-testid="activity-series-link"
               >
                 {t("activities.changeFollowing")}
-              </a>
+              </LinkButton>
             </p>
           ) : null}
           <details className="rounded-lg border border-border p-3">
-            <summary className="cursor-pointer font-medium" data-testid="activity-edit">
+            <summary className={openerClass} data-testid="activity-edit">
               {t("activities.edit")}
             </summary>
             <ActionForm

@@ -14,7 +14,7 @@ Den som leder en grupp kan lägga till färdiga automatiseringar som bara gälle
 
 ## Lägg till {#add}
 
-1. Öppna gruppen och välj ”Automatiseringar”.
+1. Öppna gruppen, ”Inställningar” och sedan ”Automatiseringar”.
 2. Välj en under ”Lägg till för gruppen” och läs vad den gör.
 3. Ändra inställningarna om det behövs och välj ”Lägg till för gruppen”.
 

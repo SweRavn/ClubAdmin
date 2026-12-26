@@ -6,6 +6,7 @@
 // credit notes with payment instructions and PDFs.
 import { enumKey } from "@laganda/i18n";
 import { isUuid } from "@laganda/shared";
+import { LinkButton, TextLink } from "@laganda/ui/links";
 import { forbidden, notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -16,7 +17,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
 import { day, InvoiceTable, lastDay, money, period } from "../../../../../components/billing.tsx";
-import { CopyButton } from "../../../../../components/copy-button.tsx";
+import { Copy } from "../../../../../components/copy.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import {
@@ -287,9 +288,9 @@ export default async function BillingPage({ params, searchParams }: Props) {
                 {plans.termsUrl ? (
                   <>
                     {" "}
-                    <a href={plans.termsUrl} className="underline" target="_blank" rel="noreferrer">
+                    <TextLink href={plans.termsUrl} target="_blank" rel="noreferrer">
                       {t("billing.readTerms")}
-                    </a>
+                    </TextLink>
                   </>
                 ) : null}
               </span>
@@ -496,20 +497,12 @@ export default async function BillingPage({ params, searchParams }: Props) {
               <p>
                 {t("billing.bankgiro")}:{" "}
                 <span className="font-mono">{invoice.instructions.bankgiro}</span>{" "}
-                <CopyButton
-                  text={invoice.instructions.bankgiro}
-                  label={t("billing.copy")}
-                  done={t("billing.copied")}
-                />
+                <Copy text={invoice.instructions.bankgiro} what={t("billing.bankgiro")} />
               </p>
               <p>
                 {t("billing.ocr")}:{" "}
                 <span className="font-mono">{invoice.instructions.ocrReference}</span>{" "}
-                <CopyButton
-                  text={invoice.instructions.ocrReference}
-                  label={t("billing.copy")}
-                  done={t("billing.copied")}
-                />
+                <Copy text={invoice.instructions.ocrReference} what={t("billing.ocr")} />
               </p>
             </div>
           ) : null}
@@ -533,12 +526,9 @@ export default async function BillingPage({ params, searchParams }: Props) {
           </h2>
           <InvoiceTable items={invoices.items} clubId={club.id} timeZone={tz} />
           {invoices.nextCursor ? (
-            <a
-              href={`/clubs/${club.id}/billing?cursor=${invoices.nextCursor}`}
-              className="underline"
-            >
+            <LinkButton href={`/clubs/${club.id}/billing?cursor=${invoices.nextCursor}`}>
               {t("billing.showMore")}
-            </a>
+            </LinkButton>
           ) : null}
         </section>
       ) : null}

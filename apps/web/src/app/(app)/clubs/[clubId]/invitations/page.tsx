@@ -16,10 +16,13 @@ import {
   inputClass,
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
+import { Copy } from "../../../../../components/copy.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { InvitationGroupPicker } from "../../../../../components/invitation-group-picker.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { roleName } from "../../../../../components/roles.ts";
+import { EmailNotSent } from "../../../../../components/undelivered-emails.tsx";
+import { isTestServer } from "../../../../../server/config.ts";
 import { INVITATION_SECRET_COOKIE } from "../../../../../server/cookies.ts";
 import {
   getClub,
@@ -71,18 +74,27 @@ export default async function InvitationsPage({ params, searchParams }: Props) {
       <PageHeading helpTopic="members.invite">{t("invitations.title")}</PageHeading>
       <FormError code={query.error} />
       {query.sent ? <Notice>{t("invitations.sent")}</Notice> : null}
+      {query.notSent ? <Notice>{t("mailDelivery.createdNotSent")}</Notice> : null}
+      {isTestServer() ? (
+        <p className="text-sm text-muted" data-testid="test-server-mail">
+          {t("mailDelivery.testServer")}
+        </p>
+      ) : null}
       {secret ? (
         <div
           className="space-y-2 rounded-lg border border-accent bg-accent-soft p-4"
           data-testid="invitation-secret"
         >
           <p>{t("invitations.created")}</p>
-          <output
-            className="block break-all rounded-md bg-bg px-3 py-2 font-mono"
-            data-testid="invitation-value"
-          >
-            {secret}
-          </output>
+          <div className="flex items-center gap-2">
+            <output
+              className="block min-w-0 break-all rounded-md bg-bg px-3 py-2 font-mono"
+              data-testid="invitation-value"
+            >
+              {secret}
+            </output>
+            <Copy text={secret} what={t("forms.invitation")} />
+          </div>
         </div>
       ) : null}
 
@@ -213,6 +225,9 @@ export default async function InvitationsPage({ params, searchParams }: Props) {
                 <span className="text-sm text-muted">
                   {t("invitations.createdBy", { name: personLabel(i.createdBy) })}
                 </span>
+              ) : null}
+              {i.email && i.state === "active" ? (
+                <EmailNotSent email={i.email} delivery={i.delivery} url={i.url} />
               ) : null}
               {i.state === "active" ? (
                 <ActionForm action="revoke-invitation" className="ml-auto">

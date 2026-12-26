@@ -198,6 +198,11 @@ export type EnumNamespace =
   | "payments.fee"
   | "payments.refundStatus"
   | "payments.reason"
+  | "accounting.accountKinds"
+  | "accounting.postingRoles"
+  | "accounting.chart.kindHint"
+  | "accounting.chart.notices"
+  | "accounting.objects.notices"
   | "accounting.yearStatuses"
   | "accounting.methods"
   | "accounting.voucherStatuses"
@@ -327,7 +332,12 @@ export type EnumNamespace =
   | "cashDesks.shareStates"
   | "cashDesks.contributionStatuses"
   | "facilities.purposes"
-  | "facilities.statuses";
+  | "facilities.statuses"
+  | "publicSite.kinds"
+  | "publicPosts.statuses"
+  | "publicPosts.reasons"
+  | "publicPosts.pictures.held"
+  | "publicPosts.appearances.kinds";
 
 /**
  * The message key for an enum value from the API. A newer server may send a

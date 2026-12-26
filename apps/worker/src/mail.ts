@@ -25,111 +25,21 @@ import {
 } from "@laganda/server-kit/invitations";
 import { DOMAIN_EVENTS } from "@laganda/shared";
 import { IntlMessageFormat } from "intl-messageformat";
-import { createTransport } from "nodemailer";
 
 import { clubHolders } from "./holders.ts";
 import { givenNameFor, nameFor, unprotectedNames, visibleName } from "./presenters/mail-names.ts";
+import type { MailProvider } from "./smtp.ts";
 
-export interface MailMessage {
-  to: string;
-  subject: string;
-  text: string;
-  /** Stable per event and recipient: a resent email keeps its Message-ID. */
-  messageId: string;
-  /** Extra headers (List-Unsubscribe, P1.7). */
-  headers?: Record<string, string>;
-  /** Files (invoices as PDF, P1.13); together at most MAIL_ATTACHMENTS_MAX_BYTES. */
-  attachments?: readonly MailAttachment[];
-}
-
-export interface MailAttachment {
-  filename: string;
-  contentType: string;
-  content: Buffer;
-}
-
-/** The size limit of a message's attachments (most providers accept 10 MB in all). */
-export const MAIL_ATTACHMENTS_MAX_BYTES = 5 * 1024 * 1024;
-
-export function checkAttachments(attachments: readonly MailAttachment[] | undefined): void {
-  const size = (attachments ?? []).reduce((sum, a) => sum + a.content.length, 0);
-  if (size > MAIL_ATTACHMENTS_MAX_BYTES) throw new Error("mail attachments are too large");
-}
-
-export interface MailProvider {
-  send(message: MailMessage): Promise<void>;
-}
-
-/** SMTP (Mailpit in development; any SMTP relay when self-hosting). */
-export function smtpMailProvider(options: { url: string; from: string }): MailProvider {
-  const transport = createTransport(options.url);
-  const domain = options.from.split("@")[1] ?? "laganda.invalid";
-  return {
-    async send(message) {
-      checkAttachments(message.attachments);
-      await transport.sendMail({
-        from: options.from,
-        to: message.to,
-        subject: message.subject,
-        text: message.text,
-        messageId: `<${message.messageId}@${domain}>`,
-        ...(message.headers ? { headers: message.headers } : {}),
-        ...(message.attachments?.length
-          ? {
-              attachments: message.attachments.map((a) => ({
-                filename: a.filename,
-                contentType: a.contentType,
-                content: a.content,
-              })),
-            }
-          : {}),
-      });
-    },
-  };
-}
-
-const withoutTag = (address: string) =>
-  address
-    .trim()
-    .toLowerCase()
-    .replace(/\+[^@]*(?=@)/, "");
-
-/**
- * A test server (ADR 0075) holds made-up addresses and may be given real
- * ones by mistake: only the testers get email. An entry is an address (which
- * covers its +tags) or a domain ("@example.org").
- */
-export function restrictedMailProvider(
-  provider: MailProvider,
-  allowed: readonly string[],
-  /** Told the message's ID, never the address. */
-  onWithheld: (messageId: string) => void,
-): MailProvider {
-  const entries = new Set(allowed.map(withoutTag));
-  return {
-    async send(message) {
-      const address = withoutTag(message.to);
-      if (entries.has(address) || entries.has(address.slice(address.lastIndexOf("@")))) {
-        await provider.send(message);
-      } else {
-        onWithheld(message.messageId);
-      }
-    },
-  };
-}
-
-/** Collects messages instead of sending them (tests). */
-export function memoryMailProvider(): MailProvider & { sent: MailMessage[] } {
-  const sent: MailMessage[] = [];
-  return {
-    sent,
-    send(message) {
-      checkAttachments(message.attachments);
-      sent.push(message);
-      return Promise.resolve();
-    },
-  };
-}
+export {
+  checkAttachments,
+  MAIL_ATTACHMENTS_MAX_BYTES,
+  type MailAttachment,
+  type MailMessage,
+  type MailProvider,
+  memoryMailProvider,
+  restrictedMailProvider,
+  smtpMailProvider,
+} from "./smtp.ts";
 
 type Values = Record<string, string>;
 
@@ -148,6 +58,17 @@ export function render(locale: Locale, key: string, values: Values, namespace = 
     lookup(catalogues[locale], `${namespace}${key}`) ?? lookup(catalogues.en, `${namespace}${key}`);
   if (!message) throw new Error(`missing message ${namespace}${key}`);
   return String(new IntlMessageFormat(message, locale).format(values));
+}
+
+/**
+ * An invitation is written to someone whose language nobody knows yet: the
+ * club's language first, then English below a line that says so (once, when
+ * the first is English).
+ */
+export function bilingual(locale: Locale, part: (locale: Locale) => string): string {
+  if (locale === "en") return part("en");
+  const heading = `---------- ${render("en", "inEnglish", {})} ----------`;
+  return `${part(locale)}\n\n\n${heading}\n\n${part("en")}`;
 }
 
 const pickLocale = (...tags: (string | null | undefined)[]): Locale =>
@@ -193,6 +114,11 @@ export interface MailHandlerOptions {
   invitationTokenKey: string | undefined;
 }
 
+const familyKeys = (key: string) => ({
+  subject: `family.${key}Subject`,
+  body: `family.${key}Body`,
+});
+
 export function mailHandler(options: MailHandlerOptions): OutboxHandler {
   const link = (path: string) => new URL(path, options.webUrl).toString();
   const send = async (
@@ -213,6 +139,27 @@ export function mailHandler(options: MailHandlerOptions): OutboxHandler {
       subject,
       text: `${body}\n\n-- \n${footer}\n`,
       messageId: `${event.idempotencyKey}.${to.personId}`,
+    });
+  };
+
+  /** An invitation: the subject in the club's language, the text also in English (bilingual). */
+  const sendInvitation = async (
+    event: OutboxEvent,
+    to: Recipient,
+    locale: Locale,
+    keys: { subject: string; body: string },
+    valuesIn: (locale: Locale) => Values,
+    clubName: string | null,
+  ) => {
+    const footerIn = (l: Locale) =>
+      clubName === null ? render(l, "footerPlain", {}) : render(l, "footer", { club: clubName });
+    const languages = [...new Set<Locale>([locale, "en"])];
+    await options.provider.send({
+      to: to.email,
+      subject: render(locale, keys.subject, valuesIn(locale)),
+      text: `${bilingual(locale, (l) => render(l, keys.body, valuesIn(l)))}\n\n-- \n${languages.map(footerIn).join("\n")}\n`,
+      messageId: `${event.idempotencyKey}.${to.personId}`,
+      headers: { "Content-Language": languages.join(", ") },
     });
   };
 
@@ -248,21 +195,20 @@ export function mailHandler(options: MailHandlerOptions): OutboxHandler {
             options.webUrl,
             emailInvitationToken(options.invitationTokenKey, invitationId),
           );
-          const values = {
-            club: c.name,
-            inviter: inviter ?? "",
-            hasInviter: inviter ? "yes" : "no",
-            url,
-            expires: new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(
-              new Date(invitation.expires_at),
-            ),
-          };
-          await send(
+          await sendInvitation(
             event,
             { personId: invitationId, email: invitation.email, locale: null },
             locale,
-            render(locale, "invitation.subject", values),
-            render(locale, "invitation.body", values),
+            { subject: "invitation.subject", body: "invitation.body" },
+            (l) => ({
+              club: c.name,
+              inviter: inviter ?? "",
+              hasInviter: inviter ? "yes" : "no",
+              url,
+              expires: new Intl.DateTimeFormat(l, { dateStyle: "long" }).format(
+                new Date(invitation.expires_at),
+              ),
+            }),
             c.name,
           );
           return;
@@ -557,6 +503,18 @@ export function mailHandler(options: MailHandlerOptions): OutboxHandler {
         WHERE m.person_id = ${personId} AND m.valid_to IS NULL`);
       return pickLocale(...rows.map((r) => r.locale));
     };
+    /**
+     * The language of someone's club (the oldest of several, as the API's
+     * MembershipsService.clubLocaleInTx), or null without a club.
+     */
+    const localeOfClubs = async (personId: string): Promise<Locale | null> => {
+      const { rows } = await tx.execute<{ locale: string }>(sql`
+        SELECT c.default_locale AS locale
+        FROM public.club_memberships m JOIN public.clubs c ON c.id = m.club_id
+        WHERE m.person_id = ${personId} AND m.valid_to IS NULL
+        ORDER BY c.id LIMIT 1`);
+      return localeOf(rows[0]?.locale);
+    };
     const guardianship = async (id: string) => {
       const { rows } = await tx.execute<{
         guardian_person_id: string;
@@ -606,24 +564,26 @@ export function mailHandler(options: MailHandlerOptions): OutboxHandler {
             invitationId,
             invitation.resent_at ? new Date(invitation.resent_at) : null,
           );
-          await send(
+          await sendInvitation(
             event,
             { personId: invitationId, email: invitation.email, locale: null },
             locale,
-            render(locale, "family.clubInvitationSubject", { club: c.name }),
-            render(locale, "family.clubInvitationBody", {
+            familyKeys("clubInvitation"),
+            (l) => ({
               club: c.name,
               kind: invitation.kind,
               hasWard: ward ? "yes" : "no",
               ward: ward?.first ?? "",
               url: guardianInvitationUrl(options.webUrl, token),
-              expires: date(locale, invitation.expires_at),
+              expires: date(l, invitation.expires_at),
             }),
             c.name,
           );
           return;
         }
-        const locale = await localeOfPerson(invitation.invited_by_person_id);
+        const locale =
+          (await localeOfClubs(invitation.ward_person_id)) ??
+          (await localeOfPerson(invitation.invited_by_person_id));
         // The invitee is not family yet: no names of protected people.
         const [ward, inviter] = await Promise.all([
           unprotectedNames(tx, invitation.ward_person_id),
@@ -635,19 +595,21 @@ export function mailHandler(options: MailHandlerOptions): OutboxHandler {
           invitation.resent_at ? new Date(invitation.resent_at) : null,
         );
         // A resend is a new event: a new email with the new link.
-        await mail(
+        await sendInvitation(
+          event,
           { personId: invitationId, email: invitation.email, locale: null },
           locale,
-          "invitation",
-          {
+          familyKeys("invitation"),
+          (l) => ({
             kind: invitation.kind,
             hasInviter: inviter ? "yes" : "no",
             inviter: inviter?.name ?? "",
             hasWard: ward ? "yes" : "no",
             ward: ward?.first ?? "",
             url: guardianInvitationUrl(options.webUrl, token),
-            expires: date(locale, invitation.expires_at),
-          },
+            expires: date(l, invitation.expires_at),
+          }),
+          null,
         );
         return;
       }
@@ -691,15 +653,23 @@ export function mailHandler(options: MailHandlerOptions): OutboxHandler {
           FROM public.account_invitations WHERE id = ${invitationId}`);
         const invitation = rows[0];
         if (!invitation?.pending) return;
-        const locale = await localeOfPerson(invitation.created_by_person_id);
-        await mail({ personId, email: invitation.email, locale: null }, locale, "ownLogin", {
-          name: await givenNameFor(tx, personId),
-          url: accountInvitationUrl(
-            options.webUrl,
-            accountInvitationToken(options.invitationTokenKey, invitationId),
-          ),
-          expires: date(locale, invitation.expires_at),
-        });
+        const locale =
+          (await localeOfClubs(personId)) ??
+          (await localeOfPerson(invitation.created_by_person_id));
+        const name = await givenNameFor(tx, personId);
+        const url = accountInvitationUrl(
+          options.webUrl,
+          accountInvitationToken(options.invitationTokenKey, invitationId),
+          locale,
+        );
+        await sendInvitation(
+          event,
+          { personId, email: invitation.email, locale: null },
+          locale,
+          familyKeys("ownLogin"),
+          (l) => ({ name, url, expires: date(l, invitation.expires_at) }),
+          null,
+        );
         return;
       }
       case "account.email.change_requested": {

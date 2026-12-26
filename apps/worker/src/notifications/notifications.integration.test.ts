@@ -1439,7 +1439,7 @@ describe("announcements (P2.3)", () => {
       "admin",
       `INSERT INTO announcements (id, club_id, group_id, audience_id, title, body, channels, important,
          scheduled_at, sent_at, created_by_person_id)
-       VALUES ($1, $2, $3, $4, 'Planen är stängd', 'Ingen träning **tisdag**.', $5, $6, $7, $8, $9)`,
+       VALUES ($1, $2, $3, $4, 'Planen är stängd 🎉', 'Ingen träning **tisdag**. ❄️', $5, $6, $7, $8, $9)`,
       [
         id,
         x.club,
@@ -1499,9 +1499,9 @@ describe("announcements (P2.3)", () => {
     const later = new Date(Math.max(Date.now(), noon().getTime()) + 1000);
     await deliverEmails(deps, later);
     const toMikael = mail.sent.find((m) => m.to.includes(x.mikael.slice(-12)))!;
-    expect(toMikael.subject).toBe("F2016: Planen är stängd");
+    expect(toMikael.subject).toBe("F2016: Planen är stängd 🎉");
     expect(toMikael.text).toContain("Announcement from F2016");
-    expect(toMikael.text).toContain("Ingen träning **tisdag**.");
+    expect(toMikael.text).toContain("Ingen träning **tisdag**. ❄️");
     expect(toMikael.headers?.["List-Unsubscribe"]).toBeDefined();
     // Push carries no text of the announcement.
     await deliverPush(deps, later);

@@ -6,8 +6,30 @@ import type { ReactNode } from "react";
 
 export type MenuItem =
   | { kind: "link"; key: string; label: string; href: string; current?: boolean }
-  | { kind: "submit"; key: string; label: string; form: string; name?: string; value?: string }
-  | { kind: "separator"; key: string };
+  | {
+      kind: "submit";
+      key: string;
+      label: string;
+      form: string;
+      name?: string;
+      value?: string;
+      current?: boolean;
+    }
+  | { kind: "separator"; key: string }
+  /** A submenu: links in groups with a line between them. `current`: one of them is the page. */
+  | {
+      kind: "sub";
+      key: string;
+      label: string;
+      current?: boolean;
+      items: readonly (readonly MenuLink[])[];
+    };
+
+export interface MenuLink {
+  label: string;
+  href: string;
+  current?: boolean;
+}
 
 export interface MenuProps {
   /** Accessible name of the trigger button. */

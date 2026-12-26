@@ -67,13 +67,15 @@ jobs:
             exit 1
           }
 
-      - name: Mobile licence list is up to date
+      - name: The About pages' licence lists are up to date
         run: |
-          pnpm --filter @laganda/mobile licenses:generate
-          git diff --exit-code -- apps/mobile/src/licenses.json || {
-            echo "::error::apps/mobile/src/licenses.json is out of date. Run 'pnpm --filter @laganda/mobile licenses:generate' and commit the result."
-            exit 1
-          }
+          for app in mobile web; do
+            pnpm --filter "@laganda/$app" licenses:generate
+            git diff --exit-code -- "apps/$app/src/licenses.json" || {
+              echo "::error::apps/$app/src/licenses.json is out of date. Run 'pnpm --filter @laganda/$app licenses:generate' and commit the result."
+              exit 1
+            }
+          done
 
       - name: Mobile production bundle (no development code, size budget)
         run: pnpm --filter @laganda/mobile bundle:check
@@ -214,10 +216,12 @@ jobs:
           set -a; . ../../.env.local; set +a
           export NODE_EXTRA_CA_CERTS="$PWD/../../.local/caddy-root.crt"
           pnpm bundle:check https://laganda.localhost "$(node scripts/test-session.ts 0199a000-0000-7000-8000-000000000005)" \
-            / /login /help/sv /help/sv/take-attendance /me /clubs/0199a000-0000-7000-8001-000000000002 \
+            / /login /help/sv /help/sv/take-attendance /me/profile /clubs/0199a000-0000-7000-8001-000000000002 \
             /clubs/0199a000-0000-7000-8001-000000000002/groups /groups/0199a000-0000-7000-8002-000000000007 \
+            /clubs/0199a000-0000-7000-8001-000000000002/training/new \
+            /groups/0199a000-0000-7000-8002-000000000001 \
             "/people/0199a000-0000-7000-8000-000000000005?clubId=0199a000-0000-7000-8001-000000000002" \
-            /c/strandvikens-vk /c/strandvikens-vk/teams/herr-senior/squad
+            /c/strandvikens-vk /c/strandvikens-vk/news /c/strandvikens-vk/teams/herr-senior/squad
 
       - name: Lighthouse CI (LCP, TBT, CLS, script size, accessibility)
         working-directory: apps/web

@@ -173,8 +173,10 @@ test("Anna views as Elsa and as Oskar, then as herself", async ({ browser }) => 
   await switchTo(PERSONAS.elsa.name);
   await expect(page.getByTestId("viewing-as-banner")).toContainText(PERSONAS.elsa.name);
   await expect(page.getByTestId("my-groups")).toContainText("Strandvikens Volleybollklubb");
-  // The home page is about the person, not one club (P2.7b).
-  await expect(page.getByTestId("club-switcher-current")).toHaveText("Alla föreningar");
+  // The menu is Elsa's club's, on her home page too.
+  await expect(page.getByTestId("club-switcher-current")).toHaveText(
+    "Strandvikens Volleybollklubb",
+  );
 
   await switchTo(PERSONAS.oskar.name);
   await expect(page.getByTestId("viewing-as-banner")).toContainText(PERSONAS.oskar.name);
@@ -209,18 +211,37 @@ test("switch clubs, browse groups and members; the last club is remembered", asy
   await expect(page.getByTestId("groups-mine")).toBeVisible();
   await page.getByTestId("groups-mine").getByRole("link").first().click();
   await expect(page.getByTestId("group-name")).toBeVisible();
+  await page.context().close();
+});
 
-  // On pages about the person the selector says "all clubs" (P2.7b) and the
-  // navigation has only the person-wide pages (P2.7c); a club's pages bring
-  // its items back.
-  await page.goto("/");
-  // Lars uses Norwegian.
-  await expect(page.getByTestId("club-switcher-current")).toHaveText("Alle klubber");
-  await expect(page.getByTestId("nav-members")).toHaveCount(0);
-  await expect(page.getByTestId("nav-groups")).toHaveCount(0);
+test("the chosen club's menu stays until another choice is made", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const page = await asPersona(browser, PERSONAS.lars);
   await page.goto(`/clubs/${CLUBS.fil}`);
-  await expect(page.getByTestId("club-switcher-current")).toHaveText("Fjordvik Idrettslag");
-  await expect(page.getByTestId("nav-members")).toBeVisible();
+  // The chosen club's menu stays on every page, also those about the person
+  // and those that do not exist.
+  const chosen = page.getByTestId("club-switcher-current");
+  for (const url of [
+    "/",
+    "/schedule",
+    "/me",
+    "/me/chats",
+    "/me/announcements",
+    "/me/payments",
+    "/me/profile",
+    "/me/notifications",
+    "/clubs/find",
+    "/search",
+    "/no/such/page",
+    `/groups/${GROUPS.svkHerr.replace(/.$/, "f")}`,
+  ]) {
+    await page.goto(url);
+    await expect(chosen, url).toHaveText("Fjordvik Idrettslag");
+    await expect(page.getByTestId("nav-members"), url).toBeVisible();
+  }
+  await page.getByTestId("nav-home").click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(chosen).toHaveText("Fjordvik Idrettslag");
   // "All clubs" is the menu's first entry and goes back (P2.7c).
   await page.getByTestId("club-switcher").click();
   await page.getByRole("menuitem", { name: "Alle klubber" }).click();
@@ -228,10 +249,17 @@ test("switch clubs, browse groups and members; the last club is remembered", asy
   await expect(page.getByTestId("club-switcher-current")).toHaveText("Alle klubber");
   await expect(page.getByTestId("nav-groups")).toHaveCount(0);
 
+  // It stays so until a club is opened.
+  await page.goto("/me/chats");
+  await expect(chosen).toHaveText("Alle klubber");
+
   await page.goto(`/clubs/${CLUBS.ikn}`);
   await expect(page.getByTestId("nav-members")).toHaveCount(0);
   await page.goto(`/clubs/${CLUBS.ikn}/members`);
   await expect(page.getByTestId("forbidden")).toBeVisible();
+  await expect(chosen).toHaveText("IK Norrbacka");
+  await page.goto("/");
+  await expect(chosen).toHaveText("IK Norrbacka");
   await page.context().close();
 });
 
@@ -275,6 +303,74 @@ test("keyboard: skip link and the user menu", async ({ browser }) => {
   await page.context().close();
 });
 
+test("keyboard: the submenu about oneself", async ({ browser }) => {
+  const page = await asPersona(browser, PERSONAS.erik);
+  // The earlier address leads there, with what it said.
+  await page.goto("/me?saved=name");
+  await expect(page).toHaveURL(/\/me\/profile\?saved=name$/);
+  await page.getByTestId("user-menu").focus();
+  await page.keyboard.press("Enter");
+  const entry = page.getByRole("menuitem", { name: "Min profil" });
+  await expect(entry).toBeVisible();
+  await page.keyboard.press("ArrowDown");
+  await expect(entry).toBeFocused();
+  await expect(entry).toHaveAttribute("aria-haspopup", "menu");
+  await expect(entry).toHaveAttribute("aria-current", "true");
+  await page.keyboard.press("ArrowRight");
+  const sub = page.getByRole("menu", { name: "Min profil" });
+  await expect(sub.getByRole("menuitem")).toHaveCount(13);
+  await expect(sub.getByRole("menuitem").first()).toBeFocused();
+  await expect(sub.locator("[aria-current]")).toHaveText("Namn, bild och kontakt");
+  const results = await new AxeBuilder({ page }).include("[role=menu]").analyze();
+  expect(results.violations.map((v) => v.id)).toEqual([]);
+  // Back to the menu, in again, and to the sizes.
+  await page.keyboard.press("ArrowLeft");
+  await expect(sub).toHaveCount(0);
+  await expect(entry).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(sub.getByRole("menuitem").first()).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  // The menu moves the focus just after the key: a second press before that is lost.
+  await expect(sub.getByRole("menuitem").nth(1)).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(sub.getByRole("menuitem", { name: "Storlekar" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/me\/sizes$/);
+  await page.context().close();
+});
+
+test("on a phone the submenu unfolds inside the screen", async ({ browser }) => {
+  const page = await asPersona(browser, PERSONAS.erik);
+  await page.setViewportSize({ width: 360, height: 640 });
+  for (const path of ["/me/profile", `/clubs/${CLUBS.ikn}`]) {
+    await page.goto(path);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      path,
+    ).toBeLessThanOrEqual(360);
+  }
+  await page.getByTestId("user-menu").click();
+  const entry = page.getByRole("menuitem", { name: "Min profil" });
+  await expect(entry).toHaveAttribute("aria-expanded", "false");
+  await entry.click();
+  await expect(entry).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("group", { name: "Min profil" }).getByRole("menuitem")).toHaveCount(
+    13,
+  );
+  const menu = (await page.getByRole("menu").boundingBox())!;
+  expect(menu.x).toBeGreaterThanOrEqual(0);
+  expect(menu.x + menu.width).toBeLessThanOrEqual(360);
+  expect(menu.y + menu.height).toBeLessThanOrEqual(640);
+  // By keyboard it unfolds and folds too.
+  await entry.focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(entry).toHaveAttribute("aria-expanded", "false");
+  await page.keyboard.press("ArrowRight");
+  await page.getByRole("menuitem", { name: "Där jag är inloggad" }).click();
+  await expect(page).toHaveURL(/\/me\/sessions$/);
+  await page.context().close();
+});
+
 test("no serious accessibility violations (axe)", async ({ browser }) => {
   const page = await asPersona(browser, PERSONAS.erik);
   const pages = [
@@ -283,7 +379,7 @@ test("no serious accessibility violations (axe)", async ({ browser }) => {
     `/clubs/${CLUBS.ikn}/groups`,
     `/groups/${GROUPS.iknF2015}`,
     `/people/${PERSONAS.erik.id}?clubId=${CLUBS.ikn}`,
-    "/me",
+    "/me/profile",
     "/me/sessions",
     "/me/preferences",
     "/groups/00000000-0000-7000-8000-000000000000",

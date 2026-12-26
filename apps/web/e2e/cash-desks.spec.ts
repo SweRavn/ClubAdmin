@@ -73,12 +73,14 @@ test("the keeper records a cost with a receipt and asks for a contribution", asy
     .getByTestId("entry-category")
     .selectOption({ label: await costCategory(page, "cost.material") });
   await page.getByTestId("entry-text").fill("Koner och västar");
+  await page.getByTestId("project-choice").selectOption({ label: "Cup i Odense" });
   await page.getByTestId("entry-receipt").setInputFiles(RECEIPT);
   await page.getByTestId("entry-submit").click();
   await page.waitForURL(/[?&]saved=1/);
   const entry = page.getByTestId("cash-entry").filter({ hasText: "Koner och västar" });
   await expect(entry).toHaveAttribute("data-receipt", "attached");
   await expect(entry.getByTestId("cash-entry-amount")).toContainText("350,00");
+  await expect(entry.getByTestId("cash-entry-project")).toContainText("Cup i Odense");
   await expect(page.getByTestId("cash-desk-balance")).toContainText("3 800,00");
 
   // "Be om lagbidrag": preview, then send.

@@ -766,6 +766,20 @@
       "breakpoints": true
     },
     {
+      "idx": 117,
+      "version": "7",
+      "when": 1799280000000,
+      "tag": "0117_public_posts",
+      "breakpoints": true
+    },
+    {
+      "idx": 118,
+      "version": "7",
+      "when": 1799366400000,
+      "tag": "0118_public_post_reads",
+      "breakpoints": true
+    },
+    {
       "idx": 120,
       "version": "7",
       "when": 1799539200000,
@@ -777,6 +791,41 @@
       "version": "7",
       "when": 1800489600000,
       "tag": "0131_payment_answers",
+      "breakpoints": true
+    },
+    {
+      "idx": 133,
+      "version": "7",
+      "when": 1800662400000,
+      "tag": "0133_hosting_organizations",
+      "breakpoints": true
+    },
+    {
+      "idx": 136,
+      "version": "7",
+      "when": 1800921600000,
+      "tag": "0136_club_administrators_list",
+      "breakpoints": true
+    },
+    {
+      "idx": 137,
+      "version": "7",
+      "when": 1801008000000,
+      "tag": "0137_club_setups",
+      "breakpoints": true
+    },
+    {
+      "idx": 143,
+      "version": "7",
+      "when": 1801526400000,
+      "tag": "0143_claim_and_cash_desk_projects",
+      "breakpoints": true
+    },
+    {
+      "idx": 144,
+      "version": "7",
+      "when": 1801612800000,
+      "tag": "0144_group_sport_from_profile",
       "breakpoints": true
     }
   ]

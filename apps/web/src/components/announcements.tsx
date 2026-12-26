@@ -6,24 +6,26 @@
 import { enumKey } from "@laganda/i18n";
 import {
   type Announcement,
+  ANNOUNCEMENT_BODY_MAX,
+  ANNOUNCEMENT_TITLE_MAX,
   type AnnouncementBoard,
   type AudienceEntry,
   markdownToPlain,
   type Role,
+  shorten,
 } from "@laganda/shared";
 import { formatDateTime, personLabel } from "@laganda/ui";
+import { LinkButton, RowLink } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./action-form.tsx";
 import { AudienceFields } from "./documents.tsx";
+import { EmojiField } from "./emoji-field.tsx";
 
 export const announcementHref = (a: { clubId: string; id: string }) =>
   `/clubs/${a.clubId}/announcements/${a.id}`;
 
-const preview = (body: string) => {
-  const plain = markdownToPlain(body);
-  return plain.length > 160 ? `${plain.slice(0, 157)}…` : plain;
-};
+const preview = (body: string) => shorten(markdownToPlain(body), 158);
 
 /** One announcement in a list: title, badges, from whom and when, a preview. */
 export async function AnnouncementRow({
@@ -48,9 +50,7 @@ export async function AnnouncementRow({
             aria-label={t("announcements.unread")}
           />
         ) : null}
-        <a href={announcementHref(a)} className="font-medium underline">
-          {a.title}
-        </a>
+        <RowLink href={announcementHref(a)}>{a.title}</RowLink>
         {a.pinned ? (
           <span className="rounded bg-accent-soft px-1.5 py-0.5 text-xs">
             {t("announcements.pinned")}
@@ -117,11 +117,7 @@ export async function AnnouncementBoardView({
           ))}
         </ul>
       ) : null}
-      {moreHref ? (
-        <a href={moreHref} className="text-sm underline">
-          {t("announcements.more")}
-        </a>
-      ) : null}
+      {moreHref ? <LinkButton href={moreHref}>{t("announcements.more")}</LinkButton> : null}
     </div>
   );
 }
@@ -186,28 +182,37 @@ export async function AnnouncementComposer({
       {groupId ? <input type="hidden" name="groupId" value={groupId} /> : null}
       {existing ? <input type="hidden" name="announcementId" value={existing.id} /> : null}
       <input type="hidden" name="timeZone" value={timeZone} />
-      <label className="block text-sm">
-        {t("announcements.form.title")}
-        <input
-          name="title"
-          required
-          maxLength={150}
-          defaultValue={existing?.title ?? ""}
-          className={inputClass}
-        />
-      </label>
-      <label className="block text-sm">
-        {t("announcements.form.body")}
-        <textarea
-          name="body"
-          required
-          rows={8}
-          maxLength={10_000}
-          defaultValue={existing?.body ?? ""}
-          className={inputClass}
-        />
-        <span className="mt-1 block text-xs text-muted">{t("announcements.form.bodyHelp")}</span>
-      </label>
+      <EmojiField field="title">
+        <label className="block text-sm">
+          {t("announcements.form.title")}
+          <input
+            name="title"
+            required
+            maxLength={ANNOUNCEMENT_TITLE_MAX}
+            defaultValue={existing?.title ?? ""}
+            className={inputClass}
+          />
+        </label>
+      </EmojiField>
+      <div className="text-sm">
+        <EmojiField field="body">
+          <label className="block">
+            {t("announcements.form.body")}
+            <textarea
+              name="body"
+              required
+              rows={8}
+              maxLength={ANNOUNCEMENT_BODY_MAX}
+              defaultValue={existing?.body ?? ""}
+              className={inputClass}
+              aria-describedby="announcement-body-help"
+            />
+          </label>
+        </EmojiField>
+        <p id="announcement-body-help" className="mt-1 text-xs text-muted">
+          {t("announcements.form.bodyHelp")}
+        </p>
+      </div>
       {sent ? null : (
         <>
           <AudienceFields

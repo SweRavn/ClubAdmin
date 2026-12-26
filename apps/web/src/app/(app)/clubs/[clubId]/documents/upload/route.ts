@@ -3,7 +3,8 @@
 // here (session and CSRF checked, at most 25 MB) with its target: a folder
 // (a new file), a file (a new version), an activity's or event's notice, or
 // a voucher's receipt or a work's sheet music (P3.5, P3.23: a new file in the
-// chosen folder, then attached to the voucher or the work).
+// chosen folder, then attached to the voucher or the work). A group's file
+// goes into the chosen folder, or into the group's first one, made here.
 // The server starts the upload in the API, puts the file to the pre-signed
 // link and tells the API it is uploaded; the worker then scans it. The
 // browser never talks to the storage, so the pages work without client
@@ -86,8 +87,11 @@ export async function POST(
           documentIds: form.getAll("documentId").filter((d) => typeof d === "string" && isUuid(d)),
         }
       : null;
+  // A group's own file (its "Files" page): into the folder chosen there, or into its first one.
+  const group = target === "group" && isUuid(targetId) ? targetId : null;
+  const firstFolder = folderId === "new" ? (work ? groupId : group) : null;
   let path =
-    voucherId || work
+    voucherId || work || group
       ? isUuid(folderId)
         ? startPath(clubId, "folder", folderId)
         : null
@@ -95,16 +99,16 @@ export async function POST(
         ? startPath(clubId, target, targetId)
         : null;
   const file = form.get("file");
-  if ((!path && !(work && folderId === "new")) || !(file instanceof File) || file.size === 0)
+  if ((!path && !firstFolder) || !(file instanceof File) || file.size === 0)
     return fail("invalid_input");
   if (file.size > DOCUMENT_MAX_BYTES) return fail("document_too_large");
   const contentType = documentContentType(file.name);
   if (!contentType) return fail("document_type_not_allowed");
   const name = formText(form, "name").slice(0, 200);
-  if (work && folderId === "new" && !path) {
-    // The group's first folder: made with the first sheet music, for the group to read.
+  if (firstFolder) {
+    // Made with its first file, for the group to read.
     const made = await apiFetch(
-      `/api/v1/clubs/${clubId}/groups/${groupId}/folders`,
+      `/api/v1/clubs/${clubId}/groups/${firstFolder}/folders`,
       session.record,
       {
         method: "POST",
@@ -186,5 +190,7 @@ export async function POST(
       return fail(codeOf(await attached.json().catch(() => null), attached.status));
     }
   }
-  return redirectTo(withParam(back, "uploaded", "1"));
+  return redirectTo(
+    withParam(group ? `/clubs/${clubId}/folders/${folderId}` : back, "uploaded", "1"),
+  );
 }

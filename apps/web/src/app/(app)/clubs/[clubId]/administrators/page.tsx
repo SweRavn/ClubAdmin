@@ -7,6 +7,7 @@
 // needs club.roles.manage (or the chair, for confirming with two).
 import { SUSPENSION_REVIEW_DAYS } from "@laganda/shared";
 import { PersonName } from "@laganda/ui";
+import { foldClass, LinkButton, openerClass } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {
@@ -70,9 +71,7 @@ export default async function AdministratorsPage({ params, searchParams }: Props
       <div className="space-y-2">
         <PageHeading helpTopic="club.administrators">{t("administrators.title")}</PageHeading>
         <p>{t("administrators.intro")}</p>
-        <a href={`/clubs/${club.id}/roles`} className="text-sm text-accent underline">
-          {t("administrators.rolesLink")}
-        </a>
+        <LinkButton href={`/clubs/${club.id}/roles`}>{t("administrators.rolesLink")}</LinkButton>
       </div>
       <FormError code={query.error} />
       {typeof query.suspension === "string" ? (
@@ -115,9 +114,7 @@ export default async function AdministratorsPage({ params, searchParams }: Props
               </div>
               {canManage && a.person.id !== me.personId && !suspended.has(a.person.id) ? (
                 <details>
-                  <summary className="cursor-pointer text-sm underline">
-                    {t("administrators.suspend")}
-                  </summary>
+                  <summary className={openerClass}>{t("administrators.suspend")}</summary>
                   <ActionForm action="start-suspension" className="mt-2 grid max-w-xl gap-3">
                     <input type="hidden" name="clubId" value={club.id} />
                     <input type="hidden" name="personId" value={a.person.id} />
@@ -196,7 +193,7 @@ export default async function AdministratorsPage({ params, searchParams }: Props
                   ) : null}
                   {review && review.items.length > 0 ? (
                     <details>
-                      <summary className="cursor-pointer text-sm underline">
+                      <summary className={foldClass}>
                         {t("administrators.review", { count: review.items.length })}
                       </summary>
                       <ul className="mt-2 space-y-1 text-sm" data-testid="suspension-review">
@@ -206,12 +203,11 @@ export default async function AdministratorsPage({ params, searchParams }: Props
                           </li>
                         ))}
                       </ul>
-                      <a
+                      <LinkButton
                         href={`/clubs/${club.id}/audit?actorId=${s.target.id}&from=${reviewFrom}`}
-                        className="text-sm underline"
                       >
                         {t("administrators.reviewOpen")}
-                      </a>
+                      </LinkButton>
                     </details>
                   ) : null}
                   <div className="flex flex-wrap gap-2">

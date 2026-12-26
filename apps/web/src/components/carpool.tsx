@@ -8,6 +8,7 @@
 import { enumKey } from "@laganda/i18n";
 import { type Carpool, type CarpoolOffer, localDate, localTime } from "@laganda/shared";
 import { personLabel, PersonName, RoleBadge } from "@laganda/ui";
+import { openerClass, quietButtonClass } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { getMyCarpoolSettings } from "../server/data.ts";
@@ -131,11 +132,7 @@ export async function CarpoolSection({
                     <input type="hidden" name="activityId" value={activity.id} />
                     <input type="hidden" name="offerId" value={o.id} />
                     <input type="hidden" name="bookingId" value={b.id} />
-                    <button
-                      type="submit"
-                      className="text-xs underline"
-                      data-testid="carpool-cancel"
-                    >
+                    <button type="submit" className={quietButtonClass} data-testid="carpool-cancel">
                       {t("carpool.cancel")}
                     </button>
                   </ActionForm>
@@ -175,7 +172,7 @@ export async function CarpoolSection({
         ) : null}
         {o.mine ? (
           <details>
-            <summary className="cursor-pointer text-sm" data-testid="carpool-edit">
+            <summary className={openerClass} data-testid="carpool-edit">
               {t("carpool.edit")}
             </summary>
             <ActionForm action="carpool-update" className="mt-2 space-y-2">
@@ -274,7 +271,7 @@ export async function CarpoolSection({
       ) : null}
       {open && carpool.canOffer && !myOut ? (
         <details className="rounded-lg border border-border p-3">
-          <summary className="cursor-pointer font-medium" data-testid="carpool-offer">
+          <summary className={openerClass} data-testid="carpool-offer">
             {starting ? t("carpool.start") : t("carpool.offer")}
           </summary>
           <ActionForm action="carpool-offer" className="mt-2 space-y-2" testId="carpool-offer-form">

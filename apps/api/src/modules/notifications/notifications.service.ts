@@ -16,6 +16,7 @@ import {
   MANDATORY_EMAIL_CATEGORIES,
   type MarkNotificationsReadInput,
   MarkNotificationsReadSchema,
+  type MessageAutomations,
   NOTIFICATION_CATEGORIES,
   NOTIFICATION_TYPES,
   type NotificationCategory,
@@ -124,8 +125,15 @@ export class NotificationsService {
     return this.db.withActor(context, async (tx) => {
       const account = await repo.accountSettings(tx, actorPersonId(context));
       if (!account) throw new DomainError("not_found");
-      return this.present(account.settings, await repo.messageAutomations(tx));
+      return this.present(account.settings);
     });
+  }
+
+  /** What clubs' automations send me or my children: apart from the settings, which never wait for it. */
+  messageAutomations(context: ActorContext): Promise<MessageAutomations> {
+    return this.db.withActor(context, async (tx) => ({
+      clubs: await repo.messageAutomations(tx),
+    }));
   }
 
   updateSettings(
@@ -155,8 +163,7 @@ export class NotificationsService {
         JSON.stringify(current.quietHours) === JSON.stringify(data.quietHours ?? null);
       if (!sameQuiet) changed.add("quietHours");
       if (current.pushPreview !== data.pushPreview) changed.add("pushPreview");
-      const fromClubs = await repo.messageAutomations(tx);
-      if (changed.size === 0) return this.present(account.settings, fromClubs);
+      if (changed.size === 0) return this.present(account.settings);
       const next: NotificationSettings = {
         categories,
         quietHours: data.quietHours,
@@ -169,7 +176,7 @@ export class NotificationsService {
         resourceId: account.id,
         changedFields: [...changed],
       });
-      return this.present(next, fromClubs);
+      return this.present(next);
     });
   }
 
@@ -266,10 +273,7 @@ export class NotificationsService {
     });
   }
 
-  private present(
-    stored: unknown,
-    fromClubs: NotificationSettingsResponse["fromClubs"],
-  ): NotificationSettingsResponse {
+  private present(stored: unknown): NotificationSettingsResponse {
     const settings = effectiveSettings(stored);
     return {
       categories: USED_CATEGORIES.map((category) => ({
@@ -283,7 +287,6 @@ export class NotificationsService {
         ...(this.options.email === false ? [] : (["email"] as const)),
         ...(this.options.push && this.options.tokenKey ? (["push"] as const) : []),
       ],
-      fromClubs,
     };
   }
 }

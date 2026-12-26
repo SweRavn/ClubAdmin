@@ -5,6 +5,7 @@
 // JavaScript the field is not shown (globals.css); the guides hold every page.
 import { helpAddress, type HelpIndex, helpIndexJson, searchHelp } from "@laganda/help";
 import type { Locale } from "@laganda/i18n";
+import { RowLink } from "@laganda/ui/links";
 import { useMemo, useRef, useState } from "react";
 
 import { useReader } from "./reader.ts";
@@ -79,13 +80,10 @@ export function HelpSearch({
         <ol className="space-y-3" data-testid="help-hits">
           {hits.slice(0, SHOWN).map(({ page, section }) => (
             <li key={page.id}>
-              <a
-                href={helpAddress(locale, page.id, section?.id)}
-                className="text-lg font-semibold text-accent underline"
-              >
+              <RowLink href={helpAddress(locale, page.id, section?.id)}>
                 {page.title}
                 {section ? ` · ${section.title}` : null}
-              </a>
+              </RowLink>
               <p>{page.summary}</p>
             </li>
           ))}
@@ -100,9 +98,7 @@ export function HelpSearch({
               <ul className="list-disc pl-6">
                 {reader.clubs.map((club) => (
                   <li key={club.id}>
-                    <a href={`/clubs/${club.id}`} className="text-accent underline">
-                      {club.name}
-                    </a>
+                    <RowLink href={`/clubs/${club.id}`}>{club.name}</RowLink>
                   </li>
                 ))}
               </ul>

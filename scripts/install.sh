@@ -26,6 +26,8 @@ Usage: scripts/install.sh --domain <domain> --email <operator email> [options]
                       else sha-<commit>)
   --build             build the images on this machine instead of pulling them
   --smtp-url URL      outgoing email for the apps (smtp[s]://user:pass@host:port)
+  --mail-from A       the sender of all email (default noreply@<app domain>); its
+                      domain is the one verified at the email provider
   --no-clamav         do not start ClamAV (test installations without internet;
                       uploads cannot be scanned)
   --observability     metrics, alerts and a dashboard on this machine
@@ -54,7 +56,7 @@ EOF
 . "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 
 base="" app="" api="" auth="" s3="" email="" acme_email="" tls="" http_port="" https_port=""
-bind="" project="" version="" mode=auto smtp_url="" clamav=true demo=false checks=true observability=false
+bind="" project="" version="" mode=auto smtp_url="" mail_from="" clamav=true demo=false checks=true observability=false
 test_server=false test_logins="" updates=false updates_domain=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -73,6 +75,7 @@ while [ "$#" -gt 0 ]; do
     --version) version="$2" && shift ;;
     --build) mode=build ;;
     --smtp-url) smtp_url="$2" && shift ;;
+    --mail-from) mail_from="$2" && shift ;;
     --no-clamav) clamav=false ;;
     --observability) observability=true ;;
     --updates) updates=true ;;
@@ -139,7 +142,7 @@ if [ ! -f "$ENV_FILE" ]; then
   # Dummies of .env.example that auth:configure must not take for real values.
   for key in AUTH_AUDIENCE AUTH_PROJECT_ID AUTH_WEB_CLIENT_ID AUTH_WEB_CLIENT_SECRET \
     AUTH_MOBILE_CLIENT_ID ZITADEL_API_TOKEN ZITADEL_LOGIN_TOKEN \
-    ZITADEL_PASSWORD_CHECK_KEY ZITADEL_LOGIN_EVENTS_KEY SMTP_URL BACKUP_S3_ACCESS_KEY_ID \
+    ZITADEL_PASSWORD_CHECK_KEY ZITADEL_LOGIN_EVENTS_KEY ZITADEL_ADMIN_EMAIL SMTP_URL BACKUP_S3_ACCESS_KEY_ID \
     BACKUP_S3_SECRET_ACCESS_KEY FILES_SOURCE_S3_ACCESS_KEY_ID FILES_SOURCE_S3_SECRET_ACCESS_KEY \
     FILES_REPLICA_S3_ACCESS_KEY_ID FILES_REPLICA_S3_SECRET_ACCESS_KEY \
     OPS_FILES_REPLICA_S3_ENDPOINT AUDIT_STREAM_S3_ENDPOINT AUDIT_STREAM_S3_ACCESS_KEY_ID \
@@ -213,8 +216,8 @@ if [ "$(env_get CADDY_TLS)" != internal ] &&
 fi
 # In single quotes: Docker compose would replace a $ in a password.
 [ -z "$smtp_url" ] || env_set SMTP_URL "'$smtp_url'"
-# Zitadel sends through the same server (verification, password reset). It takes
-# the settings when it creates its instance: later, change them in its console.
+# Zitadel sends through the same server (verification, password reset):
+# auth:configure below gives it these settings, on reruns too.
 if [[ "$smtp_url" =~ ^smtps?://(([^:@/]*)(:([^@/]*))?@)?([^:@/?]+)(:([0-9]+))? ]]; then
   smtp_match=("${BASH_REMATCH[@]}")
   url_decode() { printf '%b' "${1//%/\\x}"; }
@@ -282,6 +285,13 @@ if [ "$(env_get TEST_SERVER)" = true ]; then
   env_default MAIL_ALLOWED_RECIPIENTS "$recipients"
 fi
 env_default LAGANDA_IMAGE_PREFIX "$DEFAULT_IMAGE_PREFIX"
+if [ -n "$mail_from" ]; then
+  [[ "$mail_from" =~ ^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$ ]] || die "--mail-from: an address, e.g. noreply@mail.example.se"
+  env_set MAIL_FROM_ADDRESS "$mail_from"
+fi
+# The sender of .env.example is a dummy no mail server accepts; earlier versions
+# of this script kept it.
+[ "$(env_get MAIL_FROM_ADDRESS)" != noreply@laganda.test ] || env_set MAIL_FROM_ADDRESS ""
 env_default MAIL_FROM_ADDRESS "noreply@$(env_get APP_DOMAIN)"
 env_default ZITADEL_ADMIN_EMAIL "zitadel-admin@$(env_get APP_DOMAIN)"
 
@@ -377,6 +387,9 @@ if [ "$(env_get CADDY_TLS)" = internal ]; then
   env_set LAGANDA_NODE_EXTRA_CA_CERTS /etc/laganda/ca.crt
 fi
 
+say "Waiting for the login server's certificate"
+wait_public_issuer 180 ||
+  warn "https://$(env_get AUTH_DOMAIN)$suffix does not answer yet: trying anyway (docker compose logs caddy zitadel)"
 zitadel_token "$auth_url" || die "could not read Zitadel's configuration token"
 zitadel_env=(-e ZITADEL_PAT -e ZITADEL_URL)
 

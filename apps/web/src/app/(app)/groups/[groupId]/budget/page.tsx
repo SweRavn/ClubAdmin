@@ -4,6 +4,7 @@
 // keepers the drafts where they fill in its lines (`?draft=`, `?unit=` for
 // a group below) until the treasurer has accepted them.
 import { isUuid } from "@laganda/shared";
+import { Choices, RowLink } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -43,11 +44,6 @@ export default async function GroupBudgetPage({ params, searchParams }: Props) {
   const view = await getGroupBudget(group.id);
   const header = (
     <div className="space-y-1">
-      <p className="text-sm text-muted">
-        <a href={`/groups/${group.id}`} className="underline">
-          {group.name}
-        </a>
-      </p>
       <PageHeading helpTopic="budgets.group">
         {t("budgets.groupTitle", { group: group.name })}
       </PageHeading>
@@ -81,14 +77,13 @@ export default async function GroupBudgetPage({ params, searchParams }: Props) {
           <ul>
             {view.drafts.map((d) => (
               <li key={d.versionId}>
-                <a
+                <RowLink
                   href={`${here}?draft=${d.versionId}`}
                   aria-current={d === draft ? "true" : undefined}
-                  className={`inline-block py-1.5 text-accent underline ${d === draft ? "font-semibold" : ""}`}
                   data-testid="group-budget-draft"
                 >
                   {d.name}
-                </a>
+                </RowLink>
               </li>
             ))}
           </ul>
@@ -104,18 +99,17 @@ export default async function GroupBudgetPage({ params, searchParams }: Props) {
             {draft.name}: {unit.name}
           </h2>
           {lines.groups.length > 1 ? (
-            <nav aria-label={t("budgets.groups")} className="flex flex-wrap gap-x-4 gap-y-1">
+            <Choices aria-label={t("budgets.groups")}>
               {lines.groups.map((g) => (
                 <a
                   key={g.id}
                   href={`${here}?draft=${draft.versionId}&unit=${g.id}`}
                   aria-current={g.id === unit.id ? "true" : undefined}
-                  className={g.id === unit.id ? "py-1 font-semibold" : "py-1 underline"}
                 >
                   {g.name}
                 </a>
               ))}
-            </nav>
+            </Choices>
           ) : null}
           {unit.locked ? (
             <>

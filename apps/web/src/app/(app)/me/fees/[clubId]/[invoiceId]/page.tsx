@@ -5,6 +5,7 @@
 // reference to copy for a bank payment, the PDF, payments and reminders.
 // The link in the invoice's e-mail and notification comes here.
 import { PersonName } from "@laganda/ui";
+import { BackLink, TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {
@@ -49,9 +50,7 @@ export default async function MyInvoicePage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6" data-testid="my-fee-invoice" data-status={invoice.status}>
       <div className="space-y-1">
-        <a href="/me/payments" className="text-sm underline">
-          {t("payments.backToList")}
-        </a>
+        <BackLink href="/me/payments">{t("payments.backToList")}</BackLink>
         <PageHeading helpTopic="payments.mine">
           {t(invoice.kind === "invoice" ? "fees.invoiceTitle" : "fees.creditNoteTitle", {
             number: invoice.number,
@@ -75,9 +74,9 @@ export default async function MyInvoicePage({ params, searchParams }: Props) {
       <InvoiceTotals invoice={invoice} />
       {invoice.credits ? (
         <p className="text-sm">
-          <a href={`/me/fees/${invoice.clubId}/${invoice.credits.id}`} className="underline">
+          <TextLink href={`/me/fees/${invoice.clubId}/${invoice.credits.id}`}>
             {t("fees.creditsInvoice", { number: invoice.credits.number })}
-          </a>
+          </TextLink>
           {invoice.reason ? ` · ${invoice.reason}` : ""}
         </p>
       ) : null}
@@ -85,9 +84,9 @@ export default async function MyInvoicePage({ params, searchParams }: Props) {
         <ul className="text-sm">
           {invoice.creditNotes.map((c) => (
             <li key={c.id}>
-              <a href={`/me/fees/${invoice.clubId}/${c.id}`} className="underline">
+              <TextLink href={`/me/fees/${invoice.clubId}/${c.id}`}>
                 {t("fees.creditNoteTitle", { number: c.number })}
-              </a>
+              </TextLink>
             </li>
           ))}
         </ul>

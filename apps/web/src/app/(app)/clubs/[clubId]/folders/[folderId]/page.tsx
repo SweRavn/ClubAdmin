@@ -3,6 +3,7 @@
 // files; those who manage it upload, create subfolders, rename, change the
 // audience and delete it.
 import { EmptyState } from "@laganda/ui";
+import { GoLink, LinkButton, RowLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import {
@@ -48,15 +49,11 @@ export default async function FolderPage({ params, searchParams }: Props) {
     <div className="space-y-6">
       <div>
         <nav aria-label={t("documents.path")} className="text-sm text-muted">
-          <a href={top} className="underline">
-            {t("documents.title")}
-          </a>
+          <GoLink href={top}>{t("documents.title")}</GoLink>
           {content.path.slice(0, -1).map((p) => (
             <span key={p.id}>
-              {" / "}
-              <a href={`/clubs/${clubId}/folders/${p.id}`} className="underline">
-                {p.name}
-              </a>
+              {" "}
+              <GoLink href={`/clubs/${clubId}/folders/${p.id}`}>{p.name}</GoLink>
             </span>
           ))}
         </nav>
@@ -71,9 +68,7 @@ export default async function FolderPage({ params, searchParams }: Props) {
         <ul className="divide-y divide-border" data-testid="subfolders">
           {content.subfolders.map((f) => (
             <li key={f.id} className="py-2">
-              <a href={`/clubs/${clubId}/folders/${f.id}`} className="font-medium underline">
-                {f.name}
-              </a>
+              <RowLink href={`/clubs/${clubId}/folders/${f.id}`}>{f.name}</RowLink>
             </li>
           ))}
         </ul>
@@ -84,12 +79,9 @@ export default async function FolderPage({ params, searchParams }: Props) {
         <EmptyState title={t("documents.emptyFolder")} />
       ) : null}
       {content.nextCursor ? (
-        <a
-          href={`/clubs/${clubId}/folders/${folder.id}?cursor=${content.nextCursor}`}
-          className="text-sm underline"
-        >
+        <LinkButton href={`/clubs/${clubId}/folders/${folder.id}?cursor=${content.nextCursor}`}>
           {t("documents.more")}
-        </a>
+        </LinkButton>
       ) : null}
       {content.canManage ? (
         <>

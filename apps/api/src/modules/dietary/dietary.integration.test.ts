@@ -179,7 +179,8 @@ describe("a person's dietary needs", () => {
       "SELECT sealed FROM person_dietary_needs WHERE person_id = $1",
       [x.child.id],
     );
-    expect(rows[0]!.sealed).not.toContain("nut");
+    // The whole word: the sealed text is random letters, and three of them come by chance.
+    expect(rows[0]!.sealed).not.toContain("nut_allergy");
     const history = await t.query<{ values: string }>(
       "admin",
       `SELECT coalesce(new_values::text, '') AS values FROM history.record_changes

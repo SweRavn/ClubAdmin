@@ -25,11 +25,6 @@ export default async function EventDietaryPage({ params }: Props) {
   if (!list) notFound();
   return (
     <div className="space-y-6">
-      <p className="text-sm text-muted">
-        <a href={`/events/${event.id}`} className="underline">
-          {event.title}
-        </a>
-      </p>
       <PageHeading helpTopic="dietary.kitchen">{t("dietary.eventTitle")}</PageHeading>
       <p className="max-w-prose text-sm text-muted">{t("dietary.eventIntro")}</p>
       <DietaryListView list={list} exportHref={`/api/v1/events/${event.id}/dietary/export`} />

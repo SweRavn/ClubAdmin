@@ -7,6 +7,7 @@
 import { enumKey } from "@laganda/i18n";
 import { DECISION_BODIES, type GoverningVersion, SIGNER_ROLES } from "@laganda/shared";
 import { formatDateTime, personLabel } from "@laganda/ui";
+import { BackLink, LinkButton, openerClass, TextLink } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import {
@@ -80,19 +81,16 @@ export default async function GoverningDocumentPage({ params, searchParams }: Pr
         </ActionForm>
       ) : null}
       {v.signaturePage ? (
-        <a
+        <LinkButton
           href={`/clubs/${clubId}/governing/${doc.id}/signature-page?version=${v.id}`}
-          className="text-sm underline"
           data-testid="signature-page"
         >
           {t("governing.signaturePage")}
-        </a>
+        </LinkButton>
       ) : null}
       {doc.canManage && members ? (
         <details>
-          <summary className="cursor-pointer text-sm underline">
-            {t("governing.saveSigners")}
-          </summary>
+          <summary className={openerClass}>{t("governing.saveSigners")}</summary>
           <ActionForm action="governing-signers" className="mt-2 space-y-2" testId="signers-form">
             <input type="hidden" name="clubId" value={clubId} />
             <input type="hidden" name="documentId" value={doc.id} />
@@ -134,10 +132,8 @@ export default async function GoverningDocumentPage({ params, searchParams }: Pr
     <div className="space-y-6">
       <div>
         <p className="text-sm text-muted">
-          <a href={`/clubs/${clubId}/governing`} className="underline">
-            {t("governing.title")}
-          </a>{" "}
-          · {doc.series.name}
+          <BackLink href={`/clubs/${clubId}/governing`}>{t("governing.title")}</BackLink> ·{" "}
+          {doc.series.name}
         </p>
         <PageHeading helpTopic="governing.documents">{doc.name}</PageHeading>
         <p className="mt-1 text-sm" data-testid="governing-status">
@@ -145,9 +141,9 @@ export default async function GoverningDocumentPage({ params, searchParams }: Pr
         </p>
         {doc.supersededBy ? (
           <p className="text-sm">
-            <a href={`/clubs/${clubId}/governing/${doc.supersededBy.id}`} className="underline">
+            <TextLink href={`/clubs/${clubId}/governing/${doc.supersededBy.id}`}>
               {t("governing.supersededBy", { name: doc.supersededBy.name })}
-            </a>
+            </TextLink>
           </p>
         ) : null}
         {doc.supersedes.length > 0 ? (

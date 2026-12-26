@@ -8,6 +8,7 @@
 import { enumKey } from "@laganda/i18n";
 import { ATTENDANCE_STATUSES, type AttendanceMark } from "@laganda/shared";
 import { personLabel, PersonName } from "@laganda/ui";
+import { BackLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../../components/action-form.tsx";
@@ -118,9 +119,7 @@ export default async function AttendancePage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6">
       <p className="text-sm text-muted">
-        <a href={`/activities/${activity.id}`} className="underline">
-          {activity.title}
-        </a>
+        <BackLink href={`/activities/${activity.id}`}>{activity.title}</BackLink>
         {" · "}
         <ClubTime
           value={activity.startsAt}

@@ -46,6 +46,7 @@ const entry: CashDeskEntry = {
   explanation: null,
   receipts: [],
   voucherId: null,
+  project: null,
   reversesEntryId: null,
   reversedByEntryId: null,
   reversalReason: null,

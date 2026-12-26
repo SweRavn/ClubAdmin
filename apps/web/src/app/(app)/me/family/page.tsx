@@ -8,6 +8,7 @@
 import { enumKey } from "@laganda/i18n";
 import { isFullGuardianshipKind, isLinkedGuardianshipKind } from "@laganda/shared";
 import { personLabel, PersonName, RoleBadge } from "@laganda/ui";
+import { GoLink, LinkButton, openerClass, TextLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../components/action-form.tsx";
@@ -22,6 +23,7 @@ import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
 import { PictureEditor } from "../../../../components/picture-editor.tsx";
 import { ProtectionControls } from "../../../../components/protection.tsx";
+import { UndeliveredEmails } from "../../../../components/undelivered-emails.tsx";
 import {
   getCarpoolAge,
   getFamilyDuplicates,
@@ -83,7 +85,9 @@ export default async function FamilyPage({ searchParams }: Props) {
     <div className="space-y-8" data-testid="family">
       <PageHeading helpTopic="family.mine">{t("family.title")}</PageHeading>
       <FormError code={query.error} />
-      {notice ? (
+      {/* An email that is not sent says so instead of "sent" (ADR 0075). */}
+      <UndeliveredEmails flag={query.undelivered} />
+      {notice && !query.undelivered ? (
         <Notice>
           {notice === "accepted" && query.accepted === "protected"
             ? t("family.notices.acceptedProtected")
@@ -114,9 +118,9 @@ export default async function FamilyPage({ searchParams }: Props) {
         ) : (
           <DismissibleHint storageKey="protect-yourself-hint" hideLabel={t("protection.hide")}>
             <p>{t("protection.guardianHint")}</p>
-            <a href="/me/protection" className="underline">
+            <TextLink href="/me/privacy#protected-identity">
               {t("protection.protectYourselfAction")}
-            </a>
+            </TextLink>
           </DismissibleHint>
         )
       ) : null}
@@ -217,9 +221,9 @@ export default async function FamilyPage({ searchParams }: Props) {
               data-person={ward.person.id}
             >
               <h3 className="flex flex-wrap items-center gap-2 text-lg font-medium">
-                <a href={`/people/${ward.person.id}`} className="underline">
+                <GoLink href={`/people/${ward.person.id}`}>
                   <PersonName avatar="xs" person={ward.person} protectedLabel={protectedLabel} />
-                </a>
+                </GoLink>
                 {age !== null ? (
                   <span className="text-sm text-muted">{t("family.age", { age })}</span>
                 ) : null}
@@ -230,13 +234,9 @@ export default async function FamilyPage({ searchParams }: Props) {
               ) : null}
               {/* Chat (P2.1 part B, ADR 0047 rule 6): the child's chats and who is in them. */}
               <p className="text-sm">
-                <a
-                  href={`/me/family/${ward.person.id}/chats`}
-                  className="underline"
-                  data-testid="ward-chats"
-                >
+                <LinkButton href={`/me/family/${ward.person.id}/chats`} data-testid="ward-chats">
                   {t("chat.wardChats")}
-                </a>
+                </LinkButton>
               </p>
               <p className="text-sm">
                 {t("family.myRights", {
@@ -246,7 +246,7 @@ export default async function FamilyPage({ searchParams }: Props) {
               {/* Profile picture (P3.3): below the consent age only a guardian sets it. */}
               {ward.rights.includes("act_on_behalf") ? (
                 <details data-testid="ward-picture">
-                  <summary className="cursor-pointer">{t("pictures.wardPicture")}</summary>
+                  <summary className={openerClass}>{t("pictures.wardPicture")}</summary>
                   <div className="mt-3">
                     <PictureEditor person={ward.person} testId={`ward-picture-${ward.person.id}`} />
                   </div>
@@ -270,7 +270,7 @@ export default async function FamilyPage({ searchParams }: Props) {
               </ul>
               <PendingInvitations invitations={list.invitations} />
               <details>
-                <summary className="cursor-pointer" data-testid="open-invite">
+                <summary className={openerClass} data-testid="open-invite">
                   {t("family.invite")}
                 </summary>
                 <div className="mt-3">
@@ -284,7 +284,7 @@ export default async function FamilyPage({ searchParams }: Props) {
               </details>
               {ownLogin ? (
                 <details>
-                  <summary className="cursor-pointer" data-testid="open-own-login">
+                  <summary className={openerClass} data-testid="open-own-login">
                     {t("family.ownLogin.title")}
                   </summary>
                   <ActionForm action="give-own-login" className="mt-2 space-y-2">
@@ -336,13 +336,9 @@ export default async function FamilyPage({ searchParams }: Props) {
                 </p>
               ) : null}
               {ward.hasLogin === false ? (
-                <a
-                  href={`/me/family/${ward.person.id}/erase`}
-                  className="text-sm text-accent underline"
-                  data-testid="open-ward-erasure"
-                >
+                <GoLink href={`/me/family/${ward.person.id}/erase`} data-testid="open-ward-erasure">
                   {t("privacy.wardErasure.open", { name: personLabel(ward.person) })}
-                </a>
+                </GoLink>
               ) : null}
             </article>
           );
@@ -400,7 +396,7 @@ export default async function FamilyPage({ searchParams }: Props) {
         <PendingInvitations invitations={trusted.invitations} />
         {trusted.canLink ? (
           <details>
-            <summary className="cursor-pointer" data-testid="open-helper">
+            <summary className={openerClass} data-testid="open-helper">
               {t("family.helpers.add")}
             </summary>
             <div className="mt-3">

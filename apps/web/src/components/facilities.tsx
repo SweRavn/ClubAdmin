@@ -14,6 +14,7 @@ import {
   localDate,
 } from "@laganda/shared";
 import { formatDateTime, PersonName } from "@laganda/ui";
+import { GoLink, LinkButton, TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { endTimeOf } from "../server/booking-actions.ts";
@@ -70,9 +71,7 @@ async function TakenItem({
     <div data-testid="booking-item">
       <p className="font-medium">
         {item.requestId ? (
-          <a href={`/booking-requests/${item.requestId}`} className="underline">
-            {label}
-          </a>
+          <TextLink href={`/booking-requests/${item.requestId}`}>{label}</TextLink>
         ) : (
           label
         )}
@@ -118,7 +117,10 @@ export async function DayCalendar({
   }
   const now = Date.now();
   return (
-    <div className="overflow-x-auto rounded-lg border border-border" data-testid="booking-day">
+    <div
+      className="relative overflow-x-auto rounded-lg border border-border"
+      data-testid="booking-day"
+    >
       <table className="w-full border-collapse text-sm">
         <thead>
           <tr className="bg-raised text-left">
@@ -170,13 +172,12 @@ export async function DayCalendar({
                       {cell.kind === "closed" ? (
                         <span className="sr-only">{t("facilities.closed")}</span>
                       ) : bookHref && !past ? (
-                        <a
+                        <GoLink
                           href={bookHref(space.id, row.time)}
-                          className="block hover:underline"
                           aria-label={t("facilities.bookAt", { space: space.name, time: row.time })}
                         >
                           {t("facilities.free")}
-                        </a>
+                        </GoLink>
                       ) : (
                         <span className="sr-only">{t("facilities.free")}</span>
                       )}
@@ -231,9 +232,9 @@ export async function WeekCalendar({
             className="space-y-2 rounded-lg border border-border bg-raised p-3 text-sm"
           >
             <h3 className="font-semibold">
-              <a href={dayHref(day.date)} className="underline">
+              <TextLink href={dayHref(day.date)}>
                 {label.format(new Date(`${day.date}T00:00:00Z`))}
-              </a>
+              </TextLink>
             </h3>
             <p className="text-xs text-muted">
               {day.opens !== null && day.closes !== null
@@ -271,9 +272,7 @@ export async function AlsoPlanned({ calendar }: { calendar: BookingCalendar }) {
               return (
                 <li key={item.bookingId}>
                   {item.requestId ? (
-                    <a href={`/booking-requests/${item.requestId}`} className="underline">
-                      {text}
-                    </a>
+                    <TextLink href={`/booking-requests/${item.requestId}`}>{text}</TextLink>
                   ) : (
                     text
                   )}
@@ -291,9 +290,9 @@ export async function AlsoPlanned({ calendar }: { calendar: BookingCalendar }) {
             {calendar.unbooked.map((a, i) => (
               <li key={a.activityId ?? i}>
                 {a.activityId ? (
-                  <a href={`/activities/${a.activityId}`} className="underline">
+                  <TextLink href={`/activities/${a.activityId}`}>
                     {dateAndSpan(a, locale, timeZone)}
-                  </a>
+                  </TextLink>
                 ) : (
                   `${dateAndSpan(a, locale, timeZone)} · ${t("facilities.activity")}`
                 )}
@@ -493,7 +492,7 @@ export async function BookingForm({
                         start: s.startTime,
                         end: s.endTime === "24:00" ? "00:00" : s.endTime,
                       })}
-                      className={`inline-block ${secondaryButtonClass}`}
+                      className={secondaryButtonClass}
                     >
                       {`${wanted.until ? "" : `${dayName.format(new Date(`${s.date}T00:00:00Z`))} · `}${t(
                         "facilities.suggestion",
@@ -613,9 +612,9 @@ export async function BookingRequestList({
           return (
             <li key={r.id} className="space-y-0.5 px-3 py-2 text-sm" data-testid="booking-request">
               <p>
-                <a href={`/booking-requests/${r.id}`} className="font-medium underline">
+                <GoLink href={`/booking-requests/${r.id}`}>
                   {`${r.place.name} · ${r.space.name}`}
-                </a>{" "}
+                </GoLink>{" "}
                 <span className="rounded bg-accent-soft px-1.5 py-0.5 text-xs">
                   {t(enumKey("facilities.statuses", r.status))}
                 </span>
@@ -648,9 +647,7 @@ export async function BookingRequestList({
         })}
       </ul>
       {page.nextCursor ? (
-        <a href={moreHref(page.nextCursor)} className="text-sm underline">
-          {t("facilities.more")}
-        </a>
+        <LinkButton href={moreHref(page.nextCursor)}>{t("facilities.more")}</LinkButton>
       ) : null}
     </>
   );

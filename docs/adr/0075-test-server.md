@@ -24,7 +24,10 @@ not fit either: there is nothing to look at.
    other or be made of one with real members.
 3. **Email goes to the testers alone** (`MAIL_ALLOWED_RECIPIENTS`, required
    in effect: with `TEST_SERVER=true` and an empty list nobody gets any). The
-   log has the message's ID, not the address.
+   log has the message's ID, not the address. The API knows the same list
+   (2026-12-25): whoever invites an address outside it is told so on the page
+   and gets the invitation's link to pass on, which still works only for a
+   login with that address.
 4. **It says what it is:** a line on every page, and `X-Robots-Tag: noindex`.
 5. **Names of its own under the same domain**: `test.laganda.eu` with `api.`,
    `auth.` and `s3.` below it, and its own secrets, database and buckets. The

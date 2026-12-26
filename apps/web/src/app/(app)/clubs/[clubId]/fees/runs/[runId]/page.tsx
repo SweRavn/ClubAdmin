@@ -7,6 +7,7 @@
 import { enumKey } from "@laganda/i18n";
 import { isUuid } from "@laganda/shared";
 import { PersonName } from "@laganda/ui";
+import { LinkButton } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -16,7 +17,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../../../components/action-form.tsx";
 import { money } from "../../../../../../../components/billing.tsx";
-import { date, feeAccess, FeesNav } from "../../../../../../../components/fees.tsx";
+import { date, feeAccess } from "../../../../../../../components/fees.tsx";
 import { FormError, Notice } from "../../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../../components/page-heading.tsx";
 import { RefreshWhile } from "../../../../../../../components/refresh-while.tsx";
@@ -69,20 +70,14 @@ export default async function FeeRunPage({ params, searchParams }: Props) {
     );
   return (
     <div className="space-y-6" data-testid="fee-run-page" data-status={run.status}>
-      <p className="text-sm">
-        <a href={`/clubs/${club.id}/fees/runs`} className="text-accent underline">
-          {t("fees.runBack")}
-        </a>
-      </p>
       <div>
         <PageHeading helpTopic="fees.runs">{run.name}</PageHeading>
         <p className="text-sm text-muted">
           {date(locale, run.onDate)} · {t(enumKey("fees.runStatus", run.status))}
         </p>
       </div>
-      <FeesNav clubId={club.id} current="runs" manage />
       <FormError code={query.error ?? run.errorCode ?? undefined} />
-      {working ? <RefreshWhile everyMs={2_000} /> : null}
+      {working ? <RefreshWhile untilDone /> : null}
 
       {run.status === "previewing" ? <p role="status">{t("fees.runWorking")}</p> : null}
       {run.status === "confirming" ? (
@@ -103,17 +98,17 @@ export default async function FeeRunPage({ params, searchParams }: Props) {
         <>
           <Notice>{t("fees.runDone")}</Notice>
           <p>
-            <a
-              href={`/clubs/${club.id}/fees/invoices?runId=${run.id}`}
-              className="text-accent underline"
-              data-testid="fee-run-to-invoices"
-            >
-              {t("fees.runSummary", {
-                invoices: run.invoiceCount,
-                total: amount(run.totalMinor),
-              })}
-            </a>
+            {t("fees.runSummary", {
+              invoices: run.invoiceCount,
+              total: amount(run.totalMinor),
+            })}
           </p>
+          <LinkButton
+            href={`/clubs/${club.id}/fees/invoices?runId=${run.id}`}
+            data-testid="fee-run-to-invoices"
+          >
+            {t("fees.runToInvoices")}
+          </LinkButton>
         </>
       ) : null}
       {run.status === "failed" ? (
@@ -179,9 +174,9 @@ export default async function FeeRunPage({ params, searchParams }: Props) {
                 )}
               </ul>
               {without.nextCursor ? (
-                <a href={`${here}?without=${without.nextCursor}`} className="text-sm underline">
+                <LinkButton href={`${here}?without=${without.nextCursor}`}>
                   {t("fees.runMore")}
-                </a>
+                </LinkButton>
               ) : null}
             </section>
           ) : null}
@@ -226,9 +221,9 @@ export default async function FeeRunPage({ params, searchParams }: Props) {
             </div>
           ) : null}
           {drafts.nextCursor ? (
-            <a href={`${here}?cursor=${drafts.nextCursor}`} className={secondaryButtonClass}>
+            <LinkButton href={`${here}?cursor=${drafts.nextCursor}`}>
               {t("fees.runMore")}
-            </a>
+            </LinkButton>
           ) : null}
         </>
       ) : null}

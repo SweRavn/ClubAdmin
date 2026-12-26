@@ -26,7 +26,7 @@ export function secondFactorSetupUrl(issuer: string, loginName: string): string 
 
 /** Our page about the second factor, which continues to `returnTo`. */
 export const secondFactorPage = (returnTo: string) =>
-  returnTo === "/me"
+  returnTo === "/me/profile"
     ? "/me/second-factor"
     : `/me/second-factor?returnTo=${encodeURIComponent(returnTo)}`;
 

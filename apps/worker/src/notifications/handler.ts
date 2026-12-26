@@ -36,6 +36,8 @@ import {
   eventFacts,
   eventParams,
   participants,
+  publicPostApprovers,
+  publicPostPeople,
   registrants,
   RIGHTS,
   useClub,
@@ -215,6 +217,14 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "expense_claim.paid",
       "expense_payout_account.changed",
       "duty.buyout",
+      // The public page (P3.11 part B): to look at, published, sent back, a
+      // picture held back, and being shown there.
+      "public_post.waiting",
+      "public_post.reported",
+      "public_post.published",
+      "public_post.returned",
+      "public_picture.held",
+      "public_post.shown",
       // Grant reports (P2.7 part C): a deadline near.
       "grant.deadline.near",
       // Bookkeeping (P3.5): a reopening requested or ended.
@@ -1313,6 +1323,74 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
               dedupeKey: `expense.decided:${claimId}`,
             },
           ]);
+          return;
+        }
+        // The public page (P3.11 part B): something waits for somebody who may
+        // publish, or was reported. Never the writer, a title, a name or why.
+        case "public_post.waiting":
+        case "public_post.reported": {
+          const { clubId, postId } = DOMAIN_EVENTS["public_post.waiting"].parse(event.payload);
+          await useClub(tx, clubId);
+          const recipients = await publicPostApprovers(tx, clubId, postId);
+          await notify(
+            tx,
+            recipients.map((recipientPersonId) => ({
+              recipientPersonId,
+              clubId,
+              type: event.type as "public_post.waiting" | "public_post.reported",
+              subjectType: "public_post",
+              subjectId: postId,
+              about: [],
+              params: {},
+              dedupeKey: `${event.type}:${event.idempotencyKey}:${recipientPersonId}`,
+            })),
+          );
+          return;
+        }
+        // One's own post is out or was sent back, or a picture in it is not
+        // shown: never that somebody in it is protected or has not said yes.
+        case "public_post.published":
+        case "public_post.returned":
+        case "public_picture.held": {
+          const { clubId, postId } = DOMAIN_EVENTS["public_post.published"].parse(event.payload);
+          await useClub(tx, clubId);
+          const { rows } = await tx.execute<{ author_person_id: string | null }>(sql`
+            SELECT author_person_id FROM public.public_posts WHERE id = ${postId}::uuid`);
+          const author = rows[0]?.author_person_id;
+          if (!author) return;
+          await notify(tx, [
+            {
+              recipientPersonId: author,
+              clubId,
+              type: event.type,
+              subjectType: "public_post",
+              subjectId: postId,
+              about: [],
+              params: {},
+              dedupeKey: `${event.type}:${event.idempotencyKey}`,
+            },
+          ]);
+          return;
+        }
+        // Those written about or in a picture that is shown, and the guardians
+        // of those below the publication age: once for a post.
+        case "public_post.shown": {
+          const { clubId, postId } = DOMAIN_EVENTS["public_post.shown"].parse(event.payload);
+          await useClub(tx, clubId);
+          const recipients = await publicPostPeople(tx, clubId, postId);
+          await notify(
+            tx,
+            recipients.map((recipientPersonId) => ({
+              recipientPersonId,
+              clubId,
+              type: "public_page.shown" as const,
+              subjectType: "public_appearance",
+              subjectId: postId,
+              about: [],
+              params: {},
+              dedupeKey: `public_page.shown:${postId}:${recipientPersonId}`,
+            })),
+          );
           return;
         }
         // Facility booking (P3.15, ADR 0079): a request to decide, or one that

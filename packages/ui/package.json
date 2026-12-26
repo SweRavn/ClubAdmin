@@ -8,6 +8,9 @@
   "exports": {
     ".": "./src/index.ts",
     "./data-list": "./src/data-list.tsx",
+    "./links": "./src/links.tsx",
+    "./links.css": "./src/links.css",
+    "./look": "./src/look.ts",
     "./tokens.css": "./src/tokens.css"
   },
   "sideEffects": [

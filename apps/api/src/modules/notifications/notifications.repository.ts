@@ -4,7 +4,7 @@
 // security limits every statement to the caller's own rows.
 
 import { and, asc, desc, eq, inArray, isNull, lt, lte, schema, sql, type Tx } from "@laganda/db";
-import type { NotificationCategory } from "@laganda/shared";
+import type { MessageAutomations, NotificationCategory } from "@laganda/shared";
 
 const { notifications, pushDevices, accounts, clubs } = schema;
 
@@ -233,19 +233,14 @@ export async function setCategoryEmailNever(
 }
 
 /** The automations that message the caller or their children, by club (names only, P3.10). */
-export async function messageAutomations(tx: Tx): Promise<
-  {
-    club: { id: string; name: string };
-    automations: { name: string; group: string | null }[];
-  }[]
-> {
+export async function messageAutomations(tx: Tx): Promise<MessageAutomations["clubs"]> {
   const { rows } = await tx.execute<{
     club_id: string;
     club_name: string;
     name: string;
     group_name: string | null;
   }>(sql`SELECT club_id, club_name, name, group_name FROM app.my_message_automations()`);
-  const clubs = new Map<string, Awaited<ReturnType<typeof messageAutomations>>[number]>();
+  const clubs = new Map<string, MessageAutomations["clubs"][number]>();
   for (const r of rows) {
     const club = clubs.get(r.club_id) ?? {
       club: { id: r.club_id, name: r.club_name },

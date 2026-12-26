@@ -305,14 +305,17 @@ describe("moving a subtree", () => {
 describe("who a section and a collection reach", () => {
   it("reaches the members below once, in audiences and the default channel", async () => {
     const club = await buildClub(s);
-    const section = await s.groups.createGroup(club.ctx, { name: "Fotboll", kind: "section" });
+    const section = await s.groups.createGroup(club.ctx, {
+      name: "Fotboll",
+      kind: "section",
+      profile: { key: "football" },
+    });
     const t1 = await s.groups.createGroup(club.ctx, {
       name: "P2012",
       kind: "team",
       parentGroupId: section.id,
       birthYearFrom: 2012,
       birthYearTo: 2012,
-      sport: "Fotboll",
     });
     const t2 = await s.groups.createGroup(club.ctx, {
       name: "P2014",
@@ -320,7 +323,6 @@ describe("who a section and a collection reach", () => {
       parentGroupId: section.id,
       birthYearFrom: 2014,
       birthYearTo: 2014,
-      sport: "fotboll",
     });
     const outside = await s.groups.createGroup(club.ctx, { name: "Styrelse", kind: "board" });
     const both = await member(club);
@@ -336,10 +338,11 @@ describe("who a section and a collection reach", () => {
     expect(sectionReach).toContain(one.id);
     expect(sectionReach).not.toContain(board.id);
 
-    // A collection by rule: the football teams born 2013 or later (sport compared case-insensitively).
+    // A collection by rule: the football teams born 2013 or later ; the sport is the
+    // section's, whatever spelling or language the rule has.
     const collection = await s.groups.createGroup(club.ctx, { name: "Unga", kind: "collection" });
     const put = await api(club.manager.id, "PUT", `/groups/${collection.id}/collection`, {
-      body: { rule: { kinds: ["team"], sport: "FOTBOLL", birthYearFrom: 2013 } },
+      body: { rule: { kinds: ["team"], sport: "Football", birthYearFrom: 2013 } },
     });
     expect(put.statusCode, put.body).toBe(200);
     expect(put.json<CollectionResponse>().groups.map((g) => g.id)).toEqual([t2.id]);
@@ -603,5 +606,52 @@ describe("the money summary", () => {
     expect((await api(coach.id, "GET", `/groups/${section.id}/money-summary`)).statusCode).toBe(
       403,
     );
+  });
+});
+
+describe("what I may do per group (GET /me/group-permissions)", () => {
+  it("counts ownership and sections above, page by page, and never for an outsider", async () => {
+    const club = await buildClub(s);
+    const section = await s.groups.createGroup(club.ctx, { name: "Sektion", kind: "section" });
+    const below = await s.groups.createGroup(club.ctx, {
+      name: "Lag under",
+      kind: "team",
+      parentGroupId: section.id,
+    });
+    const other = await s.groups.createGroup(club.ctx, { name: "Annat lag", kind: "team" });
+    const owner = await member(club);
+    const plain = await member(club);
+    await s.groups.addOwner(club.ctx, section.id, owner.id, "club_manager");
+    const read = async (personId: string, query = "") => {
+      const res = await api(personId, "GET", `/me/group-permissions?clubId=${club.id}${query}`);
+      expect(res.statusCode).toBe(200);
+      return res.json<{
+        items: { groupId: string; name: string; permissions: string[] }[];
+        nextCursor: string | null;
+      }>();
+    };
+    const may = async (personId: string) =>
+      Object.fromEntries(
+        (await read(personId)).items.map((g) => [
+          g.groupId,
+          g.permissions.includes("group.activities.manage"),
+        ]),
+      );
+    expect(await may(owner.id)).toMatchObject({
+      [section.id]: true,
+      [below.id]: true,
+      [other.id]: false,
+    });
+    expect(await may(plain.id)).toMatchObject({ [section.id]: false, [below.id]: false });
+
+    const first = await read(owner.id, "&limit=1");
+    expect(first.items.map((g) => g.name)).toEqual(["Annat lag"]);
+    const second = await read(owner.id, `&limit=1&cursor=${first.nextCursor}`);
+    expect(second.items.map((g) => g.name)).toEqual(["Lag under"]);
+
+    const outsider = await buildPerson(s);
+    expect(
+      (await api(outsider.id, "GET", `/me/group-permissions?clubId=${club.id}`)).statusCode,
+    ).toBe(404);
   });
 });

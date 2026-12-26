@@ -7,6 +7,7 @@
 // "Skapa samåkning" under the activities I may drive to (P2.7f).
 import { isUuid } from "@laganda/shared";
 import { personLabel } from "@laganda/ui";
+import { Choices, LinkButton, RowLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import {
@@ -71,44 +72,31 @@ export async function MySchedule({
     const qs = query.toString();
     return `${basePath}${qs ? `?${qs}` : ""}`;
   };
-  const chip = (active: boolean) =>
-    `rounded-full border px-3 py-1 text-sm ${
-      active ? "border-accent bg-accent-soft" : "border-border hover:bg-surface"
-    }`;
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-semibold">{t("schedule.title")}</h2>
-        <a href="/me/calendar" className="text-sm underline" data-testid="schedule-subscribe">
+        <LinkButton href="/me/calendar" data-testid="schedule-subscribe">
           {t("calendar.ui.subscribe")}
-        </a>
+        </LinkButton>
       </div>
       {params.answered ? <Notice>{t("responses.saved")}</Notice> : null}
       {schedule.people.length > 1 ? (
-        <nav
-          aria-label={t("schedule.people")}
-          className="flex flex-wrap gap-2"
-          data-testid="schedule-people"
-        >
-          <a
-            href={link({ person: null })}
-            className={chip(person === null)}
-            aria-current={person === null ? "page" : undefined}
-          >
+        <Choices aria-label={t("schedule.people")} data-testid="schedule-people">
+          <a href={link({ person: null })} aria-current={person === null ? "page" : undefined}>
             {t("schedule.everyone")}
           </a>
           {schedule.people.map((p) => (
             <a
               key={p.id}
               href={link({ person: p.id })}
-              className={chip(person === p.id)}
               aria-current={person === p.id ? "page" : undefined}
             >
               {personLabel(p)}
             </a>
           ))}
-        </nav>
+        </Choices>
       ) : null}
       {signUp.length > 0 ? (
         <section
@@ -122,9 +110,7 @@ export async function MySchedule({
           <ul className="space-y-1">
             {signUp.map(({ event }) => (
               <li key={event.id}>
-                <a href={`/events/${event.id}`} className="underline">
-                  {event.title}
-                </a>{" "}
+                <RowLink href={`/events/${event.id}`}>{event.title}</RowLink>{" "}
                 <span className="text-sm text-muted">
                   {t("events.signUpBy")}{" "}
                   <ClubTime
@@ -203,31 +189,21 @@ export async function MySchedule({
       {schedule.nextCursor ? <p className="text-sm text-muted">{t("schedule.more")}</p> : null}
       {weeks === 1 ? (
         <p>
-          <a
-            href={link({ weeks: MORE_WEEKS })}
-            className="text-sm underline"
-            data-testid="schedule-more-weeks"
-          >
+          <LinkButton href={link({ weeks: MORE_WEEKS })} data-testid="schedule-more-weeks">
             {t("schedule.moreWeeks")}
-          </a>
+          </LinkButton>
         </p>
       ) : null}
       <nav className="flex justify-between text-sm" aria-label={t("schedule.weeks")}>
-        <a
-          href={link({ week: offset - weeks })}
-          className="underline"
-          data-testid="schedule-earlier"
-        >
+        <LinkButton href={link({ week: offset - weeks })} data-testid="schedule-earlier">
           {t("schedule.earlier")}
-        </a>
+        </LinkButton>
         {offset !== 0 ? (
-          <a href={link({ week: 0 })} className="underline">
-            {t("schedule.now")}
-          </a>
+          <LinkButton href={link({ week: 0 })}>{t("schedule.now")}</LinkButton>
         ) : null}
-        <a href={link({ week: offset + weeks })} className="underline" data-testid="schedule-later">
+        <LinkButton href={link({ week: offset + weeks })} data-testid="schedule-later">
           {t("schedule.later")}
-        </a>
+        </LinkButton>
       </nav>
     </div>
   );

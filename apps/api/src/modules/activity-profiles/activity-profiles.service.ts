@@ -45,13 +45,14 @@ export interface AppliedProfile {
   source: GroupProfile["source"];
   /** The group above that it comes from. */
   from: { id: string; name: string } | null;
+  /** What its sport is called, in the club's language; null: none, not named, or not asked for. */
+  sport: string | null;
 }
 
-/** The columns a group or a club keeps its choice in, and the sport it brings. */
+/** The columns a group or a club keeps its choice in. */
 export interface ProfileChoice {
   profileKey: string | null;
   profileId: string | null;
-  sport: string | null;
 }
 
 /** An activity's kind as it is stored; the name stays when the profile changes. */
@@ -169,8 +170,8 @@ export class ActivityProfilesService {
   /** What groups have that neither choose nor inherit a profile. */
   setDefault(context: TenantContext, reference: ProfileReference | null): Promise<void> {
     return this.db.withTenant(context, async (tx) => {
-      const { profileKey, profileId } = await this.choiceInTx(tx, context.clubId, reference);
-      await this.clubs.setDefaultProfileInTx(tx, context.clubId, { profileKey, profileId });
+      const choice = await this.choiceInTx(tx, context.clubId, reference);
+      await this.clubs.setDefaultProfileInTx(tx, context.clubId, choice);
     });
   }
 
@@ -194,9 +195,13 @@ export class ActivityProfilesService {
   // --- For other modules ------------------------------------------------------------
 
   /** What applies to each of these groups. */
-  async forGroupsInTx(tx: Tx, groupIds: readonly string[]): Promise<Map<string, AppliedProfile>> {
+  async forGroupsInTx(
+    tx: Tx,
+    groupIds: readonly string[],
+    options: { sport?: boolean } = {},
+  ): Promise<Map<string, AppliedProfile>> {
     if (groupIds.length === 0) return new Map();
-    const rows = await repo.groupProfiles(tx, groupIds);
+    const rows = await repo.groupProfiles(tx, groupIds, options);
     return new Map(
       rows.map((r) => {
         // A key that this version does not know (an older API beside a newer one): the general one.
@@ -217,14 +222,19 @@ export class ActivityProfilesService {
             tools: enabledActivityTools(profile.content.tools, refer(profile), r.switches),
             source,
             from: above ? r.from : null,
+            sport: r.sport,
           },
         ] as const;
       }),
     );
   }
 
-  async forGroupInTx(tx: Tx, groupId: string): Promise<AppliedProfile> {
-    const profile = (await this.forGroupsInTx(tx, [groupId])).get(groupId);
+  async forGroupInTx(
+    tx: Tx,
+    groupId: string,
+    options: { sport?: boolean } = {},
+  ): Promise<AppliedProfile> {
+    const profile = (await this.forGroupsInTx(tx, [groupId], options)).get(groupId);
     if (!profile) throw new DomainError("not_found");
     return profile;
   }
@@ -288,18 +298,14 @@ export class ActivityProfilesService {
     reference: ProfileReference | null,
     options: { archived: boolean } = { archived: false },
   ): Promise<ProfileChoice> {
-    if (!reference) return { profileKey: null, profileId: null, sport: null };
+    if (!reference) return { profileKey: null, profileId: null };
     if ("id" in reference) {
       const [own] = await repo.profiles(tx, clubId, { id: reference.id, ...options });
       if (!own) throw new DomainError("activity_profile_unknown");
-      return { profileKey: null, profileId: own.id, sport: own.content.sport };
+      return { profileKey: null, profileId: own.id };
     }
-    const shipped = shippedProfile(reference.key);
-    if (!shipped) throw new DomainError("activity_profile_unknown");
-    const sport = shipped.content.sport
-      ? format(await this.localeInTx(tx, clubId), enumKey("profiles.names", shipped.key))
-      : null;
-    return { profileKey: shipped.key, profileId: null, sport };
+    if (!shippedProfile(reference.key)) throw new DomainError("activity_profile_unknown");
+    return { profileKey: reference.key, profileId: null };
   }
 
   /** The language that the club's own texts are in. */

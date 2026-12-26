@@ -53,11 +53,6 @@ export default async function AutomationPage({ params, searchParams }: Props) {
 
   return (
     <div className="space-y-6" data-testid="automation-detail">
-      <p className="text-sm">
-        <a href={`/clubs/${club.id}/automations`} className="text-accent underline">
-          {t("automations.title")}
-        </a>
-      </p>
       <AutomationDetail
         helpTopic="automations.club"
         place={{ clubId: club.id }}

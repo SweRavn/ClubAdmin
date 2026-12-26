@@ -6,6 +6,7 @@
 // takes one out of use with one tap (the keepers only choose); the club's
 // readers see them.
 import { enumKey } from "@laganda/i18n";
+import { openerClass } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -15,11 +16,7 @@ import {
   inputClass,
   secondaryButtonClass,
 } from "../../../../../../components/action-form.tsx";
-import {
-  cashDeskAccess,
-  CashDesksNav,
-  categoryName,
-} from "../../../../../../components/cash-desks.tsx";
+import { cashDeskAccess, categoryName } from "../../../../../../components/cash-desks.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { getCashDeskCategories } from "../../../../../../server/data.ts";
@@ -66,7 +63,6 @@ export default async function CashDeskCategoriesPage({ params, searchParams }: P
         <PageHeading helpTopic="cash-desks.club">{t("cashDesks.categories.title")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("cashDesks.categories.intro")}</p>
       </div>
-      <CashDesksNav clubId={clubId} current="categories" />
       <FormError code={query.error} />
       {query.saved || query.added ? <Notice>{t("cashDesks.saved")}</Notice> : null}
       {items.length === 0 ? <p className="text-muted">{t("cashDesks.categories.empty")}</p> : null}
@@ -106,9 +102,7 @@ export default async function CashDeskCategoriesPage({ params, searchParams }: P
                         </button>
                       </ActionForm>
                       <details className="text-sm">
-                        <summary className="cursor-pointer text-accent underline">
-                          {t("cashDesks.categories.edit")}
-                        </summary>
+                        <summary className={openerClass}>{t("cashDesks.categories.edit")}</summary>
                         <ActionForm
                           action="cash-desk-category-update"
                           className="mt-2 grid gap-2 sm:grid-cols-4"

@@ -6,6 +6,7 @@
 
 import { enumKey } from "@laganda/i18n";
 import type { ErasureBlocker } from "@laganda/shared";
+import { LinkButton } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 const BLOCKERS = {
@@ -35,12 +36,9 @@ export async function ErasureBlockers({ blockers }: { blockers: readonly Erasure
             {b.code === "roles_must_be_removed" ? (
               <>
                 {" "}
-                <a
-                  href={`/me/privacy/leave?clubId=${b.clubId}&personId=${b.personId}`}
-                  className="text-accent underline"
-                >
+                <LinkButton href={`/me/privacy/leave?clubId=${b.clubId}&personId=${b.personId}`}>
                   {t("privacy.deletion.manageAssignments", { club: b.clubName })}
-                </a>
+                </LinkButton>
               </>
             ) : null}
           </li>

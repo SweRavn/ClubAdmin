@@ -2,6 +2,7 @@
 // Two-step verification: add an authenticator app or a security key on
 // Zitadel's page, then log in again with it. ?returnTo= is the page that
 // asked for the second factor.
+import { LinkButton } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { PageHeading } from "../../../../components/page-heading.tsx";
@@ -22,9 +23,8 @@ export default async function SecondFactorPage({
   const [t, me, search] = await Promise.all([getTranslations(), getMe(), searchParams]);
   const returnTo = safeReturnTo(
     typeof search.returnTo === "string" ? search.returnTo : null,
-    "/me",
+    "/me/profile",
   );
-  const button = "inline-block rounded-md border border-border px-3 py-2";
   return (
     <div className="space-y-4">
       <PageHeading helpTopic="account.second-factor">{t("secondFactor.title")}</PageHeading>
@@ -35,24 +35,19 @@ export default async function SecondFactorPage({
           <li className="space-y-2">
             <span className="font-medium">{t("secondFactor.add.title")}</span>
             <p>{t("secondFactor.add.body")}</p>
-            <a
-              href={addSecondFactorPath(returnTo)}
-              className={button}
-              data-testid="add-second-factor"
-            >
+            <LinkButton href={addSecondFactorPath(returnTo)} data-testid="add-second-factor">
               {t("secondFactor.add.button")}
-            </a>
+            </LinkButton>
           </li>
           <li className="space-y-2">
             <span className="font-medium">{t("secondFactor.use.title")}</span>
             <p>{t("secondFactor.use.body")}</p>
-            <a
+            <LinkButton
               href={`/auth/login/start?returnTo=${encodeURIComponent(returnTo)}`}
-              className={button}
               data-testid="use-second-factor"
             >
               {t("secondFactor.use.button")}
-            </a>
+            </LinkButton>
           </li>
         </ol>
       ) : (

@@ -15,7 +15,13 @@ import { useAddGroupMember, useGroupCandidates } from "../../../api/group-admin.
 import { type RosterEntry, useGroup, useRoster } from "../../../api/queries.ts";
 import { DataAge } from "../../../components/data-age.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
-import { FormError, formErrorsOf, TextField, useOnline } from "../../../components/form.tsx";
+import {
+  EditButton,
+  FormError,
+  formErrorsOf,
+  TextField,
+  useOnline,
+} from "../../../components/form.tsx";
 import { PersonName } from "../../../components/person-name.tsx";
 import { useProtectScreen } from "../../../components/protect-screen.ts";
 import { useRoleTexts } from "../../../components/roles.ts";
@@ -48,9 +54,16 @@ function GroupRoles({ groupId }: { groupId: string }) {
   );
   const [last, setLast] = useState<Change | null>(null);
   const [open, setOpen] = useState<string | null>(null);
+  const [saved, setSaved] = useState<string | null>(null);
   const run = (next: Change) => {
     setLast(next);
-    change.mutate(next, { onSuccess: () => setOpen(null) });
+    setSaved(null);
+    change.mutate(next, {
+      onSuccess: () => {
+        setOpen(null);
+        if (next.kind === "add") setSaved(next.personId);
+      },
+    });
   };
   if (roster.isError)
     return (
@@ -143,9 +156,9 @@ function GroupRoles({ groupId }: { groupId: string }) {
                       ))}
                   </View>
                 ) : (
-                  <Button
-                    kind="secondary"
+                  <EditButton
                     label={t("mobile.groupRoles.add")}
+                    saved={saved === entry.person.id}
                     onPress={() => setOpen(entry.person.id)}
                     disabled={!online}
                     testID={`group-role-open-${entry.person.id}`}

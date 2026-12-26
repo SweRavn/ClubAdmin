@@ -63,5 +63,5 @@ name: Follow and fill in the team's budget
     id: "budget-lines-save"
 - extendedWaitUntil:
     visible:
-      id: "budget-lines-saved"
+      id: "budget-lines-save-saved"
     timeout: 20000

@@ -4,6 +4,7 @@
 // functions, group ownerships) are stepped down from here, one by one.
 
 import { enumKey } from "@laganda/i18n";
+import { secondaryButtonClass } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass } from "../../../../../components/action-form.tsx";
@@ -83,7 +84,7 @@ export default async function LeavePage({ searchParams }: Props) {
                     <input type="hidden" name="personId" value={preview.personId} />
                     <button
                       type="submit"
-                      className="rounded-md border border-border px-3 py-1"
+                      className={secondaryButtonClass}
                       data-testid={`step-down-${a.id}`}
                     >
                       {t("privacy.stepDown")}

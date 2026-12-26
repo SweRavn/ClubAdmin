@@ -4,6 +4,7 @@
 // activity's, my, the club's or 15 minutes after the end (the API decides).
 // Shown under an activity in the group's list to those who keep defaults.
 import type { PersonalCarpoolSettings } from "@laganda/shared";
+import { secondaryButtonClass } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm } from "./action-form.tsx";
@@ -27,11 +28,7 @@ export async function CarpoolQuick({
       <input type="hidden" name="note" value={settings.note ?? ""} />
       <input type="hidden" name="withReturn" value="on" />
       <input type="hidden" name="returnDeparturePlace" value={returnPlace ?? ""} />
-      <button
-        type="submit"
-        className="rounded-md border border-border px-2 py-1 text-xs hover:bg-surface"
-        data-testid="carpool-quick"
-      >
+      <button type="submit" className={secondaryButtonClass} data-testid="carpool-quick">
         {t("carpool.quick", { seats: settings.seats })}
       </button>
     </ActionForm>

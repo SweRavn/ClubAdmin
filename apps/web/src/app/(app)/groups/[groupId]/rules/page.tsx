@@ -1,17 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The rules at hand (P3.24, ADR 0073 decision 7): the card of the form the
-// group plays, or of another. Everyone who sees the group reads; the
-// coaches choose the team's forms, and club managers add the club's words.
+// group plays, or of another. Everyone who sees the group reads; the forms
+// are chosen where the group says what it does (/profile), and club managers
+// add the club's words.
 import { localDate, offeredOn, successorOf } from "@laganda/shared";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
-import {
-  ActionForm,
-  buttonClass,
-  inputClass,
-  secondaryButtonClass,
-} from "../../../../../components/action-form.tsx";
+import { secondaryButtonClass } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { RuleCardView, RuleForms, wantedForm } from "../../../../../components/match-rules.tsx";
 import { matchFormatName, referenceOf } from "../../../../../components/matches.tsx";
@@ -45,25 +41,11 @@ export default async function GroupRulesPage({ params, searchParams }: Props) {
   const search = typeof query.q === "string" ? query.q.slice(0, 60) : "";
   // A form's dates are its federation's: all shipped ones are Swedish.
   const today = localDate(new Date(), "Europe/Stockholm");
-  const references = mine.map(referenceOf);
-  const others = formats
-    .map((f) => f.format)
-    .filter((f) => !references.includes(referenceOf(f)) && offeredOn(f, today));
 
-  const change = (list: string[], label: string, testId: string) => (
-    <ActionForm action="group-match-formats">
-      <input type="hidden" name="groupId" value={groupId} />
-      <input type="hidden" name="formats" value={list.join(" ")} />
-      <button type="submit" className="text-sm text-accent underline" data-testid={testId}>
-        {label}
-      </button>
-    </ActionForm>
-  );
   return (
     <div className="space-y-6" data-testid="group-rules">
       <PageHeading helpTopic="matches.rules">{t("matchRules.title")}</PageHeading>
       <FormError code={query.error} />
-      {query.saved ? <Notice>{t("matchRules.savedForms")}</Notice> : null}
       {mine
         .filter((f) => !offeredOn(f, today))
         .map((f) => {
@@ -85,7 +67,6 @@ export default async function GroupRulesPage({ params, searchParams }: Props) {
             {mine.map((f, index) => {
               const reference = referenceOf(f);
               const name = matchFormatName(t, f);
-              const rest = references.filter((r) => r !== reference);
               return (
                 <li
                   key={reference}
@@ -99,49 +80,23 @@ export default async function GroupRulesPage({ params, searchParams }: Props) {
                   >
                     {name}
                   </a>
-                  {team.canManage ? (
-                    <>
-                      {index === 0 ? (
-                        <span className="text-sm text-muted">{t("matchRules.suggested")}</span>
-                      ) : (
-                        change(
-                          [reference, ...rest],
-                          t("matchRules.firstForm", { form: name }),
-                          "team-form-first",
-                        )
-                      )}
-                      {change(rest, t("matchRules.removeForm", { form: name }), "team-form-remove")}
-                    </>
+                  {index === 0 && mine.length > 1 ? (
+                    <span className="text-sm text-muted">{t("matchRules.suggested")}</span>
                   ) : null}
                 </li>
               );
             })}
           </ol>
-          {team.canManage && others.length > 0 ? (
-            <details>
-              <summary className="cursor-pointer text-accent underline" data-testid="team-form-new">
-                {t("matchRules.addForm")}
-              </summary>
-              <p className="mt-1 text-sm text-muted">{t("matchRules.teamFormsHelp")}</p>
-              <ActionForm action="group-match-formats-add" className="mt-2 flex flex-wrap gap-2">
-                <input type="hidden" name="groupId" value={groupId} />
-                <input type="hidden" name="formats" value={references.join(" ")} />
-                <select
-                  name="format"
-                  className={`${inputClass} w-auto`}
-                  aria-label={t("matchRules.chooseForm")}
-                >
-                  {others.map((f) => (
-                    <option key={referenceOf(f)} value={referenceOf(f)}>
-                      {matchFormatName(t, f)}
-                    </option>
-                  ))}
-                </select>
-                <button type="submit" className={buttonClass}>
-                  {t("matchRules.addForm")}
-                </button>
-              </ActionForm>
-            </details>
+          {team.canManage ? (
+            <p className="text-sm">
+              <a
+                href={`/groups/${groupId}/profile#forms`}
+                className="text-accent underline"
+                data-testid="team-forms-change"
+              >
+                {t(mine.length > 0 ? "profiles.group.change" : "matchRules.chooseForm")}
+              </a>
+            </p>
           ) : null}
         </section>
       ) : null}

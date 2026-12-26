@@ -1,19 +1,33 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// My privacy (P1.8a): the consents of me and my children per club, with
+// "Integritet och skydd", everything about one's own data on one page: my
+// privacy (P1.8a): the consents of me and my children per club, with
 // the club's text; my assignments and leaving a club; the clubs' privacy
 // policies. P1.8b: "download my data" for me and my children, and deleting
-// my account. Every change is a plain form (works without JavaScript).
+// my account. P1.12 (ADR 0022): my protected identity and who has viewed my
+// profile; children's protection is on the family page. Every change is a
+// plain form (works without JavaScript).
 
+import { helpAddress } from "@laganda/help";
 import { enumKey } from "@laganda/i18n";
 import { isFullGuardianshipKind } from "@laganda/shared";
 import { formatDateTime, personLabel } from "@laganda/ui";
+import { foldClass, LinkButton, secondaryButtonClass, TextLink } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass } from "../../../../components/action-form.tsx";
+import { Appearances } from "../../../../components/appearances.tsx";
 import { DownloadNow } from "../../../../components/download-now.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
+import { HelpButton } from "../../../../components/help-button.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
-import { getDataExports, getMe, getMyConsents, getMyWards } from "../../../../server/data.ts";
+import { ProtectionControls } from "../../../../components/protection.tsx";
+import {
+  getDataExports,
+  getMe,
+  getMyConsents,
+  getMyWards,
+  getPerson,
+} from "../../../../server/data.ts";
 import { downloadAgain, idParam } from "../../../../server/return-to.ts";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -40,6 +54,7 @@ export default async function MyPrivacyPage({ searchParams }: Props) {
     getDataExports(),
     getMyWards(),
   ]);
+  const profile = await getPerson(me.personId, null);
   const date = (iso: string) => formatDateTime(iso, { locale, timeZone, dateStyle: "medium" });
   const [failed, download] = [idParam(query.export), idParam(query.download)];
   const children = wards.wards.filter((w) => isFullGuardianshipKind(w.kind));
@@ -47,6 +62,25 @@ export default async function MyPrivacyPage({ searchParams }: Props) {
     <div className="max-w-3xl space-y-8">
       <PageHeading helpTopic="privacy.mine">{t("privacy.title")}</PageHeading>
       <p className="text-sm text-muted">{t("privacy.intro")}</p>
+      <nav aria-label={t("privacy.onThisPage")}>
+        <ul className="flex flex-wrap gap-x-4 text-sm" data-testid="privacy-sections">
+          {(
+            [
+              ["consents", t("privacy.consents")],
+              ["protected-identity", t("protection.name")],
+              ["access-log", t("protection.accessLog")],
+              ["exports", t("privacy.exports.title")],
+              ["deletion", t("privacy.deletion.title")],
+            ] as const
+          ).map(([id, label]) => (
+            <li key={id}>
+              <TextLink href={`#${id}`}>{label}</TextLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      {query.protection === "on" ? <Notice>{t("protection.turnedOn")}</Notice> : null}
+      {query.protection === "off" ? <Notice>{t("protection.turnedOff")}</Notice> : null}
       {query.consent === "given" ? <Notice>{t("privacy.consentGiven")}</Notice> : null}
       {query.consent === "withdrawn" ? <Notice>{t("privacy.consentWithdrawn")}</Notice> : null}
       {query.left ? <Notice>{t("privacy.left")}</Notice> : null}
@@ -75,9 +109,9 @@ export default async function MyPrivacyPage({ searchParams }: Props) {
           >
             <div className="flex flex-wrap items-baseline gap-3">
               <h3 className="text-lg font-semibold">{club.clubName}</h3>
-              <a href={`/clubs/${club.clubId}/privacy`} className="text-sm text-accent underline">
+              <TextLink href={`/clubs/${club.clubId}/privacy`} className="text-sm">
                 {t("privacy.policyLink")}
-              </a>
+              </TextLink>
             </div>
             {club.texts.length === 0 ? (
               <p className="text-sm text-muted">{t("privacy.noneAsked")}</p>
@@ -163,7 +197,7 @@ export default async function MyPrivacyPage({ searchParams }: Props) {
                                 <input type="hidden" name="purpose" value={p.purpose} />
                                 <button
                                   type="submit"
-                                  className="rounded-md border border-border px-3 py-1.5"
+                                  className={secondaryButtonClass}
                                   data-testid={`withdraw-${person.id}-${p.purpose}`}
                                 >
                                   {t("privacy.withdraw")}
@@ -174,9 +208,7 @@ export default async function MyPrivacyPage({ searchParams }: Props) {
                         </div>
                         {text ? (
                           <details className="text-sm">
-                            <summary className="cursor-pointer text-accent">
-                              {t("privacy.readText")}
-                            </summary>
+                            <summary className={foldClass}>{t("privacy.readText")}</summary>
                             <p className="mt-1 whitespace-pre-line">{text.body}</p>
                           </details>
                         ) : null}
@@ -184,19 +216,56 @@ export default async function MyPrivacyPage({ searchParams }: Props) {
                     );
                   })}
                 </ul>
-                <a
+                <LinkButton
                   href={`/me/privacy/leave?clubId=${club.clubId}&personId=${person.id}`}
-                  className="text-sm text-accent underline"
                   data-testid={`leave-${club.clubId}-${person.id}`}
                 >
                   {person.id === me.personId
                     ? t("privacy.leaveSelf", { club: club.clubName })
                     : t("privacy.leaveFor", { club: club.clubName, name: personLabel(person) })}
-                </a>
+                </LinkButton>
               </div>
             ))}
           </div>
         ))}
+      </section>
+
+      <Appearances
+        meId={me.personId}
+        cursor={typeof query.appearances === "string" ? query.appearances : null}
+        removed={query.appearance === "removed"}
+      />
+
+      <section
+        className="space-y-2"
+        aria-labelledby="protected-identity"
+        data-testid="protection-section"
+      >
+        <div className="flex items-center gap-1">
+          <h2 id="protected-identity" className="text-xl font-semibold">
+            {t("protection.name")}
+          </h2>
+          <HelpButton topic="protection.mine" about={t("protection.name")} />
+        </div>
+        {profile.protection ? (
+          <ProtectionControls personId={me.personId} protection={profile.protection} />
+        ) : null}
+        <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          <TextLink href={helpAddress(locale, "protected-identity")}>
+            {t("protection.help")}
+          </TextLink>
+          <LinkButton href="/me/family">{t("family.title")}</LinkButton>
+        </p>
+      </section>
+
+      <section className="space-y-2" aria-labelledby="access-log">
+        <h2 id="access-log" className="text-xl font-semibold">
+          {t("protection.accessLog")}
+        </h2>
+        <p className="text-sm text-muted">{t("protection.accessLogIntro")}</p>
+        <LinkButton href={`/people/${me.personId}/access-log`} data-testid="my-access-log">
+          {t("protection.accessLogOpen")}
+        </LinkButton>
       </section>
 
       <section className="space-y-3" aria-labelledby="exports" id="exports" data-testid="exports">
@@ -217,7 +286,7 @@ export default async function MyPrivacyPage({ searchParams }: Props) {
               <input type="hidden" name="personId" value={w.person.id} />
               <button
                 type="submit"
-                className="rounded-md border border-border px-3 py-1.5"
+                className={secondaryButtonClass}
                 data-testid={`request-export-${w.person.id}`}
               >
                 {t("privacy.exports.requestFor", { name: personLabel(w.person) })}
@@ -252,13 +321,13 @@ export default async function MyPrivacyPage({ searchParams }: Props) {
                     <span className="text-sm text-muted">
                       {t("privacy.exports.expires", { date: date(x.expiresAt) })}
                     </span>
-                    <a
+                    <LinkButton
                       href={`/me/privacy/exports/${x.id}/download`}
-                      className="ml-auto text-accent underline"
+                      className="ml-auto"
                       data-testid="download-export"
                     >
                       {t("privacy.exports.download")}
-                    </a>
+                    </LinkButton>
                   </>
                 ) : null}
               </li>
@@ -276,9 +345,9 @@ export default async function MyPrivacyPage({ searchParams }: Props) {
             {t("privacy.deletion.scheduled", { date: date(me.pendingDeletion.scheduledFor) })}
           </p>
         ) : null}
-        <a href="/me/privacy/delete" className="text-accent underline" data-testid="open-deletion">
+        <LinkButton href="/me/privacy/delete" data-testid="open-deletion">
           {t("privacy.deletion.open")}
-        </a>
+        </LinkButton>
       </section>
     </div>
   );

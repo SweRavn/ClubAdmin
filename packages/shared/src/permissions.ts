@@ -7,6 +7,8 @@
 export const PERMISSIONS = [
   "club.read",
   "club.settings.update",
+  // How far a new club has come in its guide (ADR 0087).
+  "club.setup.manage",
   "club.roles.manage",
   // Club-defined roles (P1.15 A2): the roles page and who holds what.
   "club.roles.read",
@@ -226,6 +228,8 @@ export const PERMISSIONS = [
   "ops.sources.manage",
   // Anti-abuse (S.1 part B): the address ranges that always meet a challenge (operators).
   "ops.anti_abuse.manage",
+  // The hosting organisation at the bottom of every web page (operators).
+  "ops.hosting.manage",
   // Team cash desks (P3.8): keeping a group's desk (team managers) and
   // reading it (head coaches); every desk of the club (treasurer manages;
   // chair, vice chair and auditors read); the families' summary of a desk
@@ -240,6 +244,8 @@ export const PERMISSIONS = [
   // `activity.match.use` is whoever may use some tool of the match.
   "activity.match.use",
   "group.playing_time.manage",
+  // Which forms the team plays: its coaches, and those who decide what the group does.
+  "group.match_formats.choose",
   "group.match_score.record",
   "club.match_formats.read",
   "club.match_formats.manage",
@@ -262,6 +268,17 @@ export const PERMISSIONS = [
   "club.public_pages.manage",
   "group.public_page.manage",
   "club.public_marks.set",
+  // Its posts (part B): published by those with `publish`; `write` follows
+  // from keeping the score or being in a team that lets its members write.
+  // One post: read by its writer and those who publish, approved by the
+  // latter, taken away by either (and a young writer's guardian).
+  "club.public_posts.publish",
+  "group.public_posts.publish",
+  "group.public_posts.write",
+  "public_post.read",
+  "public_post.write",
+  "public_post.approve",
+  "public_post.withdraw",
   // Facility booking (P3.15, ADR 0079): which places are booked and how;
   // deciding requests and blocking times; reading every request; asking for
   // oneself (adult members, where a place allows it); one request.

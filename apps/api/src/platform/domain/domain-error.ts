@@ -489,6 +489,11 @@ export const DOMAIN_ERRORS = {
   /** Not approved, paid already, nothing to pay or in another currency. */
   claim_not_payable: "conflict",
   claim_in_batch: "conflict",
+  // Not an active project (or cost centre) of the club, or it keeps no books here.
+  project_invalid: "validation",
+  cost_centre_invalid: "validation",
+  // Booked already: moved with a voucher of its own.
+  claim_booked: "conflict",
   payout_account_invalid: "validation",
   payout_account_kind_unavailable: "validation",
   /** A payment file needs every claimant's account. */
@@ -618,6 +623,8 @@ export const DOMAIN_ERRORS = {
   accounting_period_locked: "conflict",
   /** The club's chart has this account number already. */
   account_number_taken: "conflict",
+  /** The number says nothing about the account's kind in this country: give it. */
+  account_kind_unknown: "validation",
   /** The account is used (or a posting rule names it): deactivate it instead. */
   account_in_use: "conflict",
   /** The account is deactivated. */
@@ -767,6 +774,8 @@ export const DOMAIN_ERRORS = {
   match_started: "conflict",
   /** The format or formation does not exist, is archived, or they do not belong together. */
   match_format_unknown: "validation",
+  /** The team's profile is of another sport than the form. */
+  match_format_other_sport: "validation",
   /** Everyone on the pitch has a position, and no more. */
   match_formation_size: "validation",
   /** The number on the pitch cannot change while formations use the format. */
@@ -815,6 +824,31 @@ export const DOMAIN_ERRORS = {
   /** A contact's role is not one of the club's (or, for a team's contact, not a group role). */
   public_contact_role_invalid: "validation",
   public_contacts_full: "conflict",
+  // Posts and pictures (part B)
+  /** Nobody approves their own post, or decides about their own reported picture. */
+  own_post_approval: "forbidden",
+  /** Below the adult age one publishes nothing alone. */
+  public_post_adult_needed: "forbidden",
+  /** The club approves every post: the team's publishers cannot. */
+  public_post_club_approves: "forbidden",
+  /** Not waiting (any more): approved, sent back or taken away by somebody else. */
+  public_post_not_waiting: "conflict",
+  /** The text or a picture is not the one the approver had in front of them. */
+  public_post_changed: "conflict",
+  /** Nothing to send in: it is waiting, or was not changed. */
+  public_post_not_draft: "conflict",
+  /** At most 20 posts by one writer in a day. */
+  public_post_limit: "rate-limited",
+  /** At most ten pictures in a post. */
+  public_pictures_full: "conflict",
+  /** The match has a report on the page already. */
+  match_report_exists: "conflict",
+  /** Not a match of the team. */
+  match_report_match: "validation",
+  /** "Vem går att känna igen?" has no answer, or nobody was picked. */
+  picture_answer_required: "validation",
+  /** Each picture is described in words. */
+  alt_text_required: "validation",
   /** Consents for publication (decision 5): this one needs no yes from a guardian. */
   consent_confirmation_not_needed: "conflict",
   /** Another guardian said no last: only they can say yes again. */

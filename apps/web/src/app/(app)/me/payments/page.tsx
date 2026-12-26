@@ -8,9 +8,9 @@
 // them (ADR 0022).
 import { type FeeInvoiceSummary, isUuid, type PaymentRequest } from "@laganda/shared";
 import { formatDateTime, PersonName } from "@laganda/ui";
+import { GoLink, LinkButton } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
-import { buttonClass, secondaryButtonClass } from "../../../../components/action-form.tsx";
 import { money } from "../../../../components/billing.tsx";
 import { date, invoiceStateText, payable } from "../../../../components/fees.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
@@ -81,14 +81,12 @@ export default async function MyPaymentsPage({ searchParams }: Props) {
       <RequestList title={t("payments.otherSection")} items={other} testId="payments-other" />
       <InvoiceList title={t("fees.settledSection")} items={settled} testId="fees-settled" />
       {fees.nextCursor ? (
-        <a href={`/me/payments?feeCursor=${fees.nextCursor}`} className={secondaryButtonClass}>
-          {t("fees.more")}
-        </a>
+        <LinkButton href={`/me/payments?feeCursor=${fees.nextCursor}`}>{t("fees.more")}</LinkButton>
       ) : null}
       {page.nextCursor ? (
-        <a href={`/me/payments?cursor=${page.nextCursor}`} className={secondaryButtonClass}>
+        <LinkButton href={`/me/payments?cursor=${page.nextCursor}`}>
           {t("payments.more")}
-        </a>
+        </LinkButton>
       ) : null}
     </div>
   );
@@ -121,9 +119,7 @@ async function RequestList({
               data-request-id={r.id}
             >
               <div className="space-y-0.5">
-                <a href={href} className="font-medium underline">
-                  {requestTitle(t, r)}
-                </a>
+                <GoLink href={href}>{requestTitle(t, r)}</GoLink>
                 <p className="text-sm text-muted">
                   {t("payments.forPerson", { person: "" })}
                   <PersonName person={r.person} protectedLabel={protectedLabel} /> · {r.clubName}
@@ -138,9 +134,9 @@ async function RequestList({
                 </p>
               </div>
               {r.canPay ? (
-                <a href={href} className={buttonClass} data-testid="payment-request-pay">
+                <LinkButton href={href} data-testid="payment-request-pay">
                   {t("payments.pay")}
-                </a>
+                </LinkButton>
               ) : null}
             </li>
           );
@@ -177,11 +173,11 @@ async function InvoiceList({
               data-invoice-id={i.id}
             >
               <div className="space-y-0.5">
-                <a href={href} className="font-medium underline">
+                <GoLink href={href}>
                   {t(i.kind === "invoice" ? "fees.invoiceTitle" : "fees.creditNoteTitle", {
                     number: i.number,
                   })}
-                </a>
+                </GoLink>
                 <p className="text-sm text-muted">
                   {t("payments.forPerson", { person: "" })}
                   {i.people.map((p, k) => (
@@ -199,9 +195,9 @@ async function InvoiceList({
                 </p>
               </div>
               {payable(i) ? (
-                <a href={href} className={buttonClass} data-testid="fee-invoice-open">
+                <LinkButton href={href} data-testid="fee-invoice-open">
                   {t("payments.pay")}
-                </a>
+                </LinkButton>
               ) : null}
             </li>
           );

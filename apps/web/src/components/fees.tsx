@@ -6,12 +6,13 @@
 import { enumKey } from "@laganda/i18n";
 import type { FeeInvoice, FeeInvoiceSummary } from "@laganda/shared";
 import { PersonName } from "@laganda/ui";
+import { LinkButton } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { getMyClubs } from "../server/data.ts";
-import { buttonClass, secondaryButtonClass } from "./action-form.tsx";
 import { day, money } from "./billing.tsx";
+import { Copy } from "./copy.tsx";
 
 /** A calendar date (no time zone shift). */
 export const date = (locale: string, iso: string) => day(locale, iso, "UTC");
@@ -127,21 +128,30 @@ export async function HowToPay({ invoice, payHref }: { invoice: FeeInvoice; payH
         {t("fees.howToPay")}
       </h2>
       {invoice.paymentRequestId ? (
-        <a href={payHref} className={buttonClass} data-testid="fee-pay">
+        <LinkButton href={payHref} look="primary" data-testid="fee-pay">
           {t("fees.pay", { amount: money(locale, invoice.balanceMinor, invoice.currency) })}
-        </a>
+        </LinkButton>
       ) : null}
       {invoice.bankAccount && invoice.reference ? (
         <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
           <dt className="text-muted">
             {t(enumKey("fees.pdf.accountKinds", invoice.bankAccount.kind))}
           </dt>
-          <dd className="font-mono select-all" data-testid="fee-bank-account">
-            {invoice.bankAccount.display}
+          <dd>
+            <span className="font-mono select-all" data-testid="fee-bank-account">
+              {invoice.bankAccount.display}
+            </span>{" "}
+            <Copy
+              text={invoice.bankAccount.display}
+              what={t(enumKey("fees.pdf.accountKinds", invoice.bankAccount.kind))}
+            />
           </dd>
           <dt className="text-muted">{t("fees.referenceLabel")}</dt>
-          <dd className="font-mono select-all" data-testid="fee-reference">
-            {invoice.reference}
+          <dd>
+            <span className="font-mono select-all" data-testid="fee-reference">
+              {invoice.reference}
+            </span>{" "}
+            <Copy text={invoice.reference} what={t("fees.referenceLabel")} />
           </dd>
           <dt className="text-muted">{t("fees.dueDate")}</dt>
           <dd>{date(locale, invoice.dueDate)}</dd>
@@ -206,9 +216,7 @@ export async function InvoiceHistory({
                 {r.pdfAvailable ? (
                   <>
                     {" · "}
-                    <a href={pdfHref(r.id)} className="underline">
-                      {t("fees.pdfLink")}
-                    </a>
+                    <LinkButton href={pdfHref(r.id)}>{t("fees.pdfLink")}</LinkButton>
                   </>
                 ) : null}
               </li>
@@ -224,54 +232,13 @@ export async function InvoiceHistory({
 export async function PdfLink({ invoice, href }: { invoice: FeeInvoice; href: string }) {
   const t = await getTranslations();
   return invoice.pdfAvailable ? (
-    <a href={href} className={secondaryButtonClass} data-testid="fee-pdf">
+    <LinkButton href={href} data-testid="fee-pdf">
       {t("fees.pdfLink")}
-    </a>
+    </LinkButton>
   ) : (
     <p className="text-sm text-muted" data-testid="fee-pdf-pending">
       {t("fees.pdfPending")}
     </p>
-  );
-}
-
-const FEE_TABS = [
-  "overview",
-  "invoices",
-  "credits",
-  "plans",
-  "runs",
-  "reminders",
-  "settings",
-] as const;
-export type FeeTab = (typeof FEE_TABS)[number];
-const MANAGE_TABS: ReadonlySet<FeeTab> = new Set(["plans", "runs", "reminders", "settings"]);
-
-/** The treasurer's tabs; the managing ones only with club.fees.manage. */
-export async function FeesNav({
-  clubId,
-  current,
-  manage,
-}: {
-  clubId: string;
-  current: FeeTab;
-  manage: boolean;
-}) {
-  const t = await getTranslations();
-  const base = `/clubs/${clubId}/fees`;
-  return (
-    <nav aria-label={t("fees.navLabel")} className="flex flex-wrap gap-2" data-testid="fees-nav">
-      {FEE_TABS.filter((tab) => manage || !MANAGE_TABS.has(tab)).map((tab) => (
-        <a
-          key={tab}
-          href={tab === "overview" ? base : `${base}/${tab}`}
-          aria-current={tab === current ? "page" : undefined}
-          className={tab === current ? buttonClass : secondaryButtonClass}
-          data-testid={`fees-tab-${tab}`}
-        >
-          {t(enumKey("fees.tabs", tab))}
-        </a>
-      ))}
-    </nav>
   );
 }
 

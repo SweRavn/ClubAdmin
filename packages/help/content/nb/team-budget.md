@@ -7,7 +7,7 @@ permissions: group.cash_desk.manage, group.cash_desk.read
 screens: /groups/[groupId]/budget
 keywords: lagkasse, cup, avgifter, lagleder
 related: follow-budget
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 Lagets budsjett er en del av klubbens. Du som styrer lagkassen, fyller det ut, og lagets ledere kan følge det.
@@ -16,7 +16,7 @@ Lagets budsjett er en del av klubbens. Du som styrer lagkassen, fyller det ut, o
 
 Det går mens klubbens neste budsjett er et utkast.
 
-1. Åpne gruppen og velg «Budsjett».
+1. Åpne gruppen, velg fanen «Økonomi» og så «Budsjett».
 2. Åpne utkastet under «Fyll ut lagets linjer».
 3. Skriv beløpene for hele året, også kostnader uten minustegn. Tøm et felt for å fjerne linjen.
 4. Velg «Lagre».

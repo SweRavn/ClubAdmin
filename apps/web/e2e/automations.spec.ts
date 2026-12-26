@@ -37,13 +37,16 @@ test("the club manager edits, previews and tests the welcome letter", async ({ p
   await expect(page.getByTestId("notice")).toBeVisible();
 
   // The test letter came to Sara herself.
-  await page.goto("/me/notifications");
-  await page
+  const letter = page
     .getByTestId("notifications")
     .locator("li", { hasText: "Välkommen till" })
-    .first()
-    .getByRole("button")
-    .click();
+    .first();
+  // The worker sends it within seconds.
+  await expect(async () => {
+    await page.goto("/me/notifications");
+    await expect(letter).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
+  await letter.getByRole("button").click();
   await page.waitForURL(/\/me\/messages\/[0-9a-f-]{36}\/[0-9a-f-]{36}$/);
   await expect(page.getByTestId("automation-message-title")).toContainText("Välkommen till");
   await expect(page.getByTestId("automation-message-body")).toContainText(TEXT);
@@ -148,8 +151,8 @@ test("an applet from a file waits until someone has read it", async ({ page }) =
 });
 
 test("a coach adds a welcome for the team, and the club sees it", async ({ page }) => {
-  await loginAs(page, PERSONAS.erik, { returnTo: `/groups/${GROUPS.svkF2017}` });
-  await page.getByTestId("group-automations-link").click();
+  await loginAs(page, PERSONAS.erik, { returnTo: `/groups/${GROUPS.svkF2017}/settings` });
+  await page.getByTestId("group-row-automations").click();
   await page
     .locator('[data-testid="group-applet"][data-applet-key="laganda.welcome-group"]')
     .getByRole("link")

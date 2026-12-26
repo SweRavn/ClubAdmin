@@ -2,7 +2,7 @@
 // About: version, the AGPL "Source code" link (the running server's exact
 // source, /meta/source, else the project), and the third-party licences in
 // the app's dependency tree (generated from the lockfile,
-// scripts/generate-licenses.mts; CI keeps it current).
+// packages/config/scripts/write-licenses.ts; CI keeps it current).
 
 import * as Updates from "expo-updates";
 import { FlatList, Linking, View } from "react-native";
@@ -45,6 +45,7 @@ export default function About() {
               <Body>{t("footer.licence")}</Body>
             </Row>
           </Section>
+          <Body>{t("footer.philosophy")}</Body>
           <Button
             label={t("footer.source")}
             kind="secondary"

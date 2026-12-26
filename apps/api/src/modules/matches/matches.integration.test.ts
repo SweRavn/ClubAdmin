@@ -544,7 +544,12 @@ describe("the forms a team plays (P3.24)", () => {
     const x = await team();
     const url = `/groups/${x.groupId}/match-formats`;
     const rules = `/clubs/${x.club.id}/match-formats/volleyball_4v4_5/rules`;
-    expect((await api(x.anna.id, "GET", url)).json()).toEqual({ items: [], canManage: false });
+    expect((await api(x.anna.id, "GET", url)).json()).toEqual({
+      items: [],
+      canManage: false,
+      source: "none",
+      from: null,
+    });
 
     const chosen = await api(x.coach.id, "PUT", url, {
       formats: [LEVEL_5, { key: "volleyball_4v4_4" }],
@@ -603,6 +608,99 @@ describe("the forms a team plays (P3.24)", () => {
     expect(await items()).toEqual([own.id, null]);
     await api(x.club.manager.id, "PATCH", `${formats}/${own.id}`, { archived: true });
     expect(await items()).toEqual([null]);
+  });
+});
+
+describe("the forms follow what the group does (ADR 0073)", () => {
+  const setup = async () => {
+    const x = await team();
+    const manager = x.club.manager.id;
+    const formats = `/groups/${x.groupId}/match-formats`;
+    const profile = async (groupId: string, key: string | null) => {
+      const res = await api(manager, "PUT", `/groups/${groupId}/profile`, {
+        profile: key && { key },
+      });
+      expect(res.statusCode, res.body).toBe(200);
+    };
+    const forms = async (url = formats) => {
+      const { items, source, from } = (await api(x.anna.id, "GET", url)).json<GroupMatchFormats>();
+      return { keys: items.map((i) => i.format.key ?? i.format.name), source, from };
+    };
+    return { x, manager, formats, profile, forms };
+  };
+  const LEVEL_6 = { key: "volleyball_4v4_6" };
+
+  it("who decides what the group does chooses, and another sport's forms are refused", async () => {
+    const { x, manager, formats, profile } = await setup();
+    await profile(x.groupId, "volleyball");
+    const res = await api(manager, "PUT", formats, { formats: [LEVEL_6] });
+    expect(res.statusCode, res.body).toBe(200);
+    expect(res.json()).toMatchObject({ canManage: true, source: "group", from: null });
+    // The next match suggests it.
+    expect((await read(x, x.coach)).teamFormats).toEqual([LEVEL_6]);
+    const other = await api(manager, "PUT", formats, { formats: [{ key: "football_7" }] });
+    expect([other.statusCode, detail(other)]).toEqual([400, "match_format_other_sport"]);
+    expect((await api(x.anna.id, "PUT", formats, { formats: [LEVEL_6] })).statusCode).toBe(403);
+  });
+
+  it("another sport leaves none of the old one's; one with a single form needs no choice", async () => {
+    const { x, formats, manager, profile, forms } = await setup();
+    await profile(x.groupId, "volleyball");
+    await api(manager, "PUT", formats, { formats: [LEVEL_6] });
+    await profile(x.groupId, "football");
+    expect(await forms()).toEqual({ keys: [], source: "none", from: null });
+    expect((await read(x, x.coach)).teamFormats).toEqual([]);
+    await profile(x.groupId, "floorball");
+    expect(await forms()).toEqual({ keys: ["floorball"], source: "profile", from: null });
+    expect((await read(x, x.coach)).teamFormats).toEqual([{ key: "floorball" }]);
+  });
+
+  it("come from the group above until the group chooses its own", async () => {
+    const { x, manager, formats, profile, forms } = await setup();
+    const section = (
+      await api(manager, "POST", `/clubs/${x.club.id}/groups`, {
+        name: "Volleybollen",
+        kind: "section",
+        profile: { key: "volleyball" },
+      })
+    ).json<{ id: string; sport: string | null }>();
+    expect(section.sport).toBe("Volleyboll");
+    await t.query("admin", "UPDATE groups SET parent_group_id = $1 WHERE id = $2", [
+      section.id,
+      x.groupId,
+    ]);
+    const above = `/groups/${section.id}/match-formats`;
+    await api(manager, "PUT", above, { formats: [{ key: "kidsvolley_3" }, LEVEL_6] });
+    const from = { id: section.id, name: "Volleybollen" };
+    expect(await forms()).toEqual({
+      keys: ["kidsvolley_3", "volleyball_4v4_6"],
+      source: "above",
+      from,
+    });
+    await api(x.coach.id, "PUT", formats, { formats: [LEVEL_6] });
+    expect(await forms()).toMatchObject({ keys: ["volleyball_4v4_6"], source: "group" });
+    // None of its own: those from above again.
+    await api(x.coach.id, "PUT", formats, { formats: [] });
+    expect(await forms()).toMatchObject({ source: "above" });
+    // The section changes sport, and with it the team, its sport's name too.
+    await profile(section.id, "football");
+    expect(await forms()).toEqual({ keys: [], source: "none", from: null });
+    const sport = async () =>
+      (await api(manager, "GET", `/groups/${x.groupId}`)).json<{ sport: string | null }>().sport;
+    expect(await sport()).toBe("Fotboll");
+    await profile(x.groupId, "handball");
+    expect(await sport()).toBe("Handboll");
+    await profile(section.id, "volleyball");
+    expect(await sport()).toBe("Handboll");
+    await profile(x.groupId, null);
+    expect(await sport()).toBe("Volleyboll");
+    // A new group under it says the sport from the start.
+    const below = await api(manager, "POST", `/clubs/${x.club.id}/groups`, {
+      name: "P15",
+      kind: "team",
+      parentGroupId: section.id,
+    });
+    expect(below.json()).toMatchObject({ sport: "Volleyboll" });
   });
 });
 

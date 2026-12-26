@@ -292,7 +292,8 @@ second factor; confirming needs a login within 15 minutes; ADR 0033):
 ### `groups` (ADR 0019)
 `id`, `club_id`, `parent_group_id` (optional hierarchy: section → team), `kind`
 (`section`, `team`, `training_group`, `age_group`, `committee`, `board`,
-`volunteers`, `other`, `collection`), `name`, `sport`, `birth_year_from/to`,
+`volunteers`, `other`, `collection`), `name`, `sport` (no longer used, to be
+dropped: the sport is the activity profile's), `birth_year_from/to`,
 `gender_category`, `level`, `capacity` (optional),
 `admission_mode` (`direct` | `waitlist` | `closed`), `waitlist_visible_publicly`,
 `offer_reply_days` (default 7), `archived_at`.
@@ -375,9 +376,11 @@ Everything common stays common.
 - **Which one applies** (`app.group_profiles(ids)`): the group's
   (`groups.profile_key` or `profile_id`), else that of the nearest group
   above it, else the club's (the same columns on `clubs`), else `general`.
-  `club_types.profile_key` is what new clubs of the type start with. A
-  profile with a sport writes its name in `groups.sport` when it is chosen;
-  grants and collections go on reading `sport`. Code asks what applies
+  `club_types.profile_key` is what new clubs of the type start with. The
+  group's sport is that profile's: `app.group_sport(group, club)` in SQL, for
+  the API's `sport`, grants, collections, waiting lists and public pages
+  (migration 0144). The column `groups.sport` is no longer read or written
+  and is dropped in a later migration. Code asks what applies
   (`ActivityProfilesService.forGroupsInTx`) and never which profile it is
   (lint rule `laganda/no-profile-keys`).
 - **Kinds.** `profile_kind` on activities, series and `schedule_entries` is
@@ -442,7 +445,10 @@ Exercises and session plans belong to the club. All five tables have
   that has it. The worker makes the images (`apps/worker/src/content-pictures.ts`,
   not cropped; the same function is for other content pictures, such as
   logos) and deletes a picture that no version has had for a day
-  (`unused_since`).
+  (`unused_since`). The texts can show the version's own pictures where they
+  belong (`![description](picture:<uuid>)` alone on its line, ADR 0088); a
+  text that refers to another picture is refused, and readers show the
+  pictures that are in no text by themselves (`trainingPicturesBeside`).
 A draft that nothing uses is deleted with its versions; everything else is
 archived (`isUsed` in the module's repository). Films are links that the service never
 fetches.
@@ -663,6 +669,13 @@ missing one ("Lägg till från mallen"; a deleted one is restored).
 - `suspicious_networks` (S.1, global, operators only): address ranges whose
   sign-up and joining requests always meet a challenge (`network`, `note`,
   `expires_at`; deleted when they end).
+- `hosting_organizations` (global, at most one row): who runs the
+  installation, shown at the bottom of every web page: `name`, `url` (https
+  only), `text_sv`/`text_en`/`text_nb` (plain text, at most 300 characters; a
+  missing language falls back to English, Swedish, Norwegian), the logo
+  (`logo_id`, `logo_width`, `logo_height`) and an upload not shown yet
+  (`upload_*`). Operators only, with a second factor (`ops.hosting.manage`);
+  read through the public `GET /api/v1/meta/hosting`. No personal data.
 - The app (P3.2 part B, #17) finds clubs, asks to join, applies to waiting
   lists, accepts invitations by code or link and answers hand-overs; an
   invitation link (`/join/<token>`) opens the app where the web serves the
@@ -1107,7 +1120,9 @@ managers and registrars get the notice `membership.left`.
   rotation, the days it is valid and what replaces it); the shipped forms are
   files in `packages/shared/src/matches/formats`. A match's copy has the way
   that was chosen. `group_match_formats` (one row per group) is the forms it
-  plays, in order; the first is suggested at a match. Rule cards are files in
+  plays, in order; the first is suggested at a match. They count while they
+  suit the group's profile; a group without its own has those of the nearest
+  group above, or the sport's only form. Rule cards are files in
   `packages/shared/src/matches/rules` with their texts in the message
   catalogues; `match_rule_notes` is a club's own words on one, by the shipped
   form's key or its own format's ID. No personal data. Who serves (part B) is
@@ -1864,6 +1879,7 @@ each role the permissions listed here.
 |---|---|---|
 | `club.read` | club | insiders |
 | `club.settings.update` | club | club managers, with MFA |
+| `club.setup.manage` | club | whoever may change the club's settings, without MFA: the guide for new clubs remembers which steps are done, nothing else (ADR 0087) |
 | `club.roles.manage` | club | club managers, with MFA |
 | `club.members.read` | club | the member register (P1.2): club managers and registrars (full), the board roles (limited); see "The member register" |
 | `club.members.manage` | club | registrars; club managers with MFA (pause, resume, end, change type) |
@@ -1882,6 +1898,10 @@ each role the permissions listed here.
 | `person.badges.read` | person (`?clubId`) | the person, guardians with `act_on_behalf`, and those with `group.badges.award` for one of the person's groups in the club (P3.23 C) |
 | `club.public_pages.manage` | club | the club's public page (P3.11): settings, preview, contacts, on and off; holders of the permission, not on behalf of someone |
 | `group.public_page.manage` | group | what a group shows on it: holders of the group permission (head coaches, team managers) and owners, not on behalf of someone; never more than the club allows |
+| `club.public_posts.publish` | club | the club's news, every waiting post of its teams, and reports (P3.11 B): holders of the permission, not on behalf of someone |
+| `group.public_posts.publish` | group | the team's posts, published at once, and those that wait: holders of the group permission (coaches, team managers) and owners, not on behalf of someone |
+| `group.public_posts.write` | group | writing for the team: those who publish, those who keep its matches' score (a match report), and its members from the own-account age where the team lets them (`memberPosts`); never on behalf of someone |
+| `public_post.read` / `.write` / `.approve` / `.withdraw` | post | read: those who publish, its writer and the writer's full guardians; write: those who publish and its writer; approve: those who publish (the service refuses one's own, and a child as the approver); withdraw: as read. Never on behalf of someone |
 | `club.public_marks.set` | club | one group, event or result shown or hidden: `club.public_pages.manage`, or `group.public_page.manage` in one of the groups it belongs to (the club's own things: only the former) |
 | `club.training_library.read`, `club.training_library.contribute` | club | those who hold `group.activities.manage` for some group in the club, or `club.training_library.manage`, not on behalf of someone: read and copy what is shown to the club, and write one's own (P3.13); somebody else's draft is a 404 for everyone, managers included |
 | `club.training_library.manage` | club | club managers (role permission), not on behalf of someone: change and archive every item shown to the club (P3.13) |
@@ -1889,7 +1909,7 @@ each role the permissions listed here.
 | `group.waitlist.manage` | group | the waiting list (P1.10b): club managers, owners of the group or a parent group (archived groups: club managers only); not leaders who are not owners, registrars, members or guardians |
 | `club.waitlists.read` | club | all waiting lists and the out-of-turn decisions: club managers and registrars; not owners or board roles |
 | `person.profile.read` | person (`?clubId`) | the person and their guardians with `act_on_behalf`; in the club: managers and registrars, owners and leaders of the person's groups, and (unless the person is protected) people in the same group, their guardians, support access |
-| `person.profile.update` | person | the person, guardians with `act_on_behalf` |
+| `person.profile.update` | person | the person, guardians with `act_on_behalf`: the profile, the contact details and the name (`PATCH /people/{id}/name`; the audit event says that the name changed, never to what). The installer's name for the first operator (`OPERATOR_GIVEN_NAME`) is asked for on the start page until it is changed |
 | `person.protection.set` | person | global flag: the person, guardians with `act_on_behalf` (the service requires a parent or legal guardian); club flag (`?clubId`): club managers, with MFA |
 | `person.guardians.read` | person (`:personId`) | the ward, any active guardian of the ward (relatives see names only, no invitations) |
 | `person.guardians.manage` | person (`:personId`, or the ward of `:guardianshipId`/`:invitationId`) | full guardians with `act_on_behalf`, the ward themselves (the service allows relatives and contact persons only, from `consent_age`); never a relative, never on behalf of someone |
@@ -1915,10 +1935,12 @@ each role the permissions listed here.
 | `group.attendance.read` | group | a group's attendance summary: its leaders and owners (also of parent groups), club managers, registrars |
 | `ops.backup.read` | platform (the installation, no IDs) | platform operators (in a self-hosted installation its administrators), with MFA: `GET /api/v1/ops/backup-status` |
 | `ops.anti_abuse.manage` | platform | platform operators, with MFA: the address ranges whose sign-up and joining requests always meet a challenge (S.1, ADR 0018) |
+| `ops.hosting.manage` | platform | platform operators, with MFA: the hosting organisation's name, link, texts and logo |
 | `ops.sources.manage` | platform | platform operators, with MFA: the watch sources' health and following counts, adding catalogue feeds, disabling a source (P3.19, ADR 0067) |
 | `club.watches.read` | club | the board roles and communications: the club's watch inbox, marking items read (P3.19) |
 | `club.watches.manage` | club | club manager, chair, secretary, communications, not on behalf of someone: the sources and keywords, marking items handled, forwarding as an announcement draft (with the announcement permission) |
-| `group.playing_time.manage` | group | head coaches and assistant coaches in the template, not on behalf of someone: line-ups and playing time of the team's matches, the forms the team plays (P3.24), the team's own formations (P3.22, ADR 0072). Owners do not derive it; club managers, team managers, players and guardians do not have it |
+| `group.playing_time.manage` | group | head coaches and assistant coaches in the template, not on behalf of someone: line-ups and playing time of the team's matches, the team's own formations (P3.22, ADR 0072). Owners do not derive it; club managers, team managers, players and guardians do not have it |
+| `group.match_formats.choose` | group | derived, given by no role: the forms the team plays (ADR 0073, amendment). From `group.playing_time.manage` in the group and from `group.update` |
 | `group.match_score.record` | group | head coaches, assistant coaches and team managers in the template, or a role of the club's own, not on behalf of someone: the match clock and the score, without line-ups, players or notes (P3.22 part C). Owners do not derive it but may give roles with it |
 | `activity.match.use` | activity | whoever may use at least one match tool in one of the activity's groups; the answer holds only those tools' events, and players only for who sees playing time. Given by no role |
 | `club.match_formats.manage` | club | club managers: the club's sports and formations, and its words on a form's rules (P3.24) |
@@ -1971,7 +1993,9 @@ caller or a ward with `act_on_behalf`) and accepting an invitation; looking
 up an invitation by its link or code is public. Appointing, removing and
 handing over managers use `club.roles.manage`. `GET /me/clubs` lists, per club, the
 club-level permissions the caller holds (for navigation; permissions that need
-a second factor are listed without one, the endpoints still ask for it).
+a second factor are listed without one, the endpoints still ask for it);
+`GET /me/group-permissions?clubId=` lists the same per group of the club the
+caller may see, with the tools the group uses (for the function search).
 A guardian acting for a ward (`X-On-Behalf-Of`) is evaluated as the ward,
 with the ward's memberships only (never their roles, ownerships, leader
 functions or employments); history and audit record both.
@@ -2022,10 +2046,28 @@ at `/c/<slug>`. All tables are the club's, with row-level security.
   somebody has said something else than the item's default.
 - `public_contacts`: a role or a label, for the club or a group, with a
   function's email and telephone. Who holds the role is looked up when read.
-- `public_pictures`: the club's logo (part B: pictures in posts), processed by
-  the worker.
+- `public_pictures`: the club's logo, and the pictures of posts: who can be
+  recognised (`nobody`, `picked`, `others`), hidden parts (`masks`), the
+  alternative text, `visibility` (`held` with a reason, `shown`, `hidden` by a
+  report, `removed`) and a `version` that changes when it is made again.
 - `clubs.public_squads` (`none`, `adults`, `all`), `public_post_approval`,
   `public_children_months`; `match_records.result`.
+- `public_posts` (migration 0117): a match report, a blog post or the club's
+  news, with an ID made by the writer's device. `status`: `draft`,
+  `submitted`, `waiting` (`waiting_reason`), `published`, `returned`,
+  `withdrawn`. A change to a published post lies in `pending` until it passes.
+  `revision` (also on a post's pictures) counts what an approver reads: they
+  approve the revision they had in front of them, or read it again.
+- `public_post_mentions`: who a text mentions. The text holds `@{token}`; the
+  name is written when somebody reads it. `public_picture_people`: who is in a
+  picture.
+- `public_reports`: what visitors have reported, with nothing about them.
+- `public_posts:check` (worker) is the only code that publishes: submitted,
+  the pictures ready, then `published`, or `waiting` with a reason. It is asked
+  again when a picture is ready or a match is over (`public_posts:due`).
+- Events: `public_post.submitted`, `.waiting`, `.published`, `.returned`,
+  `.shown` (to those in it and their guardians), `.reported`,
+  `public_picture.uploaded` and `.held`; notices of the category `website`.
 - Visitors read only through the functions `app.public_*`. Who may be named is
   decided by `app.publishable_people`, the same rule as `mayBePublished` in
   `packages/shared` (a test compares them). A children's group:

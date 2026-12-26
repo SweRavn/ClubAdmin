@@ -6,6 +6,8 @@
 // fieldsets post as guardian.<i>.<field>. "Add guardian" adds one; without
 // JavaScript its link reloads the form with one more.
 
+import { LinkButton } from "@laganda/ui/links";
+import { quietButtonClass } from "@laganda/ui/look";
 import { useState } from "react";
 
 const inputClass = "w-full rounded-md border border-border bg-bg px-3 py-2";
@@ -154,7 +156,7 @@ export function GuardianFieldsets({
             ) : null}
             <button
               type="button"
-              className="text-sm underline"
+              className={quietButtonClass}
               onClick={() => setKeys(keys.filter((k) => k !== key))}
             >
               {texts.remove}
@@ -162,9 +164,8 @@ export function GuardianFieldsets({
           </fieldset>
         );
       })}
-      <a
+      <LinkButton
         href={addHref}
-        className="inline-block rounded-md border border-border px-3 py-1.5 text-sm hover:bg-surface"
         data-testid="add-guardian"
         onClick={(event) => {
           event.preventDefault();
@@ -172,7 +173,7 @@ export function GuardianFieldsets({
         }}
       >
         {texts.add}
-      </a>
+      </LinkButton>
     </div>
   );
 }

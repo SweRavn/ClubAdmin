@@ -3,7 +3,7 @@ id: protected-identity
 title: Protected identity
 summary: What the crossed-out camera means, and what you may and may not do.
 guides: member 70, leader 70, safeguarding 20
-screens: /me/protection, /clubs/[clubId]/protected
+screens: /me/privacy, /clubs/[clubId]/protected
 keywords: camera, threat, photo, secrecy
 updated: 2026-12-24
 ---

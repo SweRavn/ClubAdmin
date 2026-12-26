@@ -8,6 +8,8 @@ import {
   PersonQuerySchema,
   type UpdateContactInput,
   UpdateContactSchema,
+  type UpdateNameInput,
+  UpdateNameSchema,
 } from "@laganda/shared";
 import { Body, Controller } from "@nestjs/common";
 
@@ -189,6 +191,24 @@ export class PersonProfilesController {
   ): Promise<{ ok: true }> {
     const resource = resourceOf(authz, "person");
     await this.people.updateContact(authz.context, resource.personId, body);
+    return { ok: true };
+  }
+
+  @Endpoint({
+    method: "PATCH",
+    path: ":personId/name",
+    summary: "Change my own or my ward's name (the person, or a guardian acting on their behalf)",
+    tags: ["people"],
+    access: { permission: "person.profile.update", resource: "person" },
+    request: { params: PersonParamsSchema, body: UpdateNameSchema },
+    response: OkSchema,
+    rateLimit: WRITE_LIMIT,
+  })
+  async updateName(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Body() body: UpdateNameInput,
+  ): Promise<{ ok: true }> {
+    await this.people.updateName(authz.context, resourceOf(authz, "person").personId, body);
     return { ok: true };
   }
 

@@ -6,6 +6,7 @@
 import { activityKindName } from "@laganda/i18n";
 import { fieldValues } from "@laganda/shared";
 import { router, Stack } from "expo-router";
+import { AccessibilityInfo } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { useProfilesOf } from "../../../../api/profiles.ts";
@@ -66,7 +67,10 @@ function EditActivity({ activityId }: { activityId: string }) {
         error={update.error}
         onSubmit={(body) =>
           update.mutate(body, {
-            onSuccess: () => router.back(),
+            onSuccess: () => {
+              AccessibilityInfo.announceForAccessibility(t("forms.saved"));
+              router.back();
+            },
           })
         }
       />

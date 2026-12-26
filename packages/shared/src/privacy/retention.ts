@@ -189,6 +189,28 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
     status: "implemented",
   },
   {
+    // Public club pages (P3.11 part B, ADR 0077): what visitors reported;
+    // pictures that are held back and posts that never came out; names and
+    // pictures of children in posts.
+    key: "public_reports",
+    period: { value: 90, unit: "days" },
+    task: "public_pages:retention",
+    status: "implemented",
+  },
+  {
+    key: "public_drafts",
+    period: { value: 30, unit: "days" },
+    task: "public_pages:retention",
+    status: "implemented",
+  },
+  {
+    key: "public_children",
+    period: { value: 12, unit: "months" },
+    setting: "public_children_months",
+    task: "public_pages:retention",
+    status: "implemented",
+  },
+  {
     // Background checks (P2.8): kept until someone who follows up deletes
     // them; listed for deletion 12 months after the person last held a role
     // that needs one (no automatic deletion).

@@ -24,6 +24,7 @@ import { ErrorView } from "../../../components/error-view.tsx";
 import {
   FormError,
   formErrorsOf,
+  SaveButton,
   SwitchField,
   TextField,
   useOnline,
@@ -37,6 +38,8 @@ type Item = NonNullable<ReturnType<typeof useMyDietary>["data"]>["items"][number
 export default function DietaryScreen() {
   const t = useTranslations();
   const mine = useMyDietary();
+  // Whose needs were saved last: kept here, as a save makes their form anew.
+  const [savedFor, setSavedFor] = useState<string | null>(null);
   if (!mine.data) {
     if (mine.isError)
       return (
@@ -59,6 +62,8 @@ export default function DietaryScreen() {
           // A saved change resets the form to what the server has.
           key={`${item.person.id}:${item.needs?.updatedAt ?? "none"}`}
           item={item}
+          saved={savedFor === item.person.id}
+          onSaved={setSavedFor}
         />
       ))}
     </Screen>
@@ -72,7 +77,15 @@ function useChoiceName() {
     isDietaryChoice(choice) ? t(`dietary.choices.${choice}`) : t("dietary.choices.other");
 }
 
-function PersonDietary({ item }: { item: Item }) {
+function PersonDietary({
+  item,
+  saved,
+  onSaved,
+}: {
+  item: Item;
+  saved: boolean;
+  onSaved: (personId: string | null) => void;
+}) {
   const t = useTranslations();
   const theme = useTheme();
   const format = useFormatter();
@@ -162,20 +175,25 @@ function PersonDietary({ item }: { item: Item }) {
               value={consent}
               onChange={setConsent}
             />
-            <Button
+            <SaveButton
               label={t("dietary.save")}
+              changed={consent}
+              saved={saved}
               disabled={!online || !consent}
               busy={save.isPending}
               onPress={() =>
-                save.mutate({
-                  personId: item.person.id,
-                  needs: {
-                    choices: choices.filter(isDietaryChoice),
-                    severe: severe.filter((c) => choices.includes(c)).filter(isDietaryAllergy),
-                    note: note.trim() === "" ? null : note.trim(),
-                    consent,
+                save.mutate(
+                  {
+                    personId: item.person.id,
+                    needs: {
+                      choices: choices.filter(isDietaryChoice),
+                      severe: severe.filter((c) => choices.includes(c)).filter(isDietaryAllergy),
+                      note: note.trim() === "" ? null : note.trim(),
+                      consent,
+                    },
                   },
-                })
+                  { onSuccess: () => onSaved(item.person.id) },
+                )
               }
               testID="dietary-save"
             />
@@ -189,7 +207,12 @@ function PersonDietary({ item }: { item: Item }) {
             kind="danger"
             disabled={!online}
             busy={save.isPending}
-            onPress={() => save.mutate({ personId: item.person.id, withdraw: true })}
+            onPress={() =>
+              save.mutate(
+                { personId: item.person.id, withdraw: true },
+                { onSuccess: () => onSaved(null) },
+              )
+            }
             testID="dietary-withdraw"
           />
         ) : null}

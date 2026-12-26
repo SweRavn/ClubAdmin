@@ -156,15 +156,46 @@ read from the server either.
 
 **Email**: `--smtp-url` at the first installation is enough: it sets `SMTP_URL`
 for the apps and `SMTP_HOST_INTERNAL`, `SMTP_PORT_INTERNAL`, `SMTP_USER`,
-`SMTP_PASSWORD` and `SMTP_TLS` for Zitadel, which takes them when it creates
-its instance. Changed later, Zitadel's are changed in its console.
+`SMTP_PASSWORD` and `SMTP_TLS` for Zitadel. `auth:configure` gives them to
+Zitadel, with the sender, at every install and deployment, so a change in
+`.env` reaches it too; do not change them in Zitadel's console.
 
 Before the first email is sent, the sending domain (`MAIL_FROM_ADDRESS`)
 needs three DNS records: **SPF** and **DKIM** as the email provider
 describes them, and **DMARC** (`_dmarc.<domain>`, start with
 `v=DMARC1; p=none; rua=mailto:<your address>`, then `p=quarantine` once
 the reports show only your own mail). A subdomain such as
-`mail.example.se` keeps the main domain's reputation apart.
+`mail.example.se` keeps the main domain's reputation apart: name it with
+`--mail-from noreply@mail.example.se`, or the sender is `noreply@` and the
+app's host. Wait until the provider shows the domain as verified: until then
+it refuses every message, and a new domain's first emails can take a while.
+
+**Try it**: `scripts/test-mail.sh you@example.se` connects, logs in and sends
+one message with the settings the apps use, and says what went wrong. It
+prints neither the login nor the address. The usual answers:
+
+| It says | Meaning, and what to do |
+|---|---|
+| `Not sent: this is a test server …` | The address is not in `MAIL_ALLOWED_RECIPIENTS` (section 4). Add it and run `scripts/install.sh` again |
+| `MAIL_FROM_ADDRESS … is still the placeholder` | The sender from `.env.example` is still there. Set an address in a domain that is verified at the email provider, and run `scripts/install.sh` again |
+| `FAILED (timeout)` or `(refused)` | The machine cannot reach the mail server. First look at the outgoing rules of the firewall in front of the machine: with any such rule, everything not listed is stopped. Many hosts block outgoing email on ports 25 and 465, some also on 587: ask yours to open the port, or use another one the email provider offers (often 2525) |
+| `FAILED (login …)` | The user or the password in `SMTP_URL`. Special characters are percent-encoded (`@` is `%40`), and many providers want an SMTP key instead of the account's password. Where keys have permissions of their own, the rule must name the key's owner and the project of the sending domain, or a correct key is refused too |
+| `FAILED (sender_refused …)` | `MAIL_FROM_ADDRESS` is not in a domain that is verified at the email provider |
+| `FAILED (recipient_refused …)` | The address is wrong, or the provider lets a new account send only to its own addresses |
+| `FAILED (tls)` | `smtps://` goes with port 465, `smtp://` with 587 |
+| `the mail server took the message`, but nothing comes | The spam folder, then the email provider's own log; SPF and DKIM are the usual reason |
+
+It tries the apps' settings. Login emails (verification, password reset) are
+Zitadel's, which has its own copy of them in its console.
+
+**When emails fail**: the worker tries an invitation ten times over some hours
+and a notice five times, then gives up. Every failure is a warning in the
+worker's log, "email not sent", with the message's ID and a `reason` (the
+words in the table), and `LagandaMailFailing` fires after three in an hour.
+An email that is given up is "outbox event failed permanently" there; the
+invitation still exists, and can be revoked and made again. A person who makes
+an invitation is told on the page when the installation does not send to the
+address at all (a test server, or no `SMTP_URL`), and gets the link to pass on.
 
 **Your own name** (ADR 0071): `PRODUCT_NAME` in `.env` replaces "Laganda" in
 the web, emails, notifications, calendars and the English login pages. The
@@ -257,7 +288,10 @@ password must be changed at the first login.
 What differs from production, on purpose: every page says that it is a test
 server, search engines are told to stay out (`X-Robots-Tag`), and the apps
 send email to nobody but the testers and the operator
-(`MAIL_ALLOWED_RECIPIENTS` in `.env`; add an address or `@domain`). Leave
+(`MAIL_ALLOWED_RECIPIENTS` in `.env`; add an address or `@domain`, then run
+`scripts/install.sh` again). Whoever invites another address sees that no email
+is sent, and gets the invitation's link to pass on by hand; it works only with
+the invited address. Leave
 `BILLING_ENABLED` off or use the payment provider's test keys. The demo has
 invitation codes and calendar links that are in this repository: they open
 made-up data only, which is why no real details belong here.
@@ -472,6 +506,11 @@ the update server's URL and signing certificate. The **JavaScript layer**
 is the bundle that runs on top: every screen, the logic, the API client,
 the texts and the images it imports.
 
+`react-native-webview` is in the native layer although no screen uses it yet:
+the text editor (ADR 0088, P3.28 part D) will run in it, and with the native
+code already in the first store build it can reach everyone as an update over
+the air. Do not remove it as unused.
+
 An over-the-air update replaces only the JavaScript layer. The
 app's runtime version is a fingerprint of the native layer
 (`runtimeVersion: { policy: "fingerprint" }`), so an update reaches only
@@ -611,7 +650,11 @@ workflow publishes, and before you publish you look for yourself that CI and
 - The store build (`android-store.yml`) needs what is not secret, as
   **repository variables**: `APP_UPDATES_URL`
   (`https://updates.<domain>/manifest`) and `APP_UPDATES_CERTIFICATE` (the PEM
-  text). Then updates fit the apps in the store.
+  text). Then updates fit the apps in the store. The test server's app takes its
+  updates from the test server: `TEST_APP_UPDATES_URL`
+  (`https://updates.<test domain>/manifest`). Publish to it with
+  `APP_UPDATES_SERVER` naming the test server and the channel `preview`, and to
+  the members' app with the production server and `production`.
 - To let a computer publish without a full login on the server, give it an
   **SSH key** of its own that runs app update commands and nothing else. In
   `~/.ssh/authorized_keys` on the server:
@@ -734,6 +777,8 @@ Back again: open the firewall, point the DNS at the server, empty
   (Zitadel is down, or refuses the token): run `scripts/install.sh` again,
   which renews it; `erasure_unavailable`: `DATABASE_RETENTION_URL` is
   missing. Nothing else is needed: the next run, within ten minutes, goes on.
+- **Email**: `LagandaMailFailing`: see "Email" above, and run
+  `scripts/test-mail.sh`.
 - **Payments without an answer** are the club's: whoever manages its payments
   gets a notice after 30 minutes and can settle the payment under
   *Payments* after looking in the club's Swish. If several clubs ask at once,
@@ -964,8 +1009,8 @@ data, but not how many people one machine serves at once (ADR 0070):
   place of an event, an offer accepted twice, two payments for one
   request) asserting that nothing is overbooked or counted twice.
 
-**A measured run** on a test machine of the reference size (4 vCPU / 8 GB,
-for example Hetzner CPX31 or CX32), with a domain under `.test` (or no
+**A measured run** on a test machine of the reference size (4 vCPU / 8 GB),
+with a domain under `.test` (or no
 public DNS at all) so that load-test mode is allowed:
 
 ```sh

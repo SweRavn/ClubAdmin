@@ -457,12 +457,18 @@ const accountColumns = sql`
 /** The chart in number order (numbers compare as text of equal length first). */
 export async function accounts(
   tx: Tx,
-  page: { cursor: string | null; limit: number; active?: boolean | undefined },
+  page: { cursor: string | null; limit: number; active?: boolean | undefined; search?: string },
 ): Promise<AccountRow[]> {
   const { rows } = await tx.execute<RawAccount>(sql`
     SELECT ${accountColumns} FROM public.accounting_accounts a
     WHERE a.club_id = app.current_club_id()
       ${page.active === undefined ? sql`` : sql`AND a.active = ${page.active}`}
+      ${
+        page.search
+          ? sql`AND (starts_with(a.number, ${page.search})
+                OR position(lower(${page.search}) IN lower(a.name)) > 0)`
+          : sql``
+      }
       ${
         page.cursor
           ? sql`AND a.number > (SELECT c.number FROM public.accounting_accounts c
@@ -604,6 +610,17 @@ export async function objects(tx: Tx): Promise<ObjectRow[]> {
   return rows;
 }
 
+/** `objects` of a club that keeps its books here, null in one that does not; one statement. */
+export async function objectsOfBooks(tx: Tx): Promise<ObjectRow[] | null> {
+  const { rows } = await tx.execute<ObjectRow | { id: null }>(sql`
+    SELECT o.id, o.dimension, o.code, o.name, o.group_id AS "groupId", o.event_id AS "eventId",
+      o.parent_id AS "parentId", o.active
+    FROM public.accounting_settings s
+    LEFT JOIN public.accounting_objects o ON o.club_id = s.club_id
+    WHERE s.club_id = app.current_club_id() ORDER BY o.dimension, o.code`);
+  return rows.length === 0 ? null : rows.filter((r): r is ObjectRow => r.id !== null);
+}
+
 export async function object(tx: Tx, id: string): Promise<ObjectRow | null> {
   const { rows } = await tx.execute<ObjectRow>(sql`
     SELECT ${objectColumns} FROM public.accounting_objects
@@ -628,48 +645,62 @@ export async function objectOfGroup(tx: Tx, groupId: string): Promise<ObjectRow 
   return rows[0] ?? null;
 }
 
-/**
- * A group's cost centre, named after the group, with a code from the
- * group's id (G and its last 12 hex digits, unique in practice); a clash
- * with another object's code leaves the group without one (null).
- */
-export async function insertGroupCostCentre(
+/** The groups and those above them, with whether each has a cost centre (at most five levels). */
+export async function groupsUpwards(
   tx: Tx,
-  id: string,
-  groupId: string,
-): Promise<string | null> {
-  // The parent is the parent group's cost centre (ADR 0069 decision 7; the
-  // caller created it first). Cost centres of child groups made before this
-  // one (or before 0081) get it as their parent.
-  const { rows } = await tx.execute<{ id: string }>(sql`
-    WITH created AS (
-      INSERT INTO public.accounting_objects (id, club_id, dimension, code, name, group_id, parent_id)
-      SELECT ${id}::uuid, g.club_id, 'cost_centre',
-        'G' || right(replace(g.id::text, '-', ''), 12), left(g.name, 100), g.id,
-        (SELECT p.id FROM public.accounting_objects p
-         WHERE p.group_id = g.parent_group_id AND p.dimension = 'cost_centre')
-      FROM public.groups g
-      WHERE g.id = ${groupId}::uuid AND g.club_id = app.current_club_id()
-      ON CONFLICT DO NOTHING
-      RETURNING id)
-    SELECT id FROM created`);
-  if (rows[0]) {
-    await tx.execute(sql`
-      UPDATE public.accounting_objects c SET parent_id = ${id}::uuid
-      FROM public.groups g
-      WHERE g.parent_group_id = ${groupId}::uuid AND g.club_id = app.current_club_id()
-        AND c.group_id = g.id AND c.dimension = 'cost_centre' AND c.parent_id IS NULL`);
-    return rows[0].id;
-  }
-  return (await objectOfGroup(tx, groupId))?.id ?? null;
+  groupIds: readonly string[],
+): Promise<{ id: string; kind: string; hasCentre: boolean }[]> {
+  const { rows } = await tx.execute<{ id: string; kind: string; hasCentre: boolean }>(sql`
+    WITH RECURSIVE up AS (
+      SELECT g.id, g.parent_group_id, g.kind FROM public.groups g
+      WHERE g.id = ANY (${uuidArray(groupIds)}::uuid[]) AND g.club_id = app.current_club_id()
+      UNION
+      SELECT g.id, g.parent_group_id, g.kind FROM public.groups g JOIN up ON up.parent_group_id = g.id
+      WHERE g.club_id = app.current_club_id())
+    SELECT up.id, up.kind, EXISTS (
+      SELECT 1 FROM public.accounting_objects o
+      WHERE o.group_id = up.id AND o.dimension = 'cost_centre') AS "hasCentre"
+    FROM up`);
+  return rows;
 }
 
-/** The group's parent group, if any (cost centres follow the tree). */
-export async function parentGroupOf(tx: Tx, groupId: string): Promise<string | null> {
-  const { rows } = await tx.execute<{ parentGroupId: string | null }>(sql`
-    SELECT parent_group_id AS "parentGroupId" FROM public.groups
-    WHERE id = ${groupId}::uuid AND club_id = app.current_club_id()`);
-  return rows[0]?.parentGroupId ?? null;
+/**
+ * Groups' cost centres, named after the groups, with codes from the groups'
+ * ids (G and the last 12 hex digits, unique in practice); a clash with
+ * another object's code leaves the group without one. Group → cost centre.
+ */
+export async function insertGroupCostCentres(
+  tx: Tx,
+  centres: readonly { id: string; groupId: string }[],
+): Promise<Map<string, string>> {
+  if (centres.length === 0) return new Map();
+  const { rows } = await tx.execute<{ id: string; group_id: string }>(sql`
+    INSERT INTO public.accounting_objects (id, club_id, dimension, code, name, group_id, parent_id)
+    SELECT c.id, g.club_id, 'cost_centre',
+      'G' || right(replace(g.id::text, '-', ''), 12), left(g.name, 100), g.id,
+      (SELECT p.id FROM public.accounting_objects p
+       WHERE p.group_id = g.parent_group_id AND p.dimension = 'cost_centre')
+    FROM unnest(${uuidArray(centres.map((c) => c.id))}::uuid[],
+      ${uuidArray(centres.map((c) => c.groupId))}::uuid[]) AS c (id, group_id)
+    JOIN public.groups g ON g.id = c.group_id AND g.club_id = app.current_club_id()
+    ON CONFLICT DO NOTHING
+    RETURNING id, group_id`);
+  return new Map(rows.map((r) => [r.group_id, r.id]));
+}
+
+/**
+ * Hangs new cost centres in the tree (ADR 0069 decision 7): under their
+ * parent groups' cost centres, and those of their child groups under them.
+ */
+export async function linkGroupCostCentres(tx: Tx, ids: readonly string[]): Promise<void> {
+  const created = sql`${uuidArray(ids)}::uuid[]`;
+  await tx.execute(sql`
+    UPDATE public.accounting_objects c SET parent_id = p.id
+    FROM public.groups g JOIN public.accounting_objects p
+      ON p.group_id = g.parent_group_id AND p.dimension = 'cost_centre'
+    WHERE c.club_id = app.current_club_id() AND c.dimension = 'cost_centre' AND c.parent_id IS NULL
+      AND c.group_id = g.id AND g.club_id = c.club_id
+      AND (c.id = ANY (${created}) OR p.id = ANY (${created}))`);
 }
 
 export async function updateObject(
@@ -1058,6 +1089,15 @@ export async function replaceLines(
   await tx.execute(sql`
     DELETE FROM public.accounting_voucher_lines
     WHERE voucher_id = ${voucherId}::uuid AND club_id = app.current_club_id()`);
+  await insertLines(tx, voucherId, lines);
+}
+
+/** The lines of a voucher that has none yet. */
+export async function insertLines(
+  tx: Tx,
+  voucherId: string,
+  lines: readonly NewLine[],
+): Promise<void> {
   if (lines.length === 0) return;
   const col = <K extends keyof NewLine>(k: K) => lines.map((l) => l[k]);
   const nums = (values: readonly (number | null)[]) =>

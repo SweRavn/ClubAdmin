@@ -24,6 +24,8 @@ const GROUP_NEVER_USED =
   "only a group that was never used is deleted, by hand (P1.6b): rare enough to read the table once";
 
 export const UNINDEXED_FOREIGN_KEYS: Record<string, string> = {
+  "public.expense_claims(club_id, cost_centre_id)": PARENT_STAYS,
+  "public.cash_desk_entries(club_id, project_id)": PARENT_STAYS,
   // People: merged, within the club or in a small table.
   "public.attendance_records(person_id)":
     "the busiest table to write to; row-level security shows it only within a club, where attendance_records_person_idx (club_id, person_id, activity_id) finds the person",

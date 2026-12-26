@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // An announcement in a list (P2.3): title, pinned/important, from whom and
 // when, a plain preview; unread ones are marked. Opens the announcement.
-import { markdownToPlain } from "@laganda/shared";
+import { markdownToPlain, shorten } from "@laganda/shared";
 import { router } from "expo-router";
 import { Text, View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";
@@ -61,7 +61,7 @@ export function AnnouncementRow({
         </Text>
       </View>
       <Muted>{details.join(" · ")}</Muted>
-      <Muted>{plain.length > 120 ? `${plain.slice(0, 117)}…` : plain}</Muted>
+      <Muted>{shorten(plain, 118)}</Muted>
     </Row>
   );
 }

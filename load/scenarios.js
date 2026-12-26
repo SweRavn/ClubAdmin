@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The four load scenarios of P3.16 (decision 8, load/README.md). Each
+// The load scenarios of P3.16 (decision 8, load/README.md). Each
 // exported function is one iteration: one person doing one thing in the app.
 
 import { check, sleep } from "k6";
 import { Counter } from "k6/metrics";
 import { WebSocket } from "k6/websockets";
 
-import { call, families, pick, setupCall, teams, users } from "./lib.js";
+import { call, families, pick, setupCall, teams, users, uuid, visit } from "./lib.js";
 
 const range = () => {
   const from = new Date(Date.now() - 2 * 3_600_000).toISOString();
@@ -280,6 +280,54 @@ export function checkRush(data) {
     if (res.status !== 200) continue;
     const confirmed = res.json("items").filter((x) => x.status === "confirmed").length;
     check(null, { "sign-up: never overbooked": () => confirmed <= r.capacity });
+  }
+}
+
+/**
+ * A post on a club's public page (P3.11), written by its manager and
+ * published by the worker. Null when the stack has the public pages off
+ * (FEATURE_PUBLIC_PAGES): the scenario then does nothing.
+ */
+export function prepareReport() {
+  const club = users.clubs[0];
+  const base = `/clubs/${club.id}`;
+  const opts = { mfa: true };
+  const post = uuid();
+  const steps = [
+    ["PATCH", `${base}/public-site`, { blocks: [{ key: "news", shown: true }] }],
+    ["POST", `${base}/public-site/on`, {}],
+    ["PUT", `${base}/public-posts/${post}`, { title: "Lasttest", body: "En tajt match." }],
+    ["POST", `/public-posts/${post}/submit`, {}],
+  ];
+  for (const [method, path, body] of steps) {
+    const res = setupCall(club.manager, method, path, body, opts);
+    if (res.status >= 300) {
+      console.warn(`shared report, ${method} ${path}: HTTP ${res.status}`);
+      return null;
+    }
+  }
+  for (let i = 0; i < 60; i++) {
+    const res = setupCall(club.manager, "GET", `/public-posts/${post}`, undefined, opts);
+    if (res.status === 200 && res.json("status") === "published") {
+      return { club: club.slug, post: res.json("path").split("/").pop() };
+    }
+    sleep(1);
+  }
+  console.warn("shared report: not published within a minute");
+  return null;
+}
+
+/** A match report is shared: visitors open the post, and some the club's page after it. */
+export function sharedReport(data) {
+  if (!data.report) return;
+  const base = `/public/clubs/${data.report.club}`;
+  check(visit("GET /public/clubs/{slug}/posts/{slug}", `${base}/posts/${data.report.post}`), {
+    "shared report: read": (r) => r.status === 200,
+  });
+  if (Math.random() < 0.2) {
+    check(visit("GET /public/clubs/{slug}/site", `${base}/site`), {
+      "shared report: the club's page": (r) => r.status === 200,
+    });
   }
 }
 

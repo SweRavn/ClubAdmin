@@ -4,11 +4,13 @@
 import { enumKey } from "@laganda/i18n";
 import type { MyGroups } from "@laganda/shared";
 import { personLabel, RoleBadge } from "@laganda/ui";
+import { RowLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { FormError, Notice } from "../../components/form-error.tsx";
 import { InProgress, Onboarding } from "../../components/joining-panels.tsx";
 import { MySchedule } from "../../components/my-schedule.tsx";
+import { AskName } from "../../components/name-form.tsx";
 import { PageHeading } from "../../components/page-heading.tsx";
 import {
   getMe,
@@ -51,7 +53,9 @@ export default async function HomePage({ searchParams }: Props) {
       ? t("pending.requested")
       : params.creationRequested
         ? t("pending.creationRequested")
-        : null;
+        : params.saved === "name"
+          ? t("profileForm.nameSaved")
+          : null;
 
   if (clubs.clubs.length === 0 && groups.groups.length === 0 && groups.wards.length === 0) {
     return (
@@ -61,6 +65,7 @@ export default async function HomePage({ searchParams }: Props) {
         </PageHeading>
         {notice ? <Notice>{notice}</Notice> : null}
         <FormError code={params.error} />
+        <AskName person={me.person} />
         <InProgress />
         <Onboarding />
       </div>
@@ -76,6 +81,7 @@ export default async function HomePage({ searchParams }: Props) {
       </PageHeading>
       {notice ? <Notice>{notice}</Notice> : null}
       <FormError code={params.error} />
+      <AskName person={me.person} />
       {/* Its data came with the page's (above): no late paint (LCP budget). */}
       <InProgress />
 
@@ -93,12 +99,7 @@ export default async function HomePage({ searchParams }: Props) {
           <ul className="grid gap-3 sm:grid-cols-2" data-testid="my-clubs">
             {clubs.clubs.map(({ club, roles, membership }) => (
               <li key={club.id} className="rounded-lg border border-border bg-raised p-4">
-                <a
-                  href={`/clubs/${club.id}`}
-                  className="font-semibold text-accent underline-offset-2 hover:underline"
-                >
-                  {club.name}
-                </a>
+                <RowLink href={`/clubs/${club.id}`}>{club.name}</RowLink>
                 <div className="mt-2 flex flex-wrap gap-1">
                   {membership ? (
                     <RoleBadge label={t(enumKey("membershipStatus", membership.status))} />
@@ -152,12 +153,7 @@ async function GroupList({
     >
       {groups.map(({ group, club, functions }) => (
         <li key={group.id} className="flex flex-wrap items-center gap-2 px-4 py-3">
-          <a
-            href={`/groups/${group.id}`}
-            className="font-medium text-accent underline-offset-2 hover:underline"
-          >
-            {group.name}
-          </a>
+          <RowLink href={`/groups/${group.id}`}>{group.name}</RowLink>
           <span className="text-sm text-muted">
             {t(enumKey("kinds", group.kind))} · {club.name}
           </span>

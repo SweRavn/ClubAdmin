@@ -13,6 +13,7 @@ import { useFormatter, useTranslations } from "use-intl";
 
 import { useFeeInvoice, useFeeInvoicePdf } from "../../../../api/queries.ts";
 import { useOnline } from "../../../../components/banners.tsx";
+import { Copyable } from "../../../../components/copy-button.tsx";
 import { ErrorView } from "../../../../components/error-view.tsx";
 import { payable, useInvoiceStateText } from "../../../../components/fees.ts";
 import { useMoney } from "../../../../components/payments.ts";
@@ -195,13 +196,20 @@ function HowToPay({ invoice }: { invoice: Loaded }) {
         {invoice.bankAccount && invoice.reference ? (
           <>
             <Muted>{t(enumKey("fees.pdf.accountKinds", invoice.bankAccount.kind))}</Muted>
-            <Body testID="fee-bank-account" style={{ fontWeight: "600" }} selectable>
-              {invoice.bankAccount.display}
-            </Body>
+            <Copyable
+              text={invoice.bankAccount.display}
+              what={t(enumKey("fees.pdf.accountKinds", invoice.bankAccount.kind))}
+            >
+              <Body testID="fee-bank-account" style={{ fontWeight: "600" }} selectable>
+                {invoice.bankAccount.display}
+              </Body>
+            </Copyable>
             <Muted>{t("fees.referenceLabel")}</Muted>
-            <Body testID="fee-reference" style={{ fontWeight: "600" }} selectable>
-              {invoice.reference}
-            </Body>
+            <Copyable text={invoice.reference} what={t("fees.referenceLabel")}>
+              <Body testID="fee-reference" style={{ fontWeight: "600" }} selectable>
+                {invoice.reference}
+              </Body>
+            </Copyable>
             <Muted>{`${t("fees.dueDate")}: ${day(invoice.dueDate)}`}</Muted>
             <Muted>{t("fees.referenceHint")}</Muted>
           </>

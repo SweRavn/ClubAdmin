@@ -9,6 +9,8 @@
 // page it leads to if there is none yet (docs/development.md, "Help texts").
 
 export const HELP_TOPICS = {
+  "accounting.accounts": { page: "chart-of-accounts", section: "add-account" },
+  "accounting.objects": { page: "chart-of-accounts", section: "cost-centres" },
   "activities.answer": { page: "answer-activity", section: "answer" },
   "attendance.take": { page: "take-attendance", section: null },
   "automations.files": { page: "applet-files", section: null },
@@ -29,12 +31,14 @@ export const HELP_TOPICS = {
   "chat.create": { page: "chat", section: "leaders" },
   "chat.mine": { page: "chat", section: null },
   "chat.room": { page: "chat", section: null },
+  "club.setup": { page: "start-club", section: null },
   "duties.plan": { page: "buy-out-duties", section: "plan" },
   "expenses.account": { page: "claim-expense", section: "account" },
   "expenses.attest": { page: "pay-out-claims", section: "attest" },
   "expenses.claim": { page: "claim-expense", section: null },
   "fees.credits": { page: "member-credits", section: null },
   "fees.runs": { page: "send-fees", section: null },
+  "groups.profile": { page: "group-activity", section: null },
   "payouts.batch": { page: "pay-out-claims", section: "file" },
   "payouts.club": { page: "pay-out-claims", section: null },
   "payouts.new": { page: "pay-out-claims", section: "new" },
@@ -42,6 +46,7 @@ export const HELP_TOPICS = {
   "protection.members": { page: "protected-identity", section: null },
   "protection.mine": { page: "protected-identity", section: null },
   "public-site.club": { page: "public-website", section: null },
+  "public-site.posts": { page: "write-for-website", section: null },
   "public-site.team": { page: "public-website", section: "team" },
   "roles.club": { page: "roles", section: null },
   "roles.edit": { page: "roles", section: "changes" },
@@ -50,6 +55,7 @@ export const HELP_TOPICS = {
   "safeguarding.case": { page: "chat", section: "officers" },
   "safeguarding.cases": { page: "chat", section: "officers" },
   "schedule.mine": { page: "answer-activity", section: null },
+  "search.functions": { page: "find-functions", section: null },
   "training.item": { page: "write-training-sessions", section: "share" },
   "training.library": { page: "write-training-sessions", section: null },
   "training.plan": { page: "choose-training-plan", section: null },
@@ -73,7 +79,6 @@ export const HELP_TEXT_SETS = {
  */
 export const HELP_TOPICS_WAITING = {
   "account.language": "E1",
-  "account.overview": "E1",
   "account.profile": "E1",
   "account.second-factor": "E1",
   "account.sessions": "E1",
@@ -133,7 +138,6 @@ export const HELP_TOPICS_WAITING = {
   "groups.home": "E1",
   "groups.members": "E2",
   "groups.parts": "E2",
-  "groups.profile": "E3",
   "groups.sections": "E3",
   "history.audit": "E3",
   "history.club": "E3",

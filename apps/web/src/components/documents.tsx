@@ -14,6 +14,7 @@ import type {
 } from "@laganda/shared";
 import { DOCUMENT_FILE_TYPES, DOCUMENT_MAX_BYTES } from "@laganda/shared";
 import { formatDateTime, personLabel } from "@laganda/ui";
+import { GoLink, LinkButton } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
@@ -73,9 +74,7 @@ export async function FileList({
         const shown = d.current ?? d.latest;
         return (
           <li key={d.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
-            <a href={`/clubs/${clubId}/documents/${d.id}`} className="font-medium underline">
-              {d.name}
-            </a>
+            <GoLink href={`/clubs/${clubId}/documents/${d.id}`}>{d.name}</GoLink>
             {shown ? (
               <span className="text-sm text-muted">
                 {formatSize(shown.size, locale)} ·{" "}
@@ -89,13 +88,13 @@ export async function FileList({
             ) : null}
             {d.latest ? <VersionState version={d.latest} /> : null}
             {d.current ? (
-              <a
+              <LinkButton
                 href={downloadHref(clubId, d.id)}
-                className="ml-auto text-sm underline"
+                className="ml-auto"
                 data-testid="download"
               >
                 {t("documents.download")}
-              </a>
+              </LinkButton>
             ) : null}
           </li>
         );
@@ -287,7 +286,7 @@ export async function UploadForm({
   children,
 }: {
   clubId: string;
-  target: "folder" | "document" | "activity" | "event" | "work";
+  target: "folder" | "document" | "activity" | "event" | "work" | "group";
   targetId: string;
   /** A new file (a name and push may be given), not a new version. */
   newFile: boolean;

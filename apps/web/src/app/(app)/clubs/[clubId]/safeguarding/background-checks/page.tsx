@@ -7,6 +7,7 @@
 // stricter additions, duty types' categories). People through the presenter.
 import { enumKey } from "@laganda/i18n";
 import { personLabel, PersonName, RoleBadge } from "@laganda/ui";
+import { Choices, LinkButton, quietButtonClass } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -80,19 +81,6 @@ export default async function BackgroundChecksPage({ params, searchParams }: Pro
   return (
     <div className="space-y-6" data-testid="background-checks-page">
       <div className="space-y-1">
-        <p className="text-sm text-muted">
-          <a href={`/clubs/${club.id}`} className="underline">
-            {club.name}
-          </a>
-          {permissions.includes("club.safeguarding.handle") ? (
-            <>
-              {" · "}
-              <a href={`/clubs/${club.id}/safeguarding`} className="underline">
-                {t("safeguarding.title")}
-              </a>
-            </>
-          ) : null}
-        </p>
         <PageHeading helpTopic="safeguarding.background-checks">
           {t("backgroundChecks.title")}
         </PageHeading>
@@ -108,10 +96,10 @@ export default async function BackgroundChecksPage({ params, searchParams }: Pro
         </p>
       ) : null}
 
-      <nav className="flex flex-wrap gap-4 text-sm" aria-label={t("backgroundChecks.title")}>
+      <Choices aria-label={t("backgroundChecks.title")}>
         <a
           href={`/clubs/${club.id}/safeguarding/background-checks`}
-          className={status === null ? "font-semibold" : "underline"}
+          aria-current={status === null ? "page" : undefined}
         >
           {t("backgroundChecks.all")}
         </a>
@@ -119,13 +107,13 @@ export default async function BackgroundChecksPage({ params, searchParams }: Pro
           <a
             key={s}
             href={`/clubs/${club.id}/safeguarding/background-checks?status=${s}`}
-            className={status === s ? "font-semibold" : "underline"}
+            aria-current={status === s ? "page" : undefined}
             data-testid={`background-checks-filter-${s}`}
           >
             {t(enumKey("backgroundChecks.statuses", s))}
           </a>
         ))}
-      </nav>
+      </Choices>
 
       <section className="space-y-2">
         {overview.items.length === 0 ? (
@@ -184,7 +172,7 @@ export default async function BackgroundChecksPage({ params, searchParams }: Pro
                         <input type="hidden" name="recordId" value={r.id} />
                         <button
                           type="submit"
-                          className="underline"
+                          className={quietButtonClass}
                           data-testid={`background-check-delete-${r.id}`}
                         >
                           {t("backgroundChecks.delete")}
@@ -220,12 +208,9 @@ export default async function BackgroundChecksPage({ params, searchParams }: Pro
           </p>
         ) : null}
         {overview.nextCursor ? (
-          <a
-            href={`${back}${status ? "&" : "?"}cursor=${overview.nextCursor}`}
-            className="text-sm underline"
-          >
+          <LinkButton href={`${back}${status ? "&" : "?"}cursor=${overview.nextCursor}`}>
             {t("backgroundChecks.more")}
-          </a>
+          </LinkButton>
         ) : null}
       </section>
 
@@ -338,9 +323,7 @@ async function Requirements({
         {roles.length > 0
           ? t("backgroundChecks.rolesNeeding", { roles: roles.map((r) => r.name).join(", ") })
           : t("backgroundChecks.noRoles")}{" "}
-        <a href={`/clubs/${clubId}/roles`} className="underline">
-          {t("backgroundChecks.editRoles")}
-        </a>
+        <LinkButton href={`/clubs/${clubId}/roles`}>{t("backgroundChecks.editRoles")}</LinkButton>
       </p>
       {type ? (
         <ActionForm

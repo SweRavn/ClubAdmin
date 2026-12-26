@@ -2,6 +2,7 @@
 // A group's automations (P3.10, ADR 0066): those its leaders installed for
 // the group alone, each switched on or off with one tap, and what they can
 // add. For group.automations.manage.
+import { RowLink } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -36,11 +37,6 @@ export default async function GroupAutomationsPage({ params, searchParams }: Pro
   return (
     <div className="space-y-6" data-testid="group-automations">
       <div className="space-y-1">
-        <p className="text-sm text-muted">
-          <a href={`/groups/${group.id}`} className="underline">
-            {group.name}
-          </a>
-        </p>
         <PageHeading helpTopic="automations.group">{t("automations.title")}</PageHeading>
         <p className="max-w-prose text-sm text-muted">{t("automations.group.intro")}</p>
       </div>
@@ -65,12 +61,9 @@ export default async function GroupAutomationsPage({ params, searchParams }: Pro
           <ul className="divide-y divide-border rounded-lg border border-border">
             {applets.items.map((a) => (
               <li key={a.id} className="p-3" data-testid="group-applet" data-applet-key={a.key}>
-                <a
-                  href={`/groups/${group.id}/automations/new/${a.id}`}
-                  className="font-medium text-accent underline-offset-2 hover:underline"
-                >
+                <RowLink href={`/groups/${group.id}/automations/new/${a.id}`}>
                   {localized(a.name, locale)}
-                </a>
+                </RowLink>
                 <p className="text-sm">{localized(a.description, locale)}</p>
                 <p className="text-sm text-muted">{triggerName(t, a.trigger)}</p>
               </li>

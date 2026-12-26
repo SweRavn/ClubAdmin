@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One of a group's automations (P3.10, ADR 0066): the switch, its settings,
 // "Testa", its runs and removing it. For group.automations.manage.
+import { BackLink } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -40,10 +41,8 @@ export default async function GroupAutomationPage({ params, searchParams }: Prop
   const applet = applets.items.find((a) => a.id === automation.applet.id);
   return (
     <div className="space-y-6" data-testid="automation-detail">
-      <p className="text-sm">
-        <a href={`/groups/${group.id}/automations`} className="text-accent underline">
-          {t("automations.group.back")}
-        </a>
+      <p>
+        <BackLink href={`/groups/${group.id}/automations`}>{t("automations.title")}</BackLink>
       </p>
       <AutomationDetail
         helpTopic="automations.group"

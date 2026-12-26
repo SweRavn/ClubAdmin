@@ -165,6 +165,7 @@ export const GroupSchema = z
     parentGroupId: z.uuid().nullable(),
     kind: z.enum(GROUP_KINDS),
     name: z.string(),
+    /** The sport of the profile that applies: the group's, one above it, or the club's. */
     sport: z.string().nullable(),
     birthYearFrom: z.number().int().nullable(),
     birthYearTo: z.number().int().nullable(),

@@ -217,6 +217,6 @@ Closes [#29](https://github.com/SweRavn/Laganda/issues/29) and
   most two years, people by ID, no names, addresses or identity numbers.
   Cells a spreadsheet would read as a formula are neutralised, and each
   export is an audit event.
-- The page follows a run by asking for it every other second while the
+- The page follows a run by asking for it every few seconds while the
   server works on it. The realtime channel was not used: a run takes seconds
   and one person watches it.
