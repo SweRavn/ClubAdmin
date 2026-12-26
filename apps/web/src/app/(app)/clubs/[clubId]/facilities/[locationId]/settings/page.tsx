@@ -374,8 +374,13 @@ export default async function BookingSetupPage({ params, searchParams }: Props) 
               const day = weekday(w, "long");
               const h = values.weekly[w - 1]!;
               return (
-                <div key={w} className="grid grid-cols-[7rem_1fr_1fr] items-center gap-3">
-                  <span className="text-sm first-letter:uppercase">{day}</span>
+                <div
+                  key={w}
+                  className="grid grid-cols-2 items-center gap-x-3 gap-y-1 sm:grid-cols-[7rem_1fr_1fr]"
+                >
+                  <span className="col-span-2 text-sm first-letter:uppercase sm:col-span-1">
+                    {day}
+                  </span>
                   {time(`w${w}.opens`, t("facilities.setup.opensOn", { day }), h.opens, false)}
                   {time(`w${w}.closes`, t("facilities.setup.closesOn", { day }), h.closes, false)}
                 </div>

@@ -59,6 +59,9 @@ test("a club manager writes the club's words on a card", async ({ page }) => {
   await page.locator('textarea[name="note"]').fill(NOTE);
   await page.getByRole("button", { name: "Spara tillägget" }).click();
   await expect(page.getByTestId("rule-note")).toContainText(NOTE);
+  // Saved: the box is closed again (ADR 0055, rule 10).
+  await expect(page.locator('textarea[name="note"]')).toBeHidden();
+  await page.getByTestId("rule-note-edit").click();
   await page.locator('textarea[name="note"]').fill("");
   await page.getByRole("button", { name: "Spara tillägget" }).click();
   await expect(page.getByTestId("rule-note")).toHaveCount(0);

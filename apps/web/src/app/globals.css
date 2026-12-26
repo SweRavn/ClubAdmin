@@ -16,6 +16,18 @@
     box-shadow: 0 0 0 1px var(--ca-protected);
     background-color: var(--ca-protected-soft);
   }
+
+  /* A narrow screen never scrolls sideways: long words in headings break, and
+     the browser's file field stays within the form. */
+  h1,
+  h2,
+  h3 {
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+  input[type="file"] {
+    max-width: 100%;
+  }
 }
 
 /* What does nothing without JavaScript (the help's search) is not shown then. */
