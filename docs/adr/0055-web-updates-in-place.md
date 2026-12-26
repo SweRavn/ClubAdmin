@@ -150,6 +150,36 @@ svaret"), while the mobile app answers with one tap. About 190 actions on
    The looks are in `packages/ui/src/links.tsx` and `links.css`. The lint
    rule `laganda/navigation-look` refuses an underline or a hand-made button
    anywhere else; the public club pages keep the club's own theme.
+13. **On a phone: one row at the top, four places at the bottom** (2026-12-26,
+   P3.33 part B). The top bar took 290 to 340 px of a phone's 740, and the
+   whole screen with large text. Below 40rem (640 px):
+
+   - The top bar is one row: the mark, the club, search, notifications and the
+     account. Search is a button that opens over the row. It is the same field
+     as on a computer, so it also works before and without the page's scripts.
+   - A bar at the bottom is always in view: Home, Chat, Notice board and More
+     ("Mer"), as in the app. "Mer" opens the rest as a sheet in two groups,
+     one's own and the chosen club's under its name, and below them whom one
+     views as. It is marked when the page is one of those in it.
+   - While one views as somebody, the line that says so stays at the top.
+
+   The limit is 40rem because the menu's two rows wrap above it, and below it
+   scrolled sideways with half of the menu out of sight.
+
+   There is one menu, not two: the sheet is the computer's `<nav>` itself, a
+   `popover` that stands open in the top bar on a wide screen (`app-frame.tsx`,
+   `PhoneBar` in `links.tsx`, `frame.css`). The browser opens it, closes it
+   with Escape or a press beside it and gives the focus back, so there is no
+   script of ours. A browser without popovers keeps the computer's frame. The
+   bar is `sticky` at the end of the page, not `fixed`: it has room of its own
+   there, so it never covers the footer, and in a window lower than 430 px (a
+   keyboard is up) it waits at the end. A new page gets its place in
+   `sections.ts`, or in the list of one's own in `app-frame.tsx`, and is then
+   in both. Something of a page's own that sticks to the bottom needs
+   `bottom: var(--phonebar)`; there is none today.
+
+   The number of unread chats, which the app shows, is not there: the frame
+   does not read it, and it would cost every page a request.
 
 **Consequences.** One client component and a JSON answer from the BFF
 action route; Playwright tests check that the page did not reload (a marker

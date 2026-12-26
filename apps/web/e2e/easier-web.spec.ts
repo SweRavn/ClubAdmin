@@ -117,14 +117,10 @@ test("attendance: everyone who answered yes is here, and nobody else", async ({ 
   expect(await state()).toEqual(expected);
 });
 
-/** Chooses whom one views as, in the menu at the top. */
+/** Chooses whom one views as, under "Mer" at the bottom of the phone. */
 async function viewAs(page: Page, name: string) {
-  const item = page.getByRole("menuitem", { name });
-  await expect(async () => {
-    if (!(await item.isVisible())) await page.getByTestId("viewing-as").click();
-    await expect(item).toBeVisible({ timeout: 1_000 });
-  }).toPass();
-  await item.click();
+  await page.getByTestId("tab-more").click();
+  await page.locator("#menu").getByRole("button", { name }).click();
 }
 
 test("an answer shows at once and is kept when another person is chosen just after", async ({

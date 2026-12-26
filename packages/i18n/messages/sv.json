@@ -38,6 +38,8 @@
   },
   "nav": {
     "label": "Huvudmeny",
+    "mine": "Mitt",
+    "places": "Genvägar",
     "home": "Hem",
     "groups": "Grupper",
     "members": "Medlemmar",

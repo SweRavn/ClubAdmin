@@ -6,7 +6,6 @@
 // (server/installation.ts), so it adds no request to a page view.
 
 import { helpHome } from "@laganda/help";
-import { BrandMark } from "@laganda/ui";
 import { TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -24,7 +23,8 @@ export async function Footer() {
             className="flex items-center gap-2 text-2xl font-extrabold text-fg"
             data-testid="footer-logo"
           >
-            <BrandMark className="size-8" />
+            {/* A picture, not a drawing: this is on every page, and pages have a budget. */}
+            <span className="product-mark size-8" />
             {t("common.appName")}
           </p>
           <p className="max-w-prose" data-testid="philosophy">

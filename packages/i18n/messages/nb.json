@@ -38,6 +38,8 @@
   },
   "nav": {
     "label": "Hovedmeny",
+    "mine": "Mitt",
+    "places": "Snarveier",
     "home": "Hjem",
     "groups": "Grupper",
     "members": "Medlemmer",

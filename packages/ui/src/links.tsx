@@ -54,6 +54,9 @@ export function BackLink({ className, ...rest }: LinkProps) {
   return <a className={classes("backlink", className)} {...rest} />;
 }
 
+/* An attribute that is not there is left out, not `undefined`: that would be
+   written in the data of every page, which counts in its budget. */
+
 export interface TabItem {
   key: string;
   href: string;
@@ -84,8 +87,8 @@ export function Tabs({
         <a
           key={item.key}
           href={item.href}
-          aria-current={item.current ? "page" : undefined}
-          data-testid={item.testId}
+          {...(item.current ? { "aria-current": "page" } : {})}
+          {...(item.testId ? { "data-testid": item.testId } : {})}
         >
           {item.label}
         </a>
@@ -176,5 +179,55 @@ export function MoreMenu({
         ))}
       </ul>
     </span>
+  );
+}
+
+export interface PlaceItem {
+  key: string;
+  href: string;
+  label: string;
+  current: boolean;
+}
+
+/**
+ * The places always in view at the bottom of a phone (ADR 0055, rule 13), as
+ * the app's tabs. The last one, "Mer", opens the main menu, an element with
+ * `popover` elsewhere on the page. The icons are in frame.css, by the item's
+ * key. Hidden on a wider screen, and in a browser without popovers, where the
+ * main menu itself is shown.
+ */
+export function PhoneBar({
+  label,
+  items,
+  more,
+}: {
+  label: string;
+  items: readonly PlaceItem[];
+  /** `opens`: the main menu's id. `current`: the page is in it. */
+  more: { label: string; opens: string; current: boolean };
+}) {
+  return (
+    <nav aria-label={label} className="phonebar">
+      {items.map((item) => (
+        <a
+          key={item.key}
+          href={item.href}
+          className={`i-${item.key}`}
+          {...(item.current ? { "aria-current": "page" } : {})}
+          data-testid={`tab-${item.key}`}
+        >
+          {item.label}
+        </a>
+      ))}
+      <button
+        type="button"
+        popoverTarget={more.opens}
+        className="i-more"
+        {...(more.current ? { "aria-current": "true" } : {})}
+        data-testid="tab-more"
+      >
+        {more.label}
+      </button>
+    </nav>
   );
 }

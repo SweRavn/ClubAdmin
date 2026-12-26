@@ -50,6 +50,12 @@ export default defineConfig({
           testMatch: /function-search\.spec\.ts/,
           dependencies: ["dev-auth"],
         },
+        // The frame on a phone (P3.33 part B): reads only.
+        {
+          name: "phone-menu",
+          testMatch: /phone-menu\.spec\.ts/,
+          dependencies: ["function-search"],
+        },
         // Reads the seeded inboxes before other specs create notices (P1.7).
         {
           name: "notifications",

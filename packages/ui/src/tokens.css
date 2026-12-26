@@ -120,6 +120,20 @@
   --text-2xl: 1.75rem;
 }
 
+/*
+ * Headings are smaller on a phone (docs/graphic-profile.md, "Sizes"), here
+ * and nowhere else. Running text stays 1rem and secondary text 0.875rem.
+ * Outside the layers, so that they win over the values above.
+ */
+@media (width < 40rem) {
+  :root {
+    --text-lg: 1.0625rem;
+    --text-xl: 1.1875rem;
+    --text-2xl: 1.375rem;
+    --text-3xl: 1.5rem;
+  }
+}
+
 @layer base {
   html {
     background: var(--ca-bg);
