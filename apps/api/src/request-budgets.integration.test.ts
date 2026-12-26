@@ -4403,6 +4403,8 @@ const NOT_HERE: Record<string, string> = {
   "PUT /api/v1/me/notification-settings": "one account row",
   "DELETE /api/v1/me/sessions/{sessionId}": "Valkey, plus an audit row and the revocation",
   "PUT /api/v1/activities/{activityId}/attendance": "leaders after a session; attendance tests",
+  "POST /api/v1/activities/{activityId}/attendance/done":
+    "a rare write: the sheet as GET, one mark for the absent, audit and outbox (attendance tests)",
   "DELETE /api/v1/activities/{activityId}/responses/{personId}": "as the PUT",
   "PUT /api/v1/events/{eventId}/registrations/{personId}": "sign-up under a lock; events tests",
   "DELETE /api/v1/events/{eventId}/registrations/{personId}": "as the sign-up",
