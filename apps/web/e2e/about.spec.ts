@@ -4,15 +4,13 @@
 // login; one page for privacy and protection; and changing one's own name.
 // What is changed is put back at the end.
 
-import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
+import { axe } from "./helpers.ts";
 import { loginAs, PERSONAS } from "./personas.ts";
 
 const serious = async (page: Page) =>
-  (await new AxeBuilder({ page }).analyze()).violations.filter(
-    (v) => v.impact === "serious" || v.impact === "critical",
-  );
+  (await axe(page)).violations.filter((v) => v.impact === "serious" || v.impact === "critical");
 
 test("About, without a login: version, source, licences and the manifesto", async ({ page }) => {
   await page.goto("/login");

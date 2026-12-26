@@ -2,6 +2,7 @@
 @import "tailwindcss";
 @import "@laganda/ui/tokens.css";
 @import "@laganda/ui/links.css";
+@import "../fonts/fallback.css";
 
 /* Class names used by the shared components. */
 @source "../../../../packages/ui/src";

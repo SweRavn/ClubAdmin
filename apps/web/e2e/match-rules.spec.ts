@@ -3,9 +3,9 @@
 // F2017 plays levels 5 and 6 of volleyball. A guardian reads and searches the
 // card; Erik chooses the team's forms; Anna makes a team with its sport and
 // form, and writes the club's words.
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+import { axe } from "./helpers.ts";
 import { CLUBS, GROUPS, loginAs, PERSONAS } from "./personas.ts";
 
 test.describe.configure({ mode: "serial" });
@@ -28,7 +28,7 @@ test("a guardian finds a rule from the match", async ({ page }) => {
   await page.getByRole("searchbox").press("Enter");
   await expect(page.getByTestId("rules-bounce")).toBeVisible();
   await expect(page.getByTestId("rules-winning")).toHaveCount(0);
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  const { violations } = await axe(page);
   expect(violations).toEqual([]);
 
   // The team's other form, a tap away.
@@ -52,7 +52,7 @@ test("a coach chooses level 6, and rules, match and group follow", async ({ page
   await expect(forms).toHaveCount(1);
   await expect(forms.first()).toContainText("4 mot 4 nivå 6");
   await expect(page.getByTestId("group-has-rules")).toContainText("4 mot 4 nivå 6");
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  const { violations } = await axe(page);
   expect(violations).toEqual([]);
 
   await page.getByTestId("group-has-rules").getByRole("link").click();

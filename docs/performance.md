@@ -627,8 +627,12 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
     document's timing, the main thread's work), which is how this was found.
     Figtree (2026-12): preloading the typeface made every page's first paint
     about 0.1 s later in CI (home 1.35 to 1.48 s, a club's public page 1.36 to
-    1.58 s). It is no longer preloaded: the text is drawn at once in a typeface
-    with the same measures and swapped, with CLS still 0.
+    1.58 s). It is no longer preloaded: the text is drawn at once in the
+    device's typeface and swapped. That made lines break again and moved Home
+    by 0.33 in CI, whose machine, like an Android phone, has no Arial, the
+    only typeface Next adjusts. `apps/web/src/fonts/fallback.css` therefore
+    scales Arial, Liberation Sans and Roboto, also in bold, to Figtree's
+    measures: CLS 0.001 (locally).
   - INP: the production end-to-end spec (`E2E_PRODUCTION=1`) interacts with a
     group page (menus, tooltip) at 4× CPU slowdown and fails if an
     interaction takes 200 ms or more to paint (Event Timing). At P0.9 the

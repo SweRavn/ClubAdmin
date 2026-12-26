@@ -89,10 +89,6 @@ export function LookColours({
   const pathname = usePathname();
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const one = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    if (one.current && shown.one !== saved.one) one.current.checked = shown.one;
-    return () => clearTimeout(timer.current);
-  }, []);
   const preview = (form: HTMLFormElement | null) => {
     if (!form) return;
     const values = new FormData(form);
@@ -106,6 +102,21 @@ export function LookColours({
     if (accent && values.get("oneColour") !== "on") query.set("accent", accent.toLowerCase());
     router.replace(`${pathname}?${query}`, { scroll: false });
   };
+  useEffect(() => {
+    if (one.current && shown.one !== saved.one) one.current.checked = shown.one;
+    // Saved before the preview had come: it would take the place of the page
+    // that says so, and show the colours as not saved.
+    const form = one.current?.form;
+    const stop = () => clearTimeout(timer.current);
+    form?.addEventListener("submit", stop);
+    // Written before this code had started: the preview has not heard of it.
+    const written = form && new FormData(form).get("primaryColour");
+    if (written !== shown.primary) preview(form ?? null);
+    return () => {
+      stop();
+      form?.removeEventListener("submit", stop);
+    };
+  }, []);
   return (
     <div
       className="flex flex-wrap items-end gap-x-6 gap-y-3"
