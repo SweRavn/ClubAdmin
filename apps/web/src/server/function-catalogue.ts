@@ -333,7 +333,11 @@ export const FUNCTIONS = {
   groupEdit: { href: "/groups/[groupId]/edit", any: ["group.update"] },
   groupMove: { href: "/groups/[groupId]/move", any: ["group.move"], kinds: "tree" },
   groupArchive: { href: "/groups/[groupId]/archive", any: ["group.update"] },
-  groupProfile: { href: "/groups/[groupId]/profile", any: ["group.update"] },
+  groupProfile: {
+    href: "/groups/[groupId]/profile",
+    // The coaches choose the forms they play.
+    any: ["group.update", "group.playing_time.manage"],
+  },
   groupParts: { href: "/groups/[groupId]/parts", any: ["group.members.manage"], kinds: "teams" },
   groupMemberDetails: {
     href: "/groups/[groupId]/member-details",
@@ -482,6 +486,10 @@ export const NOT_FUNCTIONS: Readonly<Record<string, string>> = {
   "/clubs/[clubId]/training/[itemId]": "one exercise",
   "/clubs/[clubId]/training/[itemId]/edit": "one exercise",
   "/clubs/find/[clubId]": "one club, from the search for clubs",
+  "/groups/[groupId]/activities": "a group's tab: its pages are listed",
+  "/groups/[groupId]/members": "a group's tab: its pages are listed",
+  "/groups/[groupId]/match": "a group's tab: its pages are listed",
+  "/groups/[groupId]/settings": "a group's tab: its pages are listed",
   "/groups/[groupId]/cash-desk/contributions/[contributionId]": "one contribution",
   "/groups/[groupId]/cash-desk/contributions/new": "from the cash desk, which must exist",
   "/groups/[groupId]/works/[workId]": "one work",

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 @import "tailwindcss";
 @import "@laganda/ui/tokens.css";
+@import "@laganda/ui/links.css";
 
 /* Class names used by the shared components. */
 @source "../../../../packages/ui/src";
@@ -77,10 +78,10 @@
  * pressed. Buttons with a name do something else as well (publish, a choice).
  */
 @media (scripting: enabled) {
-  form[data-edit="rest"] button[type="submit"].bg-accent:not([name]) {
+  form[data-edit="rest"] button[type="submit"].btn-primary:not([name]) {
+    border-color: var(--ca-border);
     background-color: transparent;
     color: var(--ca-fg);
-    box-shadow: inset 0 0 0 1px var(--ca-border);
   }
 }
 .ca-saved {
@@ -96,7 +97,8 @@
 }
 
 /*
- * The "?" of the help (P3.14, help-button.tsx): the browser's own popover. A
+ * The "?" of the help (P3.14, help-button.tsx) and the "Mer" menu
+ * (@laganda/ui/links): the browser's own popover. A
  * sheet at the bottom of a narrow screen; on a wide one below its button,
  * or in the middle where the browser cannot place it by the button. Without
  * popovers in the browser the text stands where it is written.
@@ -105,13 +107,18 @@
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
+}
+.ca-help,
+.more {
   anchor-scope: --ca-help;
 }
-.ca-help-button {
+.ca-help-button,
+.more > button {
   anchor-name: --ca-help;
 }
 @supports selector(:popover-open) {
-  .ca-help-text {
+  .ca-help-text,
+  .more-list {
     position: fixed;
     inset: auto 0 0;
     width: 100%;
@@ -120,18 +127,24 @@
     margin: 0;
     padding: 1.25rem;
     overflow: auto;
-    border-width: 1px 0 0;
+    border: 0 solid var(--ca-border);
+    border-top-width: 1px;
     border-radius: 0.75rem 0.75rem 0 0;
+    background: var(--ca-surface-raised);
+    color: var(--ca-fg);
     box-shadow: 0 0 1.5rem rgb(0 0 0 / 0.25);
   }
-  .ca-help-text:popover-open {
+  .ca-help-text:popover-open,
+  .more-list:popover-open {
     display: block;
   }
-  .ca-help-text::backdrop {
+  .ca-help-text::backdrop,
+  .more-list::backdrop {
     background: rgb(0 0 0 / 0.4);
   }
   @media (width >= 40rem) {
-    .ca-help-text {
+    .ca-help-text,
+    .more-list {
       inset: 0;
       width: 22rem;
       height: fit-content;
@@ -139,11 +152,18 @@
       border-width: 1px;
       border-radius: 0.5rem;
     }
-    .ca-help-text::backdrop {
+    .more-list {
+      width: max-content;
+      max-width: 22rem;
+      padding: 0.25rem;
+    }
+    .ca-help-text::backdrop,
+    .more-list::backdrop {
       background: transparent;
     }
     @supports (anchor-scope: --ca-help) {
-      .ca-help-text {
+      .ca-help-text,
+      .more-list {
         inset: auto;
         margin: 0.25rem 0;
         position-anchor: --ca-help;

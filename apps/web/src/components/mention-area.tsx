@@ -2,6 +2,7 @@
 "use client";
 // A text field that suggests the team's names after "@" (P3.11 part B). The
 // names are the form's own hidden fields; without JavaScript they are typed.
+import { secondaryButtonClass } from "@laganda/ui/look";
 import { useRef, useState } from "react";
 
 export function MentionArea({
@@ -64,7 +65,7 @@ export function MentionArea({
               <button
                 type="button"
                 onClick={() => choose(n)}
-                className="min-h-11 rounded-md border border-border bg-raised px-3 py-1"
+                className={secondaryButtonClass}
                 data-testid="mention-suggestion"
               >
                 {n}

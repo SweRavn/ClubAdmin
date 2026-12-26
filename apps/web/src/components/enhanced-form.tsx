@@ -53,6 +53,8 @@ declare global {
 
 export function EnhancedForm({
   action,
+  csrf,
+  back,
   className,
   testId,
   guard,
@@ -65,6 +67,9 @@ export function EnhancedForm({
   children,
 }: {
   action: string;
+  /** The session's token and where to come back to, as hidden fields (or among the children). */
+  csrf?: string | undefined;
+  back?: string | undefined;
   /** Files among the fields (P3.6: a plugin's certificate): posted as multipart without JavaScript too. */
   multipart?: boolean | undefined;
   id?: string | undefined;
@@ -158,29 +163,17 @@ export function EnhancedForm({
       if (edits) setChanged(valuesOf(form) !== done.values);
       return;
     }
-    const { announce, closeEditor, editorOf, hasFields, placeIn, sameButton, showSavedMark } =
-      marks;
     // More was typed meanwhile: that is not saved, so everything stays.
     if (touched.current) {
       if (edits) setChanged(valuesOf(form) !== done.values);
-      announce(savedText);
+      marks.announce(savedText);
       return;
     }
-    const place = placeIn(form);
-    const marked = hasFields(form);
+    const say = marks.saying(form, done.button, savedText);
     settle.current = () => {
       baseline.current = valuesOf(form);
       setChanged(false);
-      const editor = editorOf(form);
-      let target: Element | null;
-      if (editor) target = closeEditor(editor, place.focused);
-      else {
-        place.restore();
-        target = done.button ? sameButton(form, done.button) : null;
-      }
-      if (!marked) return;
-      if (target instanceof HTMLElement) showSavedMark(target, savedText);
-      announce(savedText);
+      say();
     };
     setGeneration((g) => g + 1);
   }, [refreshing, edits, savedText]);
@@ -313,6 +306,8 @@ export function EnhancedForm({
         }}
         onClick={edits ? () => onUse(false) : undefined}
       >
+        {csrf ? <input type="hidden" name="csrf" value={csrf} /> : null}
+        {back ? <input type="hidden" name="back" value={back} /> : null}
         <Fragment key={generation}>{children}</Fragment>
       </form>
       {guard && unsaved.pending && unsaved.ui ? (

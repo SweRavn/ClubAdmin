@@ -10,6 +10,7 @@ import type { HelpTopicId } from "@laganda/help";
 import { enumKey } from "@laganda/i18n";
 import { type Agenda, type PersonSummary, TASK_ASSIGNMENT_STATUSES } from "@laganda/shared";
 import { personLabel } from "@laganda/ui";
+import { TextLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 import { Fragment } from "react";
 
@@ -18,18 +19,6 @@ import { MeetingBudget } from "./budget-meeting.tsx";
 import { FormError, Notice } from "./form-error.tsx";
 import { Markdown } from "./markdown.tsx";
 import { PageHeading } from "./page-heading.tsx";
-
-/** The link to a meeting's agenda and minutes (activity and event pages). */
-export async function AgendaLink({ href }: { href: string }) {
-  const t = await getTranslations();
-  return (
-    <p>
-      <a href={href} className="text-accent underline" data-testid="agenda-link">
-        {t("meetings.agendaLink")}
-      </a>
-    </p>
-  );
-}
 
 export async function MeetingAgenda({
   helpTopic,
@@ -92,13 +81,12 @@ export async function MeetingAgenda({
         <p className="mt-1 max-w-prose text-sm text-muted">{t("meetings.intro")}</p>
         {agenda.minutesDocumentId ? (
           <p className="mt-1 text-sm">
-            <a
+            <TextLink
               href={`/clubs/${clubId}/governing/${agenda.minutesDocumentId}`}
-              className="underline"
               data-testid="minutes-link"
             >
               {t("meetings.minutesDocument")}
-            </a>
+            </TextLink>
           </p>
         ) : null}
       </div>
@@ -131,13 +119,13 @@ export async function MeetingAgenda({
                   </ul>
                 ) : null}
                 {item.papers.map((p) => (
-                  <a
+                  <TextLink
                     key={p.id}
                     href={`/clubs/${clubId}/documents/${p.id}`}
-                    className="block text-sm underline"
+                    className="text-sm"
                   >
                     {p.name}
-                  </a>
+                  </TextLink>
                 ))}
               </li>
             ))}
@@ -222,9 +210,7 @@ export async function MeetingAgenda({
                           defaultChecked
                           aria-label={p.name}
                         />
-                        <a href={`/clubs/${clubId}/documents/${p.id}`} className="underline">
-                          {p.name}
-                        </a>
+                        <TextLink href={`/clubs/${clubId}/documents/${p.id}`}>{p.name}</TextLink>
                       </span>
                     ))}
                   </div>

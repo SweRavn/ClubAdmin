@@ -11,6 +11,7 @@ import {
   TRAINING_PICTURES_MAX,
   trainingPicturesBeside,
 } from "@laganda/shared";
+import { BackLink, LinkButton } from "@laganda/ui/links";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -79,16 +80,16 @@ export default async function EditTrainingItemPage({ params, searchParams }: Pro
   return (
     <div className="max-w-3xl space-y-6" data-testid="training-editor">
       <p className="text-sm">
-        <a href={path} className="text-accent underline" data-testid="training-read">
+        <BackLink href={path} data-testid="training-read">
           {t("training.read")}
-        </a>
+        </BackLink>
       </p>
       <PageHeading helpTopic="training.write">{item.title}</PageHeading>
       <FormError code={query.error} />
       {changed ? (
-        <a href={`${path}/edit`} className="text-accent underline" data-testid="training-reload">
+        <LinkButton href={`${path}/edit`} data-testid="training-reload">
           {t("training.reload")}
-        </a>
+        </LinkButton>
       ) : null}
       {query.saved ? <Notice>{t("training.saved")}</Notice> : null}
       <ActionForm action="training-save" id={FORM} className="space-y-4" testId={FORM} guard>

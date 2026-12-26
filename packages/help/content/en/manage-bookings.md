@@ -7,7 +7,7 @@ permissions: club.bookings.decide, club.facilities.manage
 screens: /clubs/[clubId]/facilities/requests, /clubs/[clubId]/facilities/[locationId]/settings, /booking-requests/[requestId]
 keywords: hall, pitch, caretaker, approve, decline, block, opening hours, renting out
 related: book-facility
-updated: 2026-12-24
+updated: 2026-12-26
 ---
 
 The club chooses which places can be booked. All other places work as before.
@@ -36,7 +36,7 @@ Do you want to rent out to members? Tick “Adult members may ask to rent for th
 
 You need the permission “Decide on bookings”. You get a message when someone asks for a time.
 
-1. Open “Facilities” and then “Requests”.
+1. Open “Calendar”, the tab “Facilities” and then “Requests”.
 2. Open the request. Each time shows whether something is in the way.
 3. Choose “Approve” or “Approve every time”. If some times are taken, you can approve only the free ones. The rest are then declined.
 4. Do you want to say no? Write why and choose “Decline”.

@@ -44,7 +44,6 @@ export const sectionsDemoStep: DemoStep = {
     const section = await s.groups.createGroup(anna, {
       name: "Volleybollsektionen",
       kind: "section",
-      sport: "volleyball",
       // Leaders add the section's own members; people join its teams.
       admissionMode: "closed",
     });
@@ -53,7 +52,6 @@ export const sectionsDemoStep: DemoStep = {
     const youth = await s.groups.createGroup(as("mats"), {
       name: "Volleyboll ungdom",
       kind: "section",
-      sport: "volleyball",
       admissionMode: "closed",
       parentGroupId: section.id,
     });

@@ -3,6 +3,7 @@
 // am a guardian of are on clubs' public pages, each with a button that takes
 // it away at once, whatever anyone else thinks of it.
 import { formatDateTime, personLabel } from "@laganda/ui";
+import { LinkButton, TextLink } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { getMyAppearances } from "../server/data.ts";
@@ -42,9 +43,7 @@ export async function Appearances({
             <li key={`${s.person.id}:${s.path}`} className="space-y-1 py-3">
               <p>
                 <span className="font-medium">{who(s.person)}</span>{" "}
-                <a href={s.path} className="text-accent underline">
-                  {s.group}
-                </a>
+                <TextLink href={s.path}>{s.group}</TextLink>
                 <span className="text-sm text-muted"> · {s.club.name}</span>
               </p>
               <p className="text-sm">{t("squad")}</p>
@@ -60,13 +59,7 @@ export async function Appearances({
               <div className="min-w-0 flex-1">
                 <p className="break-words">
                   <span className="font-medium">{who(a.person)}</span>{" "}
-                  {a.path ? (
-                    <a href={a.path} className="text-accent underline">
-                      {a.title}
-                    </a>
-                  ) : (
-                    a.title
-                  )}
+                  {a.path ? <TextLink href={a.path}>{a.title}</TextLink> : a.title}
                 </p>
                 <p className="text-sm text-muted">
                   {[
@@ -94,12 +87,9 @@ export async function Appearances({
       )}
       {shown.nextCursor ? (
         <p>
-          <a
-            href={`/me/privacy?appearances=${shown.nextCursor}#appearances`}
-            className="text-accent underline"
-          >
+          <LinkButton href={`/me/privacy?appearances=${shown.nextCursor}#appearances`}>
             {t("more")}
-          </a>
+          </LinkButton>
         </p>
       ) : null}
     </section>

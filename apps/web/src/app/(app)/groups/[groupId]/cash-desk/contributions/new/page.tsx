@@ -70,15 +70,9 @@ export default async function NewContributionPage({ params, searchParams }: Prop
       })
     : null;
   const protectedLabel = t("protected.tooltip");
-  const base = `/groups/${group.id}/cash-desk`;
 
   return (
     <div className="space-y-6" data-testid="cash-contribution-new-page">
-      <p className="text-sm text-muted">
-        <a href={base} className="underline">
-          {t("cashDesks.groupTitle")} · {group.name}
-        </a>
-      </p>
       <div>
         <PageHeading helpTopic="cash-desks.contributions">
           {t("cashDesks.contributions.ask")}

@@ -15,6 +15,7 @@ import {
   isUuid,
 } from "@laganda/shared";
 import { formatDateTime, personLabel, RoleBadge } from "@laganda/ui";
+import { Choices, LinkButton, openerClass, TextLink } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -86,24 +87,13 @@ export default async function ExpenseQueuePage({ params, searchParams }: Props) 
       {query.decided ? <Notice>{t("expenses.decided")}</Notice> : null}
       {query.accountingSaved ? <Notice>{t("expenses.booking.saved")}</Notice> : null}
       {query.claimPaid ? <Notice>{t("expenses.markedPaid")}</Notice> : null}
-      {permissions.includes("club.payout_batches.read") ? (
-        <p>
-          <a
-            href={`/clubs/${clubId}/payouts`}
-            className={secondaryButtonClass}
-            data-testid="expenses-payouts"
-          >
-            {t("payouts.title")}
-          </a>
-        </p>
-      ) : null}
-      <nav className="flex flex-wrap gap-4 text-sm">
+      <Choices>
         {EXPENSE_CLAIM_STATUSES.map((s) => (
-          <a key={s} href={list(s)} className={s === status ? "font-semibold" : "underline"}>
+          <a key={s} href={list(s)} aria-current={s === status ? "page" : undefined}>
             {t(enumKey("expenses.statuses", s))}
           </a>
         ))}
-      </nav>
+      </Choices>
       {projects.length > 0 || projectId ? (
         <form method="get" className="flex flex-wrap items-end gap-3" data-testid="claims-project">
           <input type="hidden" name="status" value={status} />
@@ -224,9 +214,7 @@ export default async function ExpenseQueuePage({ params, searchParams }: Props) 
               c.payoutBatchId === null &&
               (c.status === "approved" || c.status === "exported") ? (
                 <details data-testid="claim-pay">
-                  <summary className="cursor-pointer text-sm underline">
-                    {t("expenses.pay.title")}
-                  </summary>
+                  <summary className={openerClass}>{t("expenses.pay.title")}</summary>
                   <ActionForm
                     action="expense-paid"
                     className="mt-2 flex flex-wrap items-end gap-3"
@@ -265,13 +253,12 @@ export default async function ExpenseQueuePage({ params, searchParams }: Props) 
               ) : null}
               {c.payoutBatchId && permissions.includes("club.payout_batches.read") ? (
                 <p className="text-sm">
-                  <a
+                  <TextLink
                     href={`/clubs/${clubId}/payouts/${c.payoutBatchId}`}
-                    className="underline"
                     data-testid="claim-batch"
                   >
                     {t("expenses.inBatch")}
-                  </a>
+                  </TextLink>
                 </p>
               ) : null}
             </li>
@@ -279,9 +266,9 @@ export default async function ExpenseQueuePage({ params, searchParams }: Props) 
         </ul>
       )}
       {page.nextCursor ? (
-        <a href={`${back}&cursor=${page.nextCursor}`} className="text-sm underline">
+        <LinkButton href={`${back}&cursor=${page.nextCursor}`}>
           {t("announcements.more")}
-        </a>
+        </LinkButton>
       ) : null}
       {canExport ? (
         <section aria-labelledby="export" className="space-y-2">
@@ -333,7 +320,7 @@ async function BookingForm({
     ));
   return (
     <details data-testid="claim-booking">
-      <summary className="cursor-pointer text-sm underline">{t("expenses.booking.change")}</summary>
+      <summary className={openerClass}>{t("expenses.booking.change")}</summary>
       <ActionForm
         action="expense-accounting"
         className="mt-2 flex flex-wrap items-end gap-3"

@@ -4,6 +4,7 @@
 // presenter; keyset-paginated.
 import { isRolePermission } from "@laganda/shared";
 import { PersonName } from "@laganda/ui";
+import { LinkButton } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -39,11 +40,6 @@ export default async function PermissionHoldersPage({ params, searchParams }: Pr
   const byId = new Map(roles.items.map((r) => [r.id, r]));
   return (
     <div className="space-y-6" data-testid="permission-holders">
-      <p className="text-sm text-muted">
-        <a href={`/clubs/${club.id}/roles`} className="underline">
-          {t("rolesAdmin.title")}
-        </a>
-      </p>
       <PageHeading helpTopic="roles.holders">
         {t("rolesAdmin.holdersTitle", { permission: permissionName(t, permission) })}
       </PageHeading>
@@ -76,12 +72,11 @@ export default async function PermissionHoldersPage({ params, searchParams }: Pr
         </ul>
       )}
       {page.nextCursor ? (
-        <a
+        <LinkButton
           href={`/clubs/${club.id}/roles/holders?permission=${encodeURIComponent(permission)}&cursor=${page.nextCursor}`}
-          className="text-sm text-accent underline"
         >
           {t("rolesAdmin.more")}
-        </a>
+        </LinkButton>
       ) : null}
     </div>
   );

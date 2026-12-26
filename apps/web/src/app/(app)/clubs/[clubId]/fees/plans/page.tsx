@@ -18,7 +18,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../../components/action-form.tsx";
 import { money } from "../../../../../../components/billing.tsx";
-import { date, feeAccess, FeesNav } from "../../../../../../components/fees.tsx";
+import { date, feeAccess } from "../../../../../../components/fees.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { getClubGroups, getFeeExemptions, getFeePlans } from "../../../../../../server/data.ts";
@@ -64,7 +64,6 @@ export default async function FeePlansPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6" data-testid="fee-plans">
       <PageHeading helpTopic="fees.plans">{t("fees.plansTitle")}</PageHeading>
-      <FeesNav clubId={club.id} current="plans" manage />
       <FormError code={query.error} />
       {query.created ? <Notice>{t("fees.planCreated")}</Notice> : null}
       {query.saved ? <Notice>{t("fees.planSaved")}</Notice> : null}

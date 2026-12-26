@@ -3,6 +3,7 @@
 // fields of a work, and the order at a concert, moved with buttons or by
 // dragging. The archive decides which sheet music the viewer sees.
 import type { ActivityWorks, Work } from "@laganda/shared";
+import { LinkButton, TextLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { getActivityWorks, getGroupWorks } from "../server/data.ts";
@@ -31,12 +32,7 @@ export function SheetMusic({ clubId, work, t }: { clubId: string; work: Work; t:
       {work.documents.map((d) => (
         <li key={d.id} data-testid="sheet-music">
           {d.versionId ? (
-            <a
-              href={`/clubs/${clubId}/documents/${d.id}/download`}
-              className="text-accent underline"
-            >
-              {d.name}
-            </a>
+            <TextLink href={`/clubs/${clubId}/documents/${d.id}/download`}>{d.name}</TextLink>
           ) : (
             <span className="text-muted">{`${d.name} · ${t("repertoire.notReady")}`}</span>
           )}
@@ -213,9 +209,7 @@ export async function ActivityRepertoire({
       {editable
         ? groupIds.slice(0, 1).map((id) => (
             <p key={id} className="text-sm">
-              <a href={`/groups/${id}/works`} className="text-accent underline">
-                {t("repertoire.open")}
-              </a>
+              <LinkButton href={`/groups/${id}/works`}>{t("repertoire.open")}</LinkButton>
             </p>
           ))
         : null}

@@ -57,7 +57,12 @@
     "carpools": "My car pools",
     "expenses": "Expenses",
     "breadcrumbs": "Breadcrumbs",
-    "facilities": "Facilities"
+    "facilities": "Facilities",
+    "overview": "Overview",
+    "more": "More",
+    "club": "The club",
+    "sizes": "Sizes",
+    "ops": "Operations"
   },
   "clubSwitcher": {
     "label": "Club: {club}",
@@ -258,7 +263,46 @@
     "capacity": "Places",
     "subgroups": "Groups in {group}",
     "addGuest": "Add a guest",
-    "guestHint": "A guest from another group trains here: takes part and answers, but takes no place in the group."
+    "guestHint": "A guest from another group trains here: takes part and answers, but takes no place in the group.",
+    "tabs": {
+      "activities": "Activities",
+      "match": "Match",
+      "money": "Money",
+      "settings": "Settings"
+    },
+    "next": "Upcoming activities",
+    "rows": {
+      "attendance": "Who took part, and statistics",
+      "duties": "Kiosk, match host and other shifts to fill",
+      "bookings": "Times in the club's facilities",
+      "programmes": "Camps, cups and other days with several items",
+      "carpools": "Who has driven and ridden along",
+      "collection": "The groups that belong here",
+      "manage": "Add, remove and give roles",
+      "parts": "Smaller parts of the group",
+      "memberDetails": "A position or a voice, for example",
+      "waitlist": "Those waiting for a place",
+      "sizes": "Clothes and shirt numbers",
+      "dietary": "Allergies and special diets",
+      "consents": "What parents and members have agreed to",
+      "reached": "Everyone in the groups below",
+      "rules": "The match rules for the group's level",
+      "playingTime": "Who has played how much",
+      "matchFormats": "Line-ups to choose from",
+      "works": "Pieces and sheet music",
+      "badges": "Badges the group can give",
+      "moneySummary": "The groups below, together",
+      "cashDesk": "Balance, purchases and collections",
+      "budget": "This year's budget and outcome",
+      "fees": "What the group's members pay",
+      "edit": "Name, birth years, places and who can join",
+      "profile": "What the group does",
+      "publicPage": "What everyone sees on the club's website",
+      "publicPosts": "Write about a match or a trip",
+      "subgroup": "A group below this one",
+      "move": "To another place among the groups",
+      "archive": "When the group has ended"
+    }
   },
   "protected": {
     "label": "Protected identity",
@@ -1253,6 +1297,7 @@
     "match_not_a_match": "Only matches can be documented.",
     "match_started": "The match has started, so the sport and formation cannot be changed here.",
     "match_format_unknown": "The sport or formation is no longer available. Choose another.",
+    "match_format_other_sport": "The game form belongs to another sport than the group's. Change the sport first, or choose another form.",
     "match_formation_size": "A formation needs one position for each player on the pitch.",
     "match_format_in_use": "The number of players cannot be changed while the sport has formations. Remove them first.",
     "match_formats_full": "The club has as many sports or formations as it can have. Remove one first.",
@@ -1766,7 +1811,8 @@
     "earlier": "← Earlier",
     "later": "Later →",
     "now": "Now",
-    "moreWeeks": "Show more weeks"
+    "moreWeeks": "Show more weeks",
+    "showAll": "Show all {count} activities"
   },
   "activities": {
     "calendar": "Calendar",
@@ -5598,7 +5644,10 @@
       "name": "Name (optional, otherwise the file's name)",
       "notify": "Send a notification to those who see the file",
       "help": "At most {mb} MB. PDF, Office and OpenDocument files, text, CSV and images.",
-      "submit": "Upload"
+      "submit": "Upload",
+      "folder": "Folder",
+      "open": "Upload a file",
+      "newFolder": "The file goes into a new folder that is shown to the group. You can change that in the folder afterwards."
     },
     "notice": {
       "title": "Documents",
@@ -5623,7 +5672,8 @@
     },
     "folders": "Folders",
     "files": "Files",
-    "openFailed": "The file could not be opened. Please try again."
+    "openFailed": "The file could not be opened. Please try again.",
+    "groupTitle": "Files"
   },
   "announcements": {
     "title": "Announcements",
@@ -9006,16 +9056,37 @@
       "above": "from {group}",
       "club": "the club's",
       "choose": "What does {group} do?",
-      "chooseHint": "It applies to the groups below it too, unless they choose their own.",
+      "chooseHint": "Choose, and the right words, rules, forms of play and exercises follow. It also applies to the groups below it, unless they choose their own.",
       "now": "Now: {name}",
       "inherit": "Same as the group above it or the club",
-      "missing": "Is your activity not here?",
-      "missingManager": "Make a profile for it",
+      "missing": "Is what you do not here?",
+      "missingManager": "Make a profile of your own",
       "missingOther": "Ask the club's managers to add one.",
       "details": "Details about the group",
       "activityDetails": "More about the activity",
       "notGiven": "Not given",
-      "leadersOnly": "Only the leaders see this."
+      "leadersOnly": "Only the leaders see this.",
+      "otherSport": "Another sport? Write its name",
+      "otherSportAdd": "Choose it",
+      "otherSportHint": "For example judo or orienteering. The name is used in the grant reports.",
+      "sportMissing": "The sport has no name, so it is missing in the grant reports. Write its name below.",
+      "sportMissingOther": "The sport has no name, so it is missing in the grant reports.",
+      "forms": "Form of play",
+      "formsHint": "Tap what you play. If you choose several, the first is suggested at a match.",
+      "formsAbove": "What {group} has chosen applies now: {forms}. What you choose here applies instead.",
+      "formsOnly": "There is one form of play, {form}, so you do not have to choose.",
+      "formsOwn": "The club's own",
+      "formsReplaced": "If you change sport, the team's forms of play go: {forms}. Matches that are already there do not change.",
+      "has": "What the group has now",
+      "hasKinds": "Kinds of activities",
+      "hasWords": "Words",
+      "hasTraining": "Exercises and sessions for {name}",
+      "offer": "Choose what the group does",
+      "offerHint": "and the right words, rules and exercises follow.",
+      "inheritFrom": "The same as {group}: {name}",
+      "inheritClub": "The same as the group above it, otherwise the club's: {name}",
+      "selectOther": "Other",
+      "new": "What does the group do?"
     },
     "parts": {
       "title": "Parts of the group",
@@ -9355,7 +9426,9 @@
       "photoChoose": "Choose a picture",
       "photoRemove": "Remove the picture",
       "photoFailed": "The exercise is saved, but the picture could not be uploaded. Add it on the web.",
-      "saveExercise": "Save and add"
+      "saveExercise": "Save and add",
+      "allSports": "Show all exercises and sessions",
+      "onlySport": "Showing what is for {name}."
     }
   },
   "matchRules": {
@@ -9385,8 +9458,6 @@
     "noForms": "The team has not chosen how it plays yet.",
     "teamForms": "How the team plays",
     "teamFormsHelp": "The first is suggested at a match. Everyone in the group sees the rules.",
-    "savedForms": "Saved.",
-    "addForm": "Add",
     "removeForm": "Remove {form}",
     "firstForm": "Make {form} the first",
     "suggested": "Suggested at a match",
@@ -10091,6 +10162,9 @@
       "mine": "Here are all the chats you are in, from all your groups and clubs.",
       "room": "Everyone in the chat sees what you write. If children are in it, their parents can see who is there and join themselves."
     },
+    "groups": {
+      "profile": "Choose what the group does, for example volleyball 4 against 4 level 6. Rules, exercises and words follow."
+    },
     "protection": {
       "badge": "The crossed-out camera shows who has protected identity. Do not photograph the person, and do not tell others where they are.",
       "members": "These members have protected identity. Other members do not see them, and nobody may spread where they are.",
@@ -10725,7 +10799,7 @@
       },
       "clubGroups": {
         "title": "See the club’s groups and teams",
-        "words": "list sections squads"
+        "words": "list sections squads connect team to sport form of play level"
       },
       "clubEvents": {
         "title": "See and sign up for events",
@@ -11072,8 +11146,8 @@
         "words": "remove delete close team"
       },
       "groupProfile": {
-        "title": "Choose what a group does",
-        "words": "sport activity profile"
+        "title": "Connect a team or group to a sport, form of play and level",
+        "words": "sport connect team form of play level volleyball activity profile"
       },
       "groupParts": {
         "title": "Divide the group into parts",

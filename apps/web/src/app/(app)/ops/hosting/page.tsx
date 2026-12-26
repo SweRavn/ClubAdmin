@@ -9,6 +9,7 @@ import {
   UI_LOCALES,
   type UiLocale,
 } from "@laganda/shared";
+import { quietButtonClass } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -144,7 +145,7 @@ export default async function HostingPage({ searchParams }: Props) {
         </form>
         {hosting.logo || busy ? (
           <ActionForm action="ops-hosting-logo-remove">
-            <button type="submit" className="text-sm text-accent underline">
+            <button type="submit" className={quietButtonClass}>
               {t("remove")}
             </button>
           </ActionForm>

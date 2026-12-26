@@ -5,7 +5,9 @@
 // (field-errors.ts) it is put next to what the server rendered, so no page
 // needs code for it. Fetched when a form is first sent (enhanced-form.tsx).
 
-export { announce } from "./announce.ts";
+import { announce } from "./announce.ts";
+
+export { announce };
 
 /** A `<details>` that a save inside it does not close (a plan put together in steps). */
 const STAYS_OPEN = "data-stays-open";
@@ -106,5 +108,27 @@ export function placeIn(form: HTMLFormElement): {
         same.focus({ preventScroll: true });
       }
     },
+  };
+}
+
+/**
+ * Before the form's fields are made anew from what the server has; the
+ * returned function, called when they are, closes the editor or puts the
+ * focus back, and says that the form is saved.
+ */
+export function saying(form: HTMLFormElement, button: UsedButton | null, text: string): () => void {
+  const place = placeIn(form);
+  const marked = hasFields(form);
+  return () => {
+    const editor = editorOf(form);
+    let target: HTMLElement | null;
+    if (editor) target = closeEditor(editor, place.focused);
+    else {
+      place.restore();
+      target = button ? sameButton(form, button) : null;
+    }
+    if (!marked) return;
+    if (target) showSavedMark(target, text);
+    announce(text);
   };
 }

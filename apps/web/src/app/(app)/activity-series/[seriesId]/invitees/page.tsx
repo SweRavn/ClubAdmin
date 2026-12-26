@@ -6,6 +6,7 @@
 // went out is changed on its own call-up page, where removing someone asks
 // for the reason. Works without client JavaScript.
 import { PersonName } from "@laganda/ui";
+import { GoLink, LinkButton } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -50,11 +51,6 @@ export default async function SeriesInviteesPage({ params, searchParams }: Props
 
   return (
     <div className="space-y-6">
-      <p className="text-sm text-muted">
-        <a href={`/activity-series/${series.id}`} className="underline">
-          {series.title}
-        </a>
-      </p>
       <PageHeading helpTopic="activities.callup">{t("seriesInvitees.title")}</PageHeading>
       {query.saved ? <Notice>{t("invitees.saved")}</Notice> : null}
       <FormError code={query.error} />
@@ -180,14 +176,14 @@ export default async function SeriesInviteesPage({ params, searchParams }: Props
                 </th>
                 {grid.sessions.map((s) => (
                   <th key={s.activityId} className="p-2 text-left font-normal">
-                    <a href={`/activities/${s.activityId}/invitees`} className="underline">
+                    <GoLink href={`/activities/${s.activityId}/invitees`}>
                       <ClubTime
                         value={s.startsAt}
                         timeZone={series.timeZone}
                         dateStyle="short"
                         timeStyle="short"
                       />
-                    </a>
+                    </GoLink>
                     {s.callUpSentAt ? (
                       <span className="block text-xs text-muted">{t("seriesInvitees.sent")}</span>
                     ) : null}
@@ -246,12 +242,9 @@ export default async function SeriesInviteesPage({ params, searchParams }: Props
           </table>
         </div>
         {grid.nextCursor ? (
-          <a
-            href={`/activity-series/${series.id}/invitees?after=${grid.nextCursor}`}
-            className="underline"
-          >
+          <LinkButton href={`/activity-series/${series.id}/invitees?after=${grid.nextCursor}`}>
             {t("seriesInvitees.more")}
-          </a>
+          </LinkButton>
         ) : null}
       </section>
     </div>

@@ -2,6 +2,7 @@
 // The person's browser sessions; any other one can be logged out.
 
 import { formatDateTime } from "@laganda/ui";
+import { secondaryButtonClass } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { PageHeading } from "../../../../components/page-heading.tsx";
@@ -46,7 +47,7 @@ export default async function SessionsPage() {
                 className="ml-auto"
               >
                 <input type="hidden" name="csrf" value={session.record.csrf} />
-                <button type="submit" className="rounded-md border border-border px-3 py-1 text-sm">
+                <button type="submit" className={secondaryButtonClass}>
                   {t("sessions.revoke")}
                 </button>
               </form>

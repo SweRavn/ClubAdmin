@@ -4,6 +4,7 @@
 // the draft that was found. Fetched when something is typed or a draft is
 // there, so that a page with forms does not start with it.
 
+import { buttonClass, secondaryButtonClass } from "@laganda/ui/look";
 import { useEffect, useRef } from "react";
 
 import { SKIPPED } from "./form-values.ts";
@@ -88,7 +89,7 @@ export function LeaveDialog({
       <div className="mt-4 flex flex-wrap justify-end gap-2">
         <button
           type="button"
-          className="rounded-md bg-accent px-4 py-2 text-sm text-accent-fg"
+          className={buttonClass}
           onClick={onStay}
           data-testid="unsaved-stay"
           autoFocus
@@ -97,7 +98,7 @@ export function LeaveDialog({
         </button>
         <button
           type="button"
-          className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-surface"
+          className={secondaryButtonClass}
           onClick={onLeave}
           data-testid="unsaved-leave"
         >
@@ -135,17 +136,12 @@ export function DraftBanner({
         </time>
       </span>
       <span className="ml-auto flex gap-2">
-        <button
-          type="button"
-          className="rounded-md bg-accent px-3 py-1.5 text-sm text-accent-fg"
-          onClick={onResume}
-          data-testid="draft-resume"
-        >
+        <button type="button" className={buttonClass} onClick={onResume} data-testid="draft-resume">
           {messages.resume}
         </button>
         <button
           type="button"
-          className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-surface"
+          className={secondaryButtonClass}
           onClick={onDiscard}
           data-testid="draft-discard"
         >

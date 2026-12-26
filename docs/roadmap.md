@@ -135,6 +135,7 @@ built since is under "Status"):
 | P3.29 | A group's files, and its blog | Planned | All of it; an ADR first, for the blog |
 | P3.30 | Maps from our own server | Designed ([ADR 0089](adr/0089-our-own-maps.md)) | All of it; a trial first; before P3.25 |
 | P3.31 | The club's data protection contact | Designed ([ADR 0091](adr/0091-data-protection-contact.md)) | All of it; parts A and B before live video |
+| P3.32 | The club's own look | Designed ([ADR 0092](adr/0092-club-look.md)) | Part A (colours and logo for members' pages and the app) is being built; B header and pictures, C everything else |
 
 Phases 0–2 and [Fas S](#fas-s--security-before-launch) are built;
 [Fas D](#fas-d--democratic-club-governance) follows Phase 3, apart from D.1,
@@ -194,6 +195,7 @@ have settled.
 | [P3.29](prompts/P3.29-group-files-and-blog.md) (planned) | **A group's files, and a blog for whom the group chooses.** Files are put straight on the group's page without a folder first. A post, for instance a report from a trip, is written once and read by the group, its section, the whole club or everybody on the public page; it can go further out later, and is then checked again. | P2.2, P3.11 part B, P3.20, P3.28 part B | an ADR before part B |
 | [P3.30](prompts/P3.30-maps.md) (designed) | **Maps from our own server** (ADR 0089, decided 2026-12-26). Places, and later routes, on a map of OpenStreetMap data that we serve ourselves, so no map company learns who looks at what. | P3.25 uses it | ADR 0089 |
 | [P3.31](prompts/P3.31-data-protection-contact.md) (designed) | **The club's data protection contact** (ADR 0091, decided 2026-12-26). A role that receives questions about personal data and has a say before something sensitive is turned on; one list with deadlines, assessments with reasons, and a record of breaches. | – | ADR 0091 |
+| [P3.32](prompts/P3.32-club-look.md) (part A being built) | **The club's own look** (ADR 0092, decided 2026-12-26). A club's colours, logo and header on its pages for members, on its public pages and in the app; the system keeps it readable. Laganda's own look is in [graphic-profile.md](graphic-profile.md). | – | ADR 0092 |
 
 **Licences for shared training plans (P3.13).** When a leader shares an
 exercise or a session plan outside the club, the licence says what others

@@ -7,7 +7,7 @@ permissions: group.cash_desk.manage, group.cash_desk.read
 screens: /groups/[groupId]/budget
 keywords: team cash, cup, fees, team leader
 related: follow-budget
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 The team's budget is part of the club's. You who keep the team's cash fill it in, and the team's leaders can follow it.
@@ -16,7 +16,7 @@ The team's budget is part of the club's. You who keep the team's cash fill it in
 
 You can do this while the club's next budget is a draft.
 
-1. Open the group and choose “Budget”.
+1. Open the group, choose the tab “Money” and then “Budget”.
 2. Open the draft under “Fill in the team's lines”.
 3. Type the amounts for the whole year, costs too without a minus sign. Empty a field to remove the line.
 4. Choose “Save”.

@@ -249,3 +249,8 @@ cost centre does its cash desk roll up to?
 - A section's budget is its own lines and everything below it; a collection
   has no budget of its own, only the sum of its groups for those who read
   every group's.
+
+**Amendment 2026-12-26: the sport in a rule.** A rule's sport is compared with
+the sport of the group's activity profile (ADR 0073, amendment), whatever the
+language or spelling of a shipped one, and is chosen among the sports of the
+club's profiles, not typed.

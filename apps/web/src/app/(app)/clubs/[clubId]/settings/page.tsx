@@ -4,6 +4,7 @@
 // and phone numbers (rows; the order field sorts them).
 import { enumKey } from "@laganda/i18n";
 import { CLUB_PHONE_NUMBERS_MAX, UI_LOCALES } from "@laganda/shared";
+import { LinkButton } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -76,11 +77,6 @@ export default async function ClubSettingsPage({ params, searchParams }: Props) 
   return (
     <div className="max-w-2xl space-y-8">
       <div className="space-y-2">
-        <p className="text-sm text-muted">
-          <a href={`/clubs/${club.id}`} className="underline">
-            {club.name}
-          </a>
-        </p>
         <PageHeading helpTopic="club.settings">{t("clubSettings.title")}</PageHeading>
         {query.updated ? <Notice>{t("clubSettings.saved")}</Notice> : null}
         <FormError code={query.error} />
@@ -221,17 +217,16 @@ export default async function ClubSettingsPage({ params, searchParams }: Props) 
       </section>
 
       <p>
-        <a
+        <LinkButton
           href={`/clubs/${club.id}/activity-profiles`}
-          className="underline"
           data-testid="activity-profiles-link"
         >
           {t("profiles.admin.settingsLink")}
-        </a>
+        </LinkButton>
         {" · "}
-        <a href={`/clubs/${club.id}/badges`} className="underline" data-testid="club-badges-link">
+        <LinkButton href={`/clubs/${club.id}/badges`} data-testid="club-badges-link">
           {t("badges.title")}
-        </a>
+        </LinkButton>
       </p>
 
       <ClubMatchSettings club={club} back={`/clubs/${club.id}/settings`} />

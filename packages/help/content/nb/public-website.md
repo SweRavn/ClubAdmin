@@ -7,7 +7,7 @@ permissions: club.public_pages.manage, group.public_page.manage
 screens: /clubs/[clubId]/public-site, /groups/[groupId]/public-page
 keywords: hjemmeside, nettsted, offentlig, tropp, logo, samtykke, fjerne navn
 related: write-for-website, protected-identity, roles
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 Nettsiden kan leses av alle på internett, uten innlogging. Den er slått av til noen i klubben slår den på.
@@ -55,7 +55,7 @@ Voksne vises med hele navnet, barn bare med fornavn. I en tropp vises også drak
 
 Du trenger tillatelsen «Administrere lagets side».
 
-1. Åpne laget og velg «Lagets side».
+1. Åpne laget, velg fanen «Innstillinger» og så «Lagets side».
 2. Velg «Vises» eller «Vises ikke» ved ledere, tropp, resultater, kommende kamper og treningstider. Står det at klubben ikke har tillatt noe? Snakk med den som styrer nettsiden.
 3. Skriv gjerne noe under «Kort om laget». Ikke skriv noen barns navn der.
 

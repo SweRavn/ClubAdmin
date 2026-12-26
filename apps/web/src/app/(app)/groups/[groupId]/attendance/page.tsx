@@ -5,6 +5,7 @@
 // registrars. The period defaults to the last 90 days.
 import { enumKey } from "@laganda/i18n";
 import { PersonName } from "@laganda/ui";
+import { LinkButton, RowLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { buttonClass, inputClass } from "../../../../../components/action-form.tsx";
@@ -48,11 +49,6 @@ export default async function GroupAttendancePage({ params, searchParams }: Prop
 
   return (
     <div className="space-y-6">
-      <p className="text-sm text-muted">
-        <a href={`/groups/${group.id}`} className="underline">
-          {group.name}
-        </a>
-      </p>
       <PageHeading helpTopic="attendance.summary">{t("attendance.summary")}</PageHeading>
       <form
         method="get"
@@ -105,12 +101,11 @@ export default async function GroupAttendancePage({ params, searchParams }: Prop
           </table>
         </div>
         {summary.nextCursor ? (
-          <a
+          <LinkButton
             href={`/groups/${group.id}/attendance?from=${fromDay}&to=${toDay}&cursor=${summary.nextCursor}`}
-            className="text-sm underline"
           >
             {t("schedule.later")}
-          </a>
+          </LinkButton>
         ) : null}
       </section>
 
@@ -127,12 +122,7 @@ export default async function GroupAttendancePage({ params, searchParams }: Prop
           >
             {summary.sessions.map((s) => (
               <li key={s.activityId} className="px-3 py-2">
-                <a
-                  href={`/activities/${s.activityId}/attendance`}
-                  className="font-medium text-accent underline"
-                >
-                  {s.title}
-                </a>{" "}
+                <RowLink href={`/activities/${s.activityId}/attendance`}>{s.title}</RowLink>{" "}
                 <span className="text-sm text-muted">
                   <ClubTime
                     value={s.startsAt}

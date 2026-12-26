@@ -11,14 +11,11 @@ import {
   isUuid,
   type LedgerAccount,
 } from "@laganda/shared";
+import { LinkButton, openerClass } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
-import {
-  accountingAccess,
-  AccountingTabs,
-  DimensionsExplained,
-} from "../../../../../../components/accounting.tsx";
+import { accountingAccess, DimensionsExplained } from "../../../../../../components/accounting.tsx";
 import {
   ActionForm,
   buttonClass,
@@ -71,15 +68,12 @@ export default async function ChartOfAccountsPage({ params, searchParams }: Prop
         <PageHeading helpTopic="accounting.accounts">{t("accounting.chart.title")}</PageHeading>
         <p className="max-w-prose text-muted">{t("accounting.chart.intro")}</p>
       </div>
-      {on ? <AccountingTabs clubId={club.id} current="accounts" /> : null}
       <FormError code={query.error ?? settings.error ?? undefined} />
       {notice ? <Notice>{t(enumKey("accounting.chart.notices", notice))}</Notice> : null}
       {settings.page && !on ? (
         // The overview says what it gives and who turns it on.
         <p>
-          <a href={`/clubs/${club.id}/accounting`} className="text-accent underline">
-            {t("accounting.off.title")}
-          </a>
+          <LinkButton href={`/clubs/${club.id}/accounting`}>{t("accounting.off.title")}</LinkButton>
         </p>
       ) : null}
       {on ? (
@@ -104,9 +98,9 @@ export default async function ChartOfAccountsPage({ params, searchParams }: Prop
               {t("accounting.chart.searchSubmit")}
             </button>
             {q ? (
-              <a href={base} className="py-1.5 text-sm underline">
+              <LinkButton href={base} look="quiet">
                 {t("accounting.chart.clear")}
-              </a>
+              </LinkButton>
             ) : null}
           </form>
           {chart.items.length === 0 ? (
@@ -137,12 +131,11 @@ export default async function ChartOfAccountsPage({ params, searchParams }: Prop
             </ul>
           )}
           {chart.nextCursor ? (
-            <a
+            <LinkButton
               href={`${base}?${new URLSearchParams({ ...(q ? { q } : {}), cursor: chart.nextCursor })}`}
-              className="underline"
             >
               {t("common.loadMore")}
-            </a>
+            </LinkButton>
           ) : null}
         </>
       ) : null}
@@ -186,9 +179,7 @@ async function AddAccount({
   const t = await getTranslations();
   return (
     <details open={open} data-testid="add-account">
-      <summary className="cursor-pointer font-medium text-accent">
-        {t("accounting.chart.add")}
-      </summary>
+      <summary className={openerClass}>{t("accounting.chart.add")}</summary>
       <ActionForm
         action="accounting-account-create"
         className="mt-3 grid max-w-2xl gap-3 sm:grid-cols-2"
@@ -298,35 +289,25 @@ async function Account({
         </div>
         <div className="flex flex-wrap items-center gap-3 text-sm">
           {account.used ? (
-            <a
+            <LinkButton
               href={`/clubs/${clubId}/accounting/reports?${new URLSearchParams({
                 report: "ledger",
                 accountId: account.id,
               })}`}
-              className="underline"
             >
               {t("accounting.chart.ledger")}
-            </a>
+            </LinkButton>
           ) : null}
           {canManage ? (
-            <a
+            <LinkButton
               href={href(!editing)}
-              className="text-accent underline"
+              look="quiet"
               aria-label={t("accounting.chart.editName", { number: account.number })}
               aria-expanded={editing}
               data-testid="account-edit"
             >
               {t("accounting.chart.edit")}
-            </a>
-          ) : null}
-          {canManage && (roles.length === 0 || !account.active) ? (
-            <ActionForm action="accounting-account-active">
-              {ids}
-              <input type="hidden" name="active" value={account.active ? "false" : "true"} />
-              <button type="submit" className={secondaryButtonClass} data-testid="account-toggle">
-                {t(account.active ? "accounting.chart.deactivate" : "accounting.chart.activate")}
-              </button>
-            </ActionForm>
+            </LinkButton>
           ) : null}
         </div>
       </div>
@@ -375,14 +356,25 @@ async function Account({
                   : "accounting.chart.deleteHint",
             )}
           </p>
-          {roles.length === 0 && !account.used ? (
-            <ActionForm action="accounting-account-delete" back={href(false).split("#")[0] ?? ""}>
-              {ids}
-              <button type="submit" className={secondaryButtonClass} data-testid="account-delete">
-                {t("accounting.chart.delete")}
-              </button>
-            </ActionForm>
-          ) : null}
+          <div className="flex flex-wrap gap-3">
+            {roles.length === 0 || !account.active ? (
+              <ActionForm action="accounting-account-active">
+                {ids}
+                <input type="hidden" name="active" value={account.active ? "false" : "true"} />
+                <button type="submit" className={secondaryButtonClass} data-testid="account-toggle">
+                  {t(account.active ? "accounting.chart.deactivate" : "accounting.chart.activate")}
+                </button>
+              </ActionForm>
+            ) : null}
+            {roles.length === 0 && !account.used ? (
+              <ActionForm action="accounting-account-delete" back={href(false).split("#")[0] ?? ""}>
+                {ids}
+                <button type="submit" className={secondaryButtonClass} data-testid="account-delete">
+                  {t("accounting.chart.delete")}
+                </button>
+              </ActionForm>
+            ) : null}
+          </div>
         </div>
       ) : null}
     </li>

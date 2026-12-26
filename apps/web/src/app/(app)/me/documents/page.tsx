@@ -4,6 +4,7 @@
 // they last opened the club's or group's documents).
 import { enumKey } from "@laganda/i18n";
 import { EmptyState, formatDateTime } from "@laganda/ui";
+import { GoLink, LinkButton, RowLink } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { formatDay, yearLabel } from "../../../../components/accounting.tsx";
@@ -46,15 +47,12 @@ export default async function MyDocumentsPage({ searchParams }: Props) {
           <ul className="divide-y divide-border">
             {reopenings.items.map((r) => (
               <li key={r.reopeningId} className="py-2">
-                <a
-                  href={`/clubs/${r.clubId}/accounting/years/${r.fiscalYearId}`}
-                  className="font-medium underline"
-                >
+                <RowLink href={`/clubs/${r.clubId}/accounting/years/${r.fiscalYearId}`}>
                   {t("accounting.reopening.waitingItem", {
                     year: yearLabel(r),
                     club: r.clubName,
                   })}
-                </a>{" "}
+                </RowLink>{" "}
                 <span className="text-sm text-muted">
                   {t(enumKey("accounting.signerRoles", r.role))} ·{" "}
                   {t("accounting.reopening.until", {
@@ -72,12 +70,9 @@ export default async function MyDocumentsPage({ searchParams }: Props) {
           <ul className="divide-y divide-border">
             {waiting.items.map((w) => (
               <li key={w.signatureId} className="py-2">
-                <a
-                  href={`/clubs/${w.clubId}/governing/${w.documentId}`}
-                  className="font-medium underline"
-                >
+                <RowLink href={`/clubs/${w.clubId}/governing/${w.documentId}`}>
                   {w.documentName}
-                </a>{" "}
+                </RowLink>{" "}
                 <span className="text-sm text-muted">
                   {w.clubName} · {t(enumKey("governing.signerRoles", w.role))}
                 </span>
@@ -92,9 +87,7 @@ export default async function MyDocumentsPage({ searchParams }: Props) {
             const d = item.document;
             return (
               <li key={d.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
-                <a href={`/clubs/${d.clubId}/documents/${d.id}`} className="font-medium underline">
-                  {d.name}
-                </a>
+                <GoLink href={`/clubs/${d.clubId}/documents/${d.id}`}>{d.name}</GoLink>
                 {item.isNew ? (
                   <span
                     className="rounded bg-accent px-1.5 py-0.5 text-xs text-accent-fg"
@@ -111,9 +104,9 @@ export default async function MyDocumentsPage({ searchParams }: Props) {
                   {d.current ? ` · ${formatSize(d.current.size, locale)}` : ""}
                 </span>
                 {d.current ? (
-                  <a href={downloadHref(d.clubId, d.id)} className="ml-auto text-sm underline">
+                  <LinkButton href={downloadHref(d.clubId, d.id)} className="ml-auto">
                     {t("documents.download")}
-                  </a>
+                  </LinkButton>
                 ) : null}
               </li>
             );
@@ -123,9 +116,9 @@ export default async function MyDocumentsPage({ searchParams }: Props) {
         <EmptyState title={t("documents.mineEmpty")} />
       )}
       {page.nextCursor ? (
-        <a href={`/me/documents?cursor=${page.nextCursor}`} className="text-sm underline">
+        <LinkButton href={`/me/documents?cursor=${page.nextCursor}`}>
           {t("documents.more")}
-        </a>
+        </LinkButton>
       ) : null}
     </div>
   );

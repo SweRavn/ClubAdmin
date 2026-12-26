@@ -6,12 +6,12 @@
 // club's groups that have none; readers see the lists.
 import { enumKey } from "@laganda/i18n";
 import type { AccountingObject, GroupList } from "@laganda/shared";
+import { LinkButton, openerClass, TextLink } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {
   accountingAccess,
-  AccountingTabs,
   centreTree,
   DimensionsExplained,
   formatDay,
@@ -103,7 +103,6 @@ export default async function AccountingObjectsPage({ params, searchParams }: Pr
         <PageHeading helpTopic="accounting.objects">{t("accounting.objects.title")}</PageHeading>
         <p className="max-w-prose text-muted">{t("accounting.objects.intro")}</p>
       </div>
-      {on ? <AccountingTabs clubId={club.id} current="objects" /> : null}
       <FormError code={query.error ?? settings.error ?? undefined} />
       {notice ? <Notice>{t(enumKey("accounting.objects.notices", notice))}</Notice> : null}
       {count !== null && Number.isInteger(count) ? (
@@ -112,9 +111,7 @@ export default async function AccountingObjectsPage({ params, searchParams }: Pr
       {settings.page && !on ? (
         // The overview says what it gives and who turns it on.
         <p>
-          <a href={`/clubs/${club.id}/accounting`} className="text-accent underline">
-            {t("accounting.off.title")}
-          </a>
+          <LinkButton href={`/clubs/${club.id}/accounting`}>{t("accounting.off.title")}</LinkButton>
         </p>
       ) : null}
       {on ? (
@@ -133,9 +130,7 @@ export default async function AccountingObjectsPage({ params, searchParams }: Pr
               <>
                 {without.length > 0 ? <ForGroups clubId={club.id} groups={without} /> : null}
                 <details open={failed} data-testid="add-cost-centre">
-                  <summary className="cursor-pointer font-medium text-accent">
-                    {t("accounting.objects.addCostCentre")}
-                  </summary>
+                  <summary className={openerClass}>{t("accounting.objects.addCostCentre")}</summary>
                   <AddObject
                     clubId={club.id}
                     dimension="cost_centre"
@@ -164,9 +159,7 @@ export default async function AccountingObjectsPage({ params, searchParams }: Pr
             )}
             {access.manage ? (
               <details open={failed} data-testid="add-project">
-                <summary className="cursor-pointer font-medium text-accent">
-                  {t("accounting.objects.addProject")}
-                </summary>
+                <summary className={openerClass}>{t("accounting.objects.addProject")}</summary>
                 <AddObject
                   clubId={club.id}
                   dimension="project"
@@ -322,26 +315,26 @@ async function ObjectRow({
             )}
           </p>
           {owner ? (
-            <a href={owner.href} className="text-sm text-muted underline">
+            <TextLink href={owner.href} className="text-sm">
               {owner.label}
-            </a>
+            </TextLink>
           ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-3 text-sm">
-          <a href={report} className="underline" data-testid="object-report">
+          <LinkButton href={report} look="quiet" data-testid="object-report">
             {t("report")}
-          </a>
+          </LinkButton>
           {canManage ? (
             <>
-              <a
+              <LinkButton
                 href={editing ? base : `${base}?edit=${object.id}#object-${object.id}`}
-                className="text-accent underline"
+                look="quiet"
                 aria-label={t("editName", { name: object.name })}
                 aria-expanded={editing}
                 data-testid="object-edit"
               >
                 {t("edit")}
-              </a>
+              </LinkButton>
               <ActionForm action="accounting-object-active">
                 {ids}
                 <input type="hidden" name="active" value={object.active ? "false" : "true"} />

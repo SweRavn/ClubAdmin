@@ -2,6 +2,7 @@
 // The way from a match or an announcement to a post on the club's public
 // page (P3.11 part B): shown to those who may write it, where it is on.
 import type { PublicPostKind } from "@laganda/shared";
+import { LinkButton } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { getEntitlements, getGroupPosts, getMyPermissions } from "../server/data.ts";
@@ -36,13 +37,12 @@ export async function WriteReportLink({
   const t = await getTranslations("publicPosts.new");
   return (
     <p>
-      <a
+      <LinkButton
         href={`/groups/${teams[0]}/public-posts/new?kind=match_report&activityId=${activityId}`}
-        className="text-accent underline"
         data-testid="write-match-report"
       >
         {t("match_report")}
-      </a>
+      </LinkButton>
     </p>
   );
 }
@@ -61,13 +61,12 @@ export async function ShowOnWebsiteLink({
   const path = groupId ? `/groups/${groupId}/public-posts` : `/clubs/${clubId}/public-posts`;
   return (
     <p>
-      <a
+      <LinkButton
         href={`${path}/new?kind=${groupId ? "blog" : "news"}&announcementId=${announcementId}`}
-        className="text-accent underline"
         data-testid="announcement-to-website"
       >
         {t("fromAnnouncement")}
-      </a>
+      </LinkButton>
     </p>
   );
 }

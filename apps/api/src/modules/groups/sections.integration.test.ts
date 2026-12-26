@@ -305,14 +305,17 @@ describe("moving a subtree", () => {
 describe("who a section and a collection reach", () => {
   it("reaches the members below once, in audiences and the default channel", async () => {
     const club = await buildClub(s);
-    const section = await s.groups.createGroup(club.ctx, { name: "Fotboll", kind: "section" });
+    const section = await s.groups.createGroup(club.ctx, {
+      name: "Fotboll",
+      kind: "section",
+      profile: { key: "football" },
+    });
     const t1 = await s.groups.createGroup(club.ctx, {
       name: "P2012",
       kind: "team",
       parentGroupId: section.id,
       birthYearFrom: 2012,
       birthYearTo: 2012,
-      sport: "Fotboll",
     });
     const t2 = await s.groups.createGroup(club.ctx, {
       name: "P2014",
@@ -320,7 +323,6 @@ describe("who a section and a collection reach", () => {
       parentGroupId: section.id,
       birthYearFrom: 2014,
       birthYearTo: 2014,
-      sport: "fotboll",
     });
     const outside = await s.groups.createGroup(club.ctx, { name: "Styrelse", kind: "board" });
     const both = await member(club);
@@ -336,10 +338,11 @@ describe("who a section and a collection reach", () => {
     expect(sectionReach).toContain(one.id);
     expect(sectionReach).not.toContain(board.id);
 
-    // A collection by rule: the football teams born 2013 or later (sport compared case-insensitively).
+    // A collection by rule: the football teams born 2013 or later ; the sport is the
+    // section's, whatever spelling or language the rule has.
     const collection = await s.groups.createGroup(club.ctx, { name: "Unga", kind: "collection" });
     const put = await api(club.manager.id, "PUT", `/groups/${collection.id}/collection`, {
-      body: { rule: { kinds: ["team"], sport: "FOTBOLL", birthYearFrom: 2013 } },
+      body: { rule: { kinds: ["team"], sport: "Football", birthYearFrom: 2013 } },
     });
     expect(put.statusCode, put.body).toBe(200);
     expect(put.json<CollectionResponse>().groups.map((g) => g.id)).toEqual([t2.id]);

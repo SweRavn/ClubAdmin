@@ -6,6 +6,7 @@
 // who has left. People only as the API presented them (ADR 0022).
 import { enumKey } from "@laganda/i18n";
 import { formatDateTime, PersonName } from "@laganda/ui";
+import { LinkButton, openerClass, TextLink } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -15,7 +16,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../../components/action-form.tsx";
 import { money } from "../../../../../../components/billing.tsx";
-import { feeAccess, FeesNav } from "../../../../../../components/fees.tsx";
+import { feeAccess } from "../../../../../../components/fees.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { getFeeCredits } from "../../../../../../server/data.ts";
@@ -48,7 +49,6 @@ export default async function FeeCreditsPage({ params, searchParams }: Props) {
         <PageHeading helpTopic="fees.credits">{t("fees.credits.title")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("fees.credits.intro")}</p>
       </div>
-      <FeesNav clubId={club.id} current="credits" manage={manage} />
       <FormError code={query.error} />
       {query.refunded ? <Notice>{t("fees.credits.refunded")}</Notice> : null}
       {page.items.length === 0 ? (
@@ -73,9 +73,9 @@ export default async function FeeCreditsPage({ params, searchParams }: Props) {
               </p>
               <p className="text-sm text-muted">
                 {t(enumKey("fees.credits.sources", c.source))} ·{" "}
-                <a href={`${base}/invoices/${c.invoiceId}`} className="underline">
+                <TextLink href={`${base}/invoices/${c.invoiceId}`}>
                   {t("fees.invoiceTitle", { number: c.invoiceNumber })}
-                </a>{" "}
+                </TextLink>{" "}
                 · {formatDateTime(c.createdAt, { locale, timeZone, dateStyle: "medium" })}
               </p>
               {c.payerLeft ? (
@@ -85,9 +85,7 @@ export default async function FeeCreditsPage({ params, searchParams }: Props) {
               ) : null}
               {manage ? (
                 <details>
-                  <summary className="cursor-pointer text-sm underline">
-                    {t("fees.credits.refundTitle")}
-                  </summary>
+                  <summary className={openerClass}>{t("fees.credits.refundTitle")}</summary>
                   <ActionForm
                     action="refund-fee-credit"
                     className="mt-2 flex flex-wrap items-end gap-3"
@@ -117,9 +115,9 @@ export default async function FeeCreditsPage({ params, searchParams }: Props) {
         </ul>
       )}
       {page.nextCursor ? (
-        <a href={`${base}/credits?cursor=${page.nextCursor}`} className={secondaryButtonClass}>
+        <LinkButton href={`${base}/credits?cursor=${page.nextCursor}`}>
           {t("payments.more")}
-        </a>
+        </LinkButton>
       ) : null}
     </div>
   );

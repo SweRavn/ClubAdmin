@@ -16,7 +16,6 @@ export default async function EventHistoryPage({ params, searchParams }: Props) 
     <HistoryView
       helpTopic="history.record"
       title={event.title}
-      back={{ href: `/events/${event.id}`, label: event.title }}
       apiPath={`events/${event.id}`}
       pagePath={`/events/${event.id}/history`}
       cursor={cursorOf(query.cursor)}

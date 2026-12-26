@@ -8,6 +8,7 @@
 import { activityKindName } from "@laganda/i18n";
 import { type CarpoolSummary, localDate, type PersonSummary } from "@laganda/shared";
 import { formatDateTime, personLabel, RoleBadge } from "@laganda/ui";
+import { GoLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
@@ -117,14 +118,7 @@ export async function Agenda({
                       : `${time(item, item.startsAt)}–${time(item, item.endsAt)}`}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <a
-                      href={item.href}
-                      className={`font-medium text-accent underline-offset-2 hover:underline ${
-                        cancelled ? "line-through" : ""
-                      }`}
-                    >
-                      {item.title}
-                    </a>{" "}
+                    <GoLink href={item.href}>{item.title}</GoLink>{" "}
                     <RoleBadge label={activityKindName(t, item)} />
                     {cancelled ? (
                       <>

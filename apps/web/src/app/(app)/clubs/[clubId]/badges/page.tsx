@@ -2,6 +2,7 @@
 // The club's badges (P3.23 part C, ADR 0073): club managers add, change and
 // stop using them; everyone in the club reads what they are and take.
 import type { Badge } from "@laganda/shared";
+import { openerClass } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import {
@@ -76,7 +77,7 @@ export default async function ClubBadgesPage({ params, searchParams }: Props) {
               {list.canManage ? (
                 <details>
                   <summary
-                    className="cursor-pointer text-sm"
+                    className={openerClass}
                     aria-label={`${t("badges.change")}: ${badge.name}`}
                   >
                     {t("badges.change")}

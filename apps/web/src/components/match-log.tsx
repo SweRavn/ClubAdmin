@@ -24,6 +24,7 @@ import {
   type TimelineEntry,
 } from "@laganda/shared";
 import { personLabel, PersonName } from "@laganda/ui";
+import { openerClass } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { WEB_DEVICE_ID } from "../server/match-actions.ts";
@@ -281,7 +282,7 @@ async function Correction({
     .join(",");
   return (
     <details>
-      <summary className="cursor-pointer text-sm text-accent" data-testid="match-correct">
+      <summary className={openerClass} data-testid="match-correct">
         {t("matches.timeline.correct")}
       </summary>
       <ActionForm action="match-event-correct" className="mt-2 flex flex-wrap items-end gap-2">
@@ -375,7 +376,7 @@ async function Note({ activityId, note }: { activityId: string; note: MatchNote 
       </p>
       {note.mine ? (
         <details>
-          <summary className="cursor-pointer text-sm text-accent" data-testid="match-note-edit">
+          <summary className={openerClass} data-testid="match-note-edit">
             {t("matches.timeline.correct")}
           </summary>
           <div className="mt-2 space-y-2">

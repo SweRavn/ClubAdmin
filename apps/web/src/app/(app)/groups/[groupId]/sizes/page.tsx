@@ -4,6 +4,7 @@
 // for the team's leaders. A number is changed in place (taken numbers are
 // refused next to the field); the list is exported as CSV for kit orders.
 import { formatDateTime, personLabel, PersonName } from "@laganda/ui";
+import { LinkButton } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -42,22 +43,13 @@ export default async function GroupSizesPage({ params, searchParams }: Props) {
   );
   return (
     <div className="space-y-6">
-      <p className="text-sm text-muted">
-        <a href={`/groups/${group.id}`} className="underline">
-          {group.name}
-        </a>
-      </p>
       <PageHeading helpTopic="sizes.group">{t("sizes.groupTitle")}</PageHeading>
       <p className="max-w-prose text-sm text-muted">{t("sizes.groupIntro")}</p>
       {query.saved ? <Notice>{t("sizes.numberSaved")}</Notice> : null}
       <FormError code={query.error} />
-      <a
-        href={`/api/v1/groups/${group.id}/sizes/export`}
-        className="text-sm underline"
-        data-testid="sizes-export"
-      >
+      <LinkButton href={`/api/v1/groups/${group.id}/sizes/export`} data-testid="sizes-export">
         {t("sizes.export")}
-      </a>
+      </LinkButton>
       <div className="overflow-x-auto">
         <table className="w-full text-sm" data-testid="sizes-table">
           <thead>

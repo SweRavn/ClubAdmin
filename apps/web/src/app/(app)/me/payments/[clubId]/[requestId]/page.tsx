@@ -7,6 +7,7 @@
 // can be tried again. Works without client JavaScript ("Check status").
 import { enumKey } from "@laganda/i18n";
 import { formatDateTime, PersonName } from "@laganda/ui";
+import { BackLink, LinkButton } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import {
@@ -59,9 +60,7 @@ export default async function PaymentRequestPage({ params, searchParams }: Props
   return (
     <div className="space-y-6" data-testid="payment-request-page">
       <div className="space-y-1">
-        <a href="/me/payments" className="text-sm underline">
-          {t("payments.backToList")}
-        </a>
+        <BackLink href="/me/payments">{t("payments.backToList")}</BackLink>
         <PageHeading helpTopic="payments.mine">{requestTitle(t, r)}</PageHeading>
         <p className="text-muted">
           {t("payments.forPerson", { person: "" })}
@@ -69,7 +68,7 @@ export default async function PaymentRequestPage({ params, searchParams }: Props
         </p>
       </div>
       <FormError code={query.error} />
-      <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
+      <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-1 break-words text-sm">
         <dt className="text-muted">{t("payments.amount")}</dt>
         <dd data-testid="payment-amount">{money(locale, r.amountMinor, r.currency)}</dd>
         {r.dueAt && r.status === "open" ? (
@@ -100,9 +99,9 @@ export default async function PaymentRequestPage({ params, searchParams }: Props
         <div className="space-y-3">
           {payment.errorCode ? <PaymentReason code={payment.errorCode} /> : null}
           {payment.appSwitchUrl ? (
-            <a href={payment.appSwitchUrl} className={buttonClass} data-testid="payment-open-app">
+            <LinkButton href={payment.appSwitchUrl} look="primary" data-testid="payment-open-app">
               {t("payments.openApp")}
-            </a>
+            </LinkButton>
           ) : null}
           {session.record.viewingAs ? null : (
             <PaymentWaiter
@@ -180,13 +179,12 @@ export default async function PaymentRequestPage({ params, searchParams }: Props
               ready={r.receipt.pdfAvailable}
             />
             {payment && payment.refundedMinor > 0 ? (
-              <a
+              <LinkButton
                 href={`/me/payments/${r.clubId}/${r.id}/receipt?kind=refund`}
-                className="text-sm underline"
                 data-testid="refund-receipt-pdf"
               >
                 {t("payments.refundReceiptPdf")}
-              </a>
+              </LinkButton>
             ) : null}
           </div>
         </>

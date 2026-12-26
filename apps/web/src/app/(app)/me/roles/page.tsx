@@ -2,6 +2,7 @@
 // My roles (P1.15 A2): in each club, my roles and what they allow, in plain
 // language. Notices about changed or ended roles link here.
 import { helpAddress } from "@laganda/help";
+import { TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { PageHeading } from "../../../../components/page-heading.tsx";
@@ -21,9 +22,9 @@ export default async function MyRolesPage() {
     <div className="space-y-6" data-testid="my-roles">
       <PageHeading helpTopic="roles.mine">{t("rolesAdmin.myRoles")}</PageHeading>
       <p>{t("rolesAdmin.myRolesIntro")}</p>
-      <a href={helpAddress(locale, "roles")} className="text-sm text-accent underline">
+      <TextLink href={helpAddress(locale, "roles")} className="text-sm">
         {t("rolesAdmin.helpLink")}
-      </a>
+      </TextLink>
       {clubs.map(({ club, my }) => (
         <section key={club.id} className="space-y-2" aria-labelledby={`club-${club.id}`}>
           <h2 id={`club-${club.id}`} className="text-lg font-semibold">

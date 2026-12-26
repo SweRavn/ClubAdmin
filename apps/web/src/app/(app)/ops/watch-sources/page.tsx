@@ -5,6 +5,7 @@
 // switch a source off or on with one tap (ADR 0055) and add a feed to the
 // catalogue of a country. The console asks for the second factor (the
 // layout).
+import { LinkButton } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
@@ -110,12 +111,9 @@ export default async function OpsWatchSourcesPage({ searchParams }: Props) {
         </ul>
       )}
       {page.nextCursor ? (
-        <a
-          href={`/ops/watch-sources?cursor=${page.nextCursor}`}
-          className="text-sm text-accent underline"
-        >
+        <LinkButton href={`/ops/watch-sources?cursor=${page.nextCursor}`}>
           {t("watches.ops.more")}
-        </a>
+        </LinkButton>
       ) : null}
       <section className="space-y-2" aria-labelledby="ops-watch-add">
         <h2 id="ops-watch-add" className="text-lg font-semibold">

@@ -25,6 +25,7 @@ export { GROUP_PERSON_REFERENCES } from "./groups.references.ts";
 export {
   type Group,
   GroupsService,
+  type GroupWithSport,
   type OwnerChangeAllowedBy,
   type Season,
 } from "./groups.service.ts";

@@ -6,6 +6,7 @@
 import { enumKey } from "@laganda/i18n";
 import { isUuid, MEMBER_PAYMENT_METHODS, MEMBER_PAYMENT_STATUSES } from "@laganda/shared";
 import { formatDateTime, PersonName } from "@laganda/ui";
+import { GoLink, LinkButton } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { inputClass, secondaryButtonClass } from "../../../../../components/action-form.tsx";
@@ -102,14 +103,14 @@ export default async function ClubPaymentsPage({ params, searchParams }: Props) 
               {page.items.map((p) => (
                 <tr key={p.id} data-testid="club-payment" data-payment-id={p.id}>
                   <td className="p-2">
-                    <a href={`${base}/${p.id}`} className="underline">
+                    <GoLink href={`${base}/${p.id}`}>
                       {formatDateTime(p.createdAt, {
                         locale,
                         timeZone,
                         dateStyle: "medium",
                         timeStyle: "short",
                       })}
-                    </a>
+                    </GoLink>
                   </td>
                   <td className="p-2">{p.description}</td>
                   <td className="p-2">
@@ -141,12 +142,9 @@ export default async function ClubPaymentsPage({ params, searchParams }: Props) 
         </div>
       )}
       {page.nextCursor ? (
-        <a
-          href={`${base}?${filters.toString()}&cursor=${page.nextCursor}`}
-          className={secondaryButtonClass}
-        >
+        <LinkButton href={`${base}?${filters.toString()}&cursor=${page.nextCursor}`}>
           {t("payments.more")}
-        </a>
+        </LinkButton>
       ) : null}
     </div>
   );

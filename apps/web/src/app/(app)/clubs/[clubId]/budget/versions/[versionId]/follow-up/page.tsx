@@ -5,13 +5,13 @@
 // leads to where its outcome comes from: the account's ledger with books,
 // else the module's own list, for those who may open it.
 import { type BudgetCategory, type BudgetFollowUp, isUuid } from "@laganda/shared";
+import { LinkButton, TextLink } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { formatDay } from "../../../../../../../../components/accounting.tsx";
 import {
   budgetAccess,
-  BudgetTabs,
   FollowUpTable,
   Tree,
   VersionStatus,
@@ -104,20 +104,19 @@ export default async function FollowUpPage({ params, searchParams }: Props) {
           {view.name}: {scoped ? view.scope.name : t("budgets.wholeClub")}
         </PageHeading>
         <p className="flex flex-wrap items-center gap-2 text-sm text-muted">
-          <a href={`${base}/versions/${versionId}`} className="underline">
+          <TextLink href={`${base}/versions/${versionId}`}>
             <VersionStatus version={view.version} />
-          </a>
+          </TextLink>
           {formatDay(view.startsOn, locale)} – {formatDay(view.endsOn, locale)}
         </p>
         {scoped ? (
           <p className="text-sm">
-            <a href={here} className="text-accent underline" data-testid="follow-up-club">
+            <LinkButton href={here} data-testid="follow-up-club">
               {t("budgets.wholeClub")}
-            </a>
+            </LinkButton>
           </p>
         ) : null}
       </div>
-      <BudgetTabs clubId={clubId} current={null} />
       <p className="max-w-prose text-sm text-muted">
         {t(
           view.outcomeFrom === "books"
@@ -140,10 +139,10 @@ export default async function FollowUpPage({ params, searchParams }: Props) {
             render={(n) => (
               <a
                 href={`${here}?${n.groupId ? `group=${n.groupId}` : `costCentre=${n.costCentreId}`}`}
-                className="block rounded px-2 py-1.5 hover:bg-surface"
+                className="block min-h-11 rounded px-2 py-1.5 hover:bg-surface"
                 data-testid="follow-up-group"
               >
-                <span className="underline">{n.name}</span>
+                <span className="font-medium text-accent">{n.name} ›</span>
                 <span className="block text-sm text-muted tabular-nums">
                   {t("budgets.nodeFigures", {
                     income: whole(n.income.outcomeMinor, locale),

@@ -10,7 +10,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../../../components/action-form.tsx";
 import { money } from "../../../../../../components/billing.tsx";
-import { feeAccess, FeesNav } from "../../../../../../components/fees.tsx";
+import { feeAccess } from "../../../../../../components/fees.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { getFeeSettings } from "../../../../../../server/data.ts";
@@ -39,7 +39,6 @@ export default async function FeeSettingsPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6" data-testid="fee-settings">
       <PageHeading helpTopic="fees.settings">{t("fees.settingsTitle")}</PageHeading>
-      <FeesNav clubId={club.id} current="settings" manage />
       <FormError code={query.error} />
       {query.saved ? <Notice>{t("fees.settingsSaved")}</Notice> : null}
       {!s.available ? <p className="text-muted">{t("fees.notAvailable")}</p> : null}

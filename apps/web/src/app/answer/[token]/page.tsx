@@ -7,6 +7,7 @@
 // page sends no referrer.
 import { CalendarAnswerSchema, z } from "@laganda/shared";
 import { formatDateTime } from "@laganda/ui";
+import { LinkButton } from "@laganda/ui/links";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -135,9 +136,7 @@ export default async function CalendarAnswerPage({ params, searchParams }: Props
       <h1 className="text-2xl font-semibold">{t("calendar.answer.title")}</h1>
       {content}
       <p>
-        <a href="/" className="underline">
-          {t("calendar.answer.toSchedule")}
-        </a>
+        <LinkButton href="/">{t("calendar.answer.toSchedule")}</LinkButton>
       </p>
     </main>
   );

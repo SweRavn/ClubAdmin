@@ -216,6 +216,10 @@ until it does:
   (`apps/web/src/server/club-of-page.ts`) that finds its club, or in `CHOSEN`
   with the reason why it belongs to none. Never decide the menu's club in a page.
 
+How one gets there and what its links and buttons look like: ADR 0055, rule 12
+(tabs in `sections.ts`, `group-header.tsx` or `thing-header.tsx`; the looks in
+`@laganda/ui/links`; lint rule `laganda/navigation-look`).
+
 ## API and worker
 
 `pnpm dev` also starts the API (port 4000) and the worker in watch mode; they

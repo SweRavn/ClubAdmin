@@ -2,10 +2,10 @@
 // A team's match reports and posts (P3.11 part B): what waits first, for
 // those who publish; for a writer, their own.
 import { isUuid } from "@laganda/shared";
+import { LinkButton } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
-import { secondaryButtonClass } from "../../../../../components/action-form.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { PostRows } from "../../../../../components/post-list.tsx";
 import { getGroup, getGroupPosts } from "../../../../../server/data.ts";
@@ -39,13 +39,12 @@ export default async function GroupPostsPage({ params, searchParams }: Props) {
         <ul className="flex flex-wrap gap-3">
           {posts.kinds.map((kind) => (
             <li key={kind}>
-              <a
+              <LinkButton
                 href={`/groups/${groupId}/public-posts/new?kind=${kind}`}
-                className={secondaryButtonClass}
                 data-testid={`new-${kind}`}
               >
                 {t(`new.${kind}`)}
-              </a>
+              </LinkButton>
             </li>
           ))}
         </ul>
@@ -70,9 +69,7 @@ export default async function GroupPostsPage({ params, searchParams }: Props) {
           <p className="text-muted">{t("none")}</p>
         )}
         {posts.nextCursor ? (
-          <a href={`?cursor=${posts.nextCursor}`} className="text-accent underline">
-            {t("older")}
-          </a>
+          <LinkButton href={`?cursor=${posts.nextCursor}`}>{t("older")}</LinkButton>
         ) : null}
       </section>
     </div>

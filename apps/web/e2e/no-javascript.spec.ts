@@ -9,12 +9,17 @@ import { CLUBS, firstUpcoming, GROUPS, loginAs, PERSONAS } from "./personas.ts";
 
 test.use({ javaScriptEnabled: false });
 
+/** Pages to read and choose on, without a form of their own. */
+const NO_FORM = /\/(members|rules)(\?|$)/;
+
 /** The page's own heading and a form are there to see, and nothing is hidden for a script. */
 async function expectWhole(page: Page, path: string) {
   const main = page.getByRole("main");
   await expect(main.getByRole("heading", { level: 1 }), path).toHaveCount(1);
   await expect(main.getByRole("heading", { level: 1 }), path).toBeVisible();
-  await expect(main.locator("form").filter({ visible: true }).first(), path).toBeVisible();
+  if (!NO_FORM.test(path)) {
+    await expect(main.locator("form").filter({ visible: true }).first(), path).toBeVisible();
+  }
   // React's streamed parts: `<div hidden id="S:0">`, and the placeholders they replace.
   await expect(page.locator('div[hidden][id^="S:"], template[id^="B:"]'), path).toHaveCount(0);
 }
@@ -27,12 +32,20 @@ test("pages show their heading and forms without JavaScript", async ({ page }) =
     `/clubs/${CLUBS.svk}/training`,
     `/groups/${GROUPS.svkF2017}`,
     // The roster in several pages: the first one is in the page.
-    `/groups/${GROUPS.svkF2017}?limit=10`,
+    `/groups/${GROUPS.svkF2017}/members?limit=10`,
+    `/groups/${GROUPS.svkF2017}/activities`,
+    `/groups/${GROUPS.svkF2017}/manage`,
+    `/groups/${GROUPS.svkF2017}/edit`,
+    `/groups/${GROUPS.svkF2017}/profile`,
+    `/groups/${GROUPS.svkF2017}/rules`,
     `/groups/${GROUPS.svkF2017}/activities/new`,
   ]) {
     await page.goto(path);
     await expectWhole(page, path);
   }
+  // All who are in the group's first page, without a script.
+  await page.goto(`/groups/${GROUPS.svkF2017}/members?limit=10`);
+  await expect(page.getByTestId("group-members").locator("[data-person-id]")).toHaveCount(10);
   // The user menu needs JavaScript: "Min profil" links to all of it.
   await page.goto("/me");
   expect(new URL(page.url()).pathname).toBe("/me/profile");

@@ -3,6 +3,7 @@
 // do with it. Printed without the buttons and the frame.
 import { enumKey } from "@laganda/i18n";
 import { formatDateTime, personLabel } from "@laganda/ui";
+import { LinkButton, RowLink } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import {
@@ -55,11 +56,6 @@ export default async function TrainingItemPage({ params, searchParams }: Props) 
   );
   return (
     <article className="space-y-6" data-testid="training-item-page">
-      <p className="text-sm print:hidden">
-        <a href={path} className="text-accent underline">
-          {t("training.back")}
-        </a>
-      </p>
       <div className="space-y-1">
         <PageHeading helpTopic="training.item">{item.title}</PageHeading>
         <p className="text-sm text-muted">{trainingFacts(t, item)}</p>
@@ -73,13 +69,9 @@ export default async function TrainingItemPage({ params, searchParams }: Props) 
       {query.saved ? <Notice>{t("training.saved")}</Notice> : null}
       <div className="flex flex-wrap items-start gap-2 print:hidden">
         {item.canEdit && item.status !== "archived" ? (
-          <a
-            href={`${path}/${itemId}/edit`}
-            className={secondaryButtonClass}
-            data-testid="training-edit"
-          >
+          <LinkButton href={`${path}/${itemId}/edit`} data-testid="training-edit">
             {t("training.edit")}
-          </a>
+          </LinkButton>
         ) : null}
         {action("training-copy", t("training.copy"))}
         <PrintButton label={t("training.print")} className={secondaryButtonClass} />
@@ -108,9 +100,7 @@ export default async function TrainingItemPage({ params, searchParams }: Props) 
           <ul className="list-disc pl-6">
             {item.usedIn.map((plan) => (
               <li key={plan.id}>
-                <a href={`${path}/${plan.id}`} className="underline">
-                  {plan.title}
-                </a>
+                <RowLink href={`${path}/${plan.id}`}>{plan.title}</RowLink>
               </li>
             ))}
           </ul>

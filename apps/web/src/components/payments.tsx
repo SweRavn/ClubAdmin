@@ -5,9 +5,9 @@
 import { enumKey } from "@laganda/i18n";
 import type { PaymentRequest, Receipt } from "@laganda/shared";
 import { formatDateTime, PersonName } from "@laganda/ui";
+import { LinkButton } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
-import { secondaryButtonClass } from "./action-form.tsx";
 import { money } from "./billing.tsx";
 import { Copy } from "./copy.tsx";
 
@@ -37,9 +37,9 @@ export function requestTitle(
 export async function ReceiptPdf({ href, ready }: { href: string; ready: boolean }) {
   const t = await getTranslations();
   return ready ? (
-    <a href={href} className={secondaryButtonClass} data-testid="receipt-pdf">
+    <LinkButton href={href} data-testid="receipt-pdf">
       {t("payments.receiptPdf")}
-    </a>
+    </LinkButton>
   ) : (
     <p className="text-sm text-muted" data-testid="receipt-pdf-pending">
       {t("payments.receiptPdfPending")}
@@ -76,7 +76,7 @@ export async function PaymentReceipt({ receipt }: { receipt: Receipt }) {
       <h2 id="payment-receipt" className="text-lg font-semibold">
         {t("payments.receiptNumber", { number: receipt.number })}
       </h2>
-      <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
+      <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-1 break-words text-sm">
         <dt className="text-muted">{t("payments.club")}</dt>
         <dd>{receipt.clubName}</dd>
         {receipt.organisationNumber ? (

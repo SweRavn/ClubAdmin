@@ -4,6 +4,7 @@
 // appear as "someone with protected identity". Keyset "Show more".
 import { isUuid } from "@laganda/shared";
 import { PersonName } from "@laganda/ui";
+import { LinkButton } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -41,9 +42,9 @@ export default async function AccessLogPage({ params, searchParams }: Props) {
         testId="access-log"
       />
       {page.nextCursor ? (
-        <a href={`/people/${personId}/access-log?cursor=${page.nextCursor}`} className="underline">
+        <LinkButton href={`/people/${personId}/access-log?cursor=${page.nextCursor}`}>
           {t("protection.showMore")}
-        </a>
+        </LinkButton>
       ) : null}
     </div>
   );

@@ -2,6 +2,7 @@
 // What someone does with an invitation they looked up (P1.1, P1.6b): log
 // in or sign up (coming back here), complete the profile (coming back
 // here), then accept. The link token or code stays in `here`.
+import { LinkButton } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { getMyProfile, getSession } from "../server/data.ts";
@@ -26,13 +27,13 @@ export async function JoinActions({
   const lang = langParam(clubLocale);
   if (!session) {
     return (
-      <a
+      <LinkButton
         href={`/login?returnTo=${encodeURIComponent(here)}${lang}`}
-        className={`inline-block ${buttonClass}`}
+        look="primary"
         data-testid="login-to-accept"
       >
         <WithEnglish text={(tr) => tr("joinLanding.login")} />
-      </a>
+      </LinkButton>
     );
   }
   const profile = await getMyProfile();
@@ -40,13 +41,13 @@ export async function JoinActions({
     return (
       <div className="space-y-2">
         <p>{t("joinLanding.completeProfile")}</p>
-        <a
+        <LinkButton
           href={`/me/profile?next=${encodeURIComponent(here)}${lang}`}
-          className={buttonClass}
+          look="primary"
           data-testid="complete-profile-to-accept"
         >
           {t("profileForm.title")}
-        </a>
+        </LinkButton>
       </div>
     );
   }

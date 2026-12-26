@@ -8,6 +8,7 @@
 // logs in and the page says the change is waiting. Children's contact
 // details are changed on their profiles (a guardian acting for them).
 import { personLabel, PersonName } from "@laganda/ui";
+import { foldClass, quietButtonClass, RowLink, TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {
@@ -140,9 +141,7 @@ export default async function ProfilePage({ searchParams }: Props) {
           <PictureEditor person={profile.person} />
           {memberClubs.length > 0 ? (
             <details className="space-y-3" data-testid="club-pictures">
-              <summary className="cursor-pointer text-sm font-medium">
-                {t("pictures.clubPictures")}
-              </summary>
+              <summary className={foldClass}>{t("pictures.clubPictures")}</summary>
               <p className="text-sm text-muted">{t("pictures.clubIntro")}</p>
               {memberClubs.map((club) => (
                 <div key={club.id} className="space-y-2">
@@ -219,7 +218,7 @@ export default async function ProfilePage({ searchParams }: Props) {
                 </button>
               </ActionForm>
               <ActionForm action="cancel-email-change">
-                <button type="submit" className="text-sm underline" data-testid="email-cancel">
+                <button type="submit" className={quietButtonClass} data-testid="email-cancel">
                   {t("contact.cancelChange")}
                 </button>
               </ActionForm>
@@ -256,13 +255,13 @@ export default async function ProfilePage({ searchParams }: Props) {
           <ul className="space-y-1">
             {wards.map((w) => (
               <li key={w.person.id}>
-                <a href={`/people/${w.person.id}`} className="underline">
+                <TextLink href={`/people/${w.person.id}`}>
                   <PersonName
                     avatar="xs"
                     person={w.person}
                     protectedLabel={t("protected.tooltip")}
                   />
-                </a>
+                </TextLink>
               </li>
             ))}
           </ul>
@@ -311,13 +310,9 @@ async function MyPages() {
               .filter(([key]) => key !== "profile")
               .map(([key, path, label]) => (
                 <li key={key}>
-                  <a
-                    href={`/me/${path}`}
-                    className="inline-block py-1 text-accent underline"
-                    data-testid={`me-${key}`}
-                  >
+                  <RowLink href={`/me/${path}`} data-testid={`me-${key}`}>
                     {t(label)}
-                  </a>
+                  </RowLink>
                 </li>
               ))}
           </ul>

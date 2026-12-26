@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The club's announcements for those who send them (P2.3): every draft,
 // scheduled, sent and withdrawn one, newest first, and writing a new one.
+import { LinkButton } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
-import { buttonClass } from "../../../../../components/action-form.tsx";
 import { AnnouncementRow } from "../../../../../components/announcements.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
@@ -29,23 +29,18 @@ export default async function ClubAnnouncementsPage({ params, searchParams }: Pr
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-sm text-muted">
-          <a href={`/clubs/${club.id}`} className="underline">
-            {club.name}
-          </a>
-        </p>
         <PageHeading helpTopic="announcements.write">{t("announcements.archive")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("announcements.archiveIntro")}</p>
       </div>
       <FormError code={query.error} />
       {query.deleted ? <Notice>{t("announcements.deleted")}</Notice> : null}
-      <a
+      <LinkButton
         href={`/clubs/${club.id}/announcements/new`}
-        className={buttonClass}
+        look="primary"
         data-testid="new-announcement"
       >
         {t("announcements.new")}
-      </a>
+      </LinkButton>
       {archive.items.length > 0 ? (
         <ul className="divide-y divide-border" data-testid="announcement-archive">
           {archive.items.map((a) => (
@@ -56,12 +51,9 @@ export default async function ClubAnnouncementsPage({ params, searchParams }: Pr
         <p className="text-muted">{t("announcements.archiveEmpty")}</p>
       )}
       {archive.nextCursor ? (
-        <a
-          href={`/clubs/${club.id}/announcements?cursor=${archive.nextCursor}`}
-          className="text-sm underline"
-        >
+        <LinkButton href={`/clubs/${club.id}/announcements?cursor=${archive.nextCursor}`}>
           {t("announcements.more")}
-        </a>
+        </LinkButton>
       ) : null}
     </div>
   );

@@ -6,7 +6,7 @@ guides: leader 85, administrator 62, member 95
 screens: /groups/[groupId]/public-posts, /groups/[groupId]/public-posts/new, /clubs/[clubId]/public-posts, /clubs/[clubId]/public-posts/new, /public-posts/[postId]
 keywords: kampreferat, blogg, nyhet, innlegg, bilde, foto, sladde ansikt, publisere, godkjenne
 related: public-website, protected-identity
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 Du kan fortelle om kamper og annet som skjer i laget, på klubbens åpne nettside. Alle på internett kan lese det som er publisert.
@@ -19,7 +19,7 @@ Det unge skriver, leses alltid av en voksen før det publiseres. Ingen voksen ka
 
 ## Skriv et innlegg {#write}
 
-1. Åpne laget og velg «Kampreferater og innlegg».
+1. Åpne laget, velg fanen «Aktiviteter» og så «Kampreferater og innlegg».
 2. Velg «Skriv et kampreferat» eller «Skriv et innlegg». Et kampreferat begynner du enklest på kampens side. Resultatet kommer med av seg selv, om laget viser resultatene sine.
 3. Skriv en overskrift og en tekst. Med smilefjeset ved feltet legger du inn en emoji. Velg «Lagre og gå videre».
 4. Legg til bilder om du vil.

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Club types (P1.15 B, operators): the types with their roles, and a new
 // type (it starts with the roles every type needs).
+import { RowLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../components/action-form.tsx";
@@ -37,9 +38,7 @@ export default async function ClubTypesPage({ searchParams }: Props) {
             data-testid="club-type"
           >
             <div className="flex flex-wrap items-baseline gap-2">
-              <a href={`/ops/club-types/${type.id}`} className="font-semibold underline">
-                {lang(type.names)}
-              </a>
+              <RowLink href={`/ops/club-types/${type.id}`}>{lang(type.names)}</RowLink>
               <span className="text-sm text-muted">{type.key}</span>
               {type.builtIn ? (
                 <span className="rounded bg-accent-soft px-2 text-xs">

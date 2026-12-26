@@ -3,6 +3,7 @@
 // with its link, and a short text (plain text; their own words). Nothing
 // when nothing is set.
 import { hasHostingOrganization, type HostingOrganization, hostingTextFor } from "@laganda/shared";
+import { TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { getHosting } from "../server/installation.ts";
@@ -45,9 +46,9 @@ export async function HostingNotice() {
           <p>
             {t("hostingOrganization.hostedBy")}{" "}
             {hosting.url ? (
-              <a href={hosting.url} rel="noopener" className="text-accent underline">
+              <TextLink href={hosting.url} rel="noopener">
                 {name}
-              </a>
+              </TextLink>
             ) : (
               name
             )}

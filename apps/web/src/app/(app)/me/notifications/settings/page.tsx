@@ -7,6 +7,7 @@
 import { enumKey } from "@laganda/i18n";
 import { EMAIL_MODES } from "@laganda/shared";
 import { formatDateTime } from "@laganda/ui";
+import { secondaryButtonClass } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass } from "../../../../../components/action-form.tsx";
@@ -170,7 +171,7 @@ export default async function NotificationSettingsPage({ searchParams }: Props) 
                   </span>
                   <ActionForm action="remove-push-device" className="ml-auto">
                     <input type="hidden" name="deviceId" value={d.id} />
-                    <button type="submit" className="rounded-md border border-border px-3 py-1">
+                    <button type="submit" className={secondaryButtonClass}>
                       {t("notifications.settings.removeDevice")}
                     </button>
                   </ActionForm>

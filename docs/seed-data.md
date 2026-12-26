@@ -610,7 +610,7 @@ schedule (Ola left two years ago).
   `/clubs/<ikn>/activity-profiles` as Göran, and the group's profile and
   parts from P2012's page as Göran or Ahmed.
 - **Volleyball's forms** (P3.24, `apps/api/src/seed/steps/matches.ts`):
-  Minivolley plays Kidsvolley level 2, F2017 4 v 4 levels 5 and 4, Herr
+  Minivolley plays Kidsvolley level 2, F2017 4 v 4 levels 5 and 6, Herr
   senior six a side and beach. F2017 has played Kustens VK at level 5 (25–17,
   21–25), with six players who rotated: `/activities/<match>/match` as Erik.
   They meet Norrby VK today, with nothing documented yet, and Anna has added the club's words to level 5's card. Try

@@ -4,6 +4,7 @@
 // several (?function=). Without a question: everything the person may do.
 import { helpAddress, searchHelp } from "@laganda/help";
 import { EmptyState } from "@laganda/ui";
+import { RowLink } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -81,9 +82,7 @@ export default async function SearchPage({ searchParams }: Props) {
           <ul className="space-y-1" data-testid="search-page-functions">
             {functions.map((hit) => (
               <li key={hit.key} className="flex flex-wrap items-baseline gap-x-3">
-                <a href={hit.href} className="inline-block py-1 text-accent underline">
-                  {hit.title}
-                </a>
+                <RowLink href={hit.href}>{hit.title}</RowLink>
                 <span className="text-sm text-muted">{hit.about}</span>
               </li>
             ))}
@@ -98,12 +97,7 @@ export default async function SearchPage({ searchParams }: Props) {
           <ul className="space-y-2" data-testid="search-page-help">
             {help.map(({ page, section }) => (
               <li key={page.id}>
-                <a
-                  href={helpAddress(locale, page.id, section?.id)}
-                  className="text-accent underline"
-                >
-                  {page.title}
-                </a>
+                <RowLink href={helpAddress(locale, page.id, section?.id)}>{page.title}</RowLink>
                 <p className="text-sm text-muted">{page.summary}</p>
               </li>
             ))}
@@ -136,12 +130,7 @@ async function ChoosePlace({ id, clubId }: { id: FunctionKey; clubId: string | n
           <ul className="grid gap-1 sm:grid-cols-2">
             {places.map((place) => (
               <li key={place.id}>
-                <a
-                  href={addressOf(entry, place)}
-                  className="block rounded-md border border-border bg-raised px-4 py-3 text-accent underline"
-                >
-                  {place.name}
-                </a>
+                <RowLink href={addressOf(entry, place)}>{place.name}</RowLink>
               </li>
             ))}
           </ul>

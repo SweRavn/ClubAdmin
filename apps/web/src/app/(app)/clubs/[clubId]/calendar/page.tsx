@@ -3,6 +3,7 @@
 // by group or location (administrators and the board). Groups and places,
 // never participants.
 import { isUuid } from "@laganda/shared";
+import { LinkButton } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -94,12 +95,8 @@ export default async function ClubCalendarPage({ params, searchParams }: Props) 
         testId="club-calendar"
       />
       <nav className="flex justify-between text-sm" aria-label={t("schedule.weeks")}>
-        <a href={link(week - WEEKS)} className="underline">
-          {t("schedule.earlier")}
-        </a>
-        <a href={link(week + WEEKS)} className="underline">
-          {t("schedule.later")}
-        </a>
+        <LinkButton href={link(week - WEEKS)}>{t("schedule.earlier")}</LinkButton>
+        <LinkButton href={link(week + WEEKS)}>{t("schedule.later")}</LinkButton>
       </nav>
     </div>
   );

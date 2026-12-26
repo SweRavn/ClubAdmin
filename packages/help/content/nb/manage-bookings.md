@@ -7,7 +7,7 @@ permissions: club.bookings.decide, club.facilities.manage
 screens: /clubs/[clubId]/facilities/requests, /clubs/[clubId]/facilities/[locationId]/settings, /booking-requests/[requestId]
 keywords: hall, bane, vaktmester, godkjenne, avslå, sperre, åpningstider, utleie
 related: book-facility
-updated: 2026-12-24
+updated: 2026-12-26
 ---
 
 Klubben velger selv hvilke steder som skal kunne bookes. Alle andre steder fungerer som før.
@@ -36,7 +36,7 @@ Vil dere leie ut til medlemmer? Kryss av for «Voksne medlemmer kan be om å lei
 
 Du trenger tillatelsen «Avgjøre bookinger». Du får en melding når noen ber om en tid.
 
-1. Åpne «Lokaler» og deretter «Forespørsler».
+1. Åpne «Kalender», fanen «Lokaler» og deretter «Forespørsler».
 2. Åpne forespørselen. Ved hver tid står det om noe er i veien.
 3. Velg «Godkjenn» eller «Godkjenn alle tider». Er noen tider opptatt, kan du godkjenne bare de ledige. Da får resten nei.
 4. Vil du si nei? Skriv hvorfor, og velg «Avslå».

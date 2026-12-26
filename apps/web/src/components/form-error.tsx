@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The translated error of a joining action (?error=<detail code>).
 import { enumKey } from "@laganda/i18n";
+import { TextLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { webConfig } from "../server/config.ts";
@@ -42,32 +43,28 @@ export async function FormError({
             ? t("joinErrors.failed")
             : t(key)}
       {code === "club_creation_domain_limit" && webConfig().OPERATOR_CONTACT_EMAIL ? (
-        <a
-          href={`mailto:${webConfig().OPERATOR_CONTACT_EMAIL}`}
-          className="mt-1 block text-sm underline"
-        >
+        <TextLink href={`mailto:${webConfig().OPERATOR_CONTACT_EMAIL}`} className="mt-1 text-sm">
           {t("joinErrors.contactOperators")}
-        </a>
+        </TextLink>
       ) : null}
       {code === "mfa_required" && !devMfa ? <SecondFactorLink /> : null}
       {again && back ? (
-        <a
+        <TextLink
           href={loginAgainPath(returnTo ?? `${back.pathname}${back.search}`, webConfig().DEV_AUTH)}
-          className="mt-1 block text-sm underline"
+          className="mt-1 text-sm"
           data-testid="login-again"
         >
           {t("joinErrors.loginAgain")}
-        </a>
+        </TextLink>
       ) : null}
       {devMfa && back ? (
         <span className="mt-1 block text-sm" data-testid="dev-mfa-hint">
           {t("joinErrors.devMfaHint")}{" "}
-          <a
+          <TextLink
             href={`/login?mfa=1&returnTo=${encodeURIComponent(`${back.pathname}${back.search}`)}`}
-            className="underline"
           >
             {t("joinErrors.devMfaLink")}
-          </a>
+          </TextLink>
         </span>
       ) : null}
     </p>

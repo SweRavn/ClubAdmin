@@ -758,6 +758,8 @@ export const DOMAIN_ERRORS = {
   match_started: "conflict",
   /** The format or formation does not exist, is archived, or they do not belong together. */
   match_format_unknown: "validation",
+  /** The team's profile is of another sport than the form. */
+  match_format_other_sport: "validation",
   /** Everyone on the pitch has a position, and no more. */
   match_formation_size: "validation",
   /** The number on the pitch cannot change while formations use the format. */

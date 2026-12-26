@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Laying out a template (P2.9, ADR 0054 decision 9): first day, groups per
 // slot, places to replace, the preview, then everything at once.
+import { BackLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { PageHeading } from "../../../../../../../components/page-heading.tsx";
@@ -57,9 +58,9 @@ export default async function ApplyTemplatePage({ params, searchParams }: Props)
     <div className="space-y-6" data-testid="programme-apply-page">
       <div className="space-y-1">
         <p className="text-sm text-muted">
-          <a href={`/clubs/${club.id}/programme-templates/${template.id}`} className="underline">
+          <BackLink href={`/clubs/${club.id}/programme-templates/${template.id}`}>
             {template.name}
-          </a>
+          </BackLink>
         </p>
         <PageHeading helpTopic="programmes.plan">
           {t("programmes.layOutTitle", { name: template.name })}

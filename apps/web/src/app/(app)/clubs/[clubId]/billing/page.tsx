@@ -6,6 +6,7 @@
 // credit notes with payment instructions and PDFs.
 import { enumKey } from "@laganda/i18n";
 import { isUuid } from "@laganda/shared";
+import { LinkButton, TextLink } from "@laganda/ui/links";
 import { forbidden, notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -287,9 +288,9 @@ export default async function BillingPage({ params, searchParams }: Props) {
                 {plans.termsUrl ? (
                   <>
                     {" "}
-                    <a href={plans.termsUrl} className="underline" target="_blank" rel="noreferrer">
+                    <TextLink href={plans.termsUrl} target="_blank" rel="noreferrer">
                       {t("billing.readTerms")}
-                    </a>
+                    </TextLink>
                   </>
                 ) : null}
               </span>
@@ -525,12 +526,9 @@ export default async function BillingPage({ params, searchParams }: Props) {
           </h2>
           <InvoiceTable items={invoices.items} clubId={club.id} timeZone={tz} />
           {invoices.nextCursor ? (
-            <a
-              href={`/clubs/${club.id}/billing?cursor=${invoices.nextCursor}`}
-              className="underline"
-            >
+            <LinkButton href={`/clubs/${club.id}/billing?cursor=${invoices.nextCursor}`}>
               {t("billing.showMore")}
-            </a>
+            </LinkButton>
           ) : null}
         </section>
       ) : null}

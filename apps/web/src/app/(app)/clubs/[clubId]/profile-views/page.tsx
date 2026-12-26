@@ -4,6 +4,7 @@
 // managers with a second factor; members who left appear as "a former
 // member".
 import { isUuid } from "@laganda/shared";
+import { LinkButton } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -97,9 +98,9 @@ export default async function ProfileViewsPage({ params, searchParams }: Props) 
         testId="club-profile-views"
       />
       {log.nextCursor ? (
-        <a href={`/clubs/${club.id}/profile-views?${next.toString()}`} className="underline">
+        <LinkButton href={`/clubs/${club.id}/profile-views?${next.toString()}`}>
           {t("protection.showMore")}
-        </a>
+        </LinkButton>
       ) : null}
     </div>
   );

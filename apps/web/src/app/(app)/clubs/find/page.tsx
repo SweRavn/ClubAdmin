@@ -2,6 +2,7 @@
 // Finding a club and asking to join it, for oneself and one's children (P1.1).
 import { enumKey } from "@laganda/i18n";
 import { EmptyState, personLabel } from "@laganda/ui";
+import { LinkButton, openerClass } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../components/action-form.tsx";
@@ -63,15 +64,15 @@ export default async function FindClubPage({ searchParams }: Props) {
                   {t(enumKey("joinPolicies", club.joinPolicy))}
                 </span>
               </div>
-              <a
+              <LinkButton
                 href={`/clubs/find/${club.id}`}
-                className="mt-2 inline-block text-accent underline"
+                className="mt-2"
                 data-testid={`open-groups-${club.id}`}
               >
                 {t("waitlist.openGroups")}
-              </a>
+              </LinkButton>
               <details className="mt-2">
-                <summary className="cursor-pointer text-accent">{t("findClub.ask")}</summary>
+                <summary className={openerClass}>{t("findClub.ask")}</summary>
                 <ActionForm action="request-join" className="mt-3 space-y-3">
                   <input type="hidden" name="clubId" value={club.id} />
                   <fieldset className="space-y-1">
@@ -101,12 +102,9 @@ export default async function FindClubPage({ searchParams }: Props) {
         </ul>
       )}
       {result?.nextCursor ? (
-        <a
-          href={`/clubs/find?q=${encodeURIComponent(q)}&cursor=${result.nextCursor}`}
-          className="text-accent underline"
-        >
+        <LinkButton href={`/clubs/find?q=${encodeURIComponent(q)}&cursor=${result.nextCursor}`}>
           {t("findClub.more")}
-        </a>
+        </LinkButton>
       ) : null}
     </div>
   );

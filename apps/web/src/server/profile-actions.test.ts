@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from "vitest";
 
-import { FORM_ACTIONS } from "./actions.ts";
+import { FORM_ACTIONS, groupActivity } from "./actions.ts";
 import { choicesOf, detailsOf, PROFILE_ACTIONS, profileOf } from "./profile-actions.ts";
 
 const CLUB = "0199a000-0000-7000-8000-000000000001";
@@ -213,4 +213,55 @@ it("an activity's kind is one of the profile's or a usual one", () => {
   expect(kind("update-activity", "profile.cup")).toMatchObject({ profileKind: "cup" });
   expect(kind("update-activity", "profile.cup")).not.toHaveProperty("kind");
   expect(kind("update-activity", "match")).toMatchObject({ kind: "match", profileKind: null });
+});
+
+describe("what a group does", () => {
+  const other = JSON.stringify({
+    name: "Annan idrott",
+    family: "sport",
+    sport: null,
+    words: { member: null, leader: null, part: null },
+    kinds: [],
+    fields: [],
+    tools: [],
+  });
+
+  it("a sport that is not in the list becomes the club's own and is chosen at once", () => {
+    const calls = PROFILE_ACTIONS["group-own-sport"]!.call(
+      form({ clubId: CLUB, groupId: GROUP, name: "Judo", content: other }),
+    );
+    if (!calls || !("length" in calls)) throw new Error("two calls expected");
+    expect(calls[0]).toMatchObject({
+      path: `/api/v1/clubs/${CLUB}/activity-profiles`,
+      body: { content: { name: "Judo", sport: "Judo", family: "sport" } },
+    });
+    expect(calls[1]!.path).toBe(`/api/v1/groups/${GROUP}/profile`);
+    expect(calls[1]!.bodyFrom?.({ id: A })).toEqual({ profile: { id: A } });
+  });
+
+  it("a sport without a name, or a page that was tampered with, is refused", () => {
+    const own = PROFILE_ACTIONS["group-own-sport"]!;
+    expect(own.call(form({ clubId: CLUB, groupId: GROUP, name: "", content: other }))).toBeNull();
+    expect(own.call(form({ clubId: CLUB, groupId: GROUP, name: "Judo", content: "{" }))).toBeNull();
+  });
+
+  it("a new group's sport and form are one choice, and two calls", () => {
+    expect(groupActivity("")).toEqual({ profile: null, form: null });
+    expect(groupActivity("key:football")).toEqual({ profile: { key: "football" }, form: null });
+    expect(groupActivity(`id:${A} key:volleyball_4v4_6`)).toEqual({
+      profile: { id: A },
+      form: { key: "volleyball_4v4_6" },
+    });
+    expect(groupActivity("key:football key:football_7 more")).toBeNull();
+    expect(groupActivity("key:volleyball 4")).toBeNull();
+    const create = FORM_ACTIONS["create-group"]!;
+    const made = { clubId: CLUB, name: "F2016", kind: "team" };
+    const calls = create.call(form({ ...made, activity: "key:volleyball key:volleyball_4v4_6" }));
+    if (!calls || !("length" in calls)) throw new Error("two calls expected");
+    expect(calls[0]!.body).toMatchObject({ profile: { key: "volleyball" } });
+    // Without the group there is no form; without the form the group is still there.
+    expect(calls[1]!.pathFrom?.({ id: GROUP })).toBe(`/api/v1/groups/${GROUP}/match-formats`);
+    expect(calls[1]!.failedAt?.({ id: GROUP })).toBe(`/groups/${GROUP}/profile`);
+    expect(create.call(form(made))).not.toBeInstanceOf(Array);
+  });
 });

@@ -8,6 +8,7 @@
 import { enumKey } from "@laganda/i18n";
 import { personLabel } from "@laganda/shared";
 import { PersonName } from "@laganda/ui";
+import { openerClass } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -65,11 +66,6 @@ export default async function ContributionPage({ params, searchParams }: Props) 
         : null;
   return (
     <div className="space-y-6" data-testid="cash-contribution-page">
-      <p className="text-sm text-muted">
-        <a href={`/groups/${group.id}/cash-desk`} className="underline">
-          {t("cashDesks.groupTitle")} · {group.name}
-        </a>
-      </p>
       <div>
         <PageHeading helpTopic="cash-desks.contributions">{c.title}</PageHeading>
         <p className="text-sm text-muted">
@@ -131,7 +127,7 @@ export default async function ContributionPage({ params, searchParams }: Props) 
             ) : null}
             {keeper && s.status === "open" ? (
               <details>
-                <summary className="cursor-pointer text-accent underline">
+                <summary className={openerClass}>
                   {t("cashDesks.contributions.cancelShare")}
                 </summary>
                 <ActionForm
@@ -162,9 +158,7 @@ export default async function ContributionPage({ params, searchParams }: Props) 
       ) : null}
       {keeper ? (
         <details className="text-sm">
-          <summary className="cursor-pointer text-accent underline">
-            {t("cashDesks.contributions.cancelAll")}
-          </summary>
+          <summary className={openerClass}>{t("cashDesks.contributions.cancelAll")}</summary>
           <ActionForm action="cash-desk-cancel" className="mt-2 space-y-2">
             <input type="hidden" name="clubId" value={group.clubId} />
             <input type="hidden" name="deskId" value={desk.id} />

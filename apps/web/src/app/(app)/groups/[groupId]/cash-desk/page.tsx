@@ -19,6 +19,7 @@ import {
   isUuid,
 } from "@laganda/shared";
 import { formatDateTime, PersonName } from "@laganda/ui";
+import { BackLink, LinkButton, openerClass, RowLink, TextLink } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import {
@@ -81,19 +82,13 @@ export default async function GroupCashDeskPage({ params, searchParams }: Props)
   ]);
   const header = (
     <p className="text-sm text-muted">
-      <a href={`/groups/${group.id}`} className="underline">
-        {group.name}
-      </a>
+      <BackLink href={`/groups/${group.id}`}>{group.name}</BackLink>
       {group.canReadBudget ? (
         <>
           {" · "}
-          <a
-            href={`/groups/${group.id}/budget`}
-            className="underline"
-            data-testid="cash-desk-budget-link"
-          >
+          <BackLink href={`/groups/${group.id}/budget`} data-testid="cash-desk-budget-link">
             {t("budgets.title")}
-          </a>
+          </BackLink>
         </>
       ) : null}
     </p>
@@ -108,9 +103,9 @@ export default async function GroupCashDeskPage({ params, searchParams }: Props)
           {access.manage ? (
             <>
               {" "}
-              <a href={`/clubs/${group.clubId}/cash-desks`} className="text-accent underline">
+              <LinkButton href={`/clubs/${group.clubId}/cash-desks`}>
                 {t("cashDesks.create.title")}
-              </a>
+              </LinkButton>
             </>
           ) : null}
         </p>
@@ -404,12 +399,7 @@ export default async function GroupCashDeskPage({ params, searchParams }: Props)
                 className="flex flex-wrap justify-between gap-3 p-3"
                 data-testid="cash-contribution"
               >
-                <a
-                  href={`${base}/contributions/${c.id}`}
-                  className="font-medium text-accent underline"
-                >
-                  {c.title}
-                </a>
+                <RowLink href={`${base}/contributions/${c.id}`}>{c.title}</RowLink>
                 <span>
                   {amount(locale, c.amountMinor, c.currency)} ·{" "}
                   {t("cashDesks.contributions.counts", { paid: c.paid, open: c.open })} ·{" "}
@@ -420,13 +410,9 @@ export default async function GroupCashDeskPage({ params, searchParams }: Props)
           </ul>
         )}
         {keeper ? (
-          <a
-            href={`${base}/contributions/new`}
-            className={secondaryButtonClass}
-            data-testid="cash-contribution-new"
-          >
+          <LinkButton href={`${base}/contributions/new`} data-testid="cash-contribution-new">
             {t("cashDesks.contributions.ask")}
-          </a>
+          </LinkButton>
         ) : null}
       </section>
 
@@ -471,12 +457,9 @@ export default async function GroupCashDeskPage({ params, searchParams }: Props)
             {t("cashDesks.filter")}
           </button>
           {kind || categoryId || missing || entryId ? (
-            <a
-              href={filterHref({ kind: null, category: null, missing: null })}
-              className="underline"
-            >
+            <LinkButton href={filterHref({ kind: null, category: null, missing: null })}>
               {t("cashDesks.clearFilter")}
-            </a>
+            </LinkButton>
           ) : null}
         </form>
         {entries.items.length === 0 ? (
@@ -504,12 +487,9 @@ export default async function GroupCashDeskPage({ params, searchParams }: Props)
           </ul>
         )}
         {entries.nextCursor ? (
-          <a
-            href={filterHref({ cursor: entries.nextCursor })}
-            className="text-sm text-accent underline"
-          >
+          <LinkButton href={filterHref({ cursor: entries.nextCursor })}>
             {t("cashDesks.more")}
-          </a>
+          </LinkButton>
         ) : null}
       </section>
 
@@ -724,13 +704,12 @@ async function EntryRow({
           </span>
         ) : null}
         {e.voucherId && accounting ? (
-          <a
+          <TextLink
             href={`/clubs/${clubId}/accounting/vouchers/${e.voucherId}`}
-            className="text-accent underline"
             data-testid="cash-entry-voucher"
           >
             {t("cashDesks.voucher")}
-          </a>
+          </TextLink>
         ) : null}
         {e.reversedByEntryId ? <span>{t("cashDesks.reversed")}</span> : null}
         {e.reversalReason ? (
@@ -742,9 +721,7 @@ async function EntryRow({
         <div className="flex flex-wrap gap-4">
           {receiptLater && e.receiptStatus !== "attached" ? (
             <details className="text-sm">
-              <summary className="cursor-pointer text-accent underline">
-                {t("cashDesks.addReceipt")}
-              </summary>
+              <summary className={openerClass}>{t("cashDesks.addReceipt")}</summary>
               <form
                 method="post"
                 action={`/clubs/${clubId}/cash-desks/${e.deskId}/entries`}
@@ -785,9 +762,7 @@ async function EntryRow({
           ) : null}
           {reversible ? (
             <details className="text-sm">
-              <summary className="cursor-pointer text-accent underline">
-                {t("cashDesks.reverse")}
-              </summary>
+              <summary className={openerClass}>{t("cashDesks.reverse")}</summary>
               <ActionForm
                 action="cash-desk-reverse"
                 className="mt-2 flex flex-wrap items-end gap-2"

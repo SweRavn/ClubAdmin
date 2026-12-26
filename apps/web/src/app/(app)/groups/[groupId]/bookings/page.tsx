@@ -2,6 +2,7 @@
 // What a group has asked for and booked (P3.15): for those who plan its
 // activities.
 import { isUuid } from "@laganda/shared";
+import { LinkButton } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { BookingRequestList } from "../../../../../components/facilities.tsx";
@@ -29,13 +30,12 @@ export default async function GroupBookingsPage({ params, searchParams }: Props)
       <PageHeading helpTopic="bookings.group">{t("facilities.groupTitle")}</PageHeading>
       {group.archived ? null : (
         <p>
-          <a
+          <LinkButton
             href={`/clubs/${group.clubId}/facilities?groupId=${group.id}`}
-            className="underline"
             data-testid="group-book-link"
           >
             {t("facilities.bookForGroup")}
-          </a>
+          </LinkButton>
         </p>
       )}
       <BookingRequestList

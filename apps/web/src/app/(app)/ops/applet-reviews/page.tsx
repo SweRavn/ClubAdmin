@@ -2,6 +2,7 @@
 // The operators' review queue of applets offered to the catalogue (P3.18,
 // ADR 0066), oldest first. Operators see manifests and texts, never a
 // club's data; the console asks for the second factor (the layout).
+import { RowLink } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -32,9 +33,7 @@ export default async function AppletReviewsPage({ searchParams }: Props) {
         <ul className="divide-y divide-border rounded-lg border border-border">
           {queue.items.map((a) => (
             <li key={a.id} className="p-3" data-testid="applet-review" data-applet-key={a.key}>
-              <a href={`/ops/applet-reviews/${a.id}`} className="font-medium text-accent underline">
-                {localized(a.name, locale)}
-              </a>
+              <RowLink href={`/ops/applet-reviews/${a.id}`}>{localized(a.name, locale)}</RowLink>
               <p className="text-sm text-muted">
                 {a.publisher ? t("automations.publisher", { club: a.publisher.name }) : ""} ·{" "}
                 {triggerName(t, a.trigger)} ·{" "}

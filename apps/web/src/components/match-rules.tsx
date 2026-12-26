@@ -10,6 +10,7 @@ import {
   ruleCard,
   shippedMatchFormat,
 } from "@laganda/shared";
+import { BackLink, foldClass, RowLink, TextLink } from "@laganda/ui/links";
 import { getFormatter, getTranslations } from "next-intl/server";
 
 import { formatReference } from "../server/match-actions.ts";
@@ -46,12 +47,9 @@ export async function RuleForms({ base }: { base: string }) {
           <ul className="space-y-1">
             {CARD_FORMS.filter((f) => f.series === key).map((f) => (
               <li key={f.key}>
-                <a
-                  className="text-accent underline"
-                  href={`${base}?format=${encodeURIComponent(referenceOf(f))}`}
-                >
+                <RowLink href={`${base}?format=${encodeURIComponent(referenceOf(f))}`}>
                   {matchFormatName(t, f)}
-                </a>
+                </RowLink>
               </li>
             ))}
           </ul>
@@ -122,11 +120,7 @@ export async function RuleCardView({
             <button type="submit" className={secondaryButtonClass}>
               {t("matchRules.searchButton")}
             </button>
-            {search ? (
-              <a className="pb-2 text-sm text-accent underline" href={here}>
-                {t("matchRules.backToAll")}
-              </a>
-            ) : null}
+            {search ? <BackLink href={here}>{t("matchRules.backToAll")}</BackLink> : null}
           </form>
           {sections.length === 0 ? <p>{t("matchRules.noMatches")}</p> : null}
           {sections.map((section) => (
@@ -151,9 +145,9 @@ export async function RuleCardView({
                 }),
               })}
             </p>
-            <a className="text-accent underline" href={card.url} rel="noreferrer">
+            <TextLink href={card.url} rel="noreferrer">
               {t("matchRules.official")}
-            </a>
+            </TextLink>
           </footer>
         </>
       ) : (
@@ -161,7 +155,7 @@ export async function RuleCardView({
       )}
       {note?.canManage ? (
         <details>
-          <summary className="cursor-pointer text-accent underline" data-testid="rule-note-edit">
+          <summary className={foldClass} data-testid="rule-note-edit">
             {t("matchRules.note")}
           </summary>
           <ActionForm action="match-rule-note" className="mt-2 space-y-2">

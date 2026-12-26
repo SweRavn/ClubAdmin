@@ -5,6 +5,7 @@
 // queue bypass with its reason and who decided, newest first.
 import { enumKey } from "@laganda/i18n";
 import { formatDateTime, personLabel, PersonName } from "@laganda/ui";
+import { LinkButton, RowLink } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -35,11 +36,6 @@ export default async function ClubWaitlistsPage({ params, searchParams }: Props)
   return (
     <div className="space-y-8" data-testid="club-waitlists">
       <div className="space-y-1">
-        <p className="text-sm text-muted">
-          <a href={`/clubs/${club.id}`} className="underline">
-            {club.name}
-          </a>
-        </p>
         <PageHeading helpTopic="waitlists.manage">{t("waitlist.clubTitle")}</PageHeading>
       </div>
 
@@ -52,9 +48,7 @@ export default async function ClubWaitlistsPage({ params, searchParams }: Props)
             <ul className="divide-y divide-border rounded-lg border border-border">
               {view.groups.map((g) => (
                 <li key={g.id} className="flex flex-wrap items-center gap-3 px-4 py-2">
-                  <a href={`/groups/${g.id}/waitlist`} className="font-medium underline">
-                    {g.name}
-                  </a>
+                  <RowLink href={`/groups/${g.id}/waitlist`}>{g.name}</RowLink>
                   <span className="text-sm text-muted">
                     {g.capacity === null
                       ? t("waitlist.summaryUnlimited", {
@@ -112,9 +106,9 @@ export default async function ClubWaitlistsPage({ params, searchParams }: Props)
           </ul>
         )}
         {view.nextCursor ? (
-          <a href={`/clubs/${club.id}/waitlists?cursor=${view.nextCursor}`} className="underline">
+          <LinkButton href={`/clubs/${club.id}/waitlists?cursor=${view.nextCursor}`}>
             {t("waitlist.more")}
-          </a>
+          </LinkButton>
         ) : null}
       </section>
     </div>

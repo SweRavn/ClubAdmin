@@ -78,13 +78,14 @@ export async function sessionGroups(
     sport: string | null;
     adapted: boolean;
   }>(sql`
-    SELECT s.id AS activity_id, g.id AS group_id, g.sport, g.adapted
+    SELECT s.id AS activity_id, g.id AS group_id, sports.sport, g.adapted
     FROM unnest(${uuidArray([...new Set(activityIds)])}::uuid[]) AS s(id)
     CROSS JOIN LATERAL (
       SELECT ag.group_id FROM public.activity_groups ag
       WHERE ag.club_id = app.current_club_id() AND ag.activity_id = s.id
       ORDER BY ag.group_id LIMIT 1) first
-    JOIN public.groups g ON g.id = first.group_id`);
+    JOIN public.groups g ON g.id = first.group_id
+    LEFT JOIN app.group_sports(app.current_club_id()) sports ON sports.group_id = g.id`);
   return new Map(
     rows.map((r) => [r.activity_id, { groupId: r.group_id, sport: r.sport, adapted: r.adapted }]),
   );
@@ -160,9 +161,10 @@ export async function groupsOn(
     sport: string | null;
     adapted: boolean;
   }>(sql`
-    SELECT gm.person_id, gm.group_id, gm.function, g.sport, g.adapted
+    SELECT gm.person_id, gm.group_id, gm.function, sports.sport, g.adapted
     FROM public.group_memberships gm
     JOIN public.groups g ON g.id = gm.group_id
+    LEFT JOIN app.group_sports(app.current_club_id()) sports ON sports.group_id = g.id
     WHERE gm.club_id = app.current_club_id()
       AND gm.person_id = ANY (${uuidArray([...new Set(ids)])}::uuid[])
       AND gm.valid_from < (${date}::date + 1)

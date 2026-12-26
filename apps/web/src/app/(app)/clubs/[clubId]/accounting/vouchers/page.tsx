@@ -3,17 +3,17 @@
 // page at a time; a new voucher for the keepers of the books.
 import { enumKey } from "@laganda/i18n";
 import { isUuid } from "@laganda/shared";
+import { GoLink, LinkButton, secondaryButtonClass } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {
   accountingAccess,
-  AccountingTabs,
   defaultYear,
   formatDay,
   formatMinor,
   yearLabel,
 } from "../../../../../../components/accounting.tsx";
-import { buttonClass, inputClass } from "../../../../../../components/action-form.tsx";
+import { inputClass } from "../../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { getClub, getFiscalYears, getVouchers } from "../../../../../../server/data.ts";
@@ -52,7 +52,6 @@ export default async function VouchersPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6" data-testid="vouchers-page">
       <PageHeading helpTopic="accounting.vouchers">{t("accounting.vouchers.title")}</PageHeading>
-      <AccountingTabs clubId={club.id} current="vouchers" />
       <FormError code={query.error ?? years.error ?? undefined} />
       {query.deleted ? <Notice>{t("accounting.vouchers.deletedNotice")}</Notice> : null}
       {year ? (
@@ -76,18 +75,18 @@ export default async function VouchersPage({ params, searchParams }: Props) {
                 <option value="posted">{t("accounting.voucherStatuses.posted")}</option>
               </select>
             </label>
-            <button type="submit" className="rounded-md border border-border px-3 py-2 text-sm">
+            <button type="submit" className={secondaryButtonClass}>
               {t("accounting.show")}
             </button>
           </form>
           {access.manage && year.status === "open" ? (
-            <a
+            <LinkButton
               href={`${base}/new?fiscalYearId=${year.id}`}
-              className={buttonClass}
+              look="primary"
               data-testid="new-voucher"
             >
               {t("accounting.vouchers.new")}
-            </a>
+            </LinkButton>
           ) : null}
         </div>
       ) : (
@@ -112,9 +111,9 @@ export default async function VouchersPage({ params, searchParams }: Props) {
                 {page.items.map((v) => (
                   <tr key={v.id} data-testid="voucher-row">
                     <td className="py-2 pr-3">
-                      <a href={`${base}/${v.id}`} className="font-medium text-accent underline">
+                      <GoLink href={`${base}/${v.id}`}>
                         {v.number === null ? `${v.series.code} –` : `${v.series.code}${v.number}`}
-                      </a>
+                      </GoLink>
                     </td>
                     <td className="py-2 pr-3 whitespace-nowrap">{formatDay(v.date, locale)}</td>
                     <td className="py-2 pr-3">
@@ -139,16 +138,15 @@ export default async function VouchersPage({ params, searchParams }: Props) {
         )
       ) : null}
       {page?.nextCursor && year ? (
-        <a
+        <LinkButton
           href={`${base}?${new URLSearchParams({
             fiscalYearId: year.id,
             ...(status ? { status } : {}),
             cursor: page.nextCursor,
           })}`}
-          className="underline"
         >
           {t("common.loadMore")}
-        </a>
+        </LinkButton>
       ) : null}
     </div>
   );

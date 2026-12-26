@@ -6,6 +6,7 @@
 // (server/installation.ts), so it adds no request to a page view.
 
 import { helpHome } from "@laganda/help";
+import { TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { getSource } from "../server/installation.ts";
@@ -13,7 +14,6 @@ import { HostingNotice } from "./hosting-notice.tsx";
 
 export async function Footer() {
   const [t, locale, source] = await Promise.all([getTranslations(), getLocale(), getSource()]);
-  const link = "text-accent underline";
   return (
     <footer className="mt-auto border-t border-border bg-surface">
       <div className="mx-auto max-w-5xl space-y-3 px-4 py-4 text-sm text-muted">
@@ -22,23 +22,22 @@ export async function Footer() {
           {t("footer.philosophy")}
         </p>
         <p className="flex flex-wrap gap-x-4 gap-y-1">
-          <a href="/about" className={link} data-testid="about-link">
+          <TextLink href="/about" data-testid="about-link">
             {t("footer.about")}
-          </a>
-          <a href={helpHome(locale)} className={link} data-testid="help-link">
+          </TextLink>
+          <TextLink href={helpHome(locale)} data-testid="help-link">
             {t("footer.help")}
-          </a>
-          <a href="/privacy" className={link} data-testid="privacy-link">
+          </TextLink>
+          <TextLink href="/privacy" data-testid="privacy-link">
             {t("footer.privacy")}
-          </a>
-          <a
+          </TextLink>
+          <TextLink
             href={source?.url ?? "/api/v1/meta/source"}
-            className={link}
             data-testid="source-link"
             rel="noopener"
           >
             {t("footer.source")}
-          </a>
+          </TextLink>
         </p>
       </div>
     </footer>

@@ -10,6 +10,7 @@ import { randomUUID } from "node:crypto";
 import { enumKey } from "@laganda/i18n";
 import type { ClaimableDrives, MyPayoutAccount } from "@laganda/shared";
 import { formatDateTime, personLabel, RoleBadge } from "@laganda/ui";
+import { Choices, LinkButton, openerClass } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {
@@ -102,21 +103,20 @@ export default async function MyExpensesPage({ searchParams }: Props) {
       {query.accountRemoved ? <Notice>{t("expenses.account.removed")}</Notice> : null}
 
       {names.size > 1 ? (
-        <nav aria-label={t("expenses.chooseClub")} className="space-y-1 text-sm">
+        <div className="space-y-1 text-sm">
           <p className="text-muted">{t("expenses.chooseClub")}</p>
-          <p className="flex flex-wrap gap-3">
+          <Choices aria-label={t("expenses.chooseClub")}>
             {[...names].map(([id, name]) => (
               <a
                 key={id}
                 href={`/me/expenses?clubId=${id}`}
                 aria-current={id === clubId ? "page" : undefined}
-                className={id === clubId ? "font-semibold" : "underline"}
               >
                 {name}
               </a>
             ))}
-          </p>
-        </nav>
+          </Choices>
+        </div>
       ) : null}
       {clubId && !claimable ? (
         <p className="text-sm text-muted">{t("expenses.notInPlan")}</p>
@@ -249,9 +249,9 @@ export default async function MyExpensesPage({ searchParams }: Props) {
           </ul>
         )}
         {page.nextCursor ? (
-          <a href={`/me/expenses?cursor=${page.nextCursor}`} className="text-sm underline">
+          <LinkButton href={`/me/expenses?cursor=${page.nextCursor}`}>
             {t("announcements.more")}
-          </a>
+          </LinkButton>
         ) : null}
       </section>
     </div>
@@ -363,7 +363,7 @@ async function PurchaseForm({
         <ProjectField projects={projects} />
         {line(0)}
         <details>
-          <summary className="cursor-pointer text-sm underline" data-testid="purchase-more">
+          <summary className={openerClass} data-testid="purchase-more">
             {t("expenses.purchase.more")}
           </summary>
           <div className="mt-3 space-y-4">
@@ -478,10 +478,7 @@ async function AccountSection({
             </span>
           </p>
           <details>
-            <summary
-              className="cursor-pointer text-sm underline"
-              data-testid="payout-account-change"
-            >
+            <summary className={openerClass} data-testid="payout-account-change">
               {t("expenses.account.change")}
             </summary>
             <div className="mt-3 space-y-3">

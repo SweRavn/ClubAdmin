@@ -3,6 +3,7 @@
 // restore any; those who manage a group's activities add places and change
 // every place, its distance included (P2.5; P1.6b: only their own). Double
 // bookings in the coming eight weeks for managers.
+import { LinkButton, openerClass, TextLink } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -132,14 +133,10 @@ export default async function LocationsPage({ params, searchParams }: Props) {
                     dateStyle="medium"
                     timeStyle="short"
                   />{" "}
-                  <a href={`/activities/${first.id}`} className="underline">
-                    {first.title}
-                  </a>{" "}
-                  ({first.groups.map((g) => g.name).join(", ")}) ↔{" "}
-                  <a href={`/activities/${second.id}`} className="underline">
-                    {second.title}
-                  </a>{" "}
-                  ({second.groups.map((g) => g.name).join(", ")})
+                  <TextLink href={`/activities/${first.id}`}>{first.title}</TextLink> (
+                  {first.groups.map((g) => g.name).join(", ")}) ↔{" "}
+                  <TextLink href={`/activities/${second.id}`}>{second.title}</TextLink> (
+                  {second.groups.map((g) => g.name).join(", ")})
                 </li>
               )),
             )}
@@ -171,31 +168,30 @@ export default async function LocationsPage({ params, searchParams }: Props) {
               </p>
             ) : null}
             {l.mapUrl ? (
-              <a
+              <TextLink
                 href={l.mapUrl}
-                className="text-sm text-accent underline"
+                className="text-sm"
                 rel="noopener noreferrer"
                 target="_blank"
               >
                 {t("activities.map")}
-              </a>
+              </TextLink>
             ) : null}
             {/* Facility booking (P3.15): how the place is booked. */}
             {permissions.includes("club.facilities.manage") && !l.archived ? (
               <p className="mt-1 text-sm">
-                <a
+                <LinkButton
                   href={`/clubs/${club.id}/facilities/${l.id}/settings`}
-                  className="underline"
                   data-testid="location-booking"
                 >
                   {t("facilities.setUp")}
-                </a>
+                </LinkButton>
               </p>
             ) : null}
             {manages || l.canEdit ? (
               <>
                 <details className="mt-2">
-                  <summary className="cursor-pointer text-sm" data-testid="location-edit">
+                  <summary className={openerClass} data-testid="location-edit">
                     {t("locations.edit")}
                   </summary>
                   <ActionForm action="update-location" className="mt-2 space-y-3">
@@ -224,7 +220,7 @@ export default async function LocationsPage({ params, searchParams }: Props) {
                 {/* P2.7c: an unused place is deleted, one in use is archived instead. */}
                 {l.canDelete && (l.useCount ?? 0) === 0 ? (
                   <details className="mt-2">
-                    <summary className="cursor-pointer text-sm" data-testid="location-delete">
+                    <summary className={openerClass} data-testid="location-delete">
                       {t("locations.delete")}
                     </summary>
                     <ActionForm action="delete-location" className="mt-2 space-y-2">

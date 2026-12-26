@@ -14,11 +14,11 @@ import {
   type TrialBalance,
   type VatReport,
 } from "@laganda/shared";
+import { TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {
   accountingAccess,
-  AccountingTabs,
   centreTree,
   defaultYear,
   formatDay,
@@ -121,7 +121,6 @@ export default async function ReportsPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6" data-testid="reports-page">
       <PageHeading helpTopic="accounting.reports">{t("accounting.reports.title")}</PageHeading>
-      <AccountingTabs clubId={club.id} current="reports" />
       <FormError code={query.error ?? years.error ?? undefined} />
       {year ? (
         <form method="get" className="grid gap-3 sm:grid-cols-4" data-testid="report-form">
@@ -211,9 +210,9 @@ export default async function ReportsPage({ params, searchParams }: Props) {
           </div>
           <p className="text-sm text-muted sm:col-span-4">
             {t("accounting.reports.filtersHint")}{" "}
-            <a href={`/clubs/${club.id}/accounting/objects`} className="underline">
+            <TextLink href={`/clubs/${club.id}/accounting/objects`}>
               {t("accounting.reports.manageObjects")}
-            </a>
+            </TextLink>
           </p>
         </form>
       ) : (
@@ -286,14 +285,12 @@ async function ReportBody({
 }) {
   const t = await getTranslations();
   const ledgerLink = (a: { id: string; number: string; name: string }) => (
-    <a href={ledgerHref(a.id)} className="hover:underline">
+    <TextLink href={ledgerHref(a.id)}>
       {a.number} {a.name}
-    </a>
+    </TextLink>
   );
   const voucherLink = (id: string, label: string) => (
-    <a href={`/clubs/${clubId}/accounting/vouchers/${id}`} className="underline">
-      {label}
-    </a>
+    <TextLink href={`/clubs/${clubId}/accounting/vouchers/${id}`}>{label}</TextLink>
   );
   switch (report) {
     case "trial-balance": {

@@ -3,6 +3,7 @@
 // Unexpected errors inside the app frame. Production hides the message; the
 // digest identifies the error in the server logs.
 
+import { secondaryButtonClass } from "@laganda/ui/look";
 import { type ComponentType, lazy, Suspense } from "react";
 
 import { useClientTexts } from "../../components/client-texts.tsx";
@@ -35,7 +36,7 @@ export default function ErrorBoundary({
           </Suspense>
         </p>
       ) : null}
-      <button type="button" onClick={reset} className="rounded-md border border-border px-3 py-1.5">
+      <button type="button" onClick={reset} className={secondaryButtonClass}>
         {texts.retry}
       </button>
     </div>

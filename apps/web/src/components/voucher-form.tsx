@@ -10,6 +10,7 @@ import type {
   Voucher,
   VoucherSeries,
 } from "@laganda/shared";
+import { openerClass, TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { VOUCHER_FORM_LINES } from "../server/accounting-actions.ts";
@@ -187,7 +188,7 @@ export async function VoucherForm({
         </label>
       ) : null}
       <details className="sm:col-span-6" open={Boolean(value(i, "currency"))}>
-        <summary className="cursor-pointer text-sm">{t("accounting.voucherForm.foreign")}</summary>
+        <summary className={openerClass}>{t("accounting.voucherForm.foreign")}</summary>
         <div className="mt-2 grid gap-2 sm:grid-cols-3">
           <label className="space-y-1">
             <span className="text-sm">{t("accounting.voucherForm.currency")}</span>
@@ -293,13 +294,13 @@ export async function VoucherForm({
       ) : null}
       <p className="text-sm text-muted">
         {t("accounting.voucherForm.missing")}{" "}
-        <a href={`/clubs/${clubId}/accounting/accounts`} className="underline">
+        <TextLink href={`/clubs/${clubId}/accounting/accounts`}>
           {t("accounting.voucherForm.toAccounts")}
-        </a>
+        </TextLink>
         {" · "}
-        <a href={`/clubs/${clubId}/accounting/objects`} className="underline">
+        <TextLink href={`/clubs/${clubId}/accounting/objects`}>
           {t("accounting.voucherForm.toObjects")}
-        </a>
+        </TextLink>
       </p>
       <RowList
         rows={Array.from({ length: VOUCHER_FORM_LINES }, (_, i) => line(i))}

@@ -97,3 +97,9 @@ export async function firstUpcoming(rows: Locator): Promise<Locator> {
   expect(index, "an agenda row that has not started").toBeGreaterThanOrEqual(0);
   return rows.nth(index);
 }
+
+/** Opens a page of a group the way one does: its tab, then its row there. */
+export async function openInGroup(page: Page, tab: string, row: string): Promise<void> {
+  await page.getByTestId(`group-tab-${tab}`).click();
+  await page.getByTestId(`group-row-${row}`).click();
+}

@@ -24,7 +24,8 @@ test("a badge is added to the club's list", async ({ page }) => {
 
 test("given to two at once, by patrol, and one taken back", async ({ page }) => {
   await loginAs(page, PERSONAS.aron, { returnTo: TROOP });
-  await page.getByTestId("group-badges-link").click();
+  // The tab has one page: it leads straight there.
+  await page.getByTestId("group-tab-match").click();
   const form = page.getByTestId("give-badge-form");
   await form.locator('[name="badgeId"]').selectOption({ label: BADGE });
   await form.getByRole("group", { name: "Räven" }).getByLabel("Sofie Dahl").check();
@@ -45,7 +46,7 @@ test("the parent sees the child's badges, and not the group's", async ({ page })
   await expect(badges).toHaveCount(3);
   await expect(badges.filter({ hasText: BADGE })).toContainText("Paddlar en kilometer");
   await page.goto(TROOP);
-  await expect(page.getByTestId("group-badges-link")).toHaveCount(0);
+  await expect(page.getByTestId("group-tab-match")).toHaveCount(0);
   await page.goto(`${TROOP}/badges`);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByTestId("group-badges")).toHaveCount(0);

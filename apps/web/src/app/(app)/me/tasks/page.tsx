@@ -6,6 +6,7 @@
 // and the family's quotas, open shifts and swaps in a club are below.
 import { enumKey } from "@laganda/i18n";
 import { formatDateTime, personLabel } from "@laganda/ui";
+import { Choices, LinkButton } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { ActionForm, secondaryButtonClass } from "../../../../components/action-form.tsx";
@@ -62,17 +63,14 @@ export default async function MyTasksPage({ searchParams }: Props) {
       {query.saved ? <Notice>{t("governing.saved")}</Notice> : null}
       {query.boughtOut ? <Notice>{t("duties.buyout.done")}</Notice> : null}
       {query.buyoutCancelled ? <Notice>{t("duties.buyout.cancelledNotice")}</Notice> : null}
-      <nav className="flex gap-4 text-sm">
-        <a href="/me/tasks" className={status === "open" ? "font-semibold" : "underline"}>
+      <Choices>
+        <a href="/me/tasks" aria-current={status === "open" ? "page" : undefined}>
           {t("tasks.open")}
         </a>
-        <a
-          href="/me/tasks?status=closed"
-          className={status === "closed" ? "font-semibold" : "underline"}
-        >
+        <a href="/me/tasks?status=closed" aria-current={status === "closed" ? "page" : undefined}>
           {t("tasks.closed")}
         </a>
-      </nav>
+      </Choices>
       {page.items.length === 0 ? (
         <p className="text-muted" data-testid="tasks-empty">
           {t("tasks.empty")}
@@ -126,12 +124,9 @@ export default async function MyTasksPage({ searchParams }: Props) {
         </ul>
       )}
       {page.nextCursor ? (
-        <a
-          href={`/me/tasks?status=${status}&cursor=${page.nextCursor}`}
-          className="text-sm underline"
-        >
+        <LinkButton href={`/me/tasks?status=${status}&cursor=${page.nextCursor}`}>
           {t("announcements.more")}
-        </a>
+        </LinkButton>
       ) : null}
 
       {/* Volunteer duties (P2.6): one club at a time. */}
@@ -141,17 +136,17 @@ export default async function MyTasksPage({ searchParams }: Props) {
             {t("duties.title")}
           </h2>
           {dutyClubs.size > 1 ? (
-            <nav className="flex flex-wrap gap-3 text-sm" data-testid="duty-clubs">
+            <Choices data-testid="duty-clubs">
               {[...dutyClubs].map(([id, name]) => (
                 <a
                   key={id}
                   href={`/me/tasks?clubId=${id}`}
-                  className={id === clubId ? "font-semibold" : "underline"}
+                  aria-current={id === clubId ? "page" : undefined}
                 >
                   {name}
                 </a>
               ))}
-            </nav>
+            </Choices>
           ) : null}
           <MyDutiesSection duties={duties} family={family} back={back} />
         </section>

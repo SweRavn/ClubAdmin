@@ -17,6 +17,7 @@ import {
   type z,
 } from "@laganda/shared";
 import { PersonName, RoleBadge } from "@laganda/ui";
+import { openerClass } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./action-form.tsx";
@@ -100,7 +101,7 @@ export async function GuardianRow({
       ) : null}
       {entry.canChangeRights ? (
         <details>
-          <summary className="cursor-pointer text-sm">{t("family.changeRights")}</summary>
+          <summary className={openerClass}>{t("family.changeRights")}</summary>
           <ActionForm action="update-guardian-rights" className="mt-2 space-y-2">
             <input type="hidden" name="guardianshipId" value={entry.guardianshipId} />
             <RightsFields

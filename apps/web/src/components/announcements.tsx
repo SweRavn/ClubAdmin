@@ -15,6 +15,7 @@ import {
   shorten,
 } from "@laganda/shared";
 import { formatDateTime, personLabel } from "@laganda/ui";
+import { LinkButton, RowLink } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./action-form.tsx";
@@ -49,9 +50,7 @@ export async function AnnouncementRow({
             aria-label={t("announcements.unread")}
           />
         ) : null}
-        <a href={announcementHref(a)} className="font-medium underline">
-          {a.title}
-        </a>
+        <RowLink href={announcementHref(a)}>{a.title}</RowLink>
         {a.pinned ? (
           <span className="rounded bg-accent-soft px-1.5 py-0.5 text-xs">
             {t("announcements.pinned")}
@@ -118,11 +117,7 @@ export async function AnnouncementBoardView({
           ))}
         </ul>
       ) : null}
-      {moreHref ? (
-        <a href={moreHref} className="text-sm underline">
-          {t("announcements.more")}
-        </a>
-      ) : null}
+      {moreHref ? <LinkButton href={moreHref}>{t("announcements.more")}</LinkButton> : null}
     </div>
   );
 }

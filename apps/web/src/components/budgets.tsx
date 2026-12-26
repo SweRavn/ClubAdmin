@@ -13,6 +13,7 @@ import type {
   BudgetVersionRef,
 } from "@laganda/shared";
 import { budgetMonths } from "@laganda/shared";
+import { GoLink, openerClass } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
@@ -72,38 +73,6 @@ export async function VersionStatus({ version }: { version: BudgetVersionRef }) 
   );
 }
 
-export async function BudgetTabs({
-  clubId,
-  current,
-}: {
-  clubId: string;
-  current: "overview" | "categories" | null;
-}) {
-  const t = await getTranslations();
-  const tabs = [
-    ["overview", `/clubs/${clubId}/budget`],
-    ["categories", `/clubs/${clubId}/budget/categories`],
-  ] as const;
-  return (
-    <nav aria-label={t("budgets.title")} className="flex flex-wrap gap-4 border-b border-border">
-      {tabs.map(([key, href]) => (
-        <a
-          key={key}
-          href={href}
-          aria-current={key === current ? "page" : undefined}
-          className={
-            key === current
-              ? "border-b-2 border-accent pb-2 font-medium"
-              : "pb-2 text-muted hover:text-fg"
-          }
-        >
-          {t(`budgets.tabs.${key}`)}
-        </a>
-      ))}
-    </nav>
-  );
-}
-
 /** Empty rows at first for accounts that have no line yet: with no lines at all, and otherwise. */
 const NEW_ROWS = { none: 3, some: 1 } as const;
 
@@ -137,7 +106,7 @@ export async function BudgetRows({
   const rest = items.filter((i) => !shown.includes(i));
   const monthFields = (n: number, line: BudgetLine | undefined, label: string) => (
     <details className="col-span-full text-sm">
-      <summary className="cursor-pointer py-1 text-accent underline">
+      <summary className={openerClass}>
         {line?.months ? t("budgets.monthsSet") : t("budgets.monthsOpen")}
       </summary>
       <div className="mt-1 grid grid-cols-3 gap-2 sm:grid-cols-6">
@@ -335,13 +304,7 @@ export async function FollowUpTable({
                     data-testid="follow-up-line"
                   >
                     <th scope="row" className="break-words py-1.5 text-left font-normal">
-                      {to ? (
-                        <a href={to} className="text-accent underline">
-                          {label}
-                        </a>
-                      ) : (
-                        label
-                      )}
+                      {to ? <GoLink href={to}>{label}</GoLink> : label}
                     </th>
                     {figures(line)}
                   </tr>

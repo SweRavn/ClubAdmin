@@ -6,7 +6,7 @@ guides: member 65, leader 65
 screens: /me/tasks, /groups/[groupId]/duties
 keywords: buy-out, kiosk, quota, fee, shift
 related: claim-expense
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 The group decides how many shifts each player does, and whether they can be bought out.
@@ -23,7 +23,7 @@ A shift you are on is free for someone else once you have paid. That is possible
 
 ## For those who plan the shifts {#plan}
 
-On the group’s page “Volunteer duties” you set the price, how many days before the shift it is possible and whether the money goes to the team’s cash desk. Without a price, shifts cannot be bought out. The club may have a highest price.
+On the group’s page, under the tab “Activities” and “Volunteer duties”, you set the price, how many days before the shift it is possible and whether the money goes to the team’s cash desk. Without a price, shifts cannot be bought out. The club may have a highest price.
 
 Has someone paid you in cash? Open “Enter a buy-out paid another way” and save it. The shift then counts at once.
 

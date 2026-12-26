@@ -7,14 +7,14 @@ permissions: club.expenses.pay, club.expenses.attest, group.expenses.attest
 screens: /clubs/[clubId]/payouts, /clubs/[clubId]/payouts/new, /clubs/[clubId]/payouts/[batchId], /clubs/[clubId]/payouts/[batchId]/payments, /clubs/[clubId]/expenses
 keywords: utbetaling, betalingsfil, pain.001, bankfil, attestering, nettbank
 related: claim-expense
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 Et utlegg går gjennom to par hender: én attesterer det, og noen betaler det ut. Ingen kan gjøre noe av det med sitt eget utlegg.
 
 ## Attester {#attest}
 
-1. Åpne «Utlegg til attestering».
+1. Åpne «Utlegg». Det som venter, står under «Utlegg til attestering».
 2. Kontroller linjene og åpne kvitteringen.
 3. Har laget en lagkasse, kan du velge «Belast lagkassen». Da bærer laget kostnaden når utlegget betales ut.
 4. Velg «Attester», eller avslå med en grunn som medlemmet får se.
@@ -25,7 +25,7 @@ Fører klubben regnskapet i {product}, bokføres utlegget på gruppens kostnadss
 
 ## Lag en utbetaling {#new}
 
-1. Åpne «Utbetalinger» og velg «Ny utbetaling».
+1. Åpne «Utlegg», velg fanen «Utbetalinger» og så «Ny utbetaling».
 2. Velg hvordan det skal betales, og hvilken dag. Velg «Vis» hvis du har endret noe.
 3. Gå gjennom listen. Alle utlegg for samme person blir én betaling. Fjern haken for det som skal vente.
 4. Velg «Opprett utbetalingen». Ingen penger er sendt ennå.

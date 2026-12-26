@@ -49,38 +49,6 @@ export function defaultYear<Y extends Pick<FiscalYear, "status" | "startsOn">>(
   return sorted.find((y) => y.status === "open") ?? sorted[0] ?? null;
 }
 
-const TABS = ["overview", "vouchers", "reports", "accounts", "objects"] as const;
-
-export async function AccountingTabs({
-  clubId,
-  current,
-}: {
-  clubId: string;
-  current: (typeof TABS)[number];
-}) {
-  const t = await getTranslations();
-  const href = (tab: (typeof TABS)[number]) =>
-    `/clubs/${clubId}/accounting${tab === "overview" ? "" : `/${tab}`}`;
-  return (
-    <nav aria-label={t("accounting.title")} className="flex flex-wrap gap-4 border-b border-border">
-      {TABS.map((tab) => (
-        <a
-          key={tab}
-          href={href(tab)}
-          aria-current={tab === current ? "page" : undefined}
-          className={
-            tab === current
-              ? "border-b-2 border-accent pb-2 font-medium"
-              : "pb-2 text-muted hover:text-fg"
-          }
-        >
-          {t(enumKey("accounting.tabs", tab))}
-        </a>
-      ))}
-    </nav>
-  );
-}
-
 /** Account, cost centre and project: what each answers (the chart's and the objects' pages). */
 export async function DimensionsExplained() {
   const t = await getTranslations("accounting.dimensions");

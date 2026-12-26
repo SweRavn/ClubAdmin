@@ -5,6 +5,7 @@
 import { helpAddress } from "@laganda/help";
 import { enumKey } from "@laganda/i18n";
 import { formatDateTime, PersonName } from "@laganda/ui";
+import { TextLink } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
@@ -35,9 +36,7 @@ export default async function ProtectedMembersPage({ params }: Props) {
       <PageHeading helpTopic="protection.members">{t("protection.protectedMembers")}</PageHeading>
       <p className="text-muted">{t("protection.protectedMembersIntro")}</p>
       <p className="text-sm">
-        <a href={helpAddress(locale, "protected-identity")} className="underline">
-          {t("protection.help")}
-        </a>
+        <TextLink href={helpAddress(locale, "protected-identity")}>{t("protection.help")}</TextLink>
       </p>
       {register.items.length === 0 ? (
         <p className="text-muted">{t("protection.protectedEmpty")}</p>
@@ -49,9 +48,9 @@ export default async function ProtectedMembersPage({ params }: Props) {
               className="flex flex-wrap items-center gap-3 px-4 py-3"
               data-testid="protected-member"
             >
-              <a href={`/people/${m.person.id}?clubId=${club.id}`}>
+              <TextLink href={`/people/${m.person.id}?clubId=${club.id}`}>
                 <PersonName person={m.person} protectedLabel={protectedLabel} />
-              </a>
+              </TextLink>
               {m.protection ? (
                 <span className="text-sm text-muted">
                   {t(enumKey("protection.sources", m.protection.source))}

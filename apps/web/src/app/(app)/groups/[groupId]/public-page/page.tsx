@@ -3,6 +3,7 @@
 // page, one tap each, among what the club allows. A children's team shows
 // names or times, never both.
 import { PUBLIC_INTRODUCTION_MAX, PUBLIC_SHOWS } from "@laganda/shared";
+import { LinkButton, TextLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../../components/action-form.tsx";
@@ -47,9 +48,9 @@ export default async function GroupPublicPageSettings({ params, searchParams }: 
         <p data-testid="team-page-state">
           {visible ? (
             <>
-              <a href={address} className="break-all text-accent underline">
+              <TextLink href={address} className="break-all">
                 {address}
-              </a>{" "}
+              </TextLink>{" "}
               <Copy text={siteUrl(address)} what={tAll("forms.address")} />
             </>
           ) : page.siteOn ? (
@@ -105,9 +106,9 @@ export default async function GroupPublicPageSettings({ params, searchParams }: 
                 {item.key === "squad" && page.squad && !item.blockedBy ? (
                   <p className="text-sm" data-testid="squad-count">
                     {t("team.squadCount", page.squad)}{" "}
-                    <a href={`/groups/${groupId}/consents`} className="text-accent underline">
+                    <LinkButton href={`/groups/${groupId}/consents`}>
                       {t("team.toConsents")}
-                    </a>
+                    </LinkButton>
                   </p>
                 ) : null}
               </div>
@@ -139,9 +140,7 @@ export default async function GroupPublicPageSettings({ params, searchParams }: 
             {t("team.posts.title")}
           </h2>
           <p>
-            <a href={`/groups/${groupId}/public-posts`} className="text-accent underline">
-              {t("team.posts.link")}
-            </a>
+            <LinkButton href={`/groups/${groupId}/public-posts`}>{t("team.posts.link")}</LinkButton>
           </p>
           <p>{t("team.posts.members")}</p>
           <p className="text-sm text-muted">{t("team.posts.membersHint")}</p>

@@ -5,6 +5,7 @@
 // permission: whoever may not do something sees which permission it takes.
 import { enumKey } from "@laganda/i18n";
 import { type ClubDetail, type ClubSetupStep, type SeriesKind, UI_LOCALES } from "@laganda/shared";
+import { LinkButton, TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
@@ -21,6 +22,7 @@ import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./act
 import { clubProfile, ClubProfileChoice, ProfileFacts } from "./activity-profiles.tsx";
 import { AdministratorsBanner } from "./administrators-banner.tsx";
 import { ClubMatchSettings, ClubPictureSettings } from "./club-switches.tsx";
+import { ActivitySelect } from "./group-activity.tsx";
 import { permissionName } from "./roles.ts";
 import { SeasonForm } from "./season-form.tsx";
 
@@ -55,9 +57,7 @@ const Text = ({ children, muted }: { children: ReactNode; muted?: boolean }) => 
 /** A link with a line about what is behind it. */
 const Item = ({ href, label, hint }: { href: string; label: string; hint?: string }) => (
   <li>
-    <a href={href} className="text-accent underline">
-      {label}
-    </a>
+    <TextLink href={href}>{label}</TextLink>
     {hint ? <span className="block text-sm text-muted">{hint}</span> : null}
   </li>
 );
@@ -73,9 +73,7 @@ async function NeedsPermission({
     <p className="max-w-prose text-sm text-muted" data-testid="setup-needs-permission">
       {t("clubSetup.permission", { permission: permissionName(t, permission) })}{" "}
       {permissions.has("club.roles.read") ? (
-        <a href={`/clubs/${club.id}/roles`} className="underline">
-          {t("clubSetup.giveRole")}
-        </a>
+        <LinkButton href={`/clubs/${club.id}/roles`}>{t("clubSetup.giveRole")}</LinkButton>
       ) : null}
     </p>
   );
@@ -111,9 +109,7 @@ async function LanguageStep({ club, here }: StepProps) {
       <Text muted>{t("clubSetup.steps.language.country", { country })}</Text>
       <Text muted>
         {t("clubSetup.steps.language.timeZone", { timeZone: club.timeZone })}{" "}
-        <a href={`/clubs/${club.id}/settings`} className="underline">
-          {t("clubSettings.title")}
-        </a>
+        <LinkButton href={`/clubs/${club.id}/settings`}>{t("clubSettings.title")}</LinkButton>
       </Text>
     </div>
   );
@@ -129,9 +125,9 @@ async function ActivityStep({ club, here }: StepProps) {
       {profile ? <ProfileFacts content={profile.content} /> : null}
       <Text muted>{t("clubSetup.steps.activity.several")}</Text>
       <p>
-        <a href={`/clubs/${club.id}/activity-profiles`} className="text-sm underline">
+        <LinkButton href={`/clubs/${club.id}/activity-profiles`}>
           {t("clubSetup.steps.activity.more")}
-        </a>
+        </LinkButton>
       </p>
     </div>
   );
@@ -173,9 +169,9 @@ async function YearStep({ club, permissions }: StepProps) {
           <Text>{t("clubSetup.steps.year.accounting")}</Text>
           {permissions.has("club.accounting.read") ? (
             <p>
-              <a href={`/clubs/${club.id}/accounting`} className="underline">
+              <LinkButton href={`/clubs/${club.id}/accounting`}>
                 {t("administration.accounting")}
-              </a>
+              </LinkButton>
             </p>
           ) : (
             <NeedsPermission
@@ -194,7 +190,11 @@ async function YearStep({ club, permissions }: StepProps) {
 const FIRST_KINDS = ["team", "training_group", "board", "committee", "section", "other"] as const;
 
 async function GroupsStep({ club, here, permissions }: StepProps) {
-  const [t, groups] = await Promise.all([getTranslations(), getClubGroups(club.id)]);
+  const [t, groups, profiles] = await Promise.all([
+    getTranslations(),
+    getClubGroups(club.id),
+    permissions.has("club.groups.create") ? getActivityProfiles(club.id, false) : null,
+  ]);
   const active = groups.filter((g) => !g.archived);
   return (
     <div className="space-y-4">
@@ -222,6 +222,7 @@ async function GroupsStep({ club, here, permissions }: StepProps) {
               ))}
             </select>
           </label>
+          {profiles ? <ActivitySelect clubId={club.id} list={profiles} /> : null}
           <button type="submit" className={secondaryButtonClass} data-testid="setup-group-add">
             {t("clubSetup.steps.groups.add")}
           </button>
@@ -237,9 +238,7 @@ async function GroupsStep({ club, here, permissions }: StepProps) {
           <ul className="flex flex-wrap gap-2" data-testid="setup-group-list">
             {active.map((g) => (
               <li key={g.id} className="rounded-md border border-border px-3 py-1.5">
-                <a href={`/groups/${g.id}`} className="underline">
-                  {g.name}
-                </a>{" "}
+                <TextLink href={`/groups/${g.id}`}>{g.name}</TextLink>{" "}
                 <span className="text-sm text-muted">{t(enumKey("kinds", g.kind))}</span>
               </li>
             ))}

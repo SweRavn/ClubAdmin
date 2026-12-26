@@ -10,6 +10,7 @@ import { randomUUID } from "node:crypto";
 import { enumKey } from "@laganda/i18n";
 import type { DutyShift, MyDuties, PersonSummary } from "@laganda/shared";
 import { personLabel, RoleBadge } from "@laganda/ui";
+import { LinkButton, openerClass } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./action-form.tsx";
@@ -114,9 +115,7 @@ export async function ShiftSignUp({
         // P2.8: not offered without the club's background check; why, and where to see it.
         <p className="text-sm" data-testid="duty-needs-check">
           {t("duties.needsCheck")}{" "}
-          <a href="/me/background-checks" className="underline">
-            {t("backgroundChecks.mineTitle")}
-          </a>
+          <LinkButton href="/me/background-checks">{t("backgroundChecks.mineTitle")}</LinkButton>
         </p>
       ) : shift.filled < shift.needed ? (
         <ActionForm action="duty-signup" className="flex flex-wrap items-end gap-2">
@@ -333,13 +332,13 @@ async function BuyOut({ quota, clubId, back }: { quota: MyQuota; clubId: string;
             })}
           </span>
           {b.paymentRequestId ? (
-            <a
+            <LinkButton
               href={`/me/payments/${clubId}/${b.paymentRequestId}`}
-              className={buttonClass}
+              look="primary"
               data-testid="duty-buyout-pay"
             >
               {t("payments.pay")}
-            </a>
+            </LinkButton>
           ) : null}
           <ActionForm action="duty-buyout-cancel">
             <input type="hidden" name="clubId" value={clubId} />
@@ -353,7 +352,7 @@ async function BuyOut({ quota, clubId, back }: { quota: MyQuota; clubId: string;
       ))}
       {offered ? (
         <details data-testid="duty-buyout">
-          <summary className="cursor-pointer underline" data-testid="duty-buyout-show">
+          <summary className={openerClass} data-testid="duty-buyout-show">
             {t("duties.buyout.title")}
           </summary>
           <ActionForm

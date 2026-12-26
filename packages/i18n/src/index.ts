@@ -10,8 +10,11 @@ export {
 export * from "./messages.ts";
 export {
   activityKindName,
+  activityName,
   copiedProfile,
   fieldValueText,
+  matchFormChoiceName,
+  matchFormName,
   profileChoiceName,
   profileFieldName,
   profileKindName,

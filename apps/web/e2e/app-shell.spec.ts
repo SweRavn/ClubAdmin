@@ -39,14 +39,18 @@ async function asPersona(
 const nadia = (page: Page) => page.locator(`[data-person-id="${PERSONAS.nadia.id}"]`);
 
 test.describe("protected identity on IK Norrbacka F2015", () => {
-  const url = `/groups/${GROUPS.iknF2015}`;
+  const start = `/groups/${GROUPS.iknF2015}`;
+  const url = `${start}/members`;
 
   test("Liam (member of the club, not of the group) does not see Nadia", async ({ browser }) => {
     const page = await asPersona(browser, PERSONAS.liam);
-    await page.goto(url);
-    await expect(page.getByTestId("group-name")).toContainText("F");
-    await expect(nadia(page)).toHaveCount(0);
-    await expect(page.locator("main")).not.toContainText("Nadia");
+    for (const path of [start, url]) {
+      await page.goto(path);
+      await expect(page.getByTestId("page-header")).toContainText("F");
+      await expect(nadia(page)).toHaveCount(0);
+      await expect(page.locator("main")).not.toContainText("Nadia");
+    }
+    await expect(page.getByTestId("roster-hidden")).toBeVisible();
     await page.context().close();
   });
 
@@ -183,7 +187,7 @@ test("Anna views as Elsa and as Oskar, then as herself", async ({ browser }) => 
   await expect(page.getByTestId("my-groups")).toContainText("IK Norrbacka");
   await expect(page.getByTestId("my-groups")).not.toContainText("Strandvikens");
   // The API sees Oskar: the roster of his own team is open to him.
-  await page.goto(`/groups/${GROUPS.iknP2012}`);
+  await page.goto(`/groups/${GROUPS.iknP2012}/members`);
   await expect(page.locator(`[data-person-id="${PERSONAS.oskar.id}"]`).first()).toBeVisible();
 
   await Promise.all([
@@ -266,7 +270,7 @@ test("the chosen club's menu stays until another choice is made", async ({ brows
 test("a roster longer than a page loads the next page on request", async ({ browser }) => {
   // Anna manages Strandviken; F2017 has 13 members and a guest from Minivolley (P2.10).
   const page = await asPersona(browser, PERSONAS.anna);
-  await page.goto(`/groups/${GROUPS.svkF2017}?limit=10`);
+  await page.goto(`/groups/${GROUPS.svkF2017}/members?limit=10`);
   const roster = page.getByTestId("group-members");
   await expect(roster.locator("li")).toHaveCount(10);
   // The button is server-rendered: a click before `next dev` has hydrated the
@@ -378,6 +382,8 @@ test("no serious accessibility violations (axe)", async ({ browser }) => {
     `/clubs/${CLUBS.ikn}`,
     `/clubs/${CLUBS.ikn}/groups`,
     `/groups/${GROUPS.iknF2015}`,
+    `/groups/${GROUPS.iknF2015}/activities`,
+    `/groups/${GROUPS.iknF2015}/members`,
     `/people/${PERSONAS.erik.id}?clubId=${CLUBS.ikn}`,
     "/me/profile",
     "/me/sessions",

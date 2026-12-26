@@ -4,12 +4,13 @@
 // outcome, an earlier version or empty) and says who adopts it.
 import { enumKey } from "@laganda/i18n";
 import { ADOPTION_BODIES } from "@laganda/shared";
+import { GoLink, LinkButton, openerClass } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { formatDay } from "../../../../../components/accounting.tsx";
 import { ActionForm, buttonClass, inputClass } from "../../../../../components/action-form.tsx";
-import { budgetAccess, BudgetTabs, VersionStatus } from "../../../../../components/budgets.tsx";
+import { budgetAccess, VersionStatus } from "../../../../../components/budgets.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { TapChoice } from "../../../../../components/tap-choice.tsx";
@@ -67,7 +68,6 @@ export default async function BudgetsPage({ params, searchParams }: Props) {
         <PageHeading helpTopic="budgets.club">{t("budgets.title")}</PageHeading>
         <p className="max-w-prose text-sm text-muted">{t("budgets.intro")}</p>
       </div>
-      <BudgetTabs clubId={clubId} current="overview" />
       <FormError code={query.error} />
       {query.saved ? <Notice>{t("budgets.saved")}</Notice> : null}
       {query.deleted ? <Notice>{t("budgets.deleted")}</Notice> : null}
@@ -93,33 +93,25 @@ export default async function BudgetsPage({ params, searchParams }: Props) {
                 <ul className="flex flex-wrap gap-2">
                   {b.versions.map((v) => (
                     <li key={v.id}>
-                      <a
-                        href={`${base}/versions/${v.id}`}
-                        className="inline-block py-1 underline"
-                        data-testid="budget-version"
-                      >
+                      <GoLink href={`${base}/versions/${v.id}`} data-testid="budget-version">
                         <VersionStatus version={v} />
-                      </a>
+                      </GoLink>
                     </li>
                   ))}
                 </ul>
                 <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
                   {followed ? (
-                    <a
+                    <LinkButton
                       href={`${base}/versions/${followed.id}/follow-up`}
-                      className="text-accent underline"
                       data-testid="budget-follow-up"
                     >
                       {t("budgets.followUp")}
-                    </a>
+                    </LinkButton>
                   ) : null}
                   {latest && previous ? (
-                    <a
-                      href={`${base}/compare?a=${previous.id}&b=${latest.id}`}
-                      className="text-accent underline"
-                    >
+                    <LinkButton href={`${base}/compare?a=${previous.id}&b=${latest.id}`}>
                       {t("budgets.compare.link")}
-                    </a>
+                    </LinkButton>
                   ) : null}
                 </p>
               </li>
@@ -128,9 +120,7 @@ export default async function BudgetsPage({ params, searchParams }: Props) {
         </ul>
       )}
       {page.nextCursor ? (
-        <a href={`${base}?cursor=${page.nextCursor}`} className="text-accent underline">
-          {t("budgets.more")}
-        </a>
+        <LinkButton href={`${base}?cursor=${page.nextCursor}`}>{t("budgets.more")}</LinkButton>
       ) : null}
       {access.manage ? (
         <section className="space-y-3" aria-labelledby="budget-new">
@@ -151,9 +141,7 @@ export default async function BudgetsPage({ params, searchParams }: Props) {
               </select>
             </label>
             <details>
-              <summary className="cursor-pointer py-1 text-sm text-accent underline">
-                {t("budgets.create.more")}
-              </summary>
+              <summary className={openerClass}>{t("budgets.create.more")}</summary>
               <div className="mt-2 space-y-3">
                 <label className="block space-y-1">
                   <span className="text-sm font-medium">{t("budgets.create.name")}</span>

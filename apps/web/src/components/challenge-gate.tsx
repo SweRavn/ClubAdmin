@@ -4,6 +4,7 @@
 // puzzle and the page loads again with the proof. A second challenge (the
 // proof was used up by a reload) waits for a tap, so it never loops.
 import type { Challenge } from "@laganda/shared";
+import { buttonClass } from "@laganda/ui/look";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -43,11 +44,7 @@ export function ChallengeGate({
     <div className="space-y-2" data-testid="challenge-gate">
       <p role="status">{state === "failed" ? texts.failed : texts.working}</p>
       {state === "working" ? null : (
-        <button
-          type="button"
-          className="rounded-md bg-accent px-4 py-2 text-sm text-accent-fg"
-          onClick={() => void start()}
-        >
+        <button type="button" className={buttonClass} onClick={() => void start()}>
           {texts.retry}
         </button>
       )}

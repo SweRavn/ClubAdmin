@@ -8,6 +8,7 @@
 // per club and page).
 import type { CarpoolSummary } from "@laganda/shared";
 import { formatDateTime, personLabel } from "@laganda/ui";
+import { quietButtonClass } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { ActionForm } from "./action-form.tsx";
@@ -115,7 +116,7 @@ export async function RideButtons({
                 <input type="hidden" name="bookingId" value={b.id} />
                 <button
                   type="submit"
-                  className="underline"
+                  className={quietButtonClass}
                   data-testid={`ride-cancel-${b.direction}`}
                 >
                   {t("carpool.cancel")}
@@ -139,7 +140,7 @@ export async function RideButtons({
                 <input type="hidden" name="alsoReturn" value="on" />
                 <button
                   type="submit"
-                  className="w-full rounded px-2 py-1 text-left text-sm hover:bg-surface"
+                  className="min-h-11 w-full rounded px-2 py-1 text-left text-sm hover:bg-surface"
                   data-testid="ride-book"
                 >
                   {rideLabel(carpool, o, timeZone, locale, texts)}

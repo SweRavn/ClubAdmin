@@ -6,7 +6,7 @@ guides: member 65, leader 65
 screens: /me/tasks, /groups/[groupId]/duties
 keywords: friköp, friköpt, kiosk, passkrav, avgift, arbetspass
 related: claim-expense
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 Gruppen bestämmer hur många pass varje spelare ska göra, och om det går att köpa loss dem.
@@ -23,7 +23,7 @@ Ett pass ni är uppsatta på blir ledigt för någon annan när ni har betalat. 
 
 ## För den som planerar passen {#plan}
 
-På gruppens sida ”Arbetspass” sätter du priset, hur många dagar före passet det går och om pengarna går till lagkassan. Utan pris går det inte att köpa loss pass. Föreningen kan ha ett högsta pris.
+På gruppens sida, under fliken ”Aktiviteter” och ”Arbetspass”, sätter du priset, hur många dagar före passet det går och om pengarna går till lagkassan. Utan pris går det inte att köpa loss pass. Föreningen kan ha ett högsta pris.
 
 Har någon betalat till dig kontant? Öppna ”För in ett friköp som är betalt på annat sätt” och spara det. Då räknas passet direkt.
 

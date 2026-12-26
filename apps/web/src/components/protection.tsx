@@ -6,6 +6,7 @@
 import { enumKey } from "@laganda/i18n";
 import type { ProfileViewEntry, ProtectionState } from "@laganda/shared";
 import { formatDateTime, personLabel, PersonName } from "@laganda/ui";
+import { LinkButton, openerClass } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, secondaryButtonClass } from "./action-form.tsx";
@@ -42,7 +43,7 @@ export async function ProtectionControls({
       </p>
       {!protection.canChangeGlobal ? null : !protection.global ? (
         <details className="rounded-md border border-border p-3">
-          <summary className="cursor-pointer font-medium" data-testid={`${testId}-on`}>
+          <summary className={openerClass} data-testid={`${testId}-on`}>
             {t("protection.turnOn")}
           </summary>
           <div className="mt-2 space-y-2 text-sm">
@@ -142,12 +143,12 @@ export async function ClubProtectionPanel({
             {protection.club ? t("protection.removeClubProtection") : t("protection.protectInClub")}
           </button>
         </ActionForm>
-        <a
+        <LinkButton
           href={`/clubs/${clubId}/profile-views?personId=${personId}`}
-          className="self-center text-sm underline"
+          className="self-center"
         >
           {t("protection.memberViews")}
-        </a>
+        </LinkButton>
       </div>
     </section>
   );

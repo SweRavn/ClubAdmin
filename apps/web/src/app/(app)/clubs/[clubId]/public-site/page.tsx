@@ -10,6 +10,7 @@ import {
   PUBLIC_SQUADS,
   PUBLIC_THEMES,
 } from "@laganda/shared";
+import { LinkButton, quietButtonClass, RowLink, TextLink } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -96,13 +97,9 @@ export default async function PublicSiteSettingsPage({ params, searchParams }: P
             </h2>
             {settings.on ? (
               <p>
-                <a
-                  href={address}
-                  className="break-all text-accent underline"
-                  data-testid="site-link"
-                >
+                <TextLink href={address} className="break-all" data-testid="site-link">
                   {address}
-                </a>{" "}
+                </TextLink>{" "}
                 <Copy text={siteUrl(address)} what={tAll("forms.address")} />
               </p>
             ) : (
@@ -282,7 +279,7 @@ export default async function PublicSiteSettingsPage({ params, searchParams }: P
               {settings.logo ? (
                 <ActionForm action="public-site-remove-logo">
                   {club}
-                  <button type="submit" className="text-sm text-accent underline">
+                  <button type="submit" className={quietButtonClass}>
                     {t("logo.remove")}
                   </button>
                 </ActionForm>
@@ -419,12 +416,9 @@ export default async function PublicSiteSettingsPage({ params, searchParams }: P
               <ul className="divide-y divide-border">
                 {settings.groups.map((g) => (
                   <li key={g.id} className="flex flex-wrap items-center gap-3 py-2">
-                    <a
-                      href={`/groups/${g.id}/public-page`}
-                      className="min-w-0 flex-1 text-accent underline"
-                    >
+                    <RowLink href={`/groups/${g.id}/public-page`} className="min-w-0 flex-1">
                       {g.name}
-                    </a>
+                    </RowLink>
                     <ActionForm action="public-mark">
                       {club}
                       <input type="hidden" name="item" value="groups" />
@@ -452,9 +446,7 @@ export default async function PublicSiteSettingsPage({ params, searchParams }: P
               <>
                 <p className="text-sm">{t("posts.text")}</p>
                 <p>
-                  <a href={`/clubs/${clubId}/public-posts`} className="text-accent underline">
-                    {t("posts.open")}
-                  </a>
+                  <LinkButton href={`/clubs/${clubId}/public-posts`}>{t("posts.open")}</LinkButton>
                 </p>
               </>
             ) : null}

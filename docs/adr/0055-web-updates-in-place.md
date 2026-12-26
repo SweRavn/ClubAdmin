@@ -118,6 +118,38 @@ svaret"), while the mobile app answers with one tap. About 190 actions on
    (`components/copy-button.tsx`). It copies only what the page already shows
    that person, never for a person with protected identity, and it is not
    there where it cannot work (no JavaScript, no clipboard).
+12. **The look says what happens** (2026-12-26). The same kind of thing looks
+   the same everywhere:
+
+   | Look | Meaning | Examples |
+   |---|---|---|
+   | Tabs below the heading | to another part of the same thing | Activities, Members, Money |
+   | Button | does or begins something; at most one filled on a page | New activity, Save |
+   | Row with an arrow | choose in a list; the whole row can be pressed | Administration, My profile, the team's cash desk |
+   | "Mer" menu | what one seldom does | History |
+   | Underlined text | only links inside a text or among facts, and people's names | "the club's rules for fees" |
+
+   And what follows from it: a name with an arrow (`GoLink`) is the row of a
+   table or a tree, where the whole row cannot be pressed; pills (`Choices`)
+   choose what the list below them shows; a small button without a border
+   (`quietButtonClass`) is for dense rows, such as a chat message; a button
+   with a small triangle (`openerClass`) opens an editor in its place;
+   "‹ name" (`BackLink`) leads to what a page belongs to where the
+   breadcrumbs do not.
+
+   Everything with parts has the same top (`PageHeader`): its name, one line
+   of facts, the buttons and "Mer" to the right, the tabs below. The parts of
+   an activity, a series and an event are in `thing-header.tsx`, a group's in
+   `group-header.tsx`, a club's (which are also its entries in the main menu)
+   in `sections.ts`; each shows only what the person may open. A new page
+   gets its place there, not a link of its own on another page. On a phone
+   the tabs and the menu scroll sideways within themselves, never the page,
+   and start with the current one in view. "Mer" is the browser's own
+   popover, so all of it works without JavaScript.
+
+   The looks are in `packages/ui/src/links.tsx` and `links.css`. The lint
+   rule `laganda/navigation-look` refuses an underline or a hand-made button
+   anywhere else; the public club pages keep the club's own theme.
 
 **Consequences.** One client component and a JSON answer from the BFF
 action route; Playwright tests check that the page did not reload (a marker

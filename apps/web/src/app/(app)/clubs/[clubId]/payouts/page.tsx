@@ -5,10 +5,10 @@
 // accounts masked.
 import { enumKey } from "@laganda/i18n";
 import { RoleBadge } from "@laganda/ui";
+import { LinkButton, RowLink } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { buttonClass } from "../../../../../components/action-form.tsx";
 import { money } from "../../../../../components/billing.tsx";
 import { calendarDate } from "../../../../../components/cash-desks.tsx";
 import { FormError } from "../../../../../components/form-error.tsx";
@@ -49,14 +49,14 @@ export default async function PayoutsPage({ params, searchParams }: Props) {
         <>
           <div className="flex flex-wrap items-center gap-4">
             {access.pay ? (
-              <a href={`${base}/new`} className={buttonClass} data-testid="payout-new">
+              <LinkButton href={`${base}/new`} look="primary" data-testid="payout-new">
                 {t("payouts.new")}
-              </a>
+              </LinkButton>
             ) : null}
             {access.expenses ? (
-              <a href={`/clubs/${clubId}/expenses?status=approved`} className="text-sm underline">
+              <LinkButton href={`/clubs/${clubId}/expenses?status=approved`}>
                 {t("payouts.approvedClaims")}
-              </a>
+              </LinkButton>
             ) : null}
           </div>
           {page.items.length === 0 ? (
@@ -68,9 +68,7 @@ export default async function PayoutsPage({ params, searchParams }: Props) {
               {page.items.map((b) => (
                 <li key={b.id} className="space-y-1 p-3" data-testid="payout-batch">
                   <p className="flex flex-wrap items-center gap-2">
-                    <a href={`${base}/${b.id}`} className="font-medium underline">
-                      {b.label}
-                    </a>
+                    <RowLink href={`${base}/${b.id}`}>{b.label}</RowLink>
                     <span className="tabular-nums">{money(locale, b.totalMinor, b.currency)}</span>
                     <RoleBadge
                       tone={b.status === "sent" ? "accent" : "neutral"}
@@ -89,9 +87,9 @@ export default async function PayoutsPage({ params, searchParams }: Props) {
             </ul>
           )}
           {page.nextCursor ? (
-            <a href={`${base}?cursor=${page.nextCursor}`} className="text-sm underline">
+            <LinkButton href={`${base}?cursor=${page.nextCursor}`}>
               {t("announcements.more")}
-            </a>
+            </LinkButton>
           ) : null}
         </>
       )}

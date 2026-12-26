@@ -7,6 +7,7 @@
 import { enumKey } from "@laganda/i18n";
 import { GROUP_FUNCTIONS } from "@laganda/shared";
 import { personLabel, PersonName } from "@laganda/ui";
+import { quietButtonClass } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -16,6 +17,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { GroupActivityLine } from "../../../../../components/group-activity.tsx";
 import { LiveSearch, SubmitWithoutScript } from "../../../../../components/live-search.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { roleName } from "../../../../../components/roles.ts";
@@ -106,12 +108,8 @@ export default async function ManageGroupPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-8" data-testid="group-manage">
       <div className="space-y-2">
-        <p className="text-sm text-muted">
-          <a href={`/groups/${group.id}`} className="underline">
-            {group.name}
-          </a>
-        </p>
         <PageHeading helpTopic="groups.members">{t("groupAdmin.title")}</PageHeading>
+        <GroupActivityLine group={group} />
         <FormError code={query.error} />
         {query.owner === "added" ? <Notice>{t("groupAdmin.ownerAdded")}</Notice> : null}
         {query.owner === "removed" ? <Notice>{t("groupAdmin.ownerRemoved")}</Notice> : null}
@@ -236,7 +234,7 @@ export default async function ManageGroupPage({ params, searchParams }: Props) {
                           <input type="hidden" name="membershipId" value={ms.id} />
                           <button
                             type="submit"
-                            className="text-sm text-accent underline"
+                            className={quietButtonClass}
                             data-testid="end-membership"
                           >
                             {t("groupAdmin.end")}

@@ -6,14 +6,14 @@ guides: member 50, leader 50
 screens: /clubs/[clubId]/facilities, /booking-requests/[requestId], /me/bookings, /groups/[groupId]/bookings
 keywords: hall, pitch, rent, party, booking, sports hall, cancellation
 related: manage-bookings
-updated: 2026-12-24
+updated: 2026-12-26
 ---
 
 You book on the web. The facilities are not in the app yet.
 
 ## Ask for a time {#ask}
 
-1. Choose the club and open “Facilities”. There you see which times are taken.
+1. Choose the club, open “Calendar” and choose the tab “Facilities”. There you see which times are taken.
 2. Fill in who the time is for, which space and when under “Book a time”. You can also choose “Free” in the day's calendar.
 3. Choose “See if the time is free”. If it is taken, you often get suggestions under “Nearest free times”.
 4. Say what you will do and choose “Send the request”. If the button says “Book”, you get the time at once.
@@ -31,7 +31,7 @@ Everyone in the club sees which group has a time and what it is for. If you rent
 
 ## The answer {#answer}
 
-You get a message when someone has answered. The group's bookings are under “Bookings of places” on the group's page, and your own under “My bookings”.
+You get a message when someone has answered. The group's bookings are on the group's page, under the tab “Activities”, “Bookings of places”, and your own under “My bookings”.
 
 If only some of the weeks are free, you may get “Partly booked”. Then you see which dates are yours. If nobody has answered when the time starts, it says “No answer in time”.
 

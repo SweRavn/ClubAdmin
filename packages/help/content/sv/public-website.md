@@ -7,7 +7,7 @@ permissions: club.public_pages.manage, group.public_page.manage
 screens: /clubs/[clubId]/public-site, /groups/[groupId]/public-page
 keywords: hemsida, webbsida, publik, trupp, logotyp, samtycke, ta bort namn
 related: write-for-website, protected-identity, roles
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 Webbplatsen kan läsas av alla på internet, utan inloggning. Den är avstängd tills någon i föreningen slår på den.
@@ -55,7 +55,7 @@ Vuxna visas med hela namnet, barn bara med förnamn. I en trupp visas också tr�
 
 Du behöver behörigheten ”Hantera lagets sida”.
 
-1. Öppna laget och välj ”Lagets sida”.
+1. Öppna laget, välj fliken ”Inställningar” och sedan ”Lagets sida”.
 2. Välj ”Visas” eller ”Visas inte” vid ledare, trupp, resultat, kommande matcher och träningstider. Står det att föreningen inte har tillåtit något? Prata med den som sköter webbplatsen.
 3. Skriv gärna något under ”Kort om laget”. Skriv inga barns namn där.
 

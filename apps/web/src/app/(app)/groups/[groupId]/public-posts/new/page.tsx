@@ -3,6 +3,7 @@
 // its match; an announcement may be the start of a post, to be rewritten.
 import { isUuid, type PublicPostKind, uuidv7 } from "@laganda/shared";
 import { formatDateTime } from "@laganda/ui";
+import { RowLink } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
@@ -49,11 +50,6 @@ export default async function NewGroupPostPage({ params, searchParams }: Props) 
   return (
     <div className="max-w-3xl space-y-6">
       <div className="space-y-2">
-        <p className="text-sm">
-          <a href={`/groups/${groupId}/public-posts`} className="text-accent underline">
-            {t("title")}
-          </a>
-        </p>
         <PageHeading helpTopic="public-site.posts">{t(`new.${kind}`)}</PageHeading>
         <FormError code={query.error} />
         {from ? <Notice>{t("fromAnnouncementHint")}</Notice> : null}
@@ -105,13 +101,12 @@ async function ChooseMatch({ groupId }: { groupId: string }) {
         <ul className="divide-y divide-border rounded-lg border border-border bg-raised px-4">
           {matches.map((m) => (
             <li key={m.id} className="py-3">
-              <a
+              <RowLink
                 href={`/groups/${groupId}/public-posts/new?kind=match_report&activityId=${m.id}`}
-                className="text-accent underline"
                 data-testid="report-match"
               >
                 {m.opponent ?? m.title}
-              </a>{" "}
+              </RowLink>{" "}
               <span className="text-sm text-muted">
                 {formatDateTime(m.startsAt, { locale, timeZone, dateStyle: "medium" })}
               </span>

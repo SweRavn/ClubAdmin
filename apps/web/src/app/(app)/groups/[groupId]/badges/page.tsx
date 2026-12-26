@@ -2,6 +2,7 @@
 // A group's badges (P3.23 part C, ADR 0073): its leaders give one to several
 // at once, by patrol where the group is divided, and see who has which.
 import { personLabel, PersonName } from "@laganda/ui";
+import { LinkButton, quietButtonClass, TextLink } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -54,9 +55,7 @@ export default async function GroupBadgesPage({ params, searchParams }: Props) {
       <div className="space-y-1">
         <PageHeading helpTopic="badges.award">{t("badges.title")}</PageHeading>
         <p className="text-sm">
-          <a href={`/clubs/${group.clubId}/badges`} className="underline">
-            {t("badges.all")}
-          </a>
+          <LinkButton href={`/clubs/${group.clubId}/badges`}>{t("badges.all")}</LinkButton>
         </p>
       </div>
       <FormError code={query.error} />
@@ -133,9 +132,9 @@ export default async function GroupBadgesPage({ params, searchParams }: Props) {
             <ul className="divide-y divide-border rounded-lg border border-border bg-raised">
               {have.map(({ person, award }) => (
                 <li key={award.id} className="flex flex-wrap items-center gap-3 px-3 py-1.5">
-                  <a href={`/people/${person.id}?clubId=${group.clubId}`} className="underline">
+                  <TextLink href={`/people/${person.id}?clubId=${group.clubId}`}>
                     <PersonName avatar="xs" person={person} protectedLabel={protectedLabel} />
-                  </a>
+                  </TextLink>
                   <span className="text-sm text-muted">
                     {date.format(new Date(`${award.awardedOn}T00:00:00Z`))}
                   </span>
@@ -144,7 +143,7 @@ export default async function GroupBadgesPage({ params, searchParams }: Props) {
                     <input type="hidden" name="awardId" value={award.id} />
                     <button
                       type="submit"
-                      className="text-sm underline"
+                      className={quietButtonClass}
                       aria-label={t("badges.takeBackFrom", {
                         badge: badge.name,
                         name: personLabel(person),

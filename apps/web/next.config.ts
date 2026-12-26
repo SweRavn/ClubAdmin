@@ -26,7 +26,9 @@ const config: NextConfig = {
   // Do not write an AGENTS.md into the app directory.
   agentRules: false,
   // forbidden() for API 403s (the forbidden page).
-  experimental: { authInterrupts: true },
+  // @laganda/ui is imported from its parts: from the index, every page loads
+  // the menu and the club switcher again.
+  experimental: { authInterrupts: true, optimizePackageImports: ["@laganda/ui"] },
   // A help page and the index as JSON beside the page itself (P3.14): one
   // address cannot be both a page and a file, so the files have a route of their own.
   rewrites() {

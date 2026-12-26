@@ -5,6 +5,7 @@ import { helpAddress } from "@laganda/help";
 import { enumKey } from "@laganda/i18n";
 import { GUARDIANSHIP_KINDS, MEMBERSHIP_TYPES, PICTURE_REMOVAL_REASONS } from "@laganda/shared";
 import { personLabel, PersonName, RoleBadge } from "@laganda/ui";
+import { LinkButton, openerClass, TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {
@@ -191,7 +192,7 @@ export default async function PersonPage({ params, searchParams }: Props) {
       {/* Profile pictures (P3.3): a leader takes the picture away in the club, with a reason. */}
       {profile.pictureRemoval && profile.person.picture && profile.club ? (
         <details className="space-y-2" data-testid="take-away-picture">
-          <summary className="cursor-pointer text-sm">{t("pictures.takeAway.title")}</summary>
+          <summary className={openerClass}>{t("pictures.takeAway.title")}</summary>
           <p className="text-sm text-muted">{t("pictures.takeAway.intro")}</p>
           <ActionForm action="take-away-picture" className="flex flex-wrap gap-2">
             <input type="hidden" name="personId" value={personId} />
@@ -224,13 +225,13 @@ export default async function PersonPage({ params, searchParams }: Props) {
       ) : null}
       {profile.person.protected ? (
         <p className="text-sm">
-          <a href={helpAddress(locale, "protected-identity")} className="underline">
+          <TextLink href={helpAddress(locale, "protected-identity")}>
             {t("protection.help")}
-          </a>
+          </TextLink>
         </p>
       ) : null}
       {rows.length > 0 ? (
-        <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1">
+        <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-1 break-words">
           {rows.map((row) => (
             <div key={row.key} className="contents" data-field={row.key}>
               <dt className="text-muted">{row.label}</dt>
@@ -253,7 +254,7 @@ export default async function PersonPage({ params, searchParams }: Props) {
       {/* The same people change the name: the person, or a guardian acting for them. */}
       {profile.contactEditable === "self" ? (
         <details className="space-y-3" data-testid="edit-name" open={query.saved === "name"}>
-          <summary className="cursor-pointer font-medium">{t("profileForm.nameTitle")}</summary>
+          <summary className={openerClass}>{t("profileForm.nameTitle")}</summary>
           {query.saved === "name" ? <Notice>{t("profileForm.nameSaved")}</Notice> : null}
           <NameForm person={profile.person} own={personId === me.personId} />
         </details>
@@ -262,7 +263,7 @@ export default async function PersonPage({ params, searchParams }: Props) {
           for them, or the club's registrars (second factor). */}
       {profile.contactEditable ? (
         <details className="space-y-3" data-testid="edit-contact">
-          <summary className="cursor-pointer font-medium">{t("contact.edit")}</summary>
+          <summary className={openerClass}>{t("contact.edit")}</summary>
           <ContactForm
             personId={personId}
             phone={profile.phone}
@@ -282,9 +283,9 @@ export default async function PersonPage({ params, searchParams }: Props) {
           <ul className="space-y-1">
             {profile.club.groups.map((g) => (
               <li key={g.groupId} className="flex flex-wrap items-center gap-2">
-                <a href={`/groups/${g.groupId}`} className="text-accent underline">
+                <TextLink href={`/groups/${g.groupId}`}>
                   {groupNames.get(g.groupId) ?? g.groupId}
-                </a>
+                </TextLink>
                 {g.functions.map((fn) => (
                   <RoleBadge key={fn} label={t(enumKey("functions", fn))} />
                 ))}
@@ -427,7 +428,7 @@ export default async function PersonPage({ params, searchParams }: Props) {
             </ul>
           )}
           <details>
-            <summary className="cursor-pointer" data-testid="open-club-guardian">
+            <summary className={openerClass} data-testid="open-club-guardian">
               {t("family.club.add")}
             </summary>
             <div className="mt-3 space-y-4">
@@ -588,9 +589,9 @@ export default async function PersonPage({ params, searchParams }: Props) {
             protection={profile.protection}
             ward={profile.person.id !== me.personId}
           />
-          <a href={`/people/${personId}/access-log`} className="text-sm underline">
+          <LinkButton href={`/people/${personId}/access-log`}>
             {t("protection.accessLogOf")}
-          </a>
+          </LinkButton>
         </section>
       ) : null}
       {profile.club && feePayer && feePayer.candidates.length > 0 ? (

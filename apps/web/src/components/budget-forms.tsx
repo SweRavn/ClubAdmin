@@ -3,6 +3,7 @@
 // agenda (P3.10): who adopted it, which papers to make, and the papers.
 import { enumKey } from "@laganda/i18n";
 import { ADOPTION_BODIES, type AdoptionBody, BUDGET_PAPER_KINDS } from "@laganda/shared";
+import { LinkButton, TextLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { getBudgetPapers } from "../server/data.ts";
@@ -97,13 +98,13 @@ export async function BudgetPapers({
         <li key={p.id} data-ready={p.renderedAt ? "true" : "false"}>
           {p.renderedAt ? (
             <>
-              <a href={`/clubs/${clubId}/documents/${p.documentId}`} className="underline">
+              <TextLink href={`/clubs/${clubId}/documents/${p.documentId}`}>
                 {p.documentName}
-              </a>{" "}
+              </TextLink>{" "}
               (
-              <a href={downloadHref(clubId, p.documentId)} className="text-accent underline">
+              <LinkButton href={downloadHref(clubId, p.documentId)}>
                 {t("budgets.papers.open")}
-              </a>
+              </LinkButton>
               )
             </>
           ) : (

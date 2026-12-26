@@ -3,6 +3,7 @@
 // sets) per player, least played first. For the team's coaches. The period
 // defaults to the team's season.
 import { PersonName } from "@laganda/ui";
+import { LinkButton } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { buttonClass, inputClass } from "../../../../../components/action-form.tsx";
@@ -44,11 +45,6 @@ export default async function PlayingTimePage({ params, searchParams }: Props) {
 
   return (
     <div className="space-y-6">
-      <p className="text-sm text-muted">
-        <a href={`/groups/${group.id}`} className="underline">
-          {group.name}
-        </a>
-      </p>
       <PageHeading helpTopic="matches.playing-time">{t("matches.season.title")}</PageHeading>
       <form method="get" className="flex flex-wrap items-end gap-3" data-testid="season-period">
         {(["from", "to"] as const).map((name) => (
@@ -119,12 +115,11 @@ export default async function PlayingTimePage({ params, searchParams }: Props) {
         </div>
       )}
       {summary.nextCursor ? (
-        <a
+        <LinkButton
           href={`/groups/${group.id}/playing-time?from=${period.from}&to=${period.to}&cursor=${summary.nextCursor}`}
-          className="text-sm underline"
         >
           {t("matches.season.more")}
-        </a>
+        </LinkButton>
       ) : null}
     </div>
   );

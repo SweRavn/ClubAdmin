@@ -12,11 +12,11 @@ import {
   YEAR_LOCK_RULES,
 } from "@laganda/shared";
 import { PersonName } from "@laganda/ui";
+import { GoLink, LinkButton, openerClass } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {
   accountingAccess,
-  AccountingTabs,
   formatDay,
   yearLabel,
   YearStatus,
@@ -74,10 +74,11 @@ export default async function AccountingPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-8" data-testid="accounting-page">
       <div className="space-y-1">
-        <PageHeading helpTopic="accounting.overview">{t("accounting.title")}</PageHeading>
+        <PageHeading helpTopic="accounting.overview" tabs={settings.page?.enabled === true}>
+          {t("accounting.title")}
+        </PageHeading>
         <p className="text-muted">{t("accounting.intro")}</p>
       </div>
-      {settings.page?.enabled ? <AccountingTabs clubId={club.id} current="overview" /> : null}
       <FormError code={query.error} />
       {notice ? <Notice>{notice}</Notice> : null}
       {imported && imported.length === 4 ? (
@@ -179,7 +180,6 @@ async function NotOn({ clubId }: { clubId: string }) {
   const giving = (roles?.items ?? []).filter(
     (r) => r.scope === "club" && r.permissions.includes(permission),
   );
-  const link = "inline-block text-accent underline";
   return (
     <section
       className="max-w-prose space-y-3"
@@ -222,13 +222,12 @@ async function NotOn({ clubId }: { clubId: string }) {
       {givesRoles ? (
         <>
           {giving.length > 0 ? <p>{t("accounting.off.self")}</p> : null}
-          <a
+          <LinkButton
             href={`/clubs/${clubId}/roles${giving.length > 0 ? "/matrix" : ""}`}
-            className={link}
             data-testid="accounting-give-role"
           >
             {t(giving.length > 0 ? "accounting.off.give" : "accounting.off.openRoles")}
-          </a>
+          </LinkButton>
         </>
       ) : (
         <p>{t("accounting.off.ask")}</p>
@@ -312,12 +311,7 @@ async function Years({
             className="flex flex-wrap items-center gap-3 py-2"
             data-testid="fiscal-year"
           >
-            <a
-              href={`/clubs/${clubId}/accounting/years/${y.id}`}
-              className="font-medium text-accent underline"
-            >
-              {yearLabel(y)}
-            </a>
+            <GoLink href={`/clubs/${clubId}/accounting/years/${y.id}`}>{yearLabel(y)}</GoLink>
             <span className="text-sm text-muted">
               {formatDay(y.startsOn, locale)} – {formatDay(y.endsOn, locale)} · {y.currency} ·{" "}
               {t(enumKey("accounting.methods", y.method))}
@@ -328,12 +322,9 @@ async function Years({
                 {t("accounting.lockedThrough", { date: formatDay(y.lockedThrough, locale) })}
               </span>
             ) : null}
-            <a
-              href={`/clubs/${clubId}/accounting/vouchers?fiscalYearId=${y.id}`}
-              className="text-sm underline"
-            >
+            <LinkButton href={`/clubs/${clubId}/accounting/vouchers?fiscalYearId=${y.id}`}>
               {t("accounting.tabs.vouchers")}
-            </a>
+            </LinkButton>
           </li>
         ))}
       </ul>
@@ -356,7 +347,7 @@ async function NewYear({
     `${Number(day.slice(0, 4)) + years_}${day.slice(4)}`;
   return (
     <details className="space-y-3">
-      <summary className="cursor-pointer font-medium">{t("accounting.newYear")}</summary>
+      <summary className={openerClass}>{t("accounting.newYear")}</summary>
       <ActionForm
         action="accounting-create-year"
         className="grid gap-3 sm:grid-cols-2"
@@ -451,7 +442,7 @@ async function SieImport({ clubId, years }: { clubId: string; years: readonly Fi
   if (open.length === 0) return null;
   return (
     <details className="space-y-3">
-      <summary className="cursor-pointer font-medium">{t("accounting.sie.importTitle")}</summary>
+      <summary className={openerClass}>{t("accounting.sie.importTitle")}</summary>
       <p className="text-sm text-muted">
         {t("accounting.sie.importIntro", { size: Math.round(SIE_IMPORT_MAX_BYTES / 1000) })}
       </p>

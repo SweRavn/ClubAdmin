@@ -20,7 +20,8 @@ const titles = (page: Page) =>
 
 test("a work with its sheet music", async ({ page }) => {
   await loginAs(page, PERSONAS.britt, { returnTo: `/groups/${GROUPS.strandkoren}` });
-  await page.getByTestId("group-works-link").click();
+  // The tab has one page: it leads straight there.
+  await page.getByTestId("group-tab-match").click();
   await expect(page.getByTestId("work")).toHaveCount(6);
   const form = page.getByTestId("new-work-form");
   await form.locator('[name="title"]').fill(TITLE);

@@ -5,6 +5,7 @@
 // note to the club), block one found harmful (pauses every installation)
 // or lift the block.
 import { enumKey } from "@laganda/i18n";
+import { BackLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../../components/action-form.tsx";
@@ -42,9 +43,7 @@ export default async function AppletReviewPage({ params, searchParams }: Props) 
   return (
     <div className="space-y-6" data-testid="applet-review-detail">
       <p className="text-sm">
-        <a href="/ops/applet-reviews" className="text-accent underline">
-          {t("automations.review.title")}
-        </a>
+        <BackLink href="/ops/applet-reviews">{t("automations.review.title")}</BackLink>
       </p>
       <div>
         <h1 className="text-2xl font-semibold">{localized(applet.name, locale)}</h1>

@@ -6,6 +6,7 @@
 // existing clubs (decision 6).
 import { profileName } from "@laganda/i18n";
 import { REQUIRED_TEMPLATE_ROLES, SHIPPED_PROFILES } from "@laganda/shared";
+import { BackLink, foldClass } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {
@@ -59,9 +60,7 @@ export default async function ClubTypePage({ params, searchParams }: Props) {
   return (
     <div className="space-y-8" data-testid="club-type-page">
       <div className="space-y-1">
-        <a href="/ops/club-types" className="text-sm underline">
-          {t("clubTypes.title")}
-        </a>
+        <BackLink href="/ops/club-types">{t("clubTypes.title")}</BackLink>
         <h1 className="text-2xl font-semibold">{lang(type.names)}</h1>
         <p className="text-sm text-muted">{t("clubTypes.decision6")}</p>
       </div>
@@ -152,7 +151,7 @@ export default async function ClubTypePage({ params, searchParams }: Props) {
               className="rounded-lg border border-border bg-raised p-4"
               data-testid="club-type-role"
             >
-              <summary className="cursor-pointer">
+              <summary className={foldClass}>
                 <span className="font-semibold">
                   {roleName(t, locale, { scope: r.scope, templateKey: r.key, names: r.names })}
                 </span>{" "}

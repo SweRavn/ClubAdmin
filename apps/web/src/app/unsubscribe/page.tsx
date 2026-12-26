@@ -6,6 +6,7 @@
 // which category the link is for.
 import { enumKey } from "@laganda/i18n";
 import { NOTIFICATION_CATEGORIES } from "@laganda/shared";
+import { LinkButton } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { buttonClass } from "../../components/action-form.tsx";
@@ -56,9 +57,9 @@ export default async function UnsubscribePage({ searchParams }: Props) {
         </form>
       )}
       <p>
-        <a href="/me/notifications/settings" className="underline">
+        <LinkButton href="/me/notifications/settings">
           {t("notifications.unsubscribe.settings")}
-        </a>
+        </LinkButton>
       </p>
     </main>
   );

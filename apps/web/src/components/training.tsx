@@ -18,6 +18,7 @@ import {
   type TrainingVersion,
   videoHost,
 } from "@laganda/shared";
+import { quietButtonClass, TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
@@ -129,13 +130,7 @@ export function TrainingCredits({ credits, t }: { credits: readonly TrainingCred
           });
           return (
             <li key={c.sharedVersionId}>
-              {c.url ? (
-                <a href={c.url} className="underline">
-                  {line}
-                </a>
-              ) : (
-                line
-              )}
+              {c.url ? <TextLink href={c.url}>{line}</TextLink> : line}
               {c.changed ? `, ${t("training.creditChanged")}` : null}
             </li>
           );
@@ -197,15 +192,14 @@ function ExerciseBody({
         <ul className="space-y-1 text-sm">
           {content.videos.map((video, i) => (
             <li key={i}>
-              <a
+              <TextLink
                 href={video.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-accent underline"
                 data-testid="training-video"
               >
                 {t("training.video", { host: videoHost(video.url) })}
-              </a>
+              </TextLink>
               {video.caption ? ` ${video.caption}` : null}
             </li>
           ))}
@@ -582,7 +576,7 @@ function BlockRow({
               type="submit"
               name="useNewer"
               value={index}
-              className="text-accent underline"
+              className={quietButtonClass}
               data-testid="block-use-newer"
             >
               {t("training.useNewer")}
