@@ -6,7 +6,7 @@ guides: leader 85, administrator 62, member 95
 screens: /groups/[groupId]/public-posts, /groups/[groupId]/public-posts/new, /clubs/[clubId]/public-posts, /clubs/[clubId]/public-posts/new, /public-posts/[postId]
 keywords: matchreferat, blogg, nyhet, inlägg, bild, foto, sudda ansikte, publicera, godkänna
 related: public-website, protected-identity
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 Du kan berätta om matcher och annat som händer i laget på föreningens öppna webbplats. Alla på internet kan läsa det som är publicerat.
@@ -19,7 +19,7 @@ Det unga skriver läses alltid av en vuxen innan det publiceras. Ingen vuxen kan
 
 ## Skriv ett inlägg {#write}
 
-1. Öppna laget och välj ”Matchreferat och inlägg”.
+1. Öppna laget, välj fliken ”Aktiviteter” och sedan ”Matchreferat och inlägg”.
 2. Välj ”Skriv ett matchreferat” eller ”Skriv ett inlägg”. Ett matchreferat börjar du enklast på matchens sida. Resultatet kommer med av sig självt, om laget visar sina resultat.
 3. Skriv en rubrik och en text. Med smileyn vid fältet lägger du in en emoji. Välj ”Spara och gå vidare”.
 4. Lägg till bilder om du vill.

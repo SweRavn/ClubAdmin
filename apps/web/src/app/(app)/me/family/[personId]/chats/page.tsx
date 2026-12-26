@@ -3,6 +3,7 @@
 // rule 6): which chats the child is in and who is in them, never the
 // messages. Joining a chat (visibly to everyone in it) is on the chat's page.
 import { formatDateTime, PersonName } from "@laganda/ui";
+import { LinkButton } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { ChatRow } from "../../../../../../components/chat-parts.tsx";
@@ -28,9 +29,7 @@ export default async function WardChatsPage({ params }: Props) {
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted">
-        <a href="/me/family" className="underline">
-          {t("family.title")}
-        </a>
+        <LinkButton href="/me/family">{t("family.title")}</LinkButton>
       </p>
       <PageHeading
         helpTopic="chat.child"

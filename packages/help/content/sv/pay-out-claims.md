@@ -7,21 +7,21 @@ permissions: club.expenses.pay, club.expenses.attest, group.expenses.attest
 screens: /clubs/[clubId]/payouts, /clubs/[clubId]/payouts/new, /clubs/[clubId]/payouts/[batchId], /clubs/[clubId]/payouts/[batchId]/payments, /clubs/[clubId]/expenses
 keywords: utbetalning, betalfil, pain.001, bankfil, attest, internetbank
 related: claim-expense
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 Ett utlägg går genom två par händer: en attesterar det, och någon betalar ut det. Ingen kan göra något av det med sitt eget utlägg.
 
 ## Attestera {#attest}
 
-1. Öppna ”Utlägg att attestera”.
+1. Öppna ”Utlägg”. Det som väntar står under ”Utlägg att attestera”.
 2. Kontrollera raderna och öppna kvittot.
 3. Har laget en lagkassa kan du välja ”Belasta lagkassan”. Då bär laget kostnaden när utlägget betalas ut.
 4. Välj ”Attestera”, eller avslå med ett skäl som medlemmen får se.
 
 ## Gör en utbetalning {#new}
 
-1. Öppna ”Utbetalningar” och välj ”Ny utbetalning”.
+1. Öppna ”Utlägg”, välj fliken ”Utbetalningar” och sedan ”Ny utbetalning”.
 2. Välj hur det ska betalas och vilken dag. Välj ”Visa” om du har ändrat något.
 3. Gå igenom listan. Alla utlägg för samma person blir en betalning. Bocka ur det som ska vänta.
 4. Välj ”Skapa utbetalningen”. Inga pengar har gått än.

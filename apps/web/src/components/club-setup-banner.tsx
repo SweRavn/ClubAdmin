@@ -2,10 +2,11 @@
 // On the club page, for those who run a new club: the guide (ADR 0087), until
 // it is finished or hidden.
 import { CLUB_SETUP_STEPS } from "@laganda/shared";
+import { LinkButton, quietButtonClass } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { getClubSetup } from "../server/data.ts";
-import { ActionForm, buttonClass } from "./action-form.tsx";
+import { ActionForm } from "./action-form.tsx";
 
 export async function ClubSetupBanner({ clubId }: { clubId: string }) {
   const [t, setup] = await Promise.all([getTranslations(), getClubSetup(clubId)]);
@@ -21,20 +22,20 @@ export async function ClubSetupBanner({ clubId }: { clubId: string }) {
       </h2>
       <p>{t("clubSetup.banner")}</p>
       <div className="flex flex-wrap items-center gap-3">
-        <a
+        <LinkButton
           href={`/clubs/${clubId}/setup`}
-          className={buttonClass}
+          look="primary"
           data-testid="club-setup-banner-open"
         >
           {t(setup.done.length > 0 ? "clubSetup.continue" : "clubSetup.start")}
-        </a>
+        </LinkButton>
         <span className="text-sm">
           {t("clubSetup.progress", { done: setup.done.length, total: CLUB_SETUP_STEPS.length })}
         </span>
         <ActionForm action="club-setup-state">
           <input type="hidden" name="clubId" value={clubId} />
           <input type="hidden" name="state" value="dismissed" />
-          <button type="submit" className="text-sm underline" data-testid="club-setup-hide">
+          <button type="submit" className={quietButtonClass} data-testid="club-setup-hide">
             {t("clubSetup.dismiss")}
           </button>
         </ActionForm>

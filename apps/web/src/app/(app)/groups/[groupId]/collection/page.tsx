@@ -9,6 +9,7 @@
 import { enumKey } from "@laganda/i18n";
 import { GENDER_CATEGORIES } from "@laganda/shared";
 import { RoleBadge } from "@laganda/ui";
+import { RowLink } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -70,11 +71,6 @@ export default async function CollectionPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6" data-testid="collection-page">
       <div className="space-y-2">
-        <p className="text-sm text-muted">
-          <a href={`/groups/${group.id}`} className="underline">
-            {group.name}
-          </a>
-        </p>
         <PageHeading helpTopic="groups.sections">
           {t("sections.collectionHeading", { group: group.name })}
         </PageHeading>
@@ -110,12 +106,7 @@ export default async function CollectionPage({ params, searchParams }: Props) {
           >
             {shown.groups.map((g) => (
               <li key={g.id} className="flex flex-wrap items-center gap-2">
-                <a
-                  href={`/groups/${g.id}`}
-                  className="text-accent underline-offset-2 hover:underline"
-                >
-                  {g.name}
-                </a>
+                <RowLink href={`/groups/${g.id}`}>{g.name}</RowLink>
                 <RoleBadge label={t(enumKey("kinds", g.kind))} />
               </li>
             ))}

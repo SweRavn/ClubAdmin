@@ -10,6 +10,7 @@ import type {
   Voucher,
   VoucherSeries,
 } from "@laganda/shared";
+import { openerClass } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { VOUCHER_FORM_LINES } from "../server/accounting-actions.ts";
@@ -181,7 +182,7 @@ export async function VoucherForm({
         />
       </label>
       <details className="sm:col-span-6" open={Boolean(value(i, "currency"))}>
-        <summary className="cursor-pointer text-sm">{t("accounting.voucherForm.foreign")}</summary>
+        <summary className={openerClass}>{t("accounting.voucherForm.foreign")}</summary>
         <div className="mt-2 grid gap-2 sm:grid-cols-3">
           <label className="space-y-1">
             <span className="text-sm">{t("accounting.voucherForm.currency")}</span>

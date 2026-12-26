@@ -2,6 +2,7 @@
 // An activity's training plan (P3.13 part B), whole, for its leaders: read,
 // printed and changed here. A change is for this activity only; its series
 // keeps its plan.
+import { LinkButton, openerClass } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -33,11 +34,6 @@ export default async function ActivityTrainingPlanPage({ params, searchParams }:
   const open = plans.items.length === 0 || Boolean(query.edit ?? query.q);
   return (
     <article className="space-y-6" data-testid="training-plan-page">
-      <p className="text-sm print:hidden">
-        <a href={`/activities/${activityId}`} className="text-accent underline">
-          {t("training.plan.backToActivity")}
-        </a>
-      </p>
       <div className="space-y-1">
         <PageHeading helpTopic="training.plan">{t("training.plan.title")}</PageHeading>
         <p>
@@ -85,7 +81,7 @@ export default async function ActivityTrainingPlanPage({ params, searchParams }:
           data-stays-open
           data-testid="training-plan-change"
         >
-          <summary className="cursor-pointer font-medium">
+          <summary className={openerClass}>
             {t(plans.items.length > 0 ? "training.plan.change" : "training.plan.choose")}
           </summary>
           <div className="mt-3 space-y-4">
@@ -122,13 +118,12 @@ export default async function ActivityTrainingPlanPage({ params, searchParams }:
             ) : null}
             {activity.seriesId ? (
               <p className="text-sm">
-                <a
+                <LinkButton
                   href={`/activity-series/${activity.seriesId}/training-plan`}
-                  className="text-accent underline"
                   data-testid="training-plan-series"
                 >
                   {t("training.plan.changeSeries")}
-                </a>
+                </LinkButton>
               </p>
             ) : null}
           </div>

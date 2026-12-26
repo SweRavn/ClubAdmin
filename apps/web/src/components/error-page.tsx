@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { LinkButton } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 export async function ErrorPage({
@@ -24,9 +25,7 @@ export async function ErrorPage({
       <h1 className="text-2xl font-semibold">{title}</h1>
       <p className="text-muted">{text}</p>
       <p>
-        <a href="/" className="text-accent underline">
-          {t("common.backHome")}
-        </a>
+        <LinkButton href="/">{t("common.backHome")}</LinkButton>
       </p>
     </Outer>
   );

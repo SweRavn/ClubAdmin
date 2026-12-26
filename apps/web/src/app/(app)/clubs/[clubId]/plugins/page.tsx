@@ -7,6 +7,7 @@
 // data) and which hosts it calls are shown before it is turned on.
 import { enumKey } from "@laganda/i18n";
 import type { ClubPlugin } from "@laganda/shared";
+import { foldClass, LinkButton } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -54,9 +55,7 @@ export default async function PluginsPage({ params, searchParams }: Props) {
         <PluginCard key={p.id} plugin={p} clubId={club.id} />
       ))}
       {permissions.includes("club.grants.read") ? (
-        <a href={`/clubs/${club.id}/grants`} className="text-accent underline">
-          {t("grants.title")}
-        </a>
+        <LinkButton href={`/clubs/${club.id}/grants`}>{t("grants.title")}</LinkButton>
       ) : null}
     </div>
   );
@@ -88,7 +87,7 @@ async function PluginCard({ plugin, clubId }: { plugin: ClubPlugin; clubId: stri
         {plugin.capabilities.map((c) => t(enumKey("plugins.capabilities", c))).join(", ")}
       </p>
       <details className="text-sm">
-        <summary className="cursor-pointer">{t("plugins.dataTitle")}</summary>
+        <summary className={foldClass}>{t("plugins.dataTitle")}</summary>
         <ul className="mt-1 list-disc pl-5">
           {plugin.data.map((d) => (
             <li key={d}>{t(enumKey("plugins.dataFields", d))}</li>

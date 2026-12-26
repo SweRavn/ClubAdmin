@@ -16,7 +16,6 @@ export default async function ActivityHistoryPage({ params, searchParams }: Prop
     <HistoryView
       helpTopic="history.record"
       title={activity.title}
-      back={{ href: `/activities/${activity.id}`, label: activity.title }}
       apiPath={`activities/${activity.id}`}
       pagePath={`/activities/${activity.id}/history`}
       cursor={cursorOf(query.cursor)}

@@ -4,6 +4,7 @@
 // activities and places, money, tools, and privacy and logs. Each link only
 // for those who hold its permission (components/administration.ts); the
 // pages themselves check again.
+import { RowLink } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -58,7 +59,7 @@ export default async function AdministrationPage({ params }: Props) {
           <section
             key={section.key}
             aria-labelledby={`admin-${section.key}`}
-            className="rounded-lg border border-border bg-raised p-4"
+            className="min-w-0 rounded-lg border border-border bg-raised p-4"
             data-testid={`administration-${section.key}`}
           >
             <h2 id={`admin-${section.key}`} className="mb-2 font-semibold">
@@ -75,13 +76,13 @@ export default async function AdministrationPage({ params }: Props) {
                         : t("administration.kindView")
                     }
                   />
-                  <a
+                  <RowLink
                     href={`/clubs/${clubId}${l.path}`}
-                    className="text-accent underline"
+                    className="min-w-0 break-words"
                     data-testid={`administration-link-${l.key}`}
                   >
                     {t(l.label)}
-                  </a>
+                  </RowLink>
                   {badges[l.key] ? (
                     <span
                       className="rounded-full bg-accent px-1.5 text-xs text-accent-fg"

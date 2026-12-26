@@ -57,7 +57,12 @@
     "carpools": "Mina samåkningar",
     "expenses": "Utlägg",
     "breadcrumbs": "Brödsmulor",
-    "facilities": "Lokaler"
+    "facilities": "Lokaler",
+    "overview": "Översikt",
+    "more": "Mer",
+    "club": "Föreningen",
+    "sizes": "Storlekar",
+    "ops": "Drift"
   },
   "clubSwitcher": {
     "label": "Förening: {club}",
@@ -258,7 +263,48 @@
     "capacity": "Platser",
     "subgroups": "Grupper i {group}",
     "addGuest": "Lägg till gäst",
-    "guestHint": "En gäst från en annan grupp tränar med här: deltar och svarar, men tar ingen plats i gruppen."
+    "guestHint": "En gäst från en annan grupp tränar med här: deltar och svarar, men tar ingen plats i gruppen.",
+    "tabs": {
+      "activities": "Aktiviteter",
+      "match": "Match",
+      "money": "Ekonomi",
+      "settings": "Inställningar"
+    },
+    "rows": {
+      "calendar": "Vad som är på gång, vecka för vecka",
+      "attendance": "Vem som var med, och statistik",
+      "duties": "Kiosk, matchvärd och annat som ska bemannas",
+      "bookings": "Tider i föreningens lokaler",
+      "programmes": "Läger, cuper och andra dagar med flera punkter",
+      "carpools": "Vem som har skjutsat och åkt med",
+      "collection": "Grupperna som ingår här",
+      "rosterTitle": "Alla i gruppen",
+      "roster": "Medlemmar, ledare och ägare",
+      "manage": "Lägg till, ta bort och ge uppdrag",
+      "parts": "Mindre delar inom gruppen",
+      "memberDetails": "Till exempel position eller stämma",
+      "waitlist": "De som väntar på en plats",
+      "sizes": "Kläder och tröjnummer",
+      "dietary": "Allergier och specialkost",
+      "consents": "Vad föräldrar och medlemmar har sagt ja till",
+      "reached": "Alla som är med i grupperna under",
+      "rules": "Matchreglerna för gruppens nivå",
+      "playingTime": "Vem som har spelat hur mycket",
+      "matchFormats": "Uppställningar att välja bland",
+      "works": "Stycken och noter",
+      "badges": "Märken gruppen kan ge",
+      "moneySummary": "Grupperna under, tillsammans",
+      "cashDesk": "Saldo, inköp och insamlingar",
+      "budget": "Årets budget och utfall",
+      "fees": "Vad gruppens medlemmar betalar",
+      "edit": "Namn, årgångar, platser och vem som kan gå med",
+      "profile": "Vad gruppen håller på med",
+      "publicPage": "Vad alla ser på föreningens webbplats",
+      "publicPosts": "Skriv om en match eller en resa",
+      "subgroup": "En grupp under den här",
+      "move": "Till en annan plats bland grupperna",
+      "archive": "När gruppen har slutat"
+    }
   },
   "protected": {
     "label": "Skyddad identitet",
@@ -5593,7 +5639,10 @@
       "name": "Namn (frivilligt, annars filens namn)",
       "notify": "Skicka en notis till dem som ser filen",
       "help": "Högst {mb} MB. PDF, Office- och OpenDocument-filer, text, CSV och bilder.",
-      "submit": "Ladda upp"
+      "submit": "Ladda upp",
+      "folder": "Mapp",
+      "open": "Ladda upp en fil",
+      "newFolder": "Filen läggs i en ny mapp som visas för gruppen. Du kan ändra det i mappen efteråt."
     },
     "notice": {
       "title": "Dokument",
@@ -5618,7 +5667,8 @@
     },
     "folders": "Mappar",
     "files": "Filer",
-    "openFailed": "Filen kunde inte öppnas. Försök igen."
+    "openFailed": "Filen kunde inte öppnas. Försök igen.",
+    "groupTitle": "Filer"
   },
   "announcements": {
     "title": "Anslag",

@@ -6,6 +6,7 @@
 import { enumKey } from "@laganda/i18n";
 import { type DietaryList, type DietaryNeeds, isDietaryChoice } from "@laganda/shared";
 import { personLabel, PersonName } from "@laganda/ui";
+import { LinkButton } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 /** A choice's name (a value from a newer catalogue is "Other") and the needs as one line. */
@@ -105,9 +106,9 @@ export async function DietaryListView({
       ) : null}
       {list.withNeeds > 0 ? (
         <p className="space-y-1">
-          <a href={exportHref} className="text-sm underline" data-testid="dietary-export">
+          <LinkButton href={exportHref} data-testid="dietary-export">
             {t("dietary.export")}
-          </a>
+          </LinkButton>
           <span className="block text-sm text-muted">{t("dietary.exportHint")}</span>
         </p>
       ) : null}

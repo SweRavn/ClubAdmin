@@ -6,6 +6,7 @@
 // presenter (ADR 0022).
 import { enumKey } from "@laganda/i18n";
 import type { ExpenseClaim, PayoutAccountKind } from "@laganda/shared";
+import { TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { money } from "./billing.tsx";
@@ -54,14 +55,13 @@ export async function ClaimReceipts({ claim, back }: { claim: ExpenseClaim; back
     <p className="flex flex-wrap gap-3 text-sm" data-testid="claim-receipts">
       {claim.receipts.map((r, i) =>
         r.ready ? (
-          <a
+          <TextLink
             key={r.documentId}
             href={`/clubs/${claim.clubId}/expenses/${claim.id}/receipts/${r.documentId}?back=${encodeURIComponent(back)}`}
-            className="underline"
             data-testid="claim-receipt"
           >
             {t("expenses.receiptLink", { number: i + 1 })}
-          </a>
+          </TextLink>
         ) : (
           <span key={r.documentId} className="text-muted">
             {t("expenses.receiptScanning")}

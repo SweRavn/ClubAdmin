@@ -7,6 +7,7 @@
 import { enumKey } from "@laganda/i18n";
 import type { GrantPeriod, GrantReport, GrantSchemeList } from "@laganda/shared";
 import { formatDateTime, PersonName } from "@laganda/ui";
+import { foldClass, GoLink, LinkButton, TextLink } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -92,9 +93,7 @@ export default async function GrantsPage({ params, searchParams }: Props) {
         <div className="space-y-2" data-testid="grants-empty">
           <p>{t("grants.none")}</p>
           {canPlugins ? (
-            <a href={`/clubs/${club.id}/plugins`} className="text-accent underline">
-              {t("plugins.title")}
-            </a>
+            <LinkButton href={`/clubs/${club.id}/plugins`}>{t("plugins.title")}</LinkButton>
           ) : null}
         </div>
       ) : null}
@@ -163,14 +162,13 @@ async function Schemes({
                 })}`;
                 return (
                   <li key={p.key} className="flex flex-wrap items-baseline gap-2">
-                    <a
+                    <GoLink
                       href={href}
-                      className={open ? "font-semibold" : "text-accent underline"}
                       aria-current={open ? "page" : undefined}
                       data-testid={`grant-period-${p.key}`}
                     >
                       {day(p.from)} – {day(p.to)}
-                    </a>
+                    </GoLink>
                     {current ? (
                       <span className="rounded bg-accent-soft px-2 text-xs">
                         {t("grants.current")}
@@ -296,9 +294,9 @@ async function Report({
                 data-testid="grant-session"
                 data-counts={s.counts}
               >
-                <a href={`/activities/${s.sessionId}`} className="underline">
+                <TextLink href={`/activities/${s.sessionId}`}>
                   {day(s.date)} · {s.title}
-                </a>
+                </TextLink>
                 <span className={s.counts ? "" : "text-muted"}>
                   {s.counts ? t("grants.counts", { count: s.counted }) : t("grants.notCounted")}
                 </span>
@@ -313,7 +311,7 @@ async function Report({
 
       {report.people.length > 0 ? (
         <details className="space-y-2">
-          <summary className="cursor-pointer text-lg font-semibold">
+          <summary className={foldClass}>
             {t("grants.people", { count: report.people.length })}
           </summary>
           <ul className="space-y-1" data-testid="grant-people">

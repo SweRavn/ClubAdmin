@@ -13,6 +13,7 @@ import {
   PUBLIC_POST_PICTURES_MAX,
 } from "@laganda/shared";
 import { personLabel } from "@laganda/ui";
+import { BackLink, LinkButton, openerClass } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import {
@@ -73,9 +74,9 @@ export default async function PostPage({ params, searchParams }: Props) {
       {awaitsWorker(post) ? <RefreshWhile /> : null}
       <div className="space-y-2">
         <p className="text-sm">
-          <a href={list} className="text-accent underline">
+          <BackLink href={list}>
             {[post.group?.name, t("publicPosts.title")].filter(Boolean).join(" · ")}
-          </a>
+          </BackLink>
         </p>
         <PageHeading helpTopic="public-site.posts">{text.title}</PageHeading>
         <p className="text-sm text-muted" data-testid="post-state" data-status={post.status}>
@@ -98,9 +99,9 @@ export default async function PostPage({ params, searchParams }: Props) {
         {post.pending ? <p className="text-sm">{t("publicPosts.pending")}</p> : null}
         {post.path ? (
           <p>
-            <a href={post.path} className="text-accent underline" data-testid="post-public-link">
+            <LinkButton href={post.path} data-testid="post-public-link">
               {t("publicPosts.seeOnSite")}
-            </a>{" "}
+            </LinkButton>{" "}
             <Copy text={siteUrl(post.path)} what={t("forms.link")} />
           </p>
         ) : null}
@@ -203,7 +204,7 @@ export default async function PostPage({ params, searchParams }: Props) {
 
       {post.can.withdraw && post.status !== "withdrawn" ? (
         <details className={sectionClass}>
-          <summary className="cursor-pointer font-medium" data-testid="post-withdraw-open">
+          <summary className={openerClass} data-testid="post-withdraw-open">
             {t("publicPosts.withdraw.title")}
           </summary>
           <p className="text-sm">{t("publicPosts.withdraw.text")}</p>
@@ -247,7 +248,7 @@ async function Pictures({ post, roster }: { post: Post; roster: readonly RosterP
       </ul>
       {mayAdd ? (
         <details open={post.pictures.length === 0}>
-          <summary className="cursor-pointer font-medium" data-testid="picture-add">
+          <summary className={openerClass} data-testid="picture-add">
             {t("add")}
           </summary>
           <form
@@ -361,7 +362,7 @@ async function OnePicture({
       {post.can.edit && ready ? (
         <>
           <details>
-            <summary className="cursor-pointer text-accent" data-testid="picture-change">
+            <summary className={openerClass} data-testid="picture-change">
               {t("change")}
             </summary>
             <ActionForm action="public-picture-answers" className="mt-3 space-y-4">
@@ -374,7 +375,7 @@ async function OnePicture({
           </details>
           {picture.url && picture.width && picture.height ? (
             <details>
-              <summary className="cursor-pointer text-accent" data-testid="picture-hide">
+              <summary className={openerClass} data-testid="picture-hide">
                 {t("hide")}
               </summary>
               <p className="my-2 text-sm">{t("hideHint")}</p>

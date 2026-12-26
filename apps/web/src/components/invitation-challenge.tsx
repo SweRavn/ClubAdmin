@@ -2,6 +2,7 @@
 // The invitation pages' check on suspicious traffic (S.1): solved by the
 // browser, or a plain link without JavaScript (a small budget per hour).
 import type { Challenge } from "@laganda/shared";
+import { TextLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { ChallengeGate } from "./challenge-gate.tsx";
@@ -35,13 +36,12 @@ export async function InvitationChallenge({
       />
       <noscript>
         <p>{t("challenge.noScript")}</p>
-        <a
+        <TextLink
           href={`${here}${here.includes("?") ? "&" : "?"}proof=none`}
-          className="underline"
           data-testid="challenge-noscript"
         >
           {t("challenge.noScriptContinue")}
-        </a>
+        </TextLink>
       </noscript>
     </>
   );

@@ -3,13 +3,13 @@
 // offered to the catalogue, then reviewed by operators. Each with its
 // status; "Bygg en egen" opens the editor.
 import { enumKey } from "@laganda/i18n";
+import { LinkButton } from "@laganda/ui/links";
+import { RowLink } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {
   automationAccess,
-  AutomationsNav,
-  LinkButton,
   localized,
   triggerName,
 } from "../../../../../../components/automations.tsx";
@@ -34,8 +34,7 @@ export default async function OwnAppletsPage({ params }: Props) {
         <PageHeading helpTopic="automations.build">{t("automations.own.title")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("automations.own.intro")}</p>
       </div>
-      <AutomationsNav clubId={club.id} current="own" />
-      <LinkButton href={`/clubs/${club.id}/automations/applets/new`} testId="applet-new">
+      <LinkButton href={`/clubs/${club.id}/automations/applets/new`} data-testid="applet-new">
         {t("automations.own.new")}
       </LinkButton>
       {own.length === 0 ? (
@@ -44,12 +43,9 @@ export default async function OwnAppletsPage({ params }: Props) {
         <ul className="divide-y divide-border rounded-lg border border-border">
           {own.map((a) => (
             <li key={a.id} className="p-3" data-testid="own-applet" data-status={a.status}>
-              <a
-                href={`/clubs/${club.id}/automations/applets/${a.id}`}
-                className="font-medium text-accent underline-offset-2 hover:underline"
-              >
+              <RowLink href={`/clubs/${club.id}/automations/applets/${a.id}`}>
                 {localized(a.name, locale)}
-              </a>
+              </RowLink>
               <p className="text-sm text-muted">
                 {triggerName(t, a.trigger)} ·{" "}
                 {t("automations.version", { version: a.latestVersion })} ·{" "}

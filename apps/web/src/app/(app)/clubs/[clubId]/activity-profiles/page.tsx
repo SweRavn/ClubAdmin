@@ -6,6 +6,7 @@
 import { enumKey, profileName } from "@laganda/i18n";
 import { ACTIVITY_TOOL_KEYS, type ActivityProfile } from "@laganda/shared";
 import { RoleBadge } from "@laganda/ui";
+import { LinkButton, TextLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import {
@@ -114,22 +115,20 @@ export default async function ActivityProfilesPage({ params, searchParams }: Pro
         {list.canManage ? (
           <div className="flex flex-wrap items-center gap-2">
             {profile.id && !profile.archived ? (
-              <a
-                className={secondaryButtonClass}
+              <LinkButton
                 href={`${base}/edit?profile=${encodeURIComponent(mine)}`}
                 aria-label={`${t("profiles.admin.edit")}: ${name}`}
               >
                 {t("profiles.admin.edit")}
-              </a>
+              </LinkButton>
             ) : null}
-            <a
-              className={secondaryButtonClass}
+            <LinkButton
               href={`${base}/edit?from=${encodeURIComponent(mine)}`}
               aria-label={`${t("profiles.admin.copy")}: ${name}`}
               data-testid="profile-copy"
             >
               {t("profiles.admin.copy")}
-            </a>
+            </LinkButton>
             {profile.id ? (
               <ActionForm action="activity-profile-archive">
                 <input type="hidden" name="clubId" value={clubId} />
@@ -168,15 +167,13 @@ export default async function ActivityProfilesPage({ params, searchParams }: Pro
             <ClubProfileChoice clubId={clubId} list={list} testId="club-profile" />
             <p className="max-w-prose text-sm text-muted">
               {t("profiles.admin.clubDefaultHint")} {t("profiles.admin.several")}{" "}
-              <a href={`/clubs/${clubId}/groups`} className="underline">
-                {t("nav.groups")}
-              </a>
+              <TextLink href={`/clubs/${clubId}/groups`}>{t("nav.groups")}</TextLink>
             </p>
             <p className="text-sm text-muted">
               {t("profiles.group.missing")}{" "}
-              <a href={`${base}/edit`} className="underline" data-testid="club-activity-own">
+              <TextLink href={`${base}/edit`} data-testid="club-activity-own">
                 {t("profiles.group.missingManager")}
-              </a>
+              </TextLink>
             </p>
           </>
         ) : (
@@ -217,9 +214,9 @@ export default async function ActivityProfilesPage({ params, searchParams }: Pro
           <ul className={listClass}>{own.map(item)}</ul>
         )}
         {list.canManage ? (
-          <a className={secondaryButtonClass} href={`${base}/edit`} data-testid="profile-new">
+          <LinkButton href={`${base}/edit`} data-testid="profile-new">
             {t("profiles.admin.new")}
-          </a>
+          </LinkButton>
         ) : null}
       </section>
       <section className="space-y-2" data-testid="activity-profiles-shipped">

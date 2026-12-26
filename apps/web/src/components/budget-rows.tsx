@@ -5,11 +5,11 @@
 // takes out a saved one. Without JavaScript there are the first new rows
 // after every save, and an emptied field takes a line out.
 
+import { quietButtonClass, secondaryButtonClass } from "@laganda/ui/look";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 // As inputClass in action-form.tsx (a server module, not importable here).
 const inputClass = "w-full rounded-md border border-border bg-bg px-3 py-2";
-const linkButton = "text-sm text-accent underline";
 
 /** `first` and `step`: the numbers of the fields (`line.<n>.*`), apart from other lists' in the form. */
 export function NewBudgetRows({
@@ -70,7 +70,7 @@ export function NewBudgetRows({
           {scripted ? (
             <button
               type="button"
-              className={`${linkButton} justify-self-start`}
+              className={`${quietButtonClass} justify-self-start`}
               onClick={() => setRows(rows.filter((r) => r !== i))}
               data-testid="budget-row-remove"
             >
@@ -82,7 +82,7 @@ export function NewBudgetRows({
       {scripted && rows.length < choices.length && first + next * step < max ? (
         <button
           type="button"
-          className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-surface"
+          className={secondaryButtonClass}
           onClick={() => {
             added.current = next;
             setRows([...rows, next]);
@@ -135,7 +135,7 @@ export function SavedBudgetRow({
           {before ? `${texts.removed} ` : null}
           <button
             type="button"
-            className={linkButton}
+            className={quietButtonClass}
             onClick={() => {
               setBefore(before ? null : fields().map((input) => input.value));
               fill(before);

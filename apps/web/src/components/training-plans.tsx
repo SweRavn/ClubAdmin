@@ -11,6 +11,7 @@ import {
   type TrainingItemKind,
   trainingVersionMinutes,
 } from "@laganda/shared";
+import { LinkButton, quietButtonClass } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { getActivityTrainingPlans, getTrainingItems } from "../server/data.ts";
@@ -79,13 +80,12 @@ export async function ActivityPlanSummary({ activity }: { activity: ActivityDeta
       ) : null}
       {source ? <p className="text-sm text-muted">{source}</p> : null}
       <p>
-        <a
+        <LinkButton
           href={plans.items.length > 0 ? page : `${page}?edit=1`}
-          className={secondaryButtonClass}
           data-testid="training-plan-open"
         >
           {t(plans.items.length > 0 ? "training.plan.open" : "training.plan.choose")}
-        </a>
+        </LinkButton>
       </p>
     </section>
   );
@@ -218,9 +218,7 @@ export async function PlanEditor({
           </ul>
           <p className="text-sm text-muted">{t("training.plan.addHint")}</p>
           <p className="text-sm">
-            <a href={`/clubs/${clubId}/training`} className="text-accent underline">
-              {t("training.plan.library")}
-            </a>
+            <LinkButton href={`/clubs/${clubId}/training`}>{t("training.plan.library")}</LinkButton>
           </p>
         </section>
       ) : (
@@ -278,7 +276,7 @@ function PlanRow({
               type="submit"
               name="useNewer"
               value={index}
-              className="text-accent underline"
+              className={quietButtonClass}
               data-testid="plan-use-newer"
             >
               {t("training.useNewer")}

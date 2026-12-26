@@ -6,6 +6,7 @@
 // hidden rows stay disabled and the page's own "Add" submit button (in
 // `fallback`) brings the form back with one more row.
 
+import { quietButtonClass, secondaryButtonClass } from "@laganda/ui/look";
 import { Fragment, type ReactNode, useEffect, useState } from "react";
 
 export function RowList({
@@ -44,7 +45,7 @@ export function RowList({
           {scripted ? (
             <button
               type="button"
-              className="mt-1 text-sm underline"
+              className={`${quietButtonClass} mt-1`}
               onClick={() => setRemoved(new Set([...removed, i]))}
               data-testid={testId ? `${testId}-remove` : undefined}
             >
@@ -57,7 +58,7 @@ export function RowList({
         shown < rows.length ? (
           <button
             type="button"
-            className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-surface"
+            className={secondaryButtonClass}
             onClick={() => setShown(shown + 1)}
             data-testid={testId ? `${testId}-add` : undefined}
           >

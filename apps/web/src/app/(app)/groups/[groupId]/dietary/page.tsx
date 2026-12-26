@@ -25,11 +25,6 @@ export default async function GroupDietaryPage({ params }: Props) {
   if (!list) notFound();
   return (
     <div className="space-y-6">
-      <p className="text-sm text-muted">
-        <a href={`/groups/${group.id}`} className="underline">
-          {group.name}
-        </a>
-      </p>
       <PageHeading helpTopic="dietary.kitchen">{t("dietary.groupTitle")}</PageHeading>
       <p className="max-w-prose text-sm text-muted">{t("dietary.groupIntro")}</p>
       <DietaryListView list={list} exportHref={`/api/v1/groups/${group.id}/dietary/export`} />

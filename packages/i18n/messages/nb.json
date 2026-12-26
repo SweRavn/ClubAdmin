@@ -57,7 +57,12 @@
     "carpools": "Mine samkjøringer",
     "expenses": "Utlegg",
     "breadcrumbs": "Brødsmuler",
-    "facilities": "Lokaler"
+    "facilities": "Lokaler",
+    "overview": "Oversikt",
+    "more": "Mer",
+    "club": "Klubben",
+    "sizes": "Størrelser",
+    "ops": "Drift"
   },
   "clubSwitcher": {
     "label": "Klubb: {club}",
@@ -258,7 +263,48 @@
     "capacity": "Plasser",
     "subgroups": "Grupper i {group}",
     "addGuest": "Legg til gjest",
-    "guestHint": "En gjest fra en annen gruppe trener her: deltar og svarer, men tar ingen plass i gruppen."
+    "guestHint": "En gjest fra en annen gruppe trener her: deltar og svarer, men tar ingen plass i gruppen.",
+    "tabs": {
+      "activities": "Aktiviteter",
+      "match": "Kamp",
+      "money": "Økonomi",
+      "settings": "Innstillinger"
+    },
+    "rows": {
+      "calendar": "Hva som skjer, uke for uke",
+      "attendance": "Hvem som var med, og statistikk",
+      "duties": "Kiosk, kampvert og annet som skal bemannes",
+      "bookings": "Tider i klubbens lokaler",
+      "programmes": "Leirer, cuper og andre dager med flere punkter",
+      "carpools": "Hvem som har kjørt og sittet på",
+      "collection": "Gruppene som hører til her",
+      "rosterTitle": "Alle i gruppen",
+      "roster": "Medlemmer, ledere og eiere",
+      "manage": "Legg til, fjern og gi verv",
+      "parts": "Mindre deler av gruppen",
+      "memberDetails": "For eksempel posisjon eller stemme",
+      "waitlist": "De som venter på en plass",
+      "sizes": "Klær og draktnummer",
+      "dietary": "Allergier og spesialkost",
+      "consents": "Hva foreldre og medlemmer har sagt ja til",
+      "reached": "Alle i gruppene under",
+      "rules": "Kampreglene for gruppens nivå",
+      "playingTime": "Hvem som har spilt hvor mye",
+      "matchFormats": "Oppstillinger å velge mellom",
+      "works": "Stykker og noter",
+      "badges": "Merker gruppen kan gi",
+      "moneySummary": "Gruppene under, samlet",
+      "cashDesk": "Saldo, innkjøp og innsamlinger",
+      "budget": "Årets budsjett og resultat",
+      "fees": "Hva gruppens medlemmer betaler",
+      "edit": "Navn, årskull, plasser og hvem som kan bli med",
+      "profile": "Hva gruppen driver med",
+      "publicPage": "Hva alle ser på klubbens nettsted",
+      "publicPosts": "Skriv om en kamp eller en reise",
+      "subgroup": "En gruppe under denne",
+      "move": "Til en annen plass blant gruppene",
+      "archive": "Når gruppen er avsluttet"
+    }
   },
   "protected": {
     "label": "Beskyttet identitet",
@@ -5593,7 +5639,10 @@
       "name": "Navn (valgfritt, ellers filens navn)",
       "notify": "Send et varsel til dem som ser filen",
       "help": "Maks {mb} MB. PDF, Office- og OpenDocument-filer, tekst, CSV og bilder.",
-      "submit": "Last opp"
+      "submit": "Last opp",
+      "folder": "Mappe",
+      "open": "Last opp en fil",
+      "newFolder": "Filen legges i en ny mappe som vises for gruppen. Du kan endre det i mappen etterpå."
     },
     "notice": {
       "title": "Dokumenter",
@@ -5618,7 +5667,8 @@
     },
     "folders": "Mapper",
     "files": "Filer",
-    "openFailed": "Filen kunne ikke åpnes. Prøv igjen."
+    "openFailed": "Filen kunne ikke åpnes. Prøv igjen.",
+    "groupTitle": "Filer"
   },
   "announcements": {
     "title": "Kunngjøringer",

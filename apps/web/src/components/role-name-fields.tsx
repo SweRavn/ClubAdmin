@@ -2,6 +2,7 @@
 // A role's names (P2.7b): the club's language and English first (required for
 // a club's own role), the other languages under "More languages", optional and
 // shown in the club's language or English until they are set.
+import { openerClass } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { inputClass } from "./action-form.tsx";
@@ -47,7 +48,7 @@ export async function RoleNameFields({
       {first.map((lang) => field(lang, required))}
       {more.length > 0 ? (
         <details open={more.some((l) => Boolean(values[FIELDS[l]]))} className="text-sm">
-          <summary className="cursor-pointer" data-testid="role-more-languages">
+          <summary className={openerClass} data-testid="role-more-languages">
             {t("rolesAdmin.moreLanguages")}
           </summary>
           <p className="mt-1 text-muted">{t("rolesAdmin.moreLanguagesHint")}</p>

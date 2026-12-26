@@ -276,11 +276,6 @@ export default async function BookingSetupPage({ params, searchParams }: Props) 
           {t("facilities.setup.title", { place: setup.location.name })}
         </PageHeading>
         <p className="text-sm text-muted">{t("facilities.setup.intro")}</p>
-        <p className="text-sm">
-          <a href={`/clubs/${club.id}/facilities`} className="underline">
-            {t("facilities.title")}
-          </a>
-        </p>
       </div>
       {query.saved ? <Notice>{t("facilities.setup.saved")}</Notice> : null}
       <FormError code={query.error} />

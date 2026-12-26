@@ -5,6 +5,7 @@
 import { helpAddress, type HelpPageBlock, helpPicture } from "@laganda/help";
 import type { Locale } from "@laganda/i18n";
 import type { HelpInline } from "@laganda/shared";
+import { TextLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
@@ -29,19 +30,18 @@ export async function HelpBlocks({
           return <em key={i}>{inline(n.children)}</em>;
         case "link":
           return (
-            <a key={i} href={n.href} className="text-accent underline" rel="noreferrer noopener">
+            <TextLink key={i} href={n.href} rel="noreferrer noopener">
               {inline(n.children)}
-            </a>
+            </TextLink>
           );
         case "help":
           return (
-            <a
+            <TextLink
               key={i}
               href={n.page ? helpAddress(locale, n.page, n.section) : `#${n.section}`}
-              className="text-accent underline"
             >
               {inline(n.children)}
-            </a>
+            </TextLink>
           );
       }
     });

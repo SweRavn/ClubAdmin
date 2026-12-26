@@ -5,6 +5,7 @@
 // someone who was sent it can open it (their notice); the link in the
 // notice and email leads here.
 import { PersonName } from "@laganda/ui";
+import { TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Markdown } from "../../../../../../components/markdown.tsx";
@@ -58,13 +59,12 @@ export default async function AutomationMessagePage({ params }: Props) {
           <ul className="list-disc pl-5">
             {message.documents.map((d) => (
               <li key={d.id}>
-                <a
+                <TextLink
                   href={`/clubs/${message.club.id}/documents/${d.id}`}
-                  className="text-accent underline"
                   data-testid="automation-message-document"
                 >
                   {d.name}
-                </a>
+                </TextLink>
               </li>
             ))}
           </ul>

@@ -9,6 +9,7 @@
 import { enumKey } from "@laganda/i18n";
 import type { PersonSummary } from "@laganda/shared";
 import { formatDateTime, personLabel, PersonName } from "@laganda/ui";
+import { LinkButton } from "@laganda/ui/links";
 import { cookies } from "next/headers";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
@@ -93,14 +94,14 @@ export default async function CalendarSubscriptionsPage({ searchParams }: Props)
           ) : null}
           <div className="space-y-1">
             <p className="text-sm font-medium">{t("calendar.ui.webcal")}</p>
-            <a
+            <LinkButton
               href={created.webcalUrl}
-              className={buttonClass}
+              look="primary"
               rel="noreferrer"
               data-testid="open-in-calendar"
             >
               {t("calendar.ui.openInCalendar")}
-            </a>
+            </LinkButton>
           </div>
           <div className="space-y-1">
             <p className="text-sm font-medium">{t("calendar.ui.https")}</p>

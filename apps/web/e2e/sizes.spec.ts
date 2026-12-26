@@ -40,6 +40,7 @@ test("the coach gives a jersey number; a taken one is refused", async ({ page })
 
 test("the kit manager sees the club's sizes", async ({ page }) => {
   await loginAs(page, PERSONAS.johan, { returnTo: `/clubs/${CLUBS.svk}` });
+  await page.getByTestId("nav-members").click();
   await page.getByTestId("club-sizes-link").click();
   await expect(page.getByTestId("sizes-row").first()).toBeVisible();
   await expect(page.getByTestId("sizes-table")).toContainText("Alva");

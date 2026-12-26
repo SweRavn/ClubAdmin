@@ -3,6 +3,7 @@
 import { enumKey } from "@laganda/i18n";
 import type { Post } from "@laganda/shared";
 import { formatDateTime, personLabel } from "@laganda/ui";
+import { RowLink } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 export async function PostRows({
@@ -26,12 +27,9 @@ export async function PostRows({
         const status = post.pending?.status ?? post.status;
         return (
           <li key={post.id} className="space-y-1 py-3" data-status={post.status}>
-            <a
-              href={`/public-posts/${post.id}`}
-              className="font-medium break-words text-accent underline"
-            >
+            <RowLink href={`/public-posts/${post.id}`} className="break-words">
               {post.pending?.title ?? post.title}
-            </a>
+            </RowLink>
             <p className="text-sm text-muted">
               {[
                 ...(group && post.group ? [post.group.name] : []),

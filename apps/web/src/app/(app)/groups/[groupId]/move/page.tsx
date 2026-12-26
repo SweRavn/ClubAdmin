@@ -66,11 +66,6 @@ export default async function MoveGroupPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6" data-testid="group-move-page">
       <div className="space-y-2">
-        <p className="text-sm text-muted">
-          <a href={`/groups/${group.id}`} className="underline">
-            {group.name}
-          </a>
-        </p>
         <PageHeading helpTopic="groups.sections">
           {t("sections.moveHeading", { group: group.name })}
         </PageHeading>

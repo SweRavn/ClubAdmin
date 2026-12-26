@@ -46,14 +46,6 @@ export default async function NewAnnouncementPage({ params, searchParams }: Prop
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-sm text-muted">
-          <a
-            href={group ? `/groups/${group.id}/announcements` : `/clubs/${club.id}/announcements`}
-            className="underline"
-          >
-            {group ? group.name : club.name}
-          </a>
-        </p>
         <PageHeading helpTopic="announcements.write">{t("announcements.new")}</PageHeading>
       </div>
       <FormError code={query.error} />

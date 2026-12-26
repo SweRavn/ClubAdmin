@@ -8,6 +8,7 @@
 import { enumKey } from "@laganda/i18n";
 import { CHAT_MUTE_MAX_HOURS, CHAT_REPORT_OUTCOMES } from "@laganda/shared";
 import { formatDateTime, RoleBadge } from "@laganda/ui";
+import { LinkButton, quietButtonClass } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import {
@@ -70,11 +71,6 @@ export default async function SafeguardingCasePage({ params, searchParams }: Pro
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-sm text-muted">
-          <a href={`/clubs/${club.id}/safeguarding`} className="underline">
-            {t("safeguarding.title")}
-          </a>
-        </p>
         <PageHeading
           helpTopic="safeguarding.case"
           className="flex flex-wrap items-center gap-2 text-2xl font-semibold"
@@ -178,7 +174,7 @@ export default async function SafeguardingCasePage({ params, searchParams }: Pro
                   <ActionForm action="safeguarding-hide" back={back} className="mt-1">
                     {ids}
                     <input type="hidden" name="messageId" value={m.id} />
-                    <button type="submit" className="text-xs underline">
+                    <button type="submit" className={quietButtonClass}>
                       {t("safeguarding.hide")}
                     </button>
                   </ActionForm>
@@ -187,9 +183,9 @@ export default async function SafeguardingCasePage({ params, searchParams }: Pro
             ))}
           </ol>
           {messages.page?.nextCursor ? (
-            <a href={`${back}?cursor=${messages.page.nextCursor}`} className="underline">
+            <LinkButton href={`${back}?cursor=${messages.page.nextCursor}`}>
               {t("safeguarding.olderMessages")}
-            </a>
+            </LinkButton>
           ) : null}
         </section>
       ) : null}

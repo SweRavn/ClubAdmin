@@ -2,10 +2,10 @@
 // The club's news and its teams' posts (P3.11 part B): what waits for
 // somebody to read it first.
 import { isUuid } from "@laganda/shared";
+import { LinkButton } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
-import { secondaryButtonClass } from "../../../../../components/action-form.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { PostRows } from "../../../../../components/post-list.tsx";
 import { getClubPosts } from "../../../../../server/data.ts";
@@ -34,13 +34,9 @@ export default async function ClubPostsPage({ params, searchParams }: Props) {
         <PageHeading helpTopic="public-site.posts">{t("title")}</PageHeading>
         <p className="max-w-prose text-muted">{t("clubIntro")}</p>
         <p>
-          <a
-            href={`/clubs/${clubId}/public-posts/new`}
-            className={secondaryButtonClass}
-            data-testid="new-news"
-          >
+          <LinkButton href={`/clubs/${clubId}/public-posts/new`} data-testid="new-news">
             {t("new.news")}
-          </a>
+          </LinkButton>
         </p>
       </div>
       <section aria-labelledby="posts-waiting" className="space-y-2">
@@ -63,9 +59,7 @@ export default async function ClubPostsPage({ params, searchParams }: Props) {
           <p className="text-muted">{t("none")}</p>
         )}
         {posts.nextCursor ? (
-          <a href={`?cursor=${posts.nextCursor}`} className="text-accent underline">
-            {t("older")}
-          </a>
+          <LinkButton href={`?cursor=${posts.nextCursor}`}>{t("older")}</LinkButton>
         ) : null}
       </section>
     </div>

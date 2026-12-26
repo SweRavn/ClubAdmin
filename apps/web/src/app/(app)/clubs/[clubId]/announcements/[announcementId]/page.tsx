@@ -6,6 +6,7 @@
 // edit, send, withdraw and delete it.
 import { enumKey } from "@laganda/i18n";
 import { formatDateTime, personLabel } from "@laganda/ui";
+import { BackLink, openerClass } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { ActionForm, secondaryButtonClass } from "../../../../../../components/action-form.tsx";
@@ -84,9 +85,7 @@ export default async function AnnouncementPage({ params, searchParams }: Props) 
     <div className="space-y-6">
       <div className="space-y-1">
         <p className="text-sm text-muted">
-          <a href={back} className="underline">
-            {from}
-          </a>
+          <BackLink href={back}>{from}</BackLink>
         </p>
         <PageHeading helpTopic="announcements.read">{a.title}</PageHeading>
         <p className="text-sm text-muted" data-testid="announcement-meta">
@@ -162,9 +161,7 @@ export default async function AnnouncementPage({ params, searchParams }: Props) 
           ) : null}
           {a.status !== "withdrawn" ? (
             <details className="rounded-md border border-border p-3">
-              <summary className="cursor-pointer text-sm font-medium">
-                {t("announcements.edit")}
-              </summary>
+              <summary className={openerClass}>{t("announcements.edit")}</summary>
               <div className="mt-3">
                 <AnnouncementComposer
                   clubId={clubId}

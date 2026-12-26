@@ -72,9 +72,6 @@ export default async function NewPayoutPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6" data-testid="payout-new-page">
       <div className="space-y-1">
-        <a href={base} className="text-sm underline">
-          {t("payouts.back")}
-        </a>
         <PageHeading helpTopic="payouts.new">{t("payouts.new")}</PageHeading>
         <p className="max-w-prose text-sm text-muted">{t("payouts.newIntro")}</p>
       </div>

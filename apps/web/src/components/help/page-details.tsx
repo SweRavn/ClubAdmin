@@ -4,6 +4,7 @@
 import { helpAddress, type HelpPage } from "@laganda/help";
 import { translate } from "@laganda/i18n";
 import { formatDateTime } from "@laganda/ui";
+import { RowLink, TextLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
@@ -53,12 +54,7 @@ export async function HelpPageDetails({ page, children }: { page: HelpPage; chil
           <ul>
             {sections.map((s) => (
               <li key={s.id}>
-                <a
-                  href={`#${s.id}`}
-                  className="inline-flex min-h-8 items-center text-accent underline"
-                >
-                  {s.title}
-                </a>
+                <TextLink href={`#${s.id}`}>{s.title}</TextLink>
               </li>
             ))}
           </ul>
@@ -77,12 +73,7 @@ export async function HelpPageDetails({ page, children }: { page: HelpPage; chil
           <ul>
             {page.related.map((r) => (
               <li key={r.id}>
-                <a
-                  href={helpAddress(page.locale, r.id)}
-                  className="inline-flex min-h-11 items-center text-lg text-accent underline"
-                >
-                  {r.title}
-                </a>
+                <RowLink href={helpAddress(page.locale, r.id)}>{r.title}</RowLink>
               </li>
             ))}
           </ul>

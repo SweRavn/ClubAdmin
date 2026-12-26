@@ -10,11 +10,7 @@ import type { MyWaitlists } from "@laganda/shared";
 import { formatDateTime, PersonName } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
-import {
-  ActionForm,
-  buttonClass,
-  secondaryButtonClass,
-} from "../../../../components/action-form.tsx";
+import { ActionForm, secondaryButtonClass } from "../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
 import { getMyWaitlists } from "../../../../server/data.ts";
@@ -85,7 +81,11 @@ export default async function MyWaitlistsPage({ searchParams }: Props) {
                 <div className="flex flex-wrap gap-2">
                   <ActionForm action="accept-offer">
                     <input type="hidden" name="entryId" value={e.id} />
-                    <button type="submit" className={buttonClass} data-testid="accept-offer">
+                    <button
+                      type="submit"
+                      className={secondaryButtonClass}
+                      data-testid="accept-offer"
+                    >
                       {t("waitlist.accept")}
                     </button>
                   </ActionForm>

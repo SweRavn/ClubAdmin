@@ -4,6 +4,7 @@
 // payment overdue for managers and treasurers, read-only for everyone).
 import { enumKey } from "@laganda/i18n";
 import type { EntitlementsResponse, InvoiceSummary } from "@laganda/shared";
+import { GoLink, LinkButton } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 const DAY = 86_400_000;
@@ -78,9 +79,7 @@ export async function InvoiceTable({
               <tr key={i.id} data-testid="invoice-row">
                 <td className="py-2 pr-3">
                   {club && !operator ? (
-                    <a href={`/clubs/${club}/billing?invoice=${i.id}`} className="underline">
-                      {i.number}
-                    </a>
+                    <GoLink href={`/clubs/${club}/billing?invoice=${i.id}`}>{i.number}</GoLink>
                   ) : (
                     i.number
                   )}
@@ -90,9 +89,7 @@ export async function InvoiceTable({
                 </td>
                 {operator ? (
                   <td className="py-2 pr-3">
-                    <a href={`/ops/billing/clubs/${i.club?.id ?? ""}`} className="underline">
-                      {i.club?.name}
-                    </a>
+                    <GoLink href={`/ops/billing/clubs/${i.club?.id ?? ""}`}>{i.club?.name}</GoLink>
                   </td>
                 ) : null}
                 <td className="py-2 pr-3">
@@ -112,13 +109,12 @@ export async function InvoiceTable({
                 </td>
                 <td className="py-2">
                   {club && i.hasPdf && !operator ? (
-                    <a
+                    <GoLink
                       href={`/clubs/${club}/billing/invoices/${i.id}/pdf`}
-                      className="underline"
                       data-testid="invoice-pdf"
                     >
                       {t("billing.downloadPdf")}
-                    </a>
+                    </GoLink>
                   ) : null}
                 </td>
               </tr>
@@ -149,13 +145,13 @@ export async function BillingBanner({
   const payer = permissions.includes("billing.invoices.read");
   const chooser = permissions.includes("billing.subscription.change");
   const link = (
-    <a
+    <LinkButton
       href={`/clubs/${clubId}/billing`}
-      className="ml-1 underline"
+      className="ml-1"
       data-testid="billing-banner-link"
     >
       {t("billing.banner.link")}
-    </a>
+    </LinkButton>
   );
   if (entitlements.accessState === "read_only") {
     const byBilling = entitlements.accessStateSource === "billing";

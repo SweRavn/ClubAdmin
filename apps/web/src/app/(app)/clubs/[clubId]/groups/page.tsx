@@ -6,9 +6,9 @@
 import { enumKey } from "@laganda/i18n";
 import type { GroupResponse } from "@laganda/shared";
 import { EmptyState, RoleBadge } from "@laganda/ui";
+import { foldClass, GoLink, LinkButton } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
-import { secondaryButtonClass } from "../../../../../components/action-form.tsx";
 import { Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getClub, getClubGroups, getMyClubs, getMyGroups } from "../../../../../server/data.ts";
@@ -58,12 +58,7 @@ export default async function GroupsPage({ params, searchParams }: Params) {
   // Sections are collapsible (native disclosure: works without JavaScript, ADR 0055).
   const row = (group: GroupResponse) => (
     <span className="inline-flex flex-wrap items-center gap-2 py-1">
-      <a
-        href={`/groups/${group.id}`}
-        className="font-medium text-accent underline-offset-2 hover:underline"
-      >
-        {group.name}
-      </a>
+      <GoLink href={`/groups/${group.id}`}>{group.name}</GoLink>
       <RoleBadge label={t(enumKey("kinds", group.kind))} />
       {group.archived ? <RoleBadge label={t("groups.archived")} /> : null}
     </span>
@@ -82,7 +77,7 @@ export default async function GroupsPage({ params, searchParams }: Params) {
               {below && group.kind === "section" ? (
                 // The disclosure holds text only (a link inside a summary is nested interaction).
                 <details open data-testid="groups-section" data-section={group.name}>
-                  <summary className="cursor-pointer text-sm text-muted">
+                  <summary className={foldClass}>
                     {t("sections.groupsBelow", { count: children.get(group.id)?.length ?? 0 })}
                   </summary>
                   {below}
@@ -105,27 +100,21 @@ export default async function GroupsPage({ params, searchParams }: Params) {
         <PageHeading helpTopic="groups.club">{t("groups.title", { club: club.name })}</PageHeading>
         {canCreate ? (
           <span className="flex flex-wrap gap-2">
-            <a
-              href={`/clubs/${club.id}/groups/new`}
-              className={secondaryButtonClass}
-              data-testid="groups-new"
-            >
+            <LinkButton href={`/clubs/${club.id}/groups/new`} data-testid="groups-new">
               {t("groupForm.newTitle")}
-            </a>
-            <a
+            </LinkButton>
+            <LinkButton
               href={`/clubs/${club.id}/groups/new?kind=section`}
-              className={secondaryButtonClass}
               data-testid="groups-new-section"
             >
               {t("sections.newSection")}
-            </a>
-            <a
+            </LinkButton>
+            <LinkButton
               href={`/clubs/${club.id}/groups/new?kind=collection`}
-              className={secondaryButtonClass}
               data-testid="groups-new-collection"
             >
               {t("sections.newCollection")}
-            </a>
+            </LinkButton>
           </span>
         ) : null}
       </div>
@@ -138,12 +127,7 @@ export default async function GroupsPage({ params, searchParams }: Params) {
           <ul className="space-y-1" data-testid="groups-mine">
             {ownGroups.map((group) => (
               <li key={group.id} className="flex flex-wrap items-center gap-2 py-1">
-                <a
-                  href={`/groups/${group.id}`}
-                  className="font-medium text-accent underline-offset-2 hover:underline"
-                >
-                  {group.name}
-                </a>
+                <GoLink href={`/groups/${group.id}`}>{group.name}</GoLink>
                 <RoleBadge label={t(enumKey("kinds", group.kind))} />
               </li>
             ))}

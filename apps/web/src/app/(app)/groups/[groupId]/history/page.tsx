@@ -16,7 +16,6 @@ export default async function GroupHistoryPage({ params, searchParams }: Props) 
     <HistoryView
       helpTopic="history.record"
       title={group.name}
-      back={{ href: `/groups/${group.id}`, label: group.name }}
       apiPath={`groups/${group.id}`}
       pagePath={`/groups/${group.id}/history`}
       cursor={cursorOf(query.cursor)}

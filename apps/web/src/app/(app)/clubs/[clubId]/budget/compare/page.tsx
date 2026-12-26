@@ -3,13 +3,13 @@
 // for the whole club, and per group, with what changed. `a` is the earlier
 // one. Also two budgets, when they have the same kind of lines.
 import { isUuid } from "@laganda/shared";
+import { TextLink } from "@laganda/ui/links";
 import { forbidden, notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import {
   budgetAccess,
-  BudgetTabs,
   itemKey,
   itemLabel,
   VersionStatus,
@@ -110,17 +110,12 @@ export default async function CompareBudgetsPage({ params, searchParams }: Props
         </PageHeading>
         <p className="flex flex-wrap gap-2">
           {[before, after].map((s) => (
-            <a
-              key={s.version.id}
-              href={`/clubs/${clubId}/budget/versions/${s.version.id}`}
-              className="underline"
-            >
+            <TextLink key={s.version.id} href={`/clubs/${clubId}/budget/versions/${s.version.id}`}>
               <VersionStatus version={s.version} />
-            </a>
+            </TextLink>
           ))}
         </p>
       </div>
-      <BudgetTabs clubId={clubId} current={null} />
       <p className="text-sm text-muted">
         {t("budgets.amountsIn", { currency: after.budget.currency })}
       </p>

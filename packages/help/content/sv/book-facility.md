@@ -6,14 +6,14 @@ guides: member 50, leader 50
 screens: /clubs/[clubId]/facilities, /booking-requests/[requestId], /me/bookings, /groups/[groupId]/bookings
 keywords: hall, plan, hyra, kalas, bokning, lokalbokning, sporthall, avbokning
 related: manage-bookings
-updated: 2026-12-24
+updated: 2026-12-26
 ---
 
 Du bokar på webben. Lokalerna finns inte i appen än.
 
 ## Be om en tid {#ask}
 
-1. Välj föreningen och öppna ”Lokaler”. Där ser du vilka tider som är tagna.
+1. Välj föreningen, öppna ”Kalender” och välj fliken ”Lokaler”. Där ser du vilka tider som är tagna.
 2. Fyll i vem tiden är för, vilken yta och när under ”Boka en tid”. Du kan också välja ”Ledigt” i dagens kalender.
 3. Välj ”Se om tiden är ledig”. Är den upptagen får du ofta förslag under ”Närmaste lediga tider”.
 4. Berätta vad ni ska göra och välj ”Skicka förfrågan”. Står det ”Boka” på knappen får du tiden direkt.
@@ -31,7 +31,7 @@ Alla i föreningen ser vilken grupp som har en tid och vad den är till för. Hy
 
 ## Svaret {#answer}
 
-Du får ett meddelande när någon har svarat. Gruppens bokningar finns under ”Lokalbokningar” på gruppens sida, och dina egna under ”Mina bokningar”.
+Du får ett meddelande när någon har svarat. Gruppens bokningar finns på gruppens sida under fliken ”Aktiviteter”, ”Lokalbokningar”, och dina egna under ”Mina bokningar”.
 
 Är bara några av veckorna lediga kan du få ”Delvis bokad”. Då ser du vilka datum som gäller. Har ingen svarat när tiden börjar blir det ”Inget svar i tid”.
 

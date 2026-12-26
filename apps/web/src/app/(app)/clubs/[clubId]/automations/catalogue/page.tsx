@@ -9,13 +9,13 @@ import {
   AUTOMATION_TRIGGER_CATEGORIES,
   automationTrigger,
 } from "@laganda/shared";
+import { Choices, RowLink } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { buttonClass, inputClass } from "../../../../../../components/action-form.tsx";
 import {
   automationAccess,
-  AutomationsNav,
   localized,
   triggerName,
 } from "../../../../../../components/automations.tsx";
@@ -79,7 +79,6 @@ export default async function CataloguePage({ params, searchParams }: Props) {
         <PageHeading helpTopic="automations.club">{t("automations.catalogue.title")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("automations.catalogue.intro")}</p>
       </div>
-      <AutomationsNav clubId={club.id} current="catalogue" />
       <form method="get" action={base} className="flex flex-wrap items-end gap-2" role="search">
         {category ? <input type="hidden" name="category" value={category} /> : null}
         <label className="space-y-1">
@@ -96,26 +95,18 @@ export default async function CataloguePage({ params, searchParams }: Props) {
           {t("automations.catalogue.searchButton")}
         </button>
       </form>
-      <nav
-        className="flex flex-wrap gap-2 text-sm"
-        aria-label={t("automations.catalogue.categories")}
-      >
+      <Choices aria-label={t("automations.catalogue.categories")}>
         {[null, ...AUTOMATION_TRIGGER_CATEGORIES].map((c) => (
           <a
             key={c ?? "all"}
             href={link(c)}
             aria-current={c === category ? "page" : undefined}
-            className={
-              c === category
-                ? "rounded bg-accent-soft px-2 py-1 font-medium"
-                : "rounded border border-border px-2 py-1"
-            }
             data-testid={`catalogue-category-${c ?? "all"}`}
           >
             {c ? t(enumKey("automations.categories", c)) : t("automations.catalogue.all")}
           </a>
         ))}
-      </nav>
+      </Choices>
       {shown.length === 0 ? (
         <p className="text-muted">{t("automations.catalogue.empty")}</p>
       ) : (
@@ -127,12 +118,7 @@ export default async function CataloguePage({ params, searchParams }: Props) {
               data-testid="catalogue-applet"
               data-applet-key={a.key}
             >
-              <a
-                href={`${base}/${a.id}`}
-                className="font-semibold text-accent underline-offset-2 hover:underline"
-              >
-                {localized(a.name, locale)}
-              </a>
+              <RowLink href={`${base}/${a.id}`}>{localized(a.name, locale)}</RowLink>
               <p className="text-sm">{localized(a.description, locale)}</p>
               <p className="text-xs text-muted">
                 {triggerName(t, a.trigger)}

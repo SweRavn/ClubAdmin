@@ -12,6 +12,7 @@ import {
   type RequestLead,
   TRANSPORT_MODES,
 } from "@laganda/shared";
+import { TextLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { inputClass } from "./action-form.tsx";
@@ -185,9 +186,9 @@ export async function ActivityFields({
       {input("locationText", t("activities.locationText"), { maxLength: 200 })}
       {addPlaceHref ? (
         <p className="text-sm sm:col-span-2">
-          <a href={addPlaceHref} className="underline" data-testid="add-place-link">
+          <TextLink href={addPlaceHref} data-testid="add-place-link">
             {t("locations.addLink")}
-          </a>
+          </TextLink>
         </p>
       ) : null}
       {input("meetTime", t("activities.meetTime"), { type: "time" })}

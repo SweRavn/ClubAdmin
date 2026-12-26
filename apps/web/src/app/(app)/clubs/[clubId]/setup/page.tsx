@@ -3,10 +3,11 @@
 // come. Where someone lands who just created a club, and what the club page
 // leads its administrators to until it is finished or hidden.
 import { CLUB_SETUP_STEPS } from "@laganda/shared";
+import { LinkButton, quietButtonClass, RowLink } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
-import { ActionForm, buttonClass } from "../../../../../components/action-form.tsx";
+import { ActionForm } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { UndeliveredEmails } from "../../../../../components/undelivered-emails.tsx";
@@ -43,9 +44,9 @@ export default async function ClubSetupPage({ params, searchParams }: Props) {
         <p className="max-w-prose text-sm text-muted">{t("clubSettings.mfaHint")}</p>
       </div>
       <p className="flex flex-wrap items-center gap-3">
-        <a href={`${base}/${next}`} className={buttonClass} data-testid="setup-continue">
+        <LinkButton href={`${base}/${next}`} look="primary" data-testid="setup-continue">
           {t(setup.done.length > 0 ? "clubSetup.continue" : "clubSetup.start")}
-        </a>
+        </LinkButton>
         <span className="text-sm text-muted" data-testid="setup-progress">
           {t("clubSetup.progress", { done: setup.done.length, total: CLUB_SETUP_STEPS.length })}
         </span>
@@ -55,13 +56,9 @@ export default async function ClubSetupPage({ params, searchParams }: Props) {
           <li key={step} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 p-3">
             <span className="w-5 text-right text-muted">{index + 1}</span>
             <span className="min-w-0 flex-1">
-              <a
-                href={`${base}/${step}`}
-                className="font-medium text-accent underline"
-                data-testid={`setup-step-${step}`}
-              >
+              <RowLink href={`${base}/${step}`} data-testid={`setup-step-${step}`}>
                 {t(`clubSetup.steps.${step}.title`)}
-              </a>
+              </RowLink>
               <span className="block text-sm text-muted">{t(`clubSetup.steps.${step}.short`)}</span>
             </span>
             {setup.done.includes(step) ? (
@@ -79,7 +76,7 @@ export default async function ClubSetupPage({ params, searchParams }: Props) {
         <ActionForm action="club-setup-state" testId="setup-dismiss">
           <input type="hidden" name="clubId" value={club.id} />
           <input type="hidden" name="state" value="dismissed" />
-          <button type="submit" className="text-sm underline">
+          <button type="submit" className={quietButtonClass}>
             {t("clubSetup.dismiss")}
           </button>
           <span className="ml-2 text-sm text-muted">{t("clubSetup.dismissHint")}</span>

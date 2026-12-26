@@ -5,6 +5,7 @@
 // stores only its hash.
 import { enumKey } from "@laganda/i18n";
 import { isLinkedGuardianshipKind } from "@laganda/shared";
+import { LinkButton } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass } from "../../../components/action-form.tsx";
@@ -81,7 +82,7 @@ export default async function GuardianInvitationPage({ params, searchParams }: P
               <input type="hidden" name="token" value={token} />
               <button
                 type="submit"
-                className={`inline-block ${buttonClass}`}
+                className={buttonClass}
                 data-testid="accept-guardian-invitation"
               >
                 {t("family.landing.accept")}
@@ -89,13 +90,13 @@ export default async function GuardianInvitationPage({ params, searchParams }: P
             </ActionForm>
           ) : (
             <div className="flex flex-wrap gap-2">
-              <a
+              <LinkButton
                 href={`/login?returnTo=${encodeURIComponent(here)}${langParam(invitation.clubLocale)}`}
-                className={buttonClass}
+                look="primary"
                 data-testid="login-to-accept"
               >
                 <WithEnglish text={(tr) => tr("family.landing.login")} />
-              </a>
+              </LinkButton>
             </div>
           )}
         </>

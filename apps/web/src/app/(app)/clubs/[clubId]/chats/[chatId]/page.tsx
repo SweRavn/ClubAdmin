@@ -7,6 +7,7 @@ import { helpAddress } from "@laganda/help";
 import { enumKey } from "@laganda/i18n";
 import { CHAT_PUSH_SETTINGS, CHAT_REPORT_REASONS, type ChatMember } from "@laganda/shared";
 import { personLabel, RoleBadge } from "@laganda/ui";
+import { openerClass, quietButtonClass, TextLink } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import {
@@ -172,13 +173,9 @@ export default async function ChatPage({ params, searchParams }: Params) {
               ? t("chat.childBannerJoined", { names: guardiansIn.map(label).join(", ") })
               : t("chat.childBannerNone")}{" "}
             <span className="text-muted">{t("chat.leaderRule")}</span>{" "}
-            <a
-              href={helpAddress(locale, "chat")}
-              className="underline"
-              data-testid="chat-help-link"
-            >
+            <TextLink href={helpAddress(locale, "chat")} data-testid="chat-help-link">
               {t("chat.safety")}
-            </a>
+            </TextLink>
           </p>
         ) : null}
         {chat.membership?.status === "offered" ? (
@@ -239,7 +236,7 @@ export default async function ChatPage({ params, searchParams }: Params) {
             className="rounded-md border border-border p-3 text-sm"
             data-testid="chat-report-chat"
           >
-            <summary className="cursor-pointer">{t("chat.reportChat")}</summary>
+            <summary className={openerClass}>{t("chat.reportChat")}</summary>
             {query.reported ? (
               <p role="status" className="mt-2">
                 {t("chat.reportSent")}
@@ -304,7 +301,7 @@ export default async function ChatPage({ params, searchParams }: Params) {
                     <input type="hidden" name="clubId" value={clubId} />
                     <input type="hidden" name="chatId" value={chatId} />
                     <input type="hidden" name="personId" value={m.personId} />
-                    <button type="submit" className="text-xs underline">
+                    <button type="submit" className={quietButtonClass}>
                       {t("chat.remove")}
                     </button>
                   </ActionForm>

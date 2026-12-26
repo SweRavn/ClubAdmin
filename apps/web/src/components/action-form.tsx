@@ -7,6 +7,8 @@ import { enumKey } from "@laganda/i18n";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
+export { buttonClass, secondaryButtonClass } from "@laganda/ui/look";
+
 import { currentPath, requireSession } from "../server/data.ts";
 import { EDIT_ACTIONS } from "../server/edit-forms.ts";
 import { EnhancedForm } from "./enhanced-form.tsx";
@@ -179,7 +181,4 @@ const NOTICE_PARAMS = [
   "buyoutCancelled",
 ];
 
-export const buttonClass = "rounded-md bg-accent px-4 py-2 text-sm text-accent-fg";
-export const secondaryButtonClass =
-  "rounded-md border border-border px-3 py-1.5 text-sm hover:bg-surface";
 export const inputClass = "w-full rounded-md border border-border bg-bg px-3 py-2";

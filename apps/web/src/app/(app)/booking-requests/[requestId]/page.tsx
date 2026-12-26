@@ -5,6 +5,7 @@
 import { enumKey } from "@laganda/i18n";
 import { localDate } from "@laganda/shared";
 import { formatDateTime, PersonName } from "@laganda/ui";
+import { LinkButton, openerClass } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {
@@ -103,9 +104,7 @@ export default async function BookingRequestPage({ params, searchParams }: Props
               })}
             </span>
           ) : null}
-          <a href={calendar} className="underline">
-            {t("facilities.toCalendar")}
-          </a>
+          <LinkButton href={calendar}>{t("facilities.toCalendar")}</LinkButton>
         </p>
       </div>
       {notice ? <Notice>{t(notice)}</Notice> : null}
@@ -136,7 +135,7 @@ export default async function BookingRequestPage({ params, searchParams }: Props
                 {b.canCancel && request.bookings.length > 1 ? (
                   <details className="ml-auto">
                     <summary
-                      className="cursor-pointer underline"
+                      className={openerClass}
                       aria-label={t("facilities.cancelTimeAt", { when })}
                     >
                       {t("facilities.cancelTime")}
@@ -237,7 +236,7 @@ export default async function BookingRequestPage({ params, searchParams }: Props
 
       {request.canCancel && live.length > 0 ? (
         <details>
-          <summary className="cursor-pointer text-sm underline" data-testid="booking-cancel-all">
+          <summary className={openerClass} data-testid="booking-cancel-all">
             {request.status === "requested"
               ? t("facilities.withdraw")
               : live.length > 1

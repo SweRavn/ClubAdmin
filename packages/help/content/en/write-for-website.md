@@ -6,7 +6,7 @@ guides: leader 85, administrator 62, member 95
 screens: /groups/[groupId]/public-posts, /groups/[groupId]/public-posts/new, /clubs/[clubId]/public-posts, /clubs/[clubId]/public-posts/new, /public-posts/[postId]
 keywords: match report, blog, news, post, picture, photo, blur a face, publish, approve
 related: public-website, protected-identity
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 You can tell about matches and other things that happen in the team on the club's public website. Everyone on the internet can read what is published.
@@ -19,7 +19,7 @@ What young people write is always read by an adult before it is published. No ad
 
 ## Write a post {#write}
 
-1. Open the team and choose “Match reports and posts”.
+1. Open the team, choose the tab “Activities” and then “Match reports and posts”.
 2. Choose “Write a match report” or “Write a post”. It is easiest to start a match report on the match's page. The result comes along by itself, if the team shows its results.
 3. Write a title and a text. The smiley beside the field adds an emoji. Choose “Save and go on”.
 4. Add pictures if you like.

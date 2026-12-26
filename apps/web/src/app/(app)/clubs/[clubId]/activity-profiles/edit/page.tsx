@@ -46,11 +46,6 @@ export default async function EditActivityProfilePage({ params, searchParams }: 
   const content = editing ? editing.content : profile ? copiedProfile(t, profile) : EMPTY;
   return (
     <div className="space-y-6" data-testid="activity-profile-edit">
-      <p className="text-sm text-muted">
-        <a href={`/clubs/${clubId}/activity-profiles`} className="underline">
-          {t("profiles.admin.title")}
-        </a>
-      </p>
       <div className="space-y-1">
         <PageHeading helpTopic="groups.profile">
           {t(editing ? "profiles.admin.editTitle" : "profiles.admin.newTitle")}

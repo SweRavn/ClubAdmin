@@ -5,6 +5,7 @@
 // hand-overs proposed to me). Also on /me/profile.
 import { enumKey } from "@laganda/i18n";
 import { EmptyState, personLabel } from "@laganda/ui";
+import { LinkButton } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import {
@@ -16,8 +17,6 @@ import {
 } from "../server/data.ts";
 import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./action-form.tsx";
 
-const linkButton = "inline-block rounded-md bg-accent px-4 py-2 text-sm text-accent-fg";
-
 export async function Onboarding() {
   const [t, profile] = await Promise.all([getTranslations(), getMyProfile()]);
   if (!profile.complete) {
@@ -26,9 +25,9 @@ export async function Onboarding() {
         <EmptyState
           title={t("onboarding.completeProfile")}
           actions={
-            <a href="/me/profile?next=%2F" className={linkButton} data-testid="complete-profile">
+            <LinkButton href="/me/profile?next=%2F" data-testid="complete-profile">
               {t("profileForm.title")}
-            </a>
+            </LinkButton>
           }
         >
           <p>{t("onboarding.completeProfileText")}</p>
@@ -66,20 +65,20 @@ export async function Onboarding() {
           <p className="text-sm text-muted" data-testid="find-club-text">
             {t("onboarding.findClubText")}
           </p>
-          <a href="/clubs/find" className={linkButton} data-testid="find-club">
+          <LinkButton href="/clubs/find" data-testid="find-club">
             {t("onboarding.findClub")}
-          </a>
+          </LinkButton>
         </section>
         <section className="space-y-2 rounded-lg border border-border bg-raised p-4">
           <h3 className="font-semibold">{t("onboarding.createClub")}</h3>
           {profile.clubCreation === "not_allowed" ? (
             <p className="text-sm text-muted">{t("onboarding.creationNotAllowed")}</p>
           ) : (
-            <a href="/clubs/new" className={linkButton} data-testid="create-club">
+            <LinkButton href="/clubs/new" data-testid="create-club">
               {profile.clubCreation === "request"
                 ? t("onboarding.requestClub")
                 : t("onboarding.createClub")}
-            </a>
+            </LinkButton>
           )}
         </section>
       </div>
@@ -187,9 +186,9 @@ export async function InProgress() {
                       waiting: e.waiting,
                     })}
             </span>
-            <a href="/me/waitlists" className="ml-auto underline" data-testid="waitlist-link">
+            <LinkButton href="/me/waitlists" className="ml-auto" data-testid="waitlist-link">
               {e.status === "offered" ? t("waitlist.accept") : t("waitlist.myTitle")}
-            </a>
+            </LinkButton>
           </li>
         ))}
         {pendingCreations.map((r) => (

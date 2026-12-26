@@ -5,6 +5,7 @@
 // and, for governing documents (`settings`), settings markers (P2.4): a
 // marker shows its value, marked, with the setting's key for the editor.
 import { type MarkdownInline, parseMarkdown } from "@laganda/shared";
+import { TextLink } from "@laganda/ui/links";
 import type { ReactNode } from "react";
 
 const LINK_REL = "noreferrer noopener";
@@ -25,9 +26,9 @@ function inline(nodes: readonly MarkdownInline[], key = "", rel = LINK_REL): Rea
         return <em key={k}>{inline(n.children, `${k}.`, rel)}</em>;
       case "link":
         return (
-          <a key={k} href={n.href} className="underline" target="_blank" rel={rel}>
+          <TextLink key={k} href={n.href} target="_blank" rel={rel}>
             {inline(n.children, `${k}.`, rel)}
-          </a>
+          </TextLink>
         );
       case "setting":
         return (

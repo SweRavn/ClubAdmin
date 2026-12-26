@@ -4,6 +4,7 @@
 // the service, and the manifesto.
 import { helpHome } from "@laganda/help";
 import { hasHostingOrganization } from "@laganda/shared";
+import { TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
@@ -40,7 +41,6 @@ export default async function AboutPage() {
     getHosting(),
   ]);
   const sourceUrl = source?.url ?? webConfig().SOURCE_URL;
-  const link = "text-accent underline";
   return (
     <OpenPage>
       <div className="max-w-2xl space-y-8" data-testid="about">
@@ -59,25 +59,25 @@ export default async function AboutPage() {
           ) : null}
           <p>
             {t("aboutPage.sourceText")}{" "}
-            <a href={sourceUrl} rel="noopener" className={link} data-testid="about-source">
+            <TextLink href={sourceUrl} rel="noopener" data-testid="about-source">
               {t("aboutPage.source")}
-            </a>
+            </TextLink>
           </p>
         </Part>
 
         <Part id="licence" title={t("aboutPage.licence")}>
           <p>{t("aboutPage.licenceText")}</p>
           <p>
-            <a href={`${sourceUrl}/LICENSE`} rel="noopener" className={link}>
+            <TextLink href={`${sourceUrl}/LICENSE`} rel="noopener">
               {t("aboutPage.licenceLink")}
-            </a>
+            </TextLink>
           </p>
           <h3 className="pt-2 font-semibold">{t("aboutPage.thirdParty")}</h3>
           <p>{t("aboutPage.thirdPartyText")}</p>
           <p>
-            <a href="/about/licences" className={link} data-testid="third-party">
+            <TextLink href="/about/licences" data-testid="third-party">
               {t("aboutPage.thirdPartyLink", { count: licences.packages.length })}
-            </a>
+            </TextLink>
           </p>
         </Part>
 
@@ -90,14 +90,10 @@ export default async function AboutPage() {
         <Part id="more" title={t("aboutPage.more")}>
           <ul className="flex flex-wrap gap-x-4 gap-y-1">
             <li>
-              <a href={helpHome(locale)} className={link}>
-                {t("footer.help")}
-              </a>
+              <TextLink href={helpHome(locale)}>{t("footer.help")}</TextLink>
             </li>
             <li>
-              <a href="/privacy" className={link}>
-                {t("footer.privacy")}
-              </a>
+              <TextLink href="/privacy">{t("footer.privacy")}</TextLink>
             </li>
           </ul>
         </Part>

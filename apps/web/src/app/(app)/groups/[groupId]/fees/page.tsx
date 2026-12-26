@@ -25,11 +25,6 @@ export default async function GroupFeesPage({ params }: Props) {
   const protectedLabel = t("protected.tooltip");
   return (
     <div className="space-y-6" data-testid="group-fees-page">
-      <p className="text-sm text-muted">
-        <a href={`/groups/${group.id}`} className="underline">
-          {group.name}
-        </a>
-      </p>
       <PageHeading helpTopic="fees.group">{t("fees.groupTitle")}</PageHeading>
       {fees === null ? (
         <p className="text-muted" data-testid="group-fees-off">

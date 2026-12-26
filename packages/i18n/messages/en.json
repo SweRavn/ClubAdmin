@@ -57,7 +57,12 @@
     "carpools": "My car pools",
     "expenses": "Expenses",
     "breadcrumbs": "Breadcrumbs",
-    "facilities": "Facilities"
+    "facilities": "Facilities",
+    "overview": "Overview",
+    "more": "More",
+    "club": "The club",
+    "sizes": "Sizes",
+    "ops": "Operations"
   },
   "clubSwitcher": {
     "label": "Club: {club}",
@@ -258,7 +263,48 @@
     "capacity": "Places",
     "subgroups": "Groups in {group}",
     "addGuest": "Add a guest",
-    "guestHint": "A guest from another group trains here: takes part and answers, but takes no place in the group."
+    "guestHint": "A guest from another group trains here: takes part and answers, but takes no place in the group.",
+    "tabs": {
+      "activities": "Activities",
+      "match": "Match",
+      "money": "Money",
+      "settings": "Settings"
+    },
+    "rows": {
+      "calendar": "What is on, week by week",
+      "attendance": "Who took part, and statistics",
+      "duties": "Kiosk, match host and other shifts to fill",
+      "bookings": "Times in the club's facilities",
+      "programmes": "Camps, cups and other days with several items",
+      "carpools": "Who has driven and ridden along",
+      "collection": "The groups that belong here",
+      "rosterTitle": "Everyone in the group",
+      "roster": "Members, leaders and owners",
+      "manage": "Add, remove and give roles",
+      "parts": "Smaller parts of the group",
+      "memberDetails": "A position or a voice, for example",
+      "waitlist": "Those waiting for a place",
+      "sizes": "Clothes and shirt numbers",
+      "dietary": "Allergies and special diets",
+      "consents": "What parents and members have agreed to",
+      "reached": "Everyone in the groups below",
+      "rules": "The match rules for the group's level",
+      "playingTime": "Who has played how much",
+      "matchFormats": "Line-ups to choose from",
+      "works": "Pieces and sheet music",
+      "badges": "Badges the group can give",
+      "moneySummary": "The groups below, together",
+      "cashDesk": "Balance, purchases and collections",
+      "budget": "This year's budget and outcome",
+      "fees": "What the group's members pay",
+      "edit": "Name, birth years, places and who can join",
+      "profile": "What the group does",
+      "publicPage": "What everyone sees on the club's website",
+      "publicPosts": "Write about a match or a trip",
+      "subgroup": "A group below this one",
+      "move": "To another place among the groups",
+      "archive": "When the group has ended"
+    }
   },
   "protected": {
     "label": "Protected identity",
@@ -5593,7 +5639,10 @@
       "name": "Name (optional, otherwise the file's name)",
       "notify": "Send a notification to those who see the file",
       "help": "At most {mb} MB. PDF, Office and OpenDocument files, text, CSV and images.",
-      "submit": "Upload"
+      "submit": "Upload",
+      "folder": "Folder",
+      "open": "Upload a file",
+      "newFolder": "The file goes into a new folder that is shown to the group. You can change that in the folder afterwards."
     },
     "notice": {
       "title": "Documents",
@@ -5618,7 +5667,8 @@
     },
     "folders": "Folders",
     "files": "Files",
-    "openFailed": "The file could not be opened. Please try again."
+    "openFailed": "The file could not be opened. Please try again.",
+    "groupTitle": "Files"
   },
   "announcements": {
     "title": "Announcements",

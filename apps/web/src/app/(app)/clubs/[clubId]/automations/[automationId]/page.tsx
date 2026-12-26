@@ -8,6 +8,7 @@
 import { enumKey } from "@laganda/i18n";
 import { AUTOMATION_LOCALES, type AutomationPreview } from "@laganda/shared";
 import { PersonName } from "@laganda/ui";
+import { LinkButton } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -76,11 +77,6 @@ export default async function AutomationPage({ params, searchParams }: Props) {
 
   return (
     <div className="space-y-6" data-testid="automation-detail">
-      <p className="text-sm">
-        <a href={`/clubs/${club.id}/automations`} className="text-accent underline">
-          {t("automations.title")}
-        </a>
-      </p>
       <div className="flex flex-wrap items-start gap-3">
         <div className="min-w-0 flex-1">
           <PageHeading
@@ -248,9 +244,9 @@ export default async function AutomationPage({ params, searchParams }: Props) {
           )}
         />
         {runs.nextCursor ? (
-          <a href={`${base}?cursor=${runs.nextCursor}`} className="text-sm text-accent underline">
+          <LinkButton href={`${base}?cursor=${runs.nextCursor}`}>
             {t("automations.olderRuns")}
-          </a>
+          </LinkButton>
         ) : null}
       </section>
 

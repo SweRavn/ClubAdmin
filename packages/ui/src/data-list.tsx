@@ -8,6 +8,7 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { lazy, type ReactNode, Suspense } from "react";
 
+import { secondaryButtonClass } from "./links.tsx";
 import type { VirtualRows as VirtualRowsComponent } from "./virtual-rows.tsx";
 
 // Only long lists need it: loaded when a list grows past virtualiseAbove.
@@ -85,7 +86,7 @@ export function DataList<T>({
             type="button"
             onClick={() => void query.fetchNextPage()}
             disabled={query.isFetchingNextPage}
-            className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-surface disabled:opacity-60"
+            className={secondaryButtonClass}
           >
             {query.isFetchingNextPage ? labels.loading : labels.loadMore}
           </button>

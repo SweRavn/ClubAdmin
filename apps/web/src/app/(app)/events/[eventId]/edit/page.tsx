@@ -31,11 +31,6 @@ export default async function EditEventPage({ params, searchParams }: Props) {
 
   return (
     <div className="space-y-6">
-      <p className="text-sm text-muted">
-        <a href={`/events/${event.id}`} className="underline">
-          {event.title}
-        </a>
-      </p>
       <PageHeading helpTopic="events.plan">{t("events.editTitle")}</PageHeading>
       <FormError code={query.error} />
       <ActionForm action="update-event" guard className="space-y-6" testId="edit-event-form">

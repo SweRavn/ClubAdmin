@@ -15,11 +15,11 @@ import {
   type TrialBalance,
   type VatReport,
 } from "@laganda/shared";
+import { TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {
   accountingAccess,
-  AccountingTabs,
   defaultYear,
   formatDay,
   formatMinor,
@@ -105,7 +105,6 @@ export default async function ReportsPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6" data-testid="reports-page">
       <PageHeading helpTopic="accounting.reports">{t("accounting.reports.title")}</PageHeading>
-      <AccountingTabs clubId={club.id} current="reports" />
       <FormError code={query.error ?? years.error ?? undefined} />
       {year ? (
         <form method="get" className="grid gap-3 sm:grid-cols-4" data-testid="report-form">
@@ -252,9 +251,7 @@ async function ReportBody({
 }) {
   const t = await getTranslations();
   const voucherLink = (id: string, label: string) => (
-    <a href={`/clubs/${clubId}/accounting/vouchers/${id}`} className="underline">
-      {label}
-    </a>
+    <TextLink href={`/clubs/${clubId}/accounting/vouchers/${id}`}>{label}</TextLink>
   );
   switch (report) {
     case "trial-balance": {

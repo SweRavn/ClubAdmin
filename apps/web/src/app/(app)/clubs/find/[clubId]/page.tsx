@@ -7,6 +7,7 @@
 // shown, only the group, whether it is full and how many wait.
 import { enumKey } from "@laganda/i18n";
 import { personLabel } from "@laganda/ui";
+import { openerClass } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../../components/action-form.tsx";
@@ -83,7 +84,7 @@ export default async function OpenGroupsPage({ params, searchParams }: Props) {
                     .join(" · ")}
                 </p>
                 <details open={only !== null}>
-                  <summary className="cursor-pointer text-accent">
+                  <summary className={openerClass}>
                     {place ? t("waitlist.applyPlace") : t("waitlist.applyTitle")}
                   </summary>
                   <ActionForm action="apply-waitlist" className="mt-3 space-y-3">

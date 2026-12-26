@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The software by others that the web, the API and the worker run, with its
 // licences (src/licenses.json: `pnpm --filter @laganda/web licenses:generate`).
+import { BackLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { OpenPage } from "../../../components/open-page.tsx";
@@ -16,9 +17,7 @@ export default async function LicencesPage() {
     <OpenPage>
       <div className="max-w-2xl space-y-4">
         <p className="text-sm">
-          <a href="/about" className="text-accent underline">
-            ← {t("aboutPage.back")}
-          </a>
+          <BackLink href="/about">← {t("aboutPage.back")}</BackLink>
         </p>
         <h1 className="text-2xl font-semibold">{t("aboutPage.thirdParty")}</h1>
         <p>{t("aboutPage.thirdPartyText")}</p>

@@ -12,6 +12,7 @@ import {
   WAITLIST_REMOVAL_REASONS,
 } from "@laganda/shared";
 import { formatDateTime, personLabel, PersonName } from "@laganda/ui";
+import { Choices, LinkButton } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -75,7 +76,6 @@ export default async function GroupWaitlistPage({ params, searchParams }: Props)
     <a
       href={`/groups/${group.id}/waitlist${status === "closed" ? "?status=closed" : ""}`}
       aria-current={closed === (status === "closed") ? "page" : undefined}
-      className="underline aria-[current=page]:font-semibold aria-[current=page]:no-underline"
     >
       {label}
     </a>
@@ -88,11 +88,6 @@ export default async function GroupWaitlistPage({ params, searchParams }: Props)
   return (
     <div className="space-y-6" data-testid="group-waitlist">
       <div className="space-y-2">
-        <p className="text-sm text-muted">
-          <a href={`/groups/${group.id}`} className="underline">
-            {group.name}
-          </a>
-        </p>
         <PageHeading helpTopic="waitlists.manage">
           {t("waitlist.title", { group: group.name })}
         </PageHeading>
@@ -124,10 +119,10 @@ export default async function GroupWaitlistPage({ params, searchParams }: Props)
         ) : null}
       </div>
 
-      <nav className="flex gap-4 text-sm">
+      <Choices>
         {tab("open", t("waitlist.open"))}
         {tab("closed", t("waitlist.closed"))}
-      </nav>
+      </Choices>
 
       <form method="get" className="flex flex-wrap items-end gap-3 text-sm">
         {closed ? <input type="hidden" name="status" value="closed" /> : null}
@@ -173,9 +168,9 @@ export default async function GroupWaitlistPage({ params, searchParams }: Props)
         </ol>
       )}
       {page.nextCursor ? (
-        <a href={`/groups/${group.id}/waitlist?${nextQuery}`} className="underline">
+        <LinkButton href={`/groups/${group.id}/waitlist?${nextQuery}`}>
           {t("waitlist.more")}
-        </a>
+        </LinkButton>
       ) : null}
     </div>
   );

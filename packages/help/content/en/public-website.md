@@ -7,7 +7,7 @@ permissions: club.public_pages.manage, group.public_page.manage
 screens: /clubs/[clubId]/public-site, /groups/[groupId]/public-page
 keywords: home page, web page, public, squad, logo, consent, remove a name
 related: write-for-website, protected-identity, roles
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 The website can be read by everyone on the internet, without logging in. It is off until someone in the club turns it on.
@@ -55,7 +55,7 @@ Adults are shown by their full name, children by first name only. A squad also s
 
 You need the permission “Manage the team's page”.
 
-1. Open the team and choose “The team's page”.
+1. Open the team, choose the tab “Settings” and then “The team's page”.
 2. Choose “Shown” or “Not shown” for leaders, squad, results, coming matches and training times. Does it say that the club has not allowed something? Talk to whoever manages the website.
 3. You may write something under “About the team”. Do not write any children's names there.
 

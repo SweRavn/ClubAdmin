@@ -2,6 +2,7 @@
 // An applet from the catalogue (P3.18): what it does when (När / Om / Gör,
 // its texts in every language) and the form to install it with its
 // settings. Installing runs it as the installer, whose permissions it needs.
+import { TextLink } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -48,11 +49,6 @@ export default async function CatalogueAppletPage({ params, searchParams }: Prop
 
   return (
     <div className="space-y-6" data-testid="catalogue-applet-detail">
-      <p className="text-sm">
-        <a href={`/clubs/${club.id}/automations/catalogue`} className="text-accent underline">
-          {t("automations.catalogue.title")}
-        </a>
-      </p>
       <div>
         <PageHeading helpTopic="automations.club">{name}</PageHeading>
         <p className="mt-1 max-w-prose">{localized(applet.description, locale)}</p>
@@ -69,13 +65,9 @@ export default async function CatalogueAppletPage({ params, searchParams }: Prop
         <p className="text-sm" data-testid="catalogue-already">
           {t("automations.catalogue.alreadyInstalled")}{" "}
           {already.map((i) => (
-            <a
-              key={i.id}
-              href={`/clubs/${club.id}/automations/${i.id}`}
-              className="text-accent underline"
-            >
+            <TextLink key={i.id} href={`/clubs/${club.id}/automations/${i.id}`}>
               {i.name}
-            </a>
+            </TextLink>
           ))}
         </p>
       ) : null}

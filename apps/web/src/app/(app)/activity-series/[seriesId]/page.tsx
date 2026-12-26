@@ -8,6 +8,7 @@
 import { activityKindName } from "@laganda/i18n";
 import { isUuid, localDate } from "@laganda/shared";
 import { formatDateTime } from "@laganda/ui";
+import { openerClass, quietButtonClass } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {
@@ -18,10 +19,10 @@ import {
 } from "../../../../components/action-form.tsx";
 import { Agenda, agendaItemOf } from "../../../../components/agenda.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
-import { HistoryLink } from "../../../../components/history-view.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
 import { recurrenceText, requestLeadText } from "../../../../components/recurrence-summary.ts";
 import { SeriesFields } from "../../../../components/series-fields.tsx";
+import { GroupBackLinks, PageHeader, seriesParts } from "../../../../components/thing-header.tsx";
 import {
   getActivity,
   getGroupCalendar,
@@ -108,46 +109,19 @@ export default async function SeriesPage({ params, searchParams }: Props) {
 
   return (
     <div className="space-y-6">
-      <p className="text-sm text-muted">
-        {series.groups.map((g, i) => (
-          <span key={g.id}>
-            {i > 0 ? ", " : null}
-            <a href={`/groups/${g.id}`} className="underline">
-              {g.name}
-            </a>
-          </span>
-        ))}
-      </p>
-      <PageHeading
-        helpTopic="activities.series"
-        className="text-2xl font-semibold"
-        data-testid="series-title-heading"
-      >
-        {series.title}
-      </PageHeading>
-      <HistoryLink clubId={series.clubId} href={`/activity-series/${series.id}/history`} />
-      {series.canManage ? (
-        <p>
-          <a
-            href={`/activity-series/${series.id}/invitees`}
-            className="underline"
-            data-testid="series-invitees-link"
+      <PageHeader
+        above={<GroupBackLinks groups={series.groups} />}
+        heading={
+          <PageHeading
+            helpTopic="activities.series"
+            className="text-2xl font-semibold"
+            data-testid="series-title-heading"
           >
-            {t("seriesInvitees.title")}
-          </a>
-        </p>
-      ) : null}
-      {series.canPlan ? (
-        <p>
-          <a
-            href={`/activity-series/${series.id}/training-plan`}
-            className="underline"
-            data-testid="series-training-plan-link"
-          >
-            {t("training.plan.title")}
-          </a>
-        </p>
-      ) : null}
+            {series.title}
+          </PageHeading>
+        }
+        parts={await seriesParts(series)}
+      />
       {query.saved ? <Notice>{t("series.saved")}</Notice> : null}
       {query.updated ? <Notice>{t("series.updated")}</Notice> : null}
       {query.removed ? <Notice>{t("series.datesRemoved")}</Notice> : null}
@@ -200,7 +174,7 @@ export default async function SeriesPage({ params, searchParams }: Props) {
                         <input type="hidden" name="date" value={d} />
                         <button
                           type="submit"
-                          className="text-sm underline"
+                          className={quietButtonClass}
                           data-testid={`series-bring-back-${d}`}
                         >
                           {t("series.bringBack")}
@@ -217,7 +191,7 @@ export default async function SeriesPage({ params, searchParams }: Props) {
 
       {series.canManage ? (
         <details className="rounded-lg border border-border p-3">
-          <summary className="cursor-pointer font-medium" data-testid="series-remove-dates">
+          <summary className={openerClass} data-testid="series-remove-dates">
             {t("series.removeDates")}
           </summary>
           <ActionForm
@@ -295,7 +269,7 @@ export default async function SeriesPage({ params, searchParams }: Props) {
         </section>
       ) : series.canManage ? (
         <details className="rounded-lg border border-border p-3">
-          <summary className="cursor-pointer font-medium" data-testid="series-edit">
+          <summary className={openerClass} data-testid="series-edit">
             {t("series.edit")}
           </summary>
           <ActionForm
@@ -346,7 +320,7 @@ async function SessionActions({
     return (
       <ActionForm action="restore-activity">
         <input type="hidden" name="activityId" value={activity.id} />
-        <button type="submit" className="text-xs underline" data-testid="session-restore">
+        <button type="submit" className={quietButtonClass} data-testid="session-restore">
           {t("series.sessionRestore")}
         </button>
       </ActionForm>
@@ -355,7 +329,7 @@ async function SessionActions({
   return (
     <>
       <details>
-        <summary className="cursor-pointer text-xs underline" data-testid="session-cancel">
+        <summary className={openerClass} data-testid="session-cancel">
           {t("series.sessionCancel")}
         </summary>
         <ActionForm action="cancel-activity" className="mt-1 flex flex-wrap items-end gap-2">
@@ -374,7 +348,7 @@ async function SessionActions({
         </ActionForm>
       </details>
       <details>
-        <summary className="cursor-pointer text-xs underline" data-testid="session-delete">
+        <summary className={openerClass} data-testid="session-delete">
           {t("series.sessionDelete")}
         </summary>
         <ActionForm action="delete-activity" className="mt-1 flex flex-wrap items-end gap-2">

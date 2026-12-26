@@ -3,14 +3,11 @@
 // forms are those of the pages where the settings live and save at once;
 // "Done" remembers the step, "Skip" is a link.
 import { CLUB_SETUP_STEPS } from "@laganda/shared";
+import { BackLink, LinkButton } from "@laganda/ui/links";
 import { forbidden, notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
-import {
-  ActionForm,
-  buttonClass,
-  secondaryButtonClass,
-} from "../../../../../../components/action-form.tsx";
+import { ActionForm, buttonClass } from "../../../../../../components/action-form.tsx";
 import { ClubSetupStepContent } from "../../../../../../components/club-setup-steps.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
@@ -47,9 +44,7 @@ export default async function ClubSetupStepPage({ params, searchParams }: Props)
     <div className="max-w-2xl space-y-6" data-testid={`setup-${step}`}>
       <div className="space-y-2">
         <p className="flex flex-wrap gap-x-3 text-sm text-muted">
-          <a href={base} className="underline">
-            {t("clubSetup.all")}
-          </a>
+          <BackLink href={base}>{t("clubSetup.all")}</BackLink>
           <span data-testid="setup-position">
             {t("clubSetup.step", { step: index + 1, total: CLUB_SETUP_STEPS.length })}
           </span>
@@ -69,9 +64,9 @@ export default async function ClubSetupStepPage({ params, searchParams }: Props)
           </button>
         </ActionForm>
         {next ? (
-          <a href={`${base}/${next}`} className={secondaryButtonClass} data-testid="setup-skip">
+          <LinkButton href={`${base}/${next}`} data-testid="setup-skip">
             {t("clubSetup.skip")}
-          </a>
+          </LinkButton>
         ) : null}
       </div>
     </div>

@@ -7,7 +7,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { money } from "../../../../../components/billing.tsx";
-import { feeAccess, FeesNav } from "../../../../../components/fees.tsx";
+import { feeAccess } from "../../../../../components/fees.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getFeeSummary } from "../../../../../server/data.ts";
 
@@ -40,11 +40,6 @@ export default async function ClubFeesPage({ params }: Props) {
         <PageHeading helpTopic="fees.overview">{t("fees.clubTitle")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("fees.clubIntro")}</p>
       </div>
-      <FeesNav
-        clubId={club.id}
-        current="overview"
-        manage={permissions.includes("club.fees.manage")}
-      />
       <table className="text-sm" data-testid="fees-summary">
         <thead>
           <tr className="text-left">

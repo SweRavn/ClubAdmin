@@ -8,6 +8,7 @@
 // Each desk's name opens its ledger (the group's cash desk page).
 import { enumKey } from "@laganda/i18n";
 import { isUuid } from "@laganda/shared";
+import { GoLink, LinkButton } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -17,12 +18,7 @@ import {
   inputClass,
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
-import {
-  amount,
-  calendarDate,
-  cashDeskAccess,
-  CashDesksNav,
-} from "../../../../../components/cash-desks.tsx";
+import { amount, calendarDate, cashDeskAccess } from "../../../../../components/cash-desks.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getCashDeskOverview, getClubGroups } from "../../../../../server/data.ts";
@@ -79,7 +75,6 @@ export default async function CashDesksPage({ params, searchParams }: Props) {
         <PageHeading helpTopic="cash-desks.club">{t("cashDesks.title")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("cashDesks.intro")}</p>
       </div>
-      <CashDesksNav clubId={clubId} current="overview" />
       <FormError code={query.error} />
       {one(query.created) ? <Notice>{t("cashDesks.created")}</Notice> : null}
       {one(query.saved) ? <Notice>{t("cashDesks.saved")}</Notice> : null}
@@ -100,9 +95,9 @@ export default async function CashDesksPage({ params, searchParams }: Props) {
         <button type="submit" className={secondaryButtonClass}>
           {t("cashDesks.showPeriod")}
         </button>
-        <a href={exportHref} className="text-accent underline" data-testid="cash-desks-export">
+        <LinkButton href={exportHref} data-testid="cash-desks-export">
           {t("cashDesks.export")}
-        </a>
+        </LinkButton>
       </form>
 
       {overview.totals.length > 0 ? (
@@ -146,9 +141,7 @@ export default async function CashDesksPage({ params, searchParams }: Props) {
                 return (
                   <tr key={d.id} data-testid="cash-desk-row" data-desk-id={d.id}>
                     <td className="p-2">
-                      <a href={`/groups/${d.groupId}/cash-desk`} className="text-accent underline">
-                        {d.name}
-                      </a>
+                      <GoLink href={`/groups/${d.groupId}/cash-desk`}>{d.name}</GoLink>
                       {d.status === "closed" ? (
                         <span className="ml-2 text-xs text-muted">{t("cashDesks.closedDesk")}</span>
                       ) : null}
@@ -187,12 +180,11 @@ export default async function CashDesksPage({ params, searchParams }: Props) {
         </div>
       )}
       {overview.nextCursor ? (
-        <a
+        <LinkButton
           href={`${base}?${new URLSearchParams({ from: period.from, to: period.to, cursor: overview.nextCursor })}`}
-          className="text-sm text-accent underline"
         >
           {t("cashDesks.more")}
-        </a>
+        </LinkButton>
       ) : null}
 
       {access.manage ? (

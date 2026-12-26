@@ -33,7 +33,8 @@ test("Emma asks to join Strandvikens VK and Anna approves", async ({ browser }) 
   await expect(emma.getByTestId("in-progress")).toContainText("Strandvikens");
 
   const anna = await as(browser, PERSONAS.anna, { returnTo: `/clubs/${CLUBS.svk}` });
-  await anna.getByTestId("nav-join-requests").click();
+  await anna.getByTestId("nav-members").click();
+  await anna.getByTestId("members-tab-join-requests").click();
   await anna.getByTestId(`approve-${PERSONAS.emma.id}`).click();
   await expect(anna.getByTestId("notice")).toBeVisible();
 

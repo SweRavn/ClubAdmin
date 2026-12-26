@@ -15,6 +15,7 @@ import type {
   HistoryValue,
 } from "@laganda/shared";
 import { EmptyState, PersonName } from "@laganda/ui";
+import { LinkButton, TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { SecondFactorLink } from "./second-factor-link.tsx";
@@ -93,13 +94,7 @@ export function RefText({ value, f }: { value: HistoryRef; f: HistoryFormat }) {
         (value.startsAt ? formatDateTime(f, value.startsAt) : null) ??
         f.t("history.none");
       const href = HREF[value.type]?.(value.id, f.clubId);
-      return href ? (
-        <a href={href} className="text-accent underline-offset-2 hover:underline">
-          {name}
-        </a>
-      ) : (
-        <span>{name}</span>
-      );
+      return href ? <TextLink href={href}>{name}</TextLink> : <span>{name}</span>;
     }
   }
 }
@@ -221,9 +216,7 @@ function Entry({ item, f, links }: { item: HistoryItem; f: HistoryFormat; links:
         {href ? (
           <>
             {" · "}
-            <a href={href} className="text-sm text-accent underline">
-              {f.t("history.open")}
-            </a>
+            <LinkButton href={href}>{f.t("history.open")}</LinkButton>
           </>
         ) : null}
       </div>
@@ -298,13 +291,9 @@ export async function HistoryList({
         </ol>
       )}
       {page.nextCursor ? (
-        <a
-          href={olderHref(page.nextCursor)}
-          className="inline-block text-sm text-accent underline"
-          data-testid="history-older"
-        >
+        <LinkButton href={olderHref(page.nextCursor)} data-testid="history-older">
           {t("history.showOlder")}
-        </a>
+        </LinkButton>
       ) : null}
       <p className="text-sm text-muted">
         {t("history.retention", { months: page.retentionMonths })}

@@ -7,6 +7,7 @@
 import { enumKey } from "@laganda/i18n";
 import { CONSENT_PURPOSES } from "@laganda/shared";
 import { personLabel } from "@laganda/ui";
+import { secondaryButtonClass } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -43,13 +44,13 @@ export default async function GroupConsentsPage({ params, searchParams }: Props)
       <PageHeading helpTopic="privacy.group-consents">
         {t("privacy.groupConsentsOf", { group: group.name })}
       </PageHeading>
-      <form method="get" className="flex items-end gap-2">
-        <label className="block space-y-1 text-sm">
+      <form method="get" className="flex flex-wrap items-end gap-2">
+        <label className="block max-w-full space-y-1 text-sm">
           <span>{t("privacy.purpose")}</span>
           <select
             name="purpose"
             defaultValue={purpose ?? ""}
-            className="rounded-md border border-border bg-bg px-2 py-1"
+            className="max-w-full rounded-md border border-border bg-bg px-2 py-1"
           >
             <option value="">{t("privacy.allPurposes")}</option>
             {CONSENT_PURPOSES.map((p) => (
@@ -59,7 +60,7 @@ export default async function GroupConsentsPage({ params, searchParams }: Props)
             ))}
           </select>
         </label>
-        <button type="submit" className="rounded-md border border-border px-3 py-1">
+        <button type="submit" className={secondaryButtonClass}>
           {t("privacy.show")}
         </button>
       </form>
@@ -71,38 +72,41 @@ export default async function GroupConsentsPage({ params, searchParams }: Props)
           </li>
         ))}
       </ul>
-      <table className="w-full text-sm" data-testid="consent-table">
-        <thead>
-          <tr className="text-left">
-            <th scope="col" className="py-2">
-              {t("privacy.member")}
-            </th>
-            {consents.purposes.map((p) => (
-              <th key={p} scope="col" className="py-2">
-                {t(enumKey("consentPurposes", p))}
+      <div className="overflow-x-auto">
+        {" "}
+        <table className="w-full text-sm" data-testid="consent-table">
+          <thead>
+            <tr className="text-left">
+              <th scope="col" className="py-2">
+                {t("privacy.member")}
               </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border">
-          {items.map((item) => (
-            <tr key={item.person.id}>
-              <th scope="row" className="py-2 pr-3 text-left font-normal">
-                {personLabel(item.person)}
-              </th>
-              {item.consents.map((c) => (
-                <td key={c.purpose} className="py-2" data-status={c.status}>
-                  {c.status === "given"
-                    ? t("privacy.statusGiven")
-                    : c.status === "missing"
-                      ? t("privacy.statusMissing")
-                      : t("privacy.statusNotApplicable")}
-                </td>
+              {consents.purposes.map((p) => (
+                <th key={p} scope="col" className="py-2">
+                  {t(enumKey("consentPurposes", p))}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {items.map((item) => (
+              <tr key={item.person.id}>
+                <th scope="row" className="py-2 pr-3 text-left font-normal">
+                  {personLabel(item.person)}
+                </th>
+                {item.consents.map((c) => (
+                  <td key={c.purpose} className="py-2" data-status={c.status}>
+                    {c.status === "given"
+                      ? t("privacy.statusGiven")
+                      : c.status === "missing"
+                        ? t("privacy.statusMissing")
+                        : t("privacy.statusNotApplicable")}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

@@ -33,11 +33,6 @@ export default async function NewClubPostPage({ params, searchParams }: Props) {
   return (
     <div className="max-w-3xl space-y-6">
       <div className="space-y-2">
-        <p className="text-sm">
-          <a href={`/clubs/${clubId}/public-posts`} className="text-accent underline">
-            {t("title")}
-          </a>
-        </p>
         <PageHeading helpTopic="public-site.posts">{t("new.news")}</PageHeading>
         <FormError code={query.error} />
         {from ? <Notice>{t("fromAnnouncementHint")}</Notice> : null}

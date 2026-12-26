@@ -8,6 +8,7 @@
 import { enumKey } from "@laganda/i18n";
 import { FEE_INVOICE_GROUPINGS, isUuid } from "@laganda/shared";
 import { PersonName } from "@laganda/ui";
+import { RowLink } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -18,7 +19,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../../components/action-form.tsx";
 import { money } from "../../../../../../components/billing.tsx";
-import { date, feeAccess, FeesNav } from "../../../../../../components/fees.tsx";
+import { date, feeAccess } from "../../../../../../components/fees.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { getFeePlans, getFeeRunPreview, getFeeRuns } from "../../../../../../server/data.ts";
@@ -61,7 +62,6 @@ export default async function FeeRunsPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6" data-testid="fee-runs">
       <PageHeading helpTopic="fees.runs">{t("fees.runsTitle")}</PageHeading>
-      <FeesNav clubId={club.id} current="runs" manage />
       <FormError code={query.error ?? (preview && !preview.ok ? preview.code : undefined)} />
       {query.sent ? <Notice>{t("fees.runSent")}</Notice> : null}
 
@@ -238,13 +238,8 @@ export default async function FeeRunsPage({ params, searchParams }: Props) {
           <ul className="divide-y divide-border rounded-lg border border-border bg-raised">
             {runs.items.map((r) => (
               <li key={r.id} className="p-3 text-sm" data-testid="fee-run">
-                <a
-                  href={`/clubs/${club.id}/fees/invoices?runId=${r.id}`}
-                  className="font-medium underline"
-                >
-                  {r.name}
-                </a>{" "}
-                · {date(locale, r.onDate)} ·{" "}
+                <RowLink href={`/clubs/${club.id}/fees/invoices?runId=${r.id}`}>{r.name}</RowLink> ·{" "}
+                {date(locale, r.onDate)} ·{" "}
                 {t("fees.runSummary", {
                   invoices: r.invoiceCount,
                   total: money(locale, r.totalMinor, r.currency),

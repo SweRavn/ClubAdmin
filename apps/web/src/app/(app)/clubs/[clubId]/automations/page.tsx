@@ -5,6 +5,7 @@
 // (paused with the reason) and when it last ran. For
 // club.automations.manage; the catalogue and the club's own applets are
 // the other tabs.
+import { GoLink, LinkButton } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -12,7 +13,6 @@ import { ActionForm, secondaryButtonClass } from "../../../../../components/acti
 import {
   automationAccess,
   automationSentence,
-  AutomationsNav,
   AutomationState,
 } from "../../../../../components/automations.tsx";
 import { FormError } from "../../../../../components/form-error.tsx";
@@ -48,14 +48,13 @@ export default async function AutomationsPage({ params, searchParams }: Props) {
         <PageHeading helpTopic="automations.club">{t("automations.title")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("automations.intro")}</p>
       </div>
-      <AutomationsNav clubId={club.id} current="installed" />
       <FormError code={query.error} />
       {items.length === 0 ? (
         <p className="text-muted" data-testid="automations-empty">
           {t("automations.empty")}{" "}
-          <a href={`/clubs/${club.id}/automations/catalogue`} className="text-accent underline">
+          <LinkButton href={`/clubs/${club.id}/automations/catalogue`}>
             {t("automations.toCatalogue")}
-          </a>
+          </LinkButton>
         </p>
       ) : (
         <ul className="divide-y divide-border rounded-lg border border-border">
@@ -67,13 +66,12 @@ export default async function AutomationsPage({ params, searchParams }: Props) {
               data-automation-id={a.id}
             >
               <div className="min-w-0 flex-1">
-                <a
+                <GoLink
                   href={`/clubs/${club.id}/automations/${a.id}`}
-                  className="font-medium text-accent underline-offset-2 hover:underline"
                   data-testid="automation-sentence"
                 >
                   {automationSentence(t, a.trigger, a.name)}
-                </a>
+                </GoLink>
                 <p className="text-sm text-muted">
                   <AutomationState automation={a} />
                   {" · "}

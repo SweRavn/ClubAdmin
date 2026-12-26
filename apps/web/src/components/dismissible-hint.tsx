@@ -3,6 +3,7 @@
 // A hint the viewer can hide on this device (P1.12: "protect yourself too"),
 // for good or for `days` (P1.15 A3: the third administrator, 90 days).
 // Without JavaScript or storage it simply stays visible.
+import { quietButtonClass } from "@laganda/ui/look";
 import { type ReactNode, useEffect, useState } from "react";
 
 export function DismissibleHint({
@@ -42,7 +43,7 @@ export function DismissibleHint({
       <div className="flex-1 space-y-2">{children}</div>
       <button
         type="button"
-        className="text-sm underline"
+        className={quietButtonClass}
         onClick={() => {
           try {
             window.localStorage.setItem(

@@ -7,21 +7,21 @@ permissions: club.expenses.pay, club.expenses.attest, group.expenses.attest
 screens: /clubs/[clubId]/payouts, /clubs/[clubId]/payouts/new, /clubs/[clubId]/payouts/[batchId], /clubs/[clubId]/payouts/[batchId]/payments, /clubs/[clubId]/expenses
 keywords: payout, payment file, pain.001, bank file, approval, internet bank
 related: claim-expense
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 A claim passes two pairs of hands: one approves it, and someone pays it out. Nobody can do either with their own claim.
 
 ## Approve {#attest}
 
-1. Open “Expenses to approve”.
+1. Open “Expenses”. What is waiting is under “Expenses to approve”.
 2. Check the lines and open the receipt.
 3. If the team has a cash desk, you can choose “Charge the team’s cash desk”. The team then bears the cost when the claim is paid out.
 4. Choose “Approve”, or reject with a reason the member gets to see.
 
 ## Make a payout {#new}
 
-1. Open “Payouts” and choose “New payout”.
+1. Open “Expenses”, choose the tab “Payouts” and then “New payout”.
 2. Choose how to pay and on which day. Choose “Show” if you have changed anything.
 3. Go through the list. All claims of one person become one payment. Clear the boxes of what should wait.
 4. Choose “Make the payout”. No money has moved yet.

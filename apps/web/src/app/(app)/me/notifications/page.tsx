@@ -6,6 +6,7 @@
 
 import { personLabel } from "@laganda/ui";
 import { formatDateTime } from "@laganda/ui";
+import { Choices, LinkButton, secondaryButtonClass } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { ActionForm } from "../../../../components/action-form.tsx";
@@ -37,35 +38,30 @@ export default async function NotificationsPage({ searchParams }: Props) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <PageHeading helpTopic="notifications.inbox">{t("notifications.title")}</PageHeading>
-        <a href="/me/notifications/settings" className="ml-auto text-sm underline">
+        <LinkButton href="/me/notifications/settings" className="ml-auto">
           {t("notifications.settingsLink")}
-        </a>
+        </LinkButton>
       </div>
       <FormError code={query.error} />
       <div className="flex flex-wrap items-center gap-2">
-        <nav aria-label={t("notifications.filter")} className="flex gap-1 text-sm">
-          <a
-            href="/me/notifications"
-            aria-current={unread ? undefined : "page"}
-            className="rounded-md px-3 py-1 aria-[current=page]:bg-accent-soft aria-[current=page]:font-semibold"
-          >
+        <Choices aria-label={t("notifications.filter")}>
+          <a href="/me/notifications" aria-current={unread ? undefined : "page"}>
             {t("notifications.all")}
           </a>
           <a
             href="/me/notifications?unread=true"
             aria-current={unread ? "page" : undefined}
             data-testid="notifications-unread-filter"
-            className="rounded-md px-3 py-1 aria-[current=page]:bg-accent-soft aria-[current=page]:font-semibold"
           >
             {t("notifications.unread")}
           </a>
-        </nav>
+        </Choices>
         {newestUnread ? (
           <ActionForm action="read-notifications" back={here} className="ml-auto">
             <input type="hidden" name="before" value={page.items[0]!.id} />
             <button
               type="submit"
-              className="rounded-md border border-border px-3 py-1 text-sm"
+              className={secondaryButtonClass}
               data-testid="notifications-mark-all"
             >
               {t("notifications.markAll")}
@@ -118,13 +114,12 @@ export default async function NotificationsPage({ searchParams }: Props) {
         </ul>
       )}
       {page.nextCursor ? (
-        <a
+        <LinkButton
           href={`/me/notifications?cursor=${page.nextCursor}${unread ? "&unread=true" : ""}`}
-          className="inline-block text-sm underline"
           data-testid="notifications-more"
         >
           {t("notifications.older")}
-        </a>
+        </LinkButton>
       ) : null}
     </div>
   );

@@ -9,13 +9,10 @@ import {
   TRAINING_TAGS,
   TrainingItemsQuerySchema,
 } from "@laganda/shared";
+import { LinkButton, RowLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
-import {
-  buttonClass,
-  inputClass,
-  secondaryButtonClass,
-} from "../../../../../components/action-form.tsx";
+import { inputClass, secondaryButtonClass } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { type Query, stringOf } from "../../../../../components/history-filters.tsx";
 import { LiveFilters } from "../../../../../components/live-filters.tsx";
@@ -128,20 +125,16 @@ export default async function TrainingLibraryPage({ params, searchParams }: Prop
       <FormError code={query.error} />
       {query.removed ? <Notice>{t("training.removed")}</Notice> : null}
       <p className="flex flex-wrap gap-2">
-        <a
+        <LinkButton
           href={`${path}/new?kind=exercise`}
-          className={buttonClass}
+          look="primary"
           data-testid="new-training-exercise"
         >
           {t("training.new_exercise")}
-        </a>
-        <a
-          href={`${path}/new?kind=session`}
-          className={secondaryButtonClass}
-          data-testid="new-training-session"
-        >
+        </LinkButton>
+        <LinkButton href={`${path}/new?kind=session`} data-testid="new-training-session">
           {t("training.new_session")}
-        </a>
+        </LinkButton>
       </p>
       <LiveFilters className="space-y-3" testId="training-filters">
         {/* A new search starts from the first page. */}
@@ -189,9 +182,7 @@ export default async function TrainingLibraryPage({ params, searchParams }: Prop
       {chosen.length > 0 ? (
         // A whole page load: the fields are emptied too.
         <p className="text-sm">
-          <a href={path} className="text-accent underline">
-            {t("training.clear")}
-          </a>
+          <LinkButton href={path}>{t("training.clear")}</LinkButton>
         </p>
       ) : null}
       <div id="training-items" aria-live="polite">
@@ -199,9 +190,7 @@ export default async function TrainingLibraryPage({ params, searchParams }: Prop
           <ul className="divide-y divide-border rounded-lg border border-border bg-raised">
             {items.map((item) => (
               <li key={item.id} className="px-3 py-2" data-testid="training-item">
-                <a href={`${path}/${item.id}`} className="font-medium underline">
-                  {item.title}
-                </a>
+                <RowLink href={`${path}/${item.id}`}>{item.title}</RowLink>
                 <span className="text-sm text-muted">
                   {` · ${t(enumKey("training.kinds", item.kind))}`}
                   {item.status === "club"
@@ -217,16 +206,14 @@ export default async function TrainingLibraryPage({ params, searchParams }: Prop
         ) : (
           <p data-testid="training-empty">
             <span className="text-muted">{t("training.empty")}</span>{" "}
-            <a href={`${path}/new?kind=exercise`} className="text-accent underline">
+            <LinkButton href={`${path}/new?kind=exercise`}>
               {t("training.firstExercise")}
-            </a>
+            </LinkButton>
           </p>
         )}
       </div>
       {nextCursor ? (
-        <a href={`${path}?${more.toString()}`} className="text-accent underline">
-          {t("training.more")}
-        </a>
+        <LinkButton href={`${path}?${more.toString()}`}>{t("training.more")}</LinkButton>
       ) : null}
     </div>
   );

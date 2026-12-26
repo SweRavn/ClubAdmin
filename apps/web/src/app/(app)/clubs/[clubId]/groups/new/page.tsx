@@ -49,11 +49,6 @@ export default async function NewGroupPage({ params, searchParams }: Props) {
 
   return (
     <div className="space-y-6">
-      <p className="text-sm text-muted">
-        <a href={`/clubs/${club.id}/groups`} className="underline">
-          {t("groups.title", { club: club.name })}
-        </a>
-      </p>
       <PageHeading helpTopic="groups.create">{t(titleKey(only))}</PageHeading>
       {only ? (
         <p className="text-sm text-muted">

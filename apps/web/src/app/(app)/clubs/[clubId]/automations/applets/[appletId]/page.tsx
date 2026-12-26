@@ -4,6 +4,7 @@
 // blocked), offering it to the catalogue or taking it back, installing it
 // and a new version in the editor (one offered is reviewed again).
 import { enumKey } from "@laganda/i18n";
+import { LinkButton } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -11,7 +12,6 @@ import { ActionForm, secondaryButtonClass } from "../../../../../../../component
 import { AppletEditor } from "../../../../../../../components/applet-editor.tsx";
 import {
   automationAccess,
-  LinkButton,
   localized,
   ManifestView,
 } from "../../../../../../../components/automations.tsx";
@@ -53,11 +53,6 @@ export default async function OwnAppletPage({ params, searchParams }: Props) {
 
   return (
     <div className="space-y-6" data-testid="own-applet-detail">
-      <p className="text-sm">
-        <a href={`/clubs/${club.id}/automations/applets`} className="text-accent underline">
-          {t("automations.own.title")}
-        </a>
-      </p>
       <div>
         <PageHeading helpTopic="automations.build">{localized(applet.name, locale)}</PageHeading>
         <p className="text-sm text-muted" data-testid="own-applet-status">
@@ -76,7 +71,7 @@ export default async function OwnAppletPage({ params, searchParams }: Props) {
         {applet.status !== "blocked" ? (
           <LinkButton
             href={`/clubs/${club.id}/automations/catalogue/${applet.id}`}
-            testId="own-applet-install"
+            data-testid="own-applet-install"
           >
             {t("automations.catalogue.installButton")}
           </LinkButton>

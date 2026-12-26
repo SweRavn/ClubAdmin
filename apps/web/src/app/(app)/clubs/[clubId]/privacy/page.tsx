@@ -7,6 +7,7 @@
 
 import { enumKey } from "@laganda/i18n";
 import { type BoardSettingKey, CONSENT_PURPOSES } from "@laganda/shared";
+import { foldClass, secondaryButtonClass, TextLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../../components/action-form.tsx";
@@ -75,13 +76,13 @@ export default async function ClubPrivacyPage({ params, searchParams }: Params) 
           <p className="text-sm">
             {t("privacy.versions")}{" "}
             {policy.versions.map((v) => (
-              <a
+              <TextLink
                 key={v.version}
                 href={`/clubs/${clubId}/privacy?version=${v.version}`}
-                className="mr-2 text-accent underline"
+                className="mr-2"
               >
                 {t("privacy.versionShort", { version: v.version, date: v.effectiveFrom })}
-              </a>
+              </TextLink>
             ))}
           </p>
         ) : null}
@@ -133,9 +134,7 @@ export default async function ClubPrivacyPage({ params, searchParams }: Params) 
         </h2>
         {privacy.texts.map((text) => (
           <details key={text.purpose} className="text-sm">
-            <summary className="cursor-pointer font-medium">
-              {t(enumKey("consentPurposes", text.purpose))}
-            </summary>
+            <summary className={foldClass}>{t(enumKey("consentPurposes", text.purpose))}</summary>
             <p className="mt-1 whitespace-pre-line">{text.body}</p>
           </details>
         ))}
@@ -273,7 +272,7 @@ export default async function ClubPrivacyPage({ params, searchParams }: Params) 
                 className={inputClass}
               />
             </label>
-            <button type="submit" className="rounded-md border border-border px-3 py-2">
+            <button type="submit" className={secondaryButtonClass}>
               {t("common.save")}
             </button>
           </ActionForm>

@@ -35,9 +35,6 @@ export default async function PayoutPaymentListPage({ params }: Props) {
   return (
     <div className="space-y-6" data-testid="payout-list-page">
       <div className="space-y-1">
-        <a href={`/clubs/${clubId}/payouts/${batchId}`} className="text-sm underline">
-          {t("payouts.backToBatch")}
-        </a>
         <PageHeading helpTopic="payouts.batch">{t("payouts.listTitle")}</PageHeading>
         <p className="max-w-prose text-sm text-muted">{t("payouts.listIntro")}</p>
       </div>

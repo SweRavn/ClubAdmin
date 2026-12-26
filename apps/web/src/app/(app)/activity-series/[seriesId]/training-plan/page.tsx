@@ -4,6 +4,7 @@
 // for the sessions already held stays.
 import { localDate } from "@laganda/shared";
 import { formatDateTime } from "@laganda/ui";
+import { LinkButton } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -47,11 +48,6 @@ export default async function SeriesTrainingPlanPage({ params, searchParams }: P
   const current = plans.periods.filter((p) => p.fromDate <= from).at(-1);
   return (
     <div className="max-w-3xl space-y-6" data-testid="series-training-plan-page">
-      <p className="text-sm">
-        <a href={`/activity-series/${seriesId}`} className="text-accent underline">
-          {t("training.plan.backToSeries")}
-        </a>
-      </p>
       <div className="space-y-1">
         <PageHeading helpTopic="training.plan">{t("training.plan.title")}</PageHeading>
         <p>{series.title}</p>
@@ -83,13 +79,12 @@ export default async function SeriesTrainingPlanPage({ params, searchParams }: P
                 </span>
                 {now ? null : (
                   <>
-                    <a
+                    <LinkButton
                       href={`${page}?from=${period.fromDate}`}
-                      className="text-sm text-accent underline"
                       aria-label={t("training.plan.changeFrom", { date })}
                     >
                       {t("training.edit")}
-                    </a>
+                    </LinkButton>
                     <ActionForm action="training-plan-save">
                       <input type="hidden" name="seriesId" value={seriesId} />
                       <input type="hidden" name="fromDate" value={period.fromDate} />
