@@ -4,7 +4,7 @@
 // its lines, payments, reminders, "Registrera betalning" and credit.
 // People only as the API presented them (ADR 0022).
 import { enumKey } from "@laganda/i18n";
-import { FEE_INVOICE_KINDS, FEE_INVOICE_STATUSES, isUuid } from "@laganda/shared";
+import { FEE_EXPORT_KINDS, FEE_INVOICE_KINDS, FEE_INVOICE_STATUSES, isUuid } from "@laganda/shared";
 import { PersonName } from "@laganda/ui";
 import { GoLink, LinkButton } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
@@ -53,6 +53,7 @@ export default async function ClubInvoicesPage({ params, searchParams }: Props) 
     `${filters.toString()}${cursor ? `&cursor=${cursor}` : ""}&limit=50`,
   );
   const base = `/clubs/${club.id}/fees/invoices`;
+  const today = new Date().toISOString().slice(0, 10);
   const protectedLabel = t("protected.tooltip");
   const states = await Promise.all(page.items.map((i) => invoiceStateText(i)));
   return (
@@ -147,6 +148,46 @@ export default async function ClubInvoicesPage({ params, searchParams }: Props) 
           {t("payments.more")}
         </LinkButton>
       ) : null}
+      <section className="space-y-2" aria-labelledby="fee-export">
+        <h2 id="fee-export" className="text-lg font-semibold">
+          {t("fees.exportTitle")}
+        </h2>
+        <p className="max-w-prose text-sm text-muted">{t("fees.exportHint")}</p>
+        <form
+          method="get"
+          action={`/clubs/${club.id}/fees/export`}
+          className="flex flex-wrap items-end gap-3"
+          data-testid="fee-export"
+        >
+          <label className="space-y-1">
+            <span className="block text-sm font-medium">{t("fees.exportKind")}</span>
+            <select name="kind" className={inputClass}>
+              {FEE_EXPORT_KINDS.map((k) => (
+                <option key={k} value={k}>
+                  {t(enumKey("fees.exportKinds", k))}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="space-y-1">
+            <span className="block text-sm font-medium">{t("fees.exportFrom")}</span>
+            <input
+              type="date"
+              name="from"
+              required
+              defaultValue={`${today.slice(0, 4)}-01-01`}
+              className={inputClass}
+            />
+          </label>
+          <label className="space-y-1">
+            <span className="block text-sm font-medium">{t("fees.exportTo")}</span>
+            <input type="date" name="to" required defaultValue={today} className={inputClass} />
+          </label>
+          <button type="submit" className={secondaryButtonClass} data-testid="fee-export-submit">
+            {t("fees.exportSubmit")}
+          </button>
+        </form>
+      </section>
     </div>
   );
 }

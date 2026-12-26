@@ -272,16 +272,14 @@
       "money": "Ekonomi",
       "settings": "Inställningar"
     },
+    "next": "Kommande aktiviteter",
     "rows": {
-      "calendar": "Vad som är på gång, vecka för vecka",
       "attendance": "Vem som var med, och statistik",
       "duties": "Kiosk, matchvärd och annat som ska bemannas",
       "bookings": "Tider i föreningens lokaler",
       "programmes": "Läger, cuper och andra dagar med flera punkter",
       "carpools": "Vem som har skjutsat och åkt med",
       "collection": "Grupperna som ingår här",
-      "rosterTitle": "Alla i gruppen",
-      "roster": "Medlemmar, ledare och ägare",
       "manage": "Lägg till, ta bort och ge uppdrag",
       "parts": "Mindre delar inom gruppen",
       "memberDetails": "Till exempel position eller stämma",
@@ -301,6 +299,7 @@
       "fees": "Vad gruppens medlemmar betalar",
       "edit": "Namn, årgångar, platser och vem som kan gå med",
       "profile": "Vad gruppen håller på med",
+      "automations": "Det som sköts av sig självt i gruppen",
       "publicPage": "Vad alla ser på föreningens webbplats",
       "publicPosts": "Skriv om en match eller en resa",
       "subgroup": "En grupp under den här",
@@ -1248,6 +1247,11 @@
     "fee_plan_targets_invalid": "En av grupperna finns inte i föreningen.",
     "fee_plan_inactive": "Avgiften är inte aktiv.",
     "fee_period_unknown": "Det finns inget räkenskapsår eller säsong som innehåller datumet.",
+    "fee_runs_open": "Det finns redan flera avgiftskörningar som väntar. Skicka eller ta bort någon av dem först.",
+    "fee_run_state": "Körningen har hunnit ändras. Ladda om sidan och se hur den ligger till.",
+    "fee_run_empty": "Körningen har inga fakturor att skicka.",
+    "fee_run_changed": "Medlemmar eller avgifter har ändrats sedan du såg förslaget, så inget skickades. Titta igenom det nya förslaget och skicka igen.",
+    "fee_run_error": "Något gick fel. Det som redan har skickats är kvar och skickas inte igen.",
     "fee_payer_invalid": "Den som betalar måste vara en vårdnadshavare som får företräda barnet.",
     "fee_exemption_exists": "Personen är redan befriad från avgiften för den perioden.",
     "invoice_credited": "Fakturan är redan krediterad.",
@@ -1396,6 +1400,10 @@
     "budget_paper_kind_required": "Välj minst ett underlag.",
     "payout_nothing_chosen": "Välj minst ett utlägg att betala ut.",
     "claim_receipt_needed": "Lägg till ett kvitto, eller skriv varför det saknas.",
+    "automation_group_scope": "Den här automatiseringen går inte att lägga till för en grupp: den skulle nå andra än gruppens egna.",
+    "applet_unreviewed": "Appleten kommer från en fil. Någon måste läsa och godkänna den först.",
+    "applet_foreign_ids": "Filen pekar på grupper eller roller i en annan förening. Be om en version där de väljs när den läggs till.",
+    "applet_file_invalid": "Filen går inte att läsa som en applet.",
     "own_post_approval": "Någon annan behöver läsa det du själv har skrivit.",
     "public_post_adult_needed": "En vuxen i laget eller föreningen behöver godkänna det.",
     "public_post_club_approves": "Föreningen godkänner alla inlägg själv.",
@@ -2994,7 +3002,10 @@
       "removeDevice": "Stäng av push",
       "deviceRemoved": "Telefonen får inte längre pushnotiser.",
       "pushPermission": "Tillåt notiser för att direkt få veta om inställda träningar och ändringar.",
-      "pushDenied": "Notiser är avstängda för appen i telefonens inställningar."
+      "pushDenied": "Notiser är avstängda för appen i telefonens inställningar.",
+      "fromClubs": "Meddelanden från föreningen",
+      "fromClubsHint": "Det här skickar föreningen automatiskt till dig eller dina barn. Kategorin Från föreningen ovan bestämmer hur du får dem.",
+      "fromClubsGroup": "{name} ({group})"
     },
     "unsubscribe": {
       "title": "Avregistrera",
@@ -3912,6 +3923,12 @@
       "payment_settled": "{actor} avgjorde en betalning som betaltjänsten inte svarat om",
       "fee_exemption_granted": "{actor} befriade en person från en avgift",
       "invoice_run_sent": "{actor} skickade fakturor",
+      "fee_run_queued": "{actor} började en avgiftskörning",
+      "fee_run_previewed": "Ett förslag till avgiftskörning blev klart",
+      "fee_run_confirmed": "{actor} godkände en avgiftskörning",
+      "fee_run_failed": "En avgiftskörning stannade",
+      "fee_run_cancelled": "{actor} tog bort en avgiftskörning som inte hade skickats",
+      "fee_exported": "{actor} exporterade avgifter till en CSV-fil",
       "invoice_issued": "{actor} utfärdade en faktura",
       "invoice_paid": "En faktura blev betald",
       "invoice_payment_registered": "{actor} registrerade en betalning av en faktura",
@@ -4033,6 +4050,8 @@
       "fee_credit_refunded": "{actor} betalade tillbaka ett tillgodobelopp",
       "activity_training_plans_changed": "{actor} ändrade träningsplanen för en aktivitet",
       "activity_series_training_plans_changed": "{actor} ändrade träningsplanen för en aktivitetsserie",
+      "applet_imported": "{actor} läste in en applet från en fil",
+      "applet_import_reviewed": "{actor} godkände en inläst applet",
       "public_post_submitted": "{actor} skickade in ett inlägg till webbsidan",
       "public_post_published": "Ett inlägg publicerades på webbsidan",
       "public_post_approved": "{actor} godkände ett inlägg till webbsidan",
@@ -7622,16 +7641,11 @@
     "runPlans": "Avgifter",
     "runOnDate": "Perioder som omfattar dagen",
     "grouping": "Fakturor",
-    "runPreview": "Förhandsgranska",
-    "runPreviewTitle": "Förhandsgranskning",
-    "runCounts": "{invoices, plural, one {# faktura} other {# fakturor}} med {lines, plural, one {# rad} other {# rader}}, totalt {total}.",
     "runAlready": "{count, plural, one {# rad är} other {# rader är}} redan fakturerade.",
     "runExempted": "{count, plural, one {# person är befriad} other {# personer är befriade}}.",
-    "runWithoutPayer": "{count, plural, one {# person har} other {# personer har}} ingen som betalar (ett barn utan vårdnadshavare som företräder det):",
-    "runTruncated": "Fler fakturor skickas än vad som visas här.",
     "runSend": "Skicka {count, plural, one {# faktura} other {# fakturor}}",
     "runNothing": "Det finns inget nytt att fakturera.",
-    "runSent": "Fakturorna är skapade och skickas.",
+    "runToInvoices": "Visa fakturorna",
     "runsSent": "Utskick",
     "runsEmpty": "Inga utskick ännu.",
     "runSummary": "{invoices, plural, one {# faktura} other {# fakturor}}, {total}",
@@ -7686,7 +7700,39 @@
       "refundLater": "Betala tillbaka resten",
       "save": "Spara som tillgodo",
       "saveHint": "Det som redan är betalt dras av på nästa faktura i stället för att betalas tillbaka."
-    }
+    },
+    "runStart": "Räkna fram förslag",
+    "runStartHint": "Inget skickas nu. Servern räknar fram fakturorna och du ser dem innan de skickas.",
+    "runsOpen": "Pågår eller väntar på dig",
+    "runStatus": {
+      "previewing": "Räknas fram",
+      "previewed": "Väntar på att skickas",
+      "confirming": "Skickas",
+      "confirmed": "Skickat",
+      "failed": "Avbrutet"
+    },
+    "runWorking": "Fakturorna räknas fram. Du kan lämna sidan, arbetet fortsätter.",
+    "runProgress": "{done} av {total} fakturor är skapade. Du kan lämna sidan, arbetet fortsätter.",
+    "runProgressLabel": "Skapade fakturor",
+    "runDone": "Alla fakturor är skapade och skickas nu.",
+    "runResume": "Fortsätt där det stannade",
+    "runResumeHint": "{done} av {total} fakturor hann skapas. De skickas inte en gång till.",
+    "runCancel": "Ta bort förslaget",
+    "runCancelled": "Förslaget är borttaget. Inget skickades.",
+    "runWithoutPayerTitle": "Ingen kan betala för",
+    "runWithoutPayerHint": "Barnen har ingen vårdnadshavare som företräder dem här, så de får ingen faktura.",
+    "runMore": "Visa fler",
+    "runHiddenPerson": "En person du inte får se",
+    "exportTitle": "Exportera CSV",
+    "exportHint": "En fil för kalkylprogram. Personerna finns med som id-nummer, inte med namn. Att filen hämtas syns i loggen.",
+    "exportFrom": "Från",
+    "exportTo": "Till",
+    "exportKind": "Innehåll",
+    "exportKinds": {
+      "invoices": "Fakturor",
+      "payments": "Betalningar"
+    },
+    "exportSubmit": "Hämta filen"
   },
   "automations": {
     "title": "Automatiseringar",
@@ -7841,7 +7887,8 @@
       "item_title": "Nyhetens rubrik",
       "item_summary": "Nyhetens sammanfattning",
       "item_link": "Länk till nyheten",
-      "source_name": "Källans namn"
+      "source_name": "Källans namn",
+      "grant_name": "Bidragets namn"
     },
     "examples": {
       "person_givenName": "Alva",
@@ -7857,7 +7904,8 @@
       "item_title": "Nya regler för bidrag",
       "item_summary": "Från och med nästa år ändras reglerna för LOK-stöd.",
       "item_link": "https://www.example.org/nyheter/1",
-      "source_name": "Riksidrottsförbundet"
+      "source_name": "Riksidrottsförbundet",
+      "grant_name": "LOK-stöd"
     },
     "catalogue": {
       "title": "Katalog",
@@ -7887,8 +7935,19 @@
       "notices": {
         "saved": "Appleten är sparad.",
         "submitted": "Appleten är erbjuden och väntar på granskning.",
-        "withdrawn": "Appleten är tillbakadragen från katalogen."
-      }
+        "withdrawn": "Appleten är tillbakadragen från katalogen.",
+        "imported": "Appleten är inläst. Läs igenom den innan den används.",
+        "approved": "Appleten är godkänd och kan läggas till."
+      },
+      "importTitle": "Läs in från en fil",
+      "importHelp": "En applet som en annan förening har laddat ner. Den blir ett utkast: inget händer förrän någon har läst och godkänt den.",
+      "importFile": "Fil (.json)",
+      "importButton": "Läs in",
+      "download": "Ladda ner som fil",
+      "needsReview": "Väntar på att någon läser den",
+      "reviewTitle": "Läs innan den används",
+      "reviewHelp": "Den här kommer från en fil och är skriven utanför föreningen. Läs vad den gör, vem som får meddelanden och vad som står i dem, även länkarna. Godkänn bara om det är något föreningen vill skicka.",
+      "approve": "Jag har läst den: godkänn"
     },
     "editor": {
       "newTitle": "Bygg en automatisering",
@@ -8016,7 +8075,10 @@
       "schedule_monthly": "Varje månad",
       "watch_item": "En bevakad källa har en ny nyhet",
       "cash_desk_contribution_paid": "Ett lagbidrag har betalats",
-      "cash_desk_contribution_due": "Dagar före eller efter ett lagbidrags förfallodag"
+      "cash_desk_contribution_due": "Dagar före eller efter ett lagbidrags förfallodag",
+      "group_leader_added_without_check": "En ny ledare saknar giltigt utdrag",
+      "background_check_missing_before_season": "Dagar innan säsongen: ledare saknar giltigt utdrag",
+      "grant_deadline": "Dagar före sista dagen att söka ett bidrag"
     },
     "sentenceTriggers": {
       "member_joined": "en ny medlem går med",
@@ -8039,9 +8101,20 @@
       "schedule_monthly": "det är dags varje månad",
       "watch_item": "en bevakad källa har en ny nyhet",
       "cash_desk_contribution_paid": "ett lagbidrag har betalats",
-      "cash_desk_contribution_due": "ett lagbidrag inte är betalt vid förfallodagen"
+      "cash_desk_contribution_due": "ett lagbidrag inte är betalt vid förfallodagen",
+      "group_leader_added_without_check": "en ny ledare saknar giltigt utdrag",
+      "background_check_missing_before_season": "säsongen snart börjar och en ledare saknar giltigt utdrag",
+      "grant_deadline": "ett bidrag snart ska vara sökt"
     },
-    "noWatches": "Föreningen bevakar inga källor ännu."
+    "noWatches": "Föreningen bevakar inga källor ännu.",
+    "forGroup": "Bara för {group}",
+    "group": {
+      "intro": "Något som händer i gruppen kan ge ett meddelande till den det gäller, en notis till gruppens ansvariga eller ett utkast till ett anslag. En automatisering för gruppen når bara dem som hör till gruppen.",
+      "empty": "Gruppen har inga automatiseringar ännu.",
+      "add": "Lägg till för gruppen",
+      "nothing": "Det finns inget som du kan lägga till för den här gruppen just nu.",
+      "runAsYou": "Den skickar i ditt namn och slutar om du inte längre ansvarar för gruppen. Föreningen ser den och kan stänga av den."
+    }
   },
   "watches": {
     "forward": {
@@ -10271,10 +10344,15 @@
       "attest": "Kontrollera utlägg och kvitton, och attestera eller avslå. Dina egna måste någon annan ta."
     },
     "fees": {
-      "credits": "Betalar någon för mycket sparas pengarna här och dras av på nästa faktura."
+      "credits": "Betalar någon för mycket sparas pengarna här och dras av på nästa faktura.",
+      "runs": "Fakturorna räknas fram först. De skickas när du har gått igenom dem."
     },
     "duties": {
       "plan": "Här planerar du gruppens pass och hur många varje spelare ska göra. Du bestämmer också om de går att köpa loss, och till vilket pris."
+    },
+    "automations": {
+      "files": "En fil från en annan förening blir ett utkast. Inget händer förrän någon har läst och godkänt den.",
+      "group": "Automatiseringar här gäller bara den här gruppen och skickar i ditt namn."
     },
     "search": {
       "functions": "Skriv vad du vill göra, så kommer du direkt dit. Tryck på / eller Ctrl+K för att börja söka."
@@ -11207,6 +11285,10 @@
       "groupEdit": {
         "title": "Ändra en grupps uppgifter",
         "words": "namn ålder antal platser redigera laget"
+      },
+      "groupAutomations": {
+        "title": "Automatiska utskick i en grupp",
+        "words": "automatisering påminnelse lagbidrag välkomst"
       },
       "groupMove": {
         "title": "Flytta en grupp till en annan sektion",

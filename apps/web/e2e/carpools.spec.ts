@@ -113,10 +113,10 @@ test("Erik answers Kommer with a seat in Johan's car from the group's list (P2.7
   page,
 }) => {
   await loginAs(page, PERSONAS.erik, { returnTo: `/groups/${GROUPS.svkF2017}` });
-  // The first activities are listed; the rest come with a tap.
+  // The first activities are listed; the rest are on their tab.
   await expect(page.getByTestId("agenda-item")).toHaveCount(5);
   await page.getByTestId("group-calendar-all").click();
-  await page.waitForURL(/all=1/);
+  await page.waitForURL(/\/activities\?all=1$/);
   const match = page
     .getByTestId("agenda-item")
     .filter({ has: page.locator(`a[href="/activities/${SVK_MATCH}"]`) });

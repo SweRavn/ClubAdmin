@@ -282,6 +282,7 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "person.fee_payer.manage": builtIn,
   // Automations (P3.18): messages, tasks and announcements in the club's name.
   "club.automations.manage": role("club", "club", true),
+  "group.automations.manage": derived("group.lead"),
   // Watches (P3.19): public news of federations and foundations; forwarding
   // one creates an announcement draft (club.announcements.send as well).
   "club.watches.read": role("club", "communication"),

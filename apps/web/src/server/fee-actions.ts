@@ -26,6 +26,11 @@ const ids = (form: FormData, name: string): string[] =>
     .filter((v): v is string => typeof v === "string" && isUuid(v))
     .slice(0, 200);
 const isoDate = (value: string) => (/^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null);
+const runPath = (form: FormData): string | null => {
+  const clubId = id(form, "clubId");
+  const runId = id(form, "runId");
+  return clubId && runId ? `/api/v1/clubs/${clubId}/invoice-runs/${runId}` : null;
+};
 const withParam = (path: string, key: string, value: string) =>
   `${path}${path.includes("?") ? "&" : "?"}${key}=${encodeURIComponent(value)}`;
 const fees = (form: FormData) => `/clubs/${text(form, "clubId")}/fees`;
@@ -184,25 +189,44 @@ export const FEE_ACTIONS: Record<string, FormAction> = {
     },
     done: (form) => `${fees(form)}/plans`,
   },
-  "confirm-fee-run": {
+  // A run is worked out by the server, shown, and sent when confirmed (P3.10).
+  "create-fee-run": {
     call: (form) => {
       const clubId = id(form, "clubId");
       const onDate = isoDate(text(form, "onDate"));
       const planIds = ids(form, "planId");
       if (!clubId || !onDate || planIds.length === 0) return null;
       return {
-        path: `/api/v1/clubs/${clubId}/invoice-runs`,
+        path: `/api/v1/clubs/${clubId}/invoice-runs/previews`,
         method: "POST",
         body: {
           name: text(form, "name"),
           planIds,
           onDate,
           grouping: text(form, "grouping") || "per_payer",
-          confirm: true,
         },
       };
     },
-    done: (form) => withParam(`${fees(form)}/runs`, "sent", "1"),
+    done: (form, result) => {
+      const created = (result as { id?: unknown } | null)?.id;
+      return typeof created === "string" && isUuid(created)
+        ? `${fees(form)}/runs/${created}`
+        : `${fees(form)}/runs`;
+    },
+  },
+  "confirm-fee-run": {
+    call: (form) => {
+      const path = runPath(form);
+      return path ? { path: `${path}/confirmation`, method: "POST", body: {} } : null;
+    },
+    done: (form) => `${fees(form)}/runs/${text(form, "runId")}`,
+  },
+  "cancel-fee-run": {
+    call: (form) => {
+      const path = runPath(form);
+      return path ? { path, method: "DELETE" } : null;
+    },
+    done: (form) => withParam(`${fees(form)}/runs`, "cancelled", "1"),
   },
   "send-fee-reminders": {
     call: (form) => {

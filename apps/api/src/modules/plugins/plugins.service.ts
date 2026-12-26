@@ -265,6 +265,15 @@ export class PluginsService {
     return out;
   }
 
+  /** The club's enabled, installed plugins, for a job. */
+  enabledPluginIdsFor(job: string, clubId: string): Promise<string[]> {
+    return this.db.withSystem(job, { clubId }, async (tx) =>
+      (await repo.clubPlugins(tx))
+        .filter((r) => r.enabled && this.registry.get(r.pluginId))
+        .map((r) => r.pluginId),
+    );
+  }
+
   /** The plugins for the club's country, with the club's settings (secrets by name only). */
   clubPlugins(context: TenantContext, locale: string): Promise<ClubPlugin[]> {
     return this.db.withTenant(context, async (tx) => {

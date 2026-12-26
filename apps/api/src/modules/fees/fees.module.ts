@@ -9,6 +9,7 @@ import { BudgetOutcomes, BudgetOutcomesModule } from "../budget-outcomes/index.t
 import { PaymentsModule, PaymentsService } from "../payments/index.ts";
 import { PeopleModule } from "../people/index.ts";
 import { OUTSTANDING_OBLIGATIONS, type OutstandingObligationsProvider } from "../privacy/index.ts";
+import { FeeRunsService } from "./fee-runs.service.ts";
 import { FeesController } from "./fees.controller.ts";
 import { FEE_OBLIGATIONS } from "./fees.obligations.ts";
 import { FEE_OUTCOMES } from "./fees.outcomes.ts";
@@ -51,7 +52,13 @@ import { FeesService } from "./fees.service.ts";
         return fees;
       },
     },
+    {
+      provide: FeeRunsService,
+      inject: [DATABASE, FeesService],
+      useFactory: (db: OptionalDatabase, fees: FeesService) =>
+        new FeeRunsService(requireDatabase(db), fees),
+    },
   ],
-  exports: [FeesService],
+  exports: [FeesService, FeeRunsService],
 })
 export class FeesModule {}

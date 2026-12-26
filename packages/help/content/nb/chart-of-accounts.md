@@ -25,7 +25,7 @@ Kontoen må finnes på hver linje. Kostnadssted og prosjekt er valgfrie.
 3. La typen stå på «Foreslå ut fra nummeret». I Sverige og Norge viser det første sifferet hva slags konto det er.
 4. Velg «Legg til kontoen».
 
-En konto dere ikke bruker lenger, gjør du inaktiv. Da kan den ikke velges, men det som alt er bokført, blir stående. En konto som aldri har vært brukt, kan du slette under «Endre».
+En konto dere ikke bruker lenger, gjør du inaktiv under «Endre». Da kan den ikke velges, men det som alt er bokført, blir stående. En konto som aldri har vært brukt, kan du slette på samme sted.
 
 > Noen kontoer bokfører {product} selv på, for eksempel for medlemskontingent. De kan få nytt navn, men ikke gjøres inaktive.
 

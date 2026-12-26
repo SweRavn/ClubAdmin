@@ -8,9 +8,6 @@ import { GroupHeader } from "../../../../components/group-header.tsx";
 import { pathBelow } from "../../../../components/thing-header.tsx";
 import { getClub, getGroup } from "../../../../server/data.ts";
 
-/** Pages with a header of their own: the start page, and those not converted yet. */
-const OWN_HEADER = new Set(["", "edit", "manage", "profile", "rules"]);
-
 export default async function GroupLayout({
   children,
   params,
@@ -24,20 +21,20 @@ export default async function GroupLayout({
     getClub(group.clubId),
     pathBelow(`/groups/${group.id}`),
   ]);
-  const own = OWN_HEADER.has(below.split("/")[1] ?? "");
   return (
     <>
       <Breadcrumbs
         club={{ id: club.id, name: club.name }}
         group={{ id: group.id, name: group.name }}
       />
-      {own ? (
-        children
-      ) : (
+      {below ? (
         <div className="space-y-6">
           <GroupHeader group={group} />
           {children}
         </div>
+      ) : (
+        // The start page draws the header around its own heading.
+        children
       )}
     </>
   );

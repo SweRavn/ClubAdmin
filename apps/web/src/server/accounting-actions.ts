@@ -214,7 +214,11 @@ export const ACCOUNTING_ACTIONS: Record<string, FormAction> = {
         body: { number, name, ...(kind ? { kind } : {}), ...vatCode(form) },
       };
     },
-    done: (form) => withParam(back(form), "added", "1"),
+    // To the new account: it may be on a later page of the list.
+    done: (form) =>
+      `/clubs/${text(form, "clubId")}/accounting/accounts?q=${encodeURIComponent(
+        text(form, "number").replace(/\s/g, ""),
+      )}&added=1`,
   },
   "accounting-account-update": {
     call: (form) => {

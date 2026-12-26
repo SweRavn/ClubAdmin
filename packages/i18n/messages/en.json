@@ -272,16 +272,14 @@
       "money": "Money",
       "settings": "Settings"
     },
+    "next": "Upcoming activities",
     "rows": {
-      "calendar": "What is on, week by week",
       "attendance": "Who took part, and statistics",
       "duties": "Kiosk, match host and other shifts to fill",
       "bookings": "Times in the club's facilities",
       "programmes": "Camps, cups and other days with several items",
       "carpools": "Who has driven and ridden along",
       "collection": "The groups that belong here",
-      "rosterTitle": "Everyone in the group",
-      "roster": "Members, leaders and owners",
       "manage": "Add, remove and give roles",
       "parts": "Smaller parts of the group",
       "memberDetails": "A position or a voice, for example",
@@ -301,6 +299,7 @@
       "fees": "What the group's members pay",
       "edit": "Name, birth years, places and who can join",
       "profile": "What the group does",
+      "automations": "What happens by itself in the group",
       "publicPage": "What everyone sees on the club's website",
       "publicPosts": "Write about a match or a trip",
       "subgroup": "A group below this one",
@@ -1248,6 +1247,11 @@
     "fee_plan_targets_invalid": "One of the groups is not in the club.",
     "fee_plan_inactive": "The fee is not active.",
     "fee_period_unknown": "No fiscal year or season contains the date.",
+    "fee_runs_open": "There are already several fee runs waiting. Send or remove one of them first.",
+    "fee_run_state": "The run has changed in the meantime. Reload the page to see where it stands.",
+    "fee_run_empty": "The run has no invoices to send.",
+    "fee_run_changed": "Members or fees changed after you saw the preview, so nothing was sent. Look through the new preview and send again.",
+    "fee_run_error": "Something went wrong. What has already been sent stays and is not sent again.",
     "fee_payer_invalid": "The payer must be a guardian who may act for the child.",
     "fee_exemption_exists": "The person is already exempted from this fee for that period.",
     "invoice_credited": "The invoice has already been credited.",
@@ -1396,6 +1400,10 @@
     "budget_paper_kind_required": "Choose at least one paper.",
     "payout_nothing_chosen": "Choose at least one claim to pay out.",
     "claim_receipt_needed": "Add a receipt, or say why there is none.",
+    "automation_group_scope": "This automation cannot be added for a group: it would reach others than those in the group.",
+    "applet_unreviewed": "The applet came from a file. Someone has to read and approve it first.",
+    "applet_foreign_ids": "The file points at groups or roles of another club. Ask for a version where they are chosen when it is added.",
+    "applet_file_invalid": "The file cannot be read as an applet.",
     "own_post_approval": "Somebody else needs to read what you have written yourself.",
     "public_post_adult_needed": "An adult in the team or the club needs to approve it.",
     "public_post_club_approves": "The club approves every post itself.",
@@ -2994,7 +3002,10 @@
       "removeDevice": "Stop push",
       "deviceRemoved": "The phone no longer gets push notifications.",
       "pushPermission": "Allow notifications to hear about cancelled trainings and changes at once.",
-      "pushDenied": "Notifications are turned off for this app in the phone's settings."
+      "pushDenied": "Notifications are turned off for this app in the phone's settings.",
+      "fromClubs": "Messages from the club",
+      "fromClubsHint": "The club sends you or your children these automatically. The category From the club above decides how you get them.",
+      "fromClubsGroup": "{name} ({group})"
     },
     "unsubscribe": {
       "title": "Unsubscribe",
@@ -3912,6 +3923,12 @@
       "payment_settled": "{actor} settled a payment the payment service had not answered about",
       "fee_exemption_granted": "{actor} exempted a person from a fee",
       "invoice_run_sent": "{actor} sent invoices",
+      "fee_run_queued": "{actor} started a fee run",
+      "fee_run_previewed": "A preview of a fee run was ready",
+      "fee_run_confirmed": "{actor} confirmed a fee run",
+      "fee_run_failed": "A fee run stopped",
+      "fee_run_cancelled": "{actor} removed a fee run that had not been sent",
+      "fee_exported": "{actor} exported fees to a CSV file",
       "invoice_issued": "{actor} issued an invoice",
       "invoice_paid": "An invoice was paid",
       "invoice_payment_registered": "{actor} registered a payment of an invoice",
@@ -4033,6 +4050,8 @@
       "fee_credit_refunded": "{actor} refunded a credit",
       "activity_training_plans_changed": "{actor} changed an activity's training plan",
       "activity_series_training_plans_changed": "{actor} changed an activity series' training plan",
+      "applet_imported": "{actor} read in an applet from a file",
+      "applet_import_reviewed": "{actor} approved an imported applet",
       "public_post_submitted": "{actor} sent in a post for the website",
       "public_post_published": "A post was published on the website",
       "public_post_approved": "{actor} approved a post for the website",
@@ -7622,16 +7641,11 @@
     "runPlans": "Fees",
     "runOnDate": "Periods that include the day",
     "grouping": "Invoices",
-    "runPreview": "Preview",
-    "runPreviewTitle": "Preview",
-    "runCounts": "{invoices, plural, one {# invoice} other {# invoices}} with {lines, plural, one {# line} other {# lines}}, {total} in total.",
     "runAlready": "{count, plural, one {# line is} other {# lines are}} invoiced already.",
     "runExempted": "{count, plural, one {# person is} other {# people are}} exempt.",
-    "runWithoutPayer": "{count, plural, one {# person has} other {# people have}} nobody to pay (a child without a guardian who acts for them):",
-    "runTruncated": "More invoices are sent than shown here.",
     "runSend": "Send {count, plural, one {# invoice} other {# invoices}}",
     "runNothing": "There is nothing new to invoice.",
-    "runSent": "The invoices are created and being sent.",
+    "runToInvoices": "Show the invoices",
     "runsSent": "Runs",
     "runsEmpty": "No runs yet.",
     "runSummary": "{invoices, plural, one {# invoice} other {# invoices}}, {total}",
@@ -7686,7 +7700,39 @@
       "refundLater": "Pay the rest back",
       "save": "Keep as a credit",
       "saveHint": "What is already paid is taken off the next invoice instead of being paid back."
-    }
+    },
+    "runStart": "Prepare a proposal",
+    "runStartHint": "Nothing is sent now. The server works out the invoices and you see them before they are sent.",
+    "runsOpen": "Under way or waiting for you",
+    "runStatus": {
+      "previewing": "Being worked out",
+      "previewed": "Waiting to be sent",
+      "confirming": "Being sent",
+      "confirmed": "Sent",
+      "failed": "Stopped"
+    },
+    "runWorking": "The invoices are being worked out. You can leave the page; the work goes on.",
+    "runProgress": "{done} of {total} invoices have been made. You can leave the page; the work goes on.",
+    "runProgressLabel": "Invoices made",
+    "runDone": "All invoices have been made and are being sent.",
+    "runResume": "Go on where it stopped",
+    "runResumeHint": "{done} of {total} invoices were made. They are not sent again.",
+    "runCancel": "Remove the proposal",
+    "runCancelled": "The proposal has been removed. Nothing was sent.",
+    "runWithoutPayerTitle": "Nobody can pay for",
+    "runWithoutPayerHint": "The children have no guardian acting for them here, so they get no invoice.",
+    "runMore": "Show more",
+    "runHiddenPerson": "Someone you may not see",
+    "exportTitle": "Export CSV",
+    "exportHint": "A file for spreadsheets. People are listed by ID, not by name. The log shows that the file was fetched.",
+    "exportFrom": "From",
+    "exportTo": "To",
+    "exportKind": "Contents",
+    "exportKinds": {
+      "invoices": "Invoices",
+      "payments": "Payments"
+    },
+    "exportSubmit": "Fetch the file"
   },
   "automations": {
     "title": "Automations",
@@ -7841,7 +7887,8 @@
       "item_title": "The news item's title",
       "item_summary": "The news item's summary",
       "item_link": "Link to the news item",
-      "source_name": "The source's name"
+      "source_name": "The source's name",
+      "grant_name": "Name of the grant"
     },
     "examples": {
       "person_givenName": "Alva",
@@ -7857,7 +7904,8 @@
       "item_title": "New grant rules",
       "item_summary": "From next year, the rules for activity grants change.",
       "item_link": "https://www.example.org/news/1",
-      "source_name": "Swedish Sports Confederation (RF)"
+      "source_name": "Swedish Sports Confederation (RF)",
+      "grant_name": "Activity grant"
     },
     "catalogue": {
       "title": "Catalogue",
@@ -7887,8 +7935,19 @@
       "notices": {
         "saved": "The applet is saved.",
         "submitted": "The applet is offered and waits for review.",
-        "withdrawn": "The applet is withdrawn from the catalogue."
-      }
+        "withdrawn": "The applet is withdrawn from the catalogue.",
+        "imported": "The applet has been read in. Go through it before it is used.",
+        "approved": "The applet is approved and can be added."
+      },
+      "importTitle": "Read from a file",
+      "importHelp": "An applet another club has downloaded. It becomes a draft: nothing happens until someone has read and approved it.",
+      "importFile": "File (.json)",
+      "importButton": "Read in",
+      "download": "Download as a file",
+      "needsReview": "Waiting for someone to read it",
+      "reviewTitle": "Read it before it is used",
+      "reviewHelp": "This came from a file and was written outside the club. Read what it does, who gets messages and what they say, the links too. Approve it only if it is something the club wants to send.",
+      "approve": "I have read it: approve"
     },
     "editor": {
       "newTitle": "Build an automation",
@@ -8016,7 +8075,10 @@
       "schedule_monthly": "Every month",
       "watch_item": "A watched source has a new item",
       "cash_desk_contribution_paid": "A team contribution is paid",
-      "cash_desk_contribution_due": "Days before or after a team contribution's due date"
+      "cash_desk_contribution_due": "Days before or after a team contribution's due date",
+      "group_leader_added_without_check": "A new leader has no valid background check",
+      "background_check_missing_before_season": "Days before the season: a leader has no valid background check",
+      "grant_deadline": "Days before the last day to apply for a grant"
     },
     "sentenceTriggers": {
       "member_joined": "a new member joins",
@@ -8039,9 +8101,20 @@
       "schedule_monthly": "it is time each month",
       "watch_item": "a watched source has a new item",
       "cash_desk_contribution_paid": "a team contribution is paid",
-      "cash_desk_contribution_due": "a team contribution is unpaid around its due date"
+      "cash_desk_contribution_due": "a team contribution is unpaid around its due date",
+      "group_leader_added_without_check": "a new leader has no valid background check",
+      "background_check_missing_before_season": "the season is about to start and a leader has no valid background check",
+      "grant_deadline": "a grant is soon due"
     },
-    "noWatches": "The club does not watch any sources yet."
+    "noWatches": "The club does not watch any sources yet.",
+    "forGroup": "Only for {group}",
+    "group": {
+      "intro": "Something that happens in the group can send a message to the person it is about, a notice to those in charge of the group, or prepare an announcement. An automation for the group reaches only those who belong to it.",
+      "empty": "The group has no automations yet.",
+      "add": "Add for the group",
+      "nothing": "There is nothing you can add for this group right now.",
+      "runAsYou": "It sends in your name and stops if you are no longer in charge of the group. The club sees it and can turn it off."
+    }
   },
   "watches": {
     "forward": {
@@ -10271,10 +10344,15 @@
       "attest": "Check claims and receipts, and approve or reject them. Your own have to be decided by someone else."
     },
     "fees": {
-      "credits": "When someone pays too much, the money is kept here and taken off the next invoice."
+      "credits": "When someone pays too much, the money is kept here and taken off the next invoice.",
+      "runs": "The invoices are worked out first. They are sent when you have gone through them."
     },
     "duties": {
       "plan": "Here you plan the group’s shifts and how many each player does. You also decide whether they can be bought out, and at what price."
+    },
+    "automations": {
+      "files": "A file from another club becomes a draft. Nothing happens until someone has read and approved it.",
+      "group": "Automations here are for this group alone and send in your name."
     },
     "search": {
       "functions": "Write what you want to do and go straight there. Press / or Ctrl+K to start searching."
@@ -11207,6 +11285,10 @@
       "groupEdit": {
         "title": "Change a group’s details",
         "words": "name age places edit team"
+      },
+      "groupAutomations": {
+        "title": "Automatic messages in a group",
+        "words": "automation reminder team contribution welcome"
       },
       "groupMove": {
         "title": "Move a group to another section",

@@ -601,8 +601,14 @@ describe("the page", () => {
   });
 
   it("a children's team shows names or times, and only what the club allows", async () => {
-    const { club, team, coach } = await setting();
+    const { club, team, coach, join } = await setting();
     const page = `/groups/${team.id}/public-page`;
+    // The group says who gets a link to the page: its leader, not a member.
+    const says = async (person: { id: string }) =>
+      (await ok<{ canManagePublicPage?: boolean }>(person, "GET", `/groups/${team.id}`))
+        .canManagePublicPage;
+    expect(await says(coach)).toBe(true);
+    expect(await says(await join("1985-05-05"))).toBe(false);
     await refused(409, "public_names_or_times", coach, "PATCH", page, {
       items: ["squad", "training_times"],
     });

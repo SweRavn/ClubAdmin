@@ -72,6 +72,7 @@ describe("worker", () => {
       "dietary:retention",
       "fees:daily",
       "fees:retention",
+      "fees:runs",
     ]);
     for (const item of items) expect(taskList[item.task]).toBeTypeOf("function");
   });

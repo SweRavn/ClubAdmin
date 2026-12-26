@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 import { expect, type Page, test } from "@playwright/test";
 
-import { CLUBS, GROUPS, loginAs, PERSONAS } from "./personas.ts";
+import { CLUBS, GROUPS, loginAs, openInGroup, PERSONAS } from "./personas.ts";
 
 test.describe.configure({ mode: "serial" });
 
@@ -131,12 +131,12 @@ async function costCategory(page: Page, packKey: string): Promise<string> {
 
 test("another leader reads the desk and a family sees the summary", async ({ page }) => {
   await loginAs(page, PERSONAS.erik, { returnTo: `/groups/${GROUPS.svkF2017}` });
-  await page.getByTestId("group-cash-desk-link").click();
+  await openInGroup(page, "money", "cash-desk");
   await expect(page.getByTestId("cash-desk-balance")).toBeVisible();
   await expect(page.getByTestId("cash-entry").first()).toBeVisible();
   await expect(page.getByTestId("cash-entry-form")).toHaveCount(0);
 
   await loginAs(page, PERSONAS.maja, { returnTo: `/groups/${GROUPS.svkF2017}` });
-  await expect(page.getByTestId("group-cash-desk-link")).toHaveCount(0);
+  await expect(page.getByTestId("group-tab-money")).toHaveCount(0);
   await expect(page.getByTestId("cash-desk-summary-balance")).toBeVisible();
 });

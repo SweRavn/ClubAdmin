@@ -443,6 +443,10 @@ describe("permission matrix", () => {
       url: () => "/api/v1/me/notification-settings",
       expected: ALL_OK,
     },
+    "GET /api/v1/me/message-automations": {
+      url: () => "/api/v1/me/message-automations",
+      expected: ALL_OK,
+    },
     "GET /api/v1/me/push-devices": { url: () => "/api/v1/me/push-devices", expected: ALL_OK },
     // Clothing sizes and jersey numbers (P2.11): the team's leaders (and
     // club managers, owners up the chain); the club's list for those holding
@@ -632,6 +636,62 @@ describe("permission matrix", () => {
     "POST /api/v1/clubs/:clubId/automations/:automationId/runs/:runId/confirm": {
       url: () => `/api/v1/clubs/${m.clubA.id}/automations/${SOME_ID}/runs/${SOME_ID}/confirm`,
       expected: { ...CLUB_FORBIDDEN, manager: 404 },
+      body: {},
+    },
+    // Applets as files and one group's automations (P3.10): the group's
+    // leaders and the club's managers.
+    "GET /api/v1/clubs/:clubId/applets/:appletId/versions/:versionId/manifest": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/applets/${SOME_ID}/versions/${SOME_ID}/manifest`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+    },
+    "POST /api/v1/clubs/:clubId/applets/import": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/applets/import`,
+      expected: { ...CLUB_FORBIDDEN, manager: 400 },
+      body: { manifest: { schemaVersion: 1 } },
+    },
+    "POST /api/v1/clubs/:clubId/applets/:appletId/approval": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/applets/${SOME_ID}/approval`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+      body: { versionId: SOME_ID },
+    },
+    "GET /api/v1/groups/:groupId/applets": {
+      url: () => `/api/v1/groups/${m.team.id}/applets`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200, coach: 200 },
+    },
+    "GET /api/v1/groups/:groupId/automations": {
+      url: () => `/api/v1/groups/${m.team.id}/automations`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200, coach: 200 },
+    },
+    "POST /api/v1/groups/:groupId/automations": {
+      url: () => `/api/v1/groups/${m.team.id}/automations`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404, coach: 404 },
+      body: { appletVersionId: SOME_ID },
+    },
+    "GET /api/v1/groups/:groupId/automations/:automationId": {
+      url: () => `/api/v1/groups/${m.team.id}/automations/${SOME_ID}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404, coach: 404 },
+    },
+    "PATCH /api/v1/groups/:groupId/automations/:automationId": {
+      url: () => `/api/v1/groups/${m.team.id}/automations/${SOME_ID}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404, coach: 404 },
+      body: { enabled: false },
+    },
+    "DELETE /api/v1/groups/:groupId/automations/:automationId": {
+      url: () => `/api/v1/groups/${m.team.id}/automations/${SOME_ID}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404, coach: 404 },
+    },
+    "POST /api/v1/groups/:groupId/automations/:automationId/test": {
+      url: () => `/api/v1/groups/${m.team.id}/automations/${SOME_ID}/test`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404, coach: 404 },
+      body: {},
+    },
+    "GET /api/v1/groups/:groupId/automations/:automationId/runs": {
+      url: () => `/api/v1/groups/${m.team.id}/automations/${SOME_ID}/runs`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404, coach: 404 },
+    },
+    "POST /api/v1/groups/:groupId/automations/:automationId/runs/:runId/confirm": {
+      url: () => `/api/v1/groups/${m.team.id}/automations/${SOME_ID}/runs/${SOME_ID}/confirm`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404, coach: 404 },
       body: {},
     },
     "GET /api/v1/ops/applet-reviews": {
@@ -2208,6 +2268,35 @@ describe("permission matrix", () => {
     },
     "GET /api/v1/clubs/:clubId/invoice-runs": {
       url: () => `/api/v1/clubs/${m.clubA.id}/invoice-runs`,
+      expected: ADMINS(200),
+    },
+    // Fee runs in a job and the CSV (P3.10): nobody in the matrix may send
+    // invoices; the administrators read them and the file.
+    "POST /api/v1/clubs/:clubId/invoice-runs/previews": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/invoice-runs/previews`,
+      expected: CLUB_FORBIDDEN,
+      body: { name: "Matrix", planIds: [SOME_ID], onDate: "2026-01-15" },
+    },
+    "GET /api/v1/clubs/:clubId/invoice-runs/:runId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/invoice-runs/${SOME_ID}`,
+      expected: ADMINS(404),
+    },
+    "GET /api/v1/clubs/:clubId/invoice-runs/:runId/drafts": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/invoice-runs/${SOME_ID}/drafts`,
+      expected: ADMINS(404),
+    },
+    "POST /api/v1/clubs/:clubId/invoice-runs/:runId/confirmation": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/invoice-runs/${SOME_ID}/confirmation`,
+      expected: CLUB_FORBIDDEN,
+      body: {},
+    },
+    "DELETE /api/v1/clubs/:clubId/invoice-runs/:runId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/invoice-runs/${SOME_ID}`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "GET /api/v1/clubs/:clubId/fees/export": {
+      url: () =>
+        `/api/v1/clubs/${m.clubA.id}/fees/export?from=2026-01-01&to=2026-12-31&kind=invoices`,
       expected: ADMINS(200),
     },
     "GET /api/v1/clubs/:clubId/fee-invoices": {

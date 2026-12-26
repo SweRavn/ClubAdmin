@@ -54,7 +54,7 @@ import {
   unattachedReceiptsTask,
 } from "./documents.ts";
 import { expensesRetentionTask } from "./expenses.ts";
-import { feesDailyTask, feesRetentionTask, renderFeePdfTask } from "./fees.ts";
+import { feesDailyTask, feesRetentionTask, feesRunsTask, renderFeePdfTask } from "./fees.ts";
 import { attendanceChangedTask } from "./grants.ts";
 import { flagAdultWardsTask } from "./guardianships.ts";
 import { deleteHostingLogoTask, processHostingLogoTask } from "./hosting.ts";
@@ -211,6 +211,7 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     // Member fees (P3.7): the documents' PDFs; notices and the overdue mark.
     "fees:render_pdf": renderFeePdfTask(deps.db, deps.storage ?? null),
     "fees:daily": feesDailyTask(deps.db),
+    "fees:runs": feesRunsTask(deps.db),
     "fees:retention": feesRetentionTask(deps.privacy?.retentionDb ?? null, deps.storage ?? null),
     "calendar:retention": calendarRetentionTask(deps.db),
     "chat:sync_person": syncPersonTask(deps.db, deps.valkey),
@@ -439,6 +440,7 @@ export const crontab = [
   "47 5 * * * dietary:retention ?fill=2d",
   "13 6 * * * fees:daily ?fill=2d",
   "49 5 * * * fees:retention ?fill=2d",
+  "* * * * * fees:runs ?max=1",
 ].join("\n");
 
 /**

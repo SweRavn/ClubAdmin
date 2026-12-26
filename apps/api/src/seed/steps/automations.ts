@@ -8,6 +8,9 @@
 // - IKN (Göran) has "Ny styrelseledamot" installed for Styrelsen, with the
 //   registrar's role doing the task: Peter's addition to the board left a
 //   task waiting for Karin and Peter a welcome with the code of conduct;
+// - F2017 (Sara, who keeps its cash desk) has "Påminnelse om lagbidrag" for
+//   the team alone, and IKN (Göran) "Påminnelse om bidragsansökan" for its
+//   treasurer, two weeks before the last day for LOK-stöd (P3.10);
 // - SVK's own applet "Påminnelse om medlemsavgift" is offered to the
 //   catalogue and waits in the operator's review queue.
 // The runs are added as the worker's automations handler adds them; the
@@ -22,6 +25,8 @@ import {
   appletsDir,
   AutomationsRunner,
   AutomationsService,
+  clubHolds,
+  groupScopeOf,
   loadOfficialApplets,
   readOfficialApplets,
 } from "../../modules/automations/index.ts";
@@ -108,8 +113,7 @@ export const automationsDemoStep: DemoStep = {
         (ctx.actorKind === "person" && ctx.personId) || "",
         "seed:automations",
       );
-      return (permission: Parameters<typeof authz.actor.holds>[0]) =>
-        authz.actor.holds(permission, ctx.clubId);
+      return clubHolds(authz.actor, ctx.clubId);
     };
 
     const dir = appletsDir();
@@ -206,6 +210,31 @@ export const automationsDemoStep: DemoStep = {
     });
     await run(goran, boardInstallation, `group_membership:${f.membership}`, id("peter"), {
       groupId: board,
+    });
+
+    // --- F2017's contributions and IKN's grant (P3.10) --------------------------------
+    const team = id("svk-f2017");
+    const saraAuthz = await authorization.forPerson(id("sara"), "seed:automations");
+    const [ref] = await authorization.groupRefs(saraAuthz, sara.clubId, [team]);
+    await automations.install(
+      sara,
+      await holds(sara),
+      {
+        appletVersionId: await latestVersion(sara, "laganda.cash-desk-contribution-reminder"),
+        parameters: { days: 7, before: true },
+        enabled: true,
+      },
+      groupScopeOf(saraAuthz.actor, team, ref ?? null),
+    );
+    const treasurer = await env.db.withTenant(goran, (tx) =>
+      tx.execute<{ id: string }>(sql`
+        SELECT id FROM public.roles WHERE club_id = ${goran.clubId} AND scope = 'club'
+          AND template_key = 'treasurer'`),
+    );
+    await automations.install(goran, await holds(goran), {
+      appletVersionId: await latestVersion(goran, "laganda.grant-deadline-reminder"),
+      parameters: { days: 14, applicant: treasurer.rows[0]!.id },
+      enabled: true,
     });
 
     // --- SVK's own applet, offered to the catalogue -----------------------------------

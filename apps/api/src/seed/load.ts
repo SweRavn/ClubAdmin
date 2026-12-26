@@ -13,7 +13,8 @@
 // daily-email deliveries for the last 30 days). Default size 1,000 clubs, about 200,000 people, 256,000
 // activities and 0.8 million attendance marks. Plus one
 // large club (P1.2, the member register's budgets): 10,000 members in 40
-// teams, half with photo consent, some paused, a few protected.
+// teams, half with photo consent, some paused, a few protected. It charges a
+// membership fee and a training fee (P3.10: a fee run for 10,000 members).
 
 import type { SeedEnvironment } from "./environment.ts";
 
@@ -242,6 +243,16 @@ export async function seedLoad(env: SeedEnvironment, clubs: number): Promise<voi
       SELECT bc.id, bg.id, bp.id, 'member' FROM bp CROSS JOIN bc JOIN bg ON bg.g = 1 + bp.n % 40;
     INSERT INTO consents (club_id, person_id, purpose, text_version, given_by_person_id)
       SELECT bc.id, bp.id, 'photo_publication', 'default:1', bp.id FROM bp CROSS JOIN bc WHERE n % 2 = 0;
+    -- Fees (P3.10): every member's membership fee, and each team's training fee.
+    INSERT INTO fee_settings (club_id, bank_account_kind, bank_account)
+      SELECT id, 'bankgiro', '9912346' FROM bc;
+    INSERT INTO fee_plans (club_id, name, kind, membership_types, group_ids, period_kind, amount_minor,
+                           currency, vat_code, due_days, sibling_discount_percent)
+      SELECT bc.id, 'Medlemsavgift', 'membership', ARRAY['active', 'supporting'], '{}'::uuid[],
+             'calendar_year', 30000, 'SEK', 'se.exempt', 30, NULL::smallint FROM bc
+      UNION ALL
+      SELECT bc.id, 'Träningsavgift', 'training', '{}', (SELECT array_agg(id) FROM bg),
+             'calendar_year', 180000, 'SEK', 'se.exempt', 30, 25 FROM bc;
     COMMIT;
     ANALYZE;
   `),

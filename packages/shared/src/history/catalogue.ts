@@ -257,6 +257,12 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   // Member fees (P3.7).
   "fee_exemption.granted",
   "invoice_run.sent",
+  "fee.run.queued",
+  "fee.run.previewed",
+  "fee.run.confirmed",
+  "fee.run.failed",
+  "fee.run.cancelled",
+  "fee.exported",
   "invoice.issued",
   "invoice.paid",
   "invoice.payment_registered",
@@ -264,6 +270,8 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "invoice.refunded",
   "invoice.reminded",
   // Automations (P3.18): "run: automation" reads wrongly.
+  "applet.imported",
+  "applet.import_reviewed",
   "applet.version_created",
   "applet.reviewed",
   "applet.blocked",

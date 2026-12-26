@@ -225,7 +225,10 @@ export default async function SafeguardingCasePage({ params, searchParams }: Pro
             {ids}
             <label className="block text-sm">
               <span className="block">{t("safeguarding.outcome")}</span>
-              <select name="outcome" className="rounded border border-border bg-bg px-2 py-1">
+              <select
+                name="outcome"
+                className="w-full max-w-prose rounded border border-border bg-bg px-2 py-1"
+              >
                 {CHAT_REPORT_OUTCOMES.map((o) => (
                   <option key={o} value={o}>
                     {t(enumKey("safeguarding.outcomes", o))}

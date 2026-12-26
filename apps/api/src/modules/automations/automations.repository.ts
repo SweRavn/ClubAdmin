@@ -20,6 +20,8 @@ export interface AppletRow {
   triggerKey: string;
   reviewNote: string | null;
   listedAt: Date | null;
+  /** From a file, and not reviewed in the club yet (P3.10). */
+  needsReview: boolean;
   versionId: string;
   version: string;
   manifest: unknown;
@@ -34,6 +36,7 @@ type AppletDb = {
   trigger_key: string;
   review_note: string | null;
   listed_at: string | null;
+  needs_review: boolean;
   version_id: string;
   version: string;
   manifest: unknown;
@@ -48,6 +51,7 @@ const appletRow = (r: AppletDb): AppletRow => ({
   triggerKey: r.trigger_key,
   reviewNote: r.review_note,
   listedAt: r.listed_at ? new Date(r.listed_at) : null,
+  needsReview: r.needs_review,
   versionId: r.version_id,
   version: r.version,
   manifest: r.manifest,
@@ -56,7 +60,8 @@ const appletRow = (r: AppletDb): AppletRow => ({
 /** The applet's columns with its latest version (applet_versions_applet_idx). */
 const APPLET_COLUMNS = sql`
   a.id, a.key, a.publisher_club_id, a.publisher_name, a.status, a.trigger_key, a.review_note,
-  a.listed_at::text AS listed_at, v.id AS version_id, v.version, v.manifest`;
+  a.listed_at::text AS listed_at,
+  a.imported_at IS NOT NULL AND a.import_reviewed_at IS NULL AS needs_review, v.id AS version_id, v.version, v.manifest`;
 const LATEST = sql`
   JOIN LATERAL (SELECT id, version, manifest FROM public.applet_versions
                 WHERE applet_id = a.id ORDER BY id DESC LIMIT 1) v ON true`;
@@ -164,14 +169,15 @@ export async function insertApplet(
     status: AppletStatus;
     triggerKey: string;
     by: string | null;
+    imported?: boolean;
   },
 ): Promise<string> {
   const listed = input.status === "approved" || input.status === "blocked";
   const { rows } = await tx.execute<{ id: string }>(sql`
     INSERT INTO public.applets (key, publisher_club_id, status, trigger_key, listed_at,
-      created_by_person_id)
+      created_by_person_id, imported_at)
     VALUES (${input.key}, ${input.publisherClubId}, ${input.status}, ${input.triggerKey},
-      ${listed ? sql`now()` : sql`NULL`}, ${input.by})
+      ${listed ? sql`now()` : sql`NULL`}, ${input.by}, ${input.imported ? sql`now()` : sql`NULL`})
     RETURNING id`);
   return rows[0]!.id;
 }
@@ -217,6 +223,13 @@ export async function updateApplet(
     WHERE id = ${id}::uuid`);
 }
 
+/** An imported applet read and approved in the club: it can be installed (P3.10). */
+export async function approveImport(tx: Tx, id: string, by: string): Promise<void> {
+  await tx.execute(sql`
+    UPDATE public.applets SET import_reviewed_at = now(), import_reviewed_by_person_id = ${by}::uuid
+    WHERE id = ${id}::uuid AND import_reviewed_at IS NULL`);
+}
+
 export async function reviewVersion(
   tx: Tx,
   input: { versionId: string; by: string; note: string | null },
@@ -239,10 +252,13 @@ export async function clubName(tx: Tx, clubId: string): Promise<string | null> {
 export interface InstallationRow {
   id: string;
   clubId: string;
+  /** Only for this group and what is below it (P3.10). */
+  group: { id: string; name: string } | null;
   appletId: string;
   appletKey: string;
   appletStatus: AppletStatus;
   official: boolean;
+  needsReview: boolean;
   versionId: string;
   version: string;
   manifest: unknown;
@@ -262,10 +278,13 @@ export interface InstallationRow {
 type InstallationDb = {
   id: string;
   club_id: string;
+  group_id: string | null;
+  group_name: string | null;
   applet_id: string;
   applet_key: string;
   applet_status: AppletStatus;
   official: boolean;
+  needs_review: boolean;
   version_id: string;
   version: string;
   manifest: unknown;
@@ -285,10 +304,12 @@ type InstallationDb = {
 const installationRow = (r: InstallationDb): InstallationRow => ({
   id: r.id,
   clubId: r.club_id,
+  group: r.group_id ? { id: r.group_id, name: r.group_name ?? "" } : null,
   appletId: r.applet_id,
   appletKey: r.applet_key,
   appletStatus: r.applet_status,
   official: r.official,
+  needsReview: r.needs_review,
   versionId: r.version_id,
   version: r.version,
   manifest: r.manifest,
@@ -306,21 +327,32 @@ const installationRow = (r: InstallationDb): InstallationRow => ({
 });
 
 const INSTALLATION_SELECT = sql`
-  SELECT i.id, i.club_id, a.id AS applet_id, a.key AS applet_key, a.status AS applet_status,
-    a.publisher_club_id IS NULL AS official, v.id AS version_id, v.version, v.manifest,
+  SELECT i.id, i.club_id, i.group_id, g.name AS group_name, a.id AS applet_id, a.key AS applet_key, a.status AS applet_status,
+    a.publisher_club_id IS NULL AS official,
+    a.imported_at IS NOT NULL AND a.import_reviewed_at IS NULL AS needs_review, v.id AS version_id, v.version, v.manifest,
     latest.id AS latest_version_id, latest.version AS latest_version, i.trigger_key, i.name,
     i.parameters, i.enabled, i.run_as_person_id, i.paused_reason, i.failures,
     i.last_run_at::text AS last_run_at, i.updated_at::text AS updated_at
   FROM public.automation_installations i
   JOIN public.applet_versions v ON v.id = i.applet_version_id
   JOIN public.applets a ON a.id = v.applet_id
+  LEFT JOIN public.groups g ON g.id = i.group_id
   JOIN LATERAL (SELECT id, version FROM public.applet_versions
                 WHERE applet_id = a.id ORDER BY id DESC LIMIT 1) latest ON true`;
 
-/** A club's installations (automation_installations_club_id_unique). */
-export async function installations(tx: Tx, clubId: string): Promise<InstallationRow[]> {
+/**
+ * A club's installations, its groups' among them (automation_installations_club_id_unique),
+ * or one group's (automation_installations_group_idx).
+ */
+export async function installations(
+  tx: Tx,
+  clubId: string,
+  groupId: string | null = null,
+): Promise<InstallationRow[]> {
   const { rows } = await tx.execute<InstallationDb>(sql`
-    ${INSTALLATION_SELECT} WHERE i.club_id = ${clubId}::uuid ORDER BY i.id LIMIT 200`);
+    ${INSTALLATION_SELECT} WHERE i.club_id = ${clubId}::uuid
+      ${groupId ? sql`AND i.group_id = ${groupId}::uuid` : sql``}
+    ORDER BY i.id LIMIT 500`);
   return rows.map(installationRow);
 }
 
@@ -336,10 +368,51 @@ export async function findInstallation(
   return rows[0] ? installationRow(rows[0]) : null;
 }
 
-export async function countInstallations(tx: Tx, clubId: string): Promise<number> {
+/** The club's own installations, or one group's (each has its limit). */
+export async function countInstallations(
+  tx: Tx,
+  clubId: string,
+  groupId: string | null,
+): Promise<number> {
   const { rows } = await tx.execute<{ n: number }>(sql`
-    SELECT count(*)::int AS n FROM public.automation_installations WHERE club_id = ${clubId}::uuid`);
+    SELECT count(*)::int AS n FROM public.automation_installations
+    WHERE club_id = ${clubId}::uuid
+      AND ${groupId ? sql`group_id = ${groupId}::uuid` : sql`group_id IS NULL`}`);
   return rows[0]?.n ?? 0;
+}
+
+/** The groups of `ids` that are the group or below it (group_ancestors). */
+export async function groupsWithin(
+  tx: Tx,
+  clubId: string,
+  groupId: string,
+  ids: readonly string[],
+): Promise<Set<string>> {
+  if (ids.length === 0) return new Set();
+  const { rows } = await tx.execute<{ id: string }>(sql`
+    SELECT group_id AS id FROM public.group_ancestors
+    WHERE club_id = ${clubId}::uuid AND ancestor_id = ${groupId}::uuid
+      AND group_id = ANY (${uuids(ids)}::uuid[])`);
+  return new Set(rows.map((r) => r.id));
+}
+
+/** Whether the person is in the group or below it, or is a guardian of someone who is. */
+export async function reachedByGroup(
+  tx: Tx,
+  clubId: string,
+  groupId: string,
+  personId: string,
+): Promise<boolean> {
+  const { rows } = await tx.execute<{ ok: boolean }>(sql`
+    SELECT EXISTS (
+      SELECT 1 FROM public.group_memberships gm
+      JOIN public.group_ancestors ga ON ga.group_id = gm.group_id AND ga.ancestor_id = ${groupId}::uuid
+      WHERE gm.club_id = ${clubId}::uuid AND gm.valid_to IS NULL
+        AND gm.person_id IN (SELECT ${personId}::uuid
+          UNION ALL SELECT g.ward_person_id FROM public.guardianships g
+          WHERE g.guardian_person_id = ${personId}::uuid AND g.status = 'active'
+            AND g.valid_to IS NULL)) AS ok`);
+  return rows[0]?.ok === true;
 }
 
 export async function insertInstallation(
@@ -352,13 +425,15 @@ export async function insertInstallation(
     parameters: AutomationParameterValues;
     enabled: boolean;
     runAs: string;
+    groupId: string | null;
   },
 ): Promise<string> {
   const { rows } = await tx.execute<{ id: string }>(sql`
     INSERT INTO public.automation_installations (club_id, applet_version_id, trigger_key, name,
-      parameters, enabled, run_as_person_id)
+      parameters, enabled, run_as_person_id, group_id)
     VALUES (${input.clubId}::uuid, ${input.versionId}::uuid, ${input.triggerKey}, ${input.name},
-      ${JSON.stringify(input.parameters)}::jsonb, ${input.enabled}, ${input.runAs}::uuid)
+      ${JSON.stringify(input.parameters)}::jsonb, ${input.enabled}, ${input.runAs}::uuid,
+      ${input.groupId}::uuid)
     RETURNING id`);
   return rows[0]!.id;
 }

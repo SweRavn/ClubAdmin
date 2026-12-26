@@ -615,6 +615,16 @@ export function useNotificationSettings() {
   });
 }
 
+/** What clubs' automations send me and my children (P3.10): beside the settings, which do not wait for it. */
+export function useMessageAutomations() {
+  const { api, personId } = useSession();
+  return useQuery({
+    queryKey: ["me", personId, "message-automations"],
+    queryFn: async () => data(await api.GET("/api/v1/me/message-automations")),
+    enabled: personId !== null,
+  });
+}
+
 export function useUpdateNotificationSettings() {
   const { api, personId } = useSession();
   const queryClient = useQueryClient();

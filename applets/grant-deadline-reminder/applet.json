@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "key": "laganda.grant-deadline-reminder",
+  "version": "1.0.0",
+  "name": {
+    "sv": "Påminnelse om bidragsansökan",
+    "en": "Grant application reminder",
+    "nb": "Påminnelse om tilskuddssøknad"
+  },
+  "description": {
+    "sv": "Ett meddelande till den som söker föreningens bidrag, några dagar innan ansökan ska vara inne. Är rapporten redan låst skickas inget.",
+    "en": "A message to whoever applies for the club's grants, a few days before the application is due. Nothing is sent once the report is locked.",
+    "nb": "En melding til den som søker klubbens tilskudd, noen dager før søknaden må være inne. Er rapporten allerede låst, sendes ingenting."
+  },
+  "trigger": {
+    "key": "grant.deadline",
+    "offsetDays": {
+      "param": "days"
+    }
+  },
+  "parameters": [
+    {
+      "key": "days",
+      "kind": "offset",
+      "default": 14,
+      "label": {
+        "sv": "Dagar innan",
+        "en": "Days before",
+        "nb": "Dager før"
+      }
+    },
+    {
+      "key": "applicant",
+      "kind": "role",
+      "label": {
+        "sv": "Vem söker bidragen",
+        "en": "Who applies for the grants",
+        "nb": "Hvem søker tilskuddene"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "action": "notify",
+      "to": {
+        "role": {
+          "param": "applicant"
+        }
+      },
+      "title": {
+        "sv": "Dags att söka {grant_name}",
+        "en": "Time to apply for {grant_name}",
+        "nb": "På tide å søke {grant_name}"
+      },
+      "body": {
+        "sv": "Sista dagen att söka {grant_name} är {date}. Gå igenom närvaron och lås rapporten här: {link}",
+        "en": "The last day to apply for {grant_name} is {date}. Go through the attendance and lock the report here: {link}",
+        "nb": "Siste dag for å søke {grant_name} er {date}. Gå gjennom oppmøtet og lås rapporten her: {link}"
+      }
+    }
+  ]
+}
