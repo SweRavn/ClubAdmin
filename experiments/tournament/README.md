@@ -40,7 +40,11 @@ Two versions, the same tournament logic (`tournament.js`):
      many matches; the group results do not carry over;
    - **knockout and final**: 2, 4 or 8 teams, seeded across groups (1A v 2B),
      with an optional bronze match.
-5. **Results and tables.** A match is 1 or 2 sets, each on time (a clock
+5. **Time.** For sets on time, choose either the minutes per set, and see how
+   long the whole tournament takes, or the total time, and the app works out
+   the length of the sets (rounded down to half minutes). The pause between
+   the matches is counted; between two sets there is none.
+6. **Results and tables.** A match is 1 or 2 sets, each on time (a clock
    with a beep) or to a number of points; a set won gives 1 point, a level
    set ½. Ties
    on points are decided by difference, points scored and the match between

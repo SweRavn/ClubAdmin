@@ -432,6 +432,57 @@
     return w === null ? null : w === m.home ? m.away : m.home;
   }
 
+  /** How many slots (times when every court plays) the whole tournament takes. */
+  const slotCounts = new Map();
+  function slotCount(teamCount, { groups, courts, mode, koTeams, bronze }) {
+    if (teamCount < 2) return 0;
+    const key = [teamCount, groups, courts, mode, koTeams, bronze].join();
+    if (slotCounts.has(key)) return slotCounts.get(key);
+    const teams = Array.from({ length: teamCount }, (_, i) => ({ id: i, strength: -i }));
+    // How many slots a schedule takes depends on the sizes only, not on who wins.
+    const slots = (pools) =>
+      Math.max(0, ...schedule(pools, courts, 1, () => 0, 1).map((m) => m.slot));
+    let count = slots(makeGroups(teams, groups));
+    if (mode === "ab") {
+      const { A, B } = splitAB(teams.map((t) => t.id));
+      count += slots([A, B].filter((ids) => ids.length >= 2).map((teamIds) => ({ teamIds })));
+    } else if (mode === "ko") {
+      for (let k = koTeams / 2; k >= 1; k = Math.floor(k / 2)) count += Math.ceil(k / courts);
+      if (koTeams >= 4 && bronze && courts < 2) count++;
+    }
+    slotCounts.set(key, count);
+    return count;
+  }
+
+  /**
+   * The time plan of timed sets. All courts play at once with a pause after
+   * every slot but the last. Either the minutes per set are chosen and the
+   * total follows, or (`timeBy: "total"`) the total is chosen and the sets
+   * get what fits, rounded down to half minutes, though never under a minute:
+   * then `fits` is false and `total` is longer than what was chosen.
+   */
+  function timePlan(teamCount, settings) {
+    const slots = slotCount(teamCount, settings);
+    const pauses = Math.max(0, slots - 1) * settings.pause;
+    const play = slots * settings.sets;
+    let minutes = settings.minutes;
+    let fits = true;
+    if (settings.timeBy === "total" && play > 0) {
+      const room = Math.floor(((settings.totalMinutes - pauses) / play) * 2) / 2;
+      fits = room >= 1;
+      minutes = Math.max(1, room);
+    }
+    return { slots, minutes, total: play * minutes + pauses, fits };
+  }
+
+  /** "45 min", "8,5 min", "2 h 5 min". */
+  function duration(minutes) {
+    const hours = Math.floor(minutes / 60);
+    const rest = String(minutes - hours * 60).replace(".", ",");
+    if (!hours) return `${rest} min`;
+    return rest === "0" ? `${hours} h` : `${hours} h ${rest} min`;
+  }
+
   globalThis.Tournament = {
     parsePlayers,
     teamSizes,
@@ -450,5 +501,7 @@
     result,
     winner,
     loser,
+    timePlan,
+    duration,
   };
 })();
