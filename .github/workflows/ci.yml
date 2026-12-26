@@ -122,8 +122,8 @@ jobs:
       - name: Start services (without ClamAV)
         run: pnpm dev:services
 
-      # A runner's disk sometimes stands still for ten seconds, and every save
-      # with it. Test data need not survive a power cut (never in production,
+      # One save took ten seconds on a runner while everything else in the
+      # database waited, probably for the disk. Test data need not survive a power cut (never in production,
       # and not in the backup job, whose restores are the test).
       - name: Do not wait for the disk
         run: >-
