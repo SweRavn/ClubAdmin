@@ -73,7 +73,10 @@ of it and tells the page its role.
   #fragment, so they never reach the server's or Caddy's logs, and the
   browser keeps them, so a reload keeps the role.
   - **Leaders** (`/t/<id>#key=<key>`) see and change everything, including
-    the ranking list and who is in which team. Under "Turnering" they set
+    the ranking list and who is in which team. Children may see a leader's
+    screen, so once the teams are made the ranking list and the teams'
+    strength are hidden behind "Visa spelarlistan", and members are listed
+    alphabetically without their rank. Under "Turnering" they set
     the title, upload a logo (made at most 256 px and re-encoded in the
     browser) and choose whether teams may report their own results.
   - **Teams** (`/t/<id>#team=<team>.<key>`) see their own members, their
