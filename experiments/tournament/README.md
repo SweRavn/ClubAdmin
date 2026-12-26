@@ -66,9 +66,13 @@ tournament, and sends every change to all open pages (server-sent events).
 of it and tells the page its role.
 
 - **The front page** (`/`, `server/apps.html`) lists the small apps behind
-  the address; the tournament (`/turnering`) is the first. A new small app is
-  a container of its own in `compose.yml`, a `handle /<name>*` block for it in
-  the Caddyfile and one more `<li>` on the front page.
+  the address: the tournament (`/turnering`) and feedback (`/feedback`,
+  [`../feedback`](../feedback/README.md)). All run in this one server, so an
+  update is one command and needs no change in Caddy. A new small app is a
+  directory beside this one with a module that answers its own paths (as
+  `../feedback/api.mjs`, mounted in `server.mjs`), its files in the Dockerfile
+  and one more `<li>` on the front page. `server/http.mjs` has what they share:
+  strict headers, keys, rate limits, request bodies and live streams.
 - **The look** is Laganda's (`look/laganda.css`: colours, Figtree, the mark at
   the top of every page, `docs/graphic-profile.md`), served from here and not
   from a font company. New small apps link the same file.

@@ -623,6 +623,10 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
     `?weeks=4`, the next four) so that the page waits for less. The
     Lighthouse script prints a line per run (LCP element and phases, the
     document's timing, the main thread's work), which is how this was found.
+    Figtree (2026-12): preloading the typeface made every page's first paint
+    about 0.1 s later in CI (home 1.35 to 1.48 s, a club's public page 1.36 to
+    1.58 s). It is no longer preloaded: the text is drawn at once in a typeface
+    with the same measures and swapped, with CLS still 0.
   - INP: the production end-to-end spec (`E2E_PRODUCTION=1`) interacts with a
     group page (menus, tooltip) at 4× CPU slowdown and fails if an
     interaction takes 200 ms or more to paint (Event Timing). At P0.9 the

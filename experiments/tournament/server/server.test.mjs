@@ -64,17 +64,17 @@ test("a tournament: leaders, teams and watchers", async () => {
   assert.equal((await fetch(base + "/t/" + id)).status, 200);
   assert.equal((await fetch(base + "/t/unknown123456789")).status, 404);
   const api = `${base}/api/tournaments/${id}`;
-  const leader = { "x-edit-key": key };
+  const leader = { authorization: "Leader " + key };
 
   // Team links: leaders only; each team's key works for that team only.
   assert.equal((await fetch(api + "/team-links?teams=t1,t2")).status, 403);
   const links = await (await fetch(api + "/team-links?teams=t1,t2", { headers: leader })).json();
-  const t1 = { "x-team-key": links.t1 };
-  const t2 = { "x-team-key": links.t2 };
+  const t1 = { authorization: "Team " + links.t1 };
+  const t2 = { authorization: "Team " + links.t2 };
   const access = async (headers) => (await fetch(api + "/access", { headers })).json();
   assert.deepEqual(await access(leader), { role: "leader" });
   assert.deepEqual(await access(t1), { role: "team", team: "t1" });
-  assert.deepEqual(await access({ "x-team-key": "t1." + links.t2.split(".")[1] }), {
+  assert.deepEqual(await access({ authorization: "Team t1." + links.t2.split(".")[1] }), {
     role: "viewer",
   });
   assert.deepEqual(await access({}), { role: "viewer" });
@@ -93,7 +93,8 @@ test("a tournament: leaders, teams and watchers", async () => {
       body: JSON.stringify(body),
     });
   assert.equal(
-    (await put("t/state", { stage: "teams" }, { "x-edit-key": "wrong-key-wrong-key" })).status,
+    (await put("t/state", { stage: "teams" }, { authorization: "Leader wrong-key-wrong-key" }))
+      .status,
     403,
   );
   assert.equal((await put("other/doc", {}, leader)).status, 400);

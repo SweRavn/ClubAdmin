@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <title>Feedback</title>
+    <link rel="icon" href="/look/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/look/laganda.css" />
+    <link rel="stylesheet" href="/feedback/style.css" />
+  </head>
+  <body>
+    <div class="brand noprint">
+      <a href="/feedback"><img src="/look/icon.svg" alt="" />Laganda</a>
+    </div>
+    <header class="band pad"><div class="in" id="head"></div></header>
+    <div id="status" role="status"></div>
+    <main id="app"><p class="muted">Hämtar …</p></main>
+    <div id="live" class="sr" aria-live="polite"></div>
+    <script src="/qrcode.js"></script>
+    <script src="/qr.js"></script>
+    <script src="/feedback/store.js"></script>
+    <script src="/feedback/online.js"></script>
+    <script src="/feedback/report.js"></script>
+    <script src="/feedback/session.js"></script>
+  </body>
+</html>

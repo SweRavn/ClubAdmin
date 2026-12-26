@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Figtree, the typeface of the whole product (docs/graphic-profile.md), from
-// our own server: no page tells a font company who visits. The letters of
-// Swedish, Norwegian and English are fetched at once, those of other languages
-// with Latin letters and the italics only by a page that has them. Letters that
-// Figtree lacks (Greek, Cyrillic, Arabic) come from the device's own typeface.
+// our own server: no page tells a font company who visits. Nothing is
+// preloaded: the 20 KB would compete with the style sheets for a phone's line
+// and make the first text about 0.1 s later (docs/performance.md). The text is
+// first drawn in the device's typeface, measured like Figtree so that nothing
+// moves when it is swapped. Letters of other languages and the italics are only
+// fetched by a page that has them. Letters that Figtree lacks (Greek, Cyrillic,
+// Arabic) come from the device's own typeface.
 // Licence: SIL Open Font License 1.1 (OFL.txt).
 import localFont from "next/font/local";
 
@@ -12,6 +15,7 @@ const latin = localFont({
   weight: "300 900",
   variable: "--font-figtree",
   display: "swap",
+  preload: false,
   adjustFontFallback: "Arial",
   declarations: [
     {
