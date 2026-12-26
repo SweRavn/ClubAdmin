@@ -53,9 +53,9 @@ test("a tournament: leaders, teams and watchers", async () => {
   for (const file of ["shared.html", "server/apps.html", "server/start.html"]) {
     const html = readFileSync(new URL("../" + file, import.meta.url), "utf8");
     assert.match(html, /look\/laganda\.css/);
-    assert.doesNotMatch(html, /https?:/);
+    assert.doesNotMatch(html.replaceAll(/<a [^>]*>/g, ""), /https?:/); // a link is followed by choice
   }
-  // The top of every page says which app it is, and leads to the list of apps.
+  // The top of every page says which app it is, with links to the list and to its start.
   for (const [file, name] of [
     ["shared.html", "Turnering"],
     ["server/start.html", "Turnering"],
@@ -64,7 +64,8 @@ test("a tournament: leaders, teams and watchers", async () => {
   ]) {
     const html = readFileSync(new URL("../" + file, import.meta.url), "utf8");
     assert.match(html, new RegExp(`<title>Laganda ${name}</title>`), file);
-    assert.match(html, new RegExp(`<a href="/"><img [^>]*>Laganda ${name}</a>`), file);
+    assert.match(html, /<a href="\/" class="mark"/, file);
+    assert.match(html, new RegExp(`<a href="/${name.toLowerCase()}">Laganda ${name}</a>`), file);
   }
   assert.match(page.headers.get("content-security-policy"), /default-src 'self'/);
   assert.equal((await fetch(base + "/qrcode.js")).status, 200);
