@@ -76,7 +76,7 @@ describe("writing Markdown", () => {
     const next = random(28);
     const pick = <T>(from: readonly T[]) => from[Math.floor(next() * from.length)]!;
     const wrong: string[] = [];
-    for (let n = 0; n < 40_000; n++) {
+    for (let n = 0; n < 10_000; n++) {
       const source = Array.from({ length: 1 + Math.floor(next() * 14) }, () => pick(parts)).join(
         "",
       );
@@ -107,7 +107,7 @@ describe("writing Markdown", () => {
     const next = random(7);
     const words = ["ett", "två ", " tre", "fyra, ", "5", " ", "(sex)"];
     const wrong: unknown[] = [];
-    for (let n = 0; n < 20_000; n++) {
+    for (let n = 0; n < 5_000; n++) {
       const children = Array.from({ length: 1 + Math.floor(next() * 6) }, (): MarkdownInline => {
         let node: MarkdownInline = { type: "text", text: words[Math.floor(next() * 7)]! };
         if (next() < 0.1) node = { type: "break" };

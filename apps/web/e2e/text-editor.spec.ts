@@ -237,6 +237,17 @@ test("what is typed before the editor has come goes on in it", async ({ page }) 
   await expect(stored).toHaveValue("Ett **två!** tre");
 });
 
+test("the editor's words are fetched once for all fields of a page", async ({ page }) => {
+  await loginAs(page, PERSONAS.erik, { returnTo: `/clubs/${CLUBS.svk}` });
+  let asked = 0;
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname.startsWith("/editor-texts/")) asked++;
+  });
+  await page.goto(`${exercise}/edit`);
+  await ready(page);
+  expect(asked).toBe(1);
+});
+
 test("a field whose editor cannot be fetched is written in as it is", async ({ page }) => {
   await loginAs(page, PERSONAS.erik, { returnTo: `/clubs/${CLUBS.svk}` });
   await page.route("**/editor-texts/**", (route) => route.abort());
