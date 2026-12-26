@@ -664,9 +664,10 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
     (cache)" log line; the median must stay under 2 s (shown in the job
     summary). First measurement (P0.10, CI run 31): median 989 ms (857–1049 ms
     over five runs). In December 2026 the same app took 1.2 to 2.1 s
-    depending on how fast the runner was, so the script also prints the cold start
-    of Android's own Settings, to tell a slow machine from a slower app. It is
-    not part of the verdict.
+    depending on how fast the runner was, and followed the cold start of
+    Android's own Settings (364 to 823 ms) in every run. So the script
+    measures Settings too: the 2 s are for a machine that starts it in
+    450 ms, and a slower one gets as much more time as it is slower.
 - k6 load tests (`load/README.md`, P3.16): four scenarios at once (Sunday
   evening, match day with WebSocket listeners, a sign-up rush with payments,
   the treasurer's run) against the `load` seed scenario on the production

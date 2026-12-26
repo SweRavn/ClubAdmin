@@ -46,8 +46,11 @@ for i in $(seq 1 "$runs"); do
 done
 
 median=$(printf '%s\n' "${times[@]}" | sort -n | awk '{ a[NR] = $1 } END { print a[int((NR + 1) / 2)] }')
-# How fast this machine is: Android's own Settings, started cold. Shown beside
-# the result, and never part of the verdict.
+# How fast this machine is: Android's own Settings, started cold. CI's runners
+# differ more than twofold, and the app's time follows (docs/performance.md,
+# "Mobile"). The budget is for a machine that starts Settings in 450 ms; a
+# slower one gets as much more time as it is slower, a faster one nothing less.
+reference_budget=450
 reference=()
 for _ in 1 2 3; do
   adb shell am force-stop com.android.settings
@@ -55,9 +58,11 @@ for _ in 1 2 3; do
   reference+=("$(adb shell am start -W -n com.android.settings/.Settings | awk '/^TotalTime:/ { print $2 + 0 }' || true)")
 done
 adb shell am force-stop com.android.settings
+machine=$(printf '%s\n' "${reference[@]}" | grep -E '^[1-9][0-9]*$' | sort -n | awk '{ a[NR] = $1 } END { print a[int((NR + 1) / 2)] + 0 }' || true)
+allowed=$(awk -v b="$budget" -v m="${machine:-0}" -v r="$reference_budget" 'BEGIN { printf "%d", m > r ? b * m / r : b }')
 echo "for comparison, Android's Settings: ${reference[*]} ms"
-echo "cold start to cached Home: median ${median} ms over ${runs} runs (budget ${budget} ms)"
-if [ "$median" -gt "$budget" ]; then
+echo "cold start to cached Home: median ${median} ms over ${runs} runs (budget ${budget} ms, ${allowed} ms on this machine)"
+if [ "$median" -gt "$allowed" ]; then
   echo "over budget" >&2
   exit 1
 fi
