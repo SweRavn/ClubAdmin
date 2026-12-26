@@ -7,7 +7,7 @@ permissions: club.settings.update
 screens: /clubs/[clubId]/setup, /clubs/[clubId]/setup/[step]
 keywords: new club, create, guide, begin, statutes, board, language, country
 related: roles, public-website
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 When a club has been created you go through eight short steps. Everything is saved at once, and every step can be skipped.
@@ -25,7 +25,7 @@ The guide remembers what is done. It is shared, so someone else can go on where 
 
 ## What is fixed {#fixed}
 
-The country and the web address are chosen when the club is created and cannot be changed afterwards. Everything else in the guide can be changed at any time.
+The country and the web address are chosen when the club is created and cannot be changed afterwards. Everything else in the guide can be changed at any time. The sport or activity you have is changed under “Administration” and “Sport and activities”.
 
 ## Governing documents and organisation {#documents}
 

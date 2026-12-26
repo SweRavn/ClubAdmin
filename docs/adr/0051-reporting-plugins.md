@@ -261,7 +261,7 @@ RF's Idrottsarenan needs a vendor agreement
   `manage`, category `club_admin`).
 - Screens: the club's **Registerutdrag** page under Trygghet (overview,
   ticking off, requests, requirements), the role editor's category,
-  **Mitt konto → Registerutdrag** (`/me/background-checks`), and the
+  **Min profil → Registerutdrag** (`/me/background-checks`), and the
   blocked-chat and duty explanations on the web and in the mobile app.
 
 ## Amendment: plugin API 1.1.0 (P3.6, payments, 2026-12-05)

@@ -1,6 +1,6 @@
 # Two-step verification: checks and lost phones
 
-People add a second factor under "Mitt konto" → "Tvåstegsverifiering"
+People add a second factor under "Min profil" → "Tvåstegsverifiering"
 (`/me/second-factor`): an authenticator app (one-time codes, TOTP) or a
 security key. The page opens Zitadel's own page and then logs in again. In the
 mobile app, the step-up dialog leads to the account page at Zitadel. What

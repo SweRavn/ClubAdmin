@@ -97,7 +97,7 @@ test("shows only what the person may do", async ({ page }) => {
 
 test("on a phone the field and its answers fit the screen", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
-  await loginAs(page, PERSONAS.anna, { returnTo: "/me" });
+  await loginAs(page, PERSONAS.anna, { returnTo: "/me/profile" });
   await ask(page, "medlem");
   const panel = (await page.getByTestId("function-search-panel").boundingBox())!;
   expect(panel.x).toBeGreaterThanOrEqual(0);
