@@ -62,7 +62,9 @@ The backups above can be read from the server, since the backup tool must.
 The vault (ADR 0074) is a daily copy that cannot: encrypted with public keys
 only, in a bucket where the server's key may do nothing but write. It is made
 of dumps, by other tools than the backups. A run is read back and restored
-with `pnpm ops:verify-vault` on the operator's own machine. Setup:
+with `pnpm ops:verify-vault` on the operator's own machine. It also holds the
+[contact list](../../infra/backup/README.md#the-contact-list) of the clubs'
+managers (`pnpm ops:contact-list`), for when the service is down. Setup:
 [`infra/backup/README.md`](../../infra/backup/README.md#the-vault).
 
 ## Restore scenarios

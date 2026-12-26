@@ -1849,6 +1849,8 @@ export const POLICIES: readonly Policy[] = [
   operatorPolicy("ops.database.read", "platform"),
   operatorPolicy("ops.operators.read", "platform"),
   operatorPolicy("ops.operators.manage", "platform"),
+  operatorPolicy("ops.messages.read", "platform"),
+  operatorPolicy("ops.messages.send", "platform"),
 ];
 
 const byPermission = new Map<Permission, Policy>(POLICIES.map((p) => [p.permission, p]));

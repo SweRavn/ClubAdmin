@@ -3,7 +3,7 @@
 // one thing and sends the reason the operator typed; the API checks the
 // capability, the second factor and, for the serious ones, a recent login.
 
-import { isUuid, OPERATOR_CAPABILITIES } from "@laganda/shared";
+import { isUuid, OPERATOR_CAPABILITIES, PLATFORM_MESSAGE_LOCALES } from "@laganda/shared";
 
 import type { ApiCall, FormAction } from "./form-action.ts";
 
@@ -51,6 +51,40 @@ const failedJobs = (form: FormData) => ({
   task: text(form, "task"),
   event: text(form, "event") || null,
   cause: text(form, "cause"),
+  reason: reason(form),
+});
+
+/** A draft: a language with neither title nor text is left out. */
+const message = (form: FormData) => ({
+  kind: text(form, "kind"),
+  audience: text(form, "audience"),
+  allClubs: text(form, "clubs") !== "chosen",
+  texts: Object.fromEntries(
+    PLATFORM_MESSAGE_LOCALES.flatMap((l) => {
+      const written = { title: text(form, `title.${l}`), body: text(form, `body.${l}`) };
+      return written.title || written.body ? [[l, written] as const] : [];
+    }),
+  ),
+});
+const onMessage = (
+  form: FormData,
+  path: string,
+  method: ApiCall["method"],
+  body?: unknown,
+): ApiCall | null => {
+  const messageId = id(form, "messageId");
+  return messageId
+    ? { path: `/api/v1/ops/platform-messages/${messageId}${path}`, method, body }
+    : null;
+};
+const messagePage = (form: FormData, done: string) =>
+  `/ops/messages/${text(form, "messageId")}?done=${done}`;
+/** What the button said: the version, and how many it goes to. */
+const confirmed = (form: FormData) => ({
+  version: Number(text(form, "version")),
+  clubs: Number(text(form, "clubs")),
+  people: Number(text(form, "people")),
+  concernsMembers: text(form, "concernsMembers") === "on",
   reason: reason(form),
 });
 
@@ -179,5 +213,49 @@ export const OPS_ACTIONS: Record<string, FormAction> = {
         : null;
     },
     done: () => "/ops/operators?ended=1",
+  },
+  // Messages to the clubs (part C).
+  "ops-message-create": {
+    call: (form) => ({
+      path: "/api/v1/ops/platform-messages",
+      method: "POST",
+      body: message(form),
+    }),
+    done: (_form, result) => {
+      const created = (result as { id?: unknown } | null)?.id;
+      return typeof created === "string" && isUuid(created)
+        ? `/ops/messages/${created}?done=saved`
+        : "/ops/messages";
+    },
+  },
+  "ops-message-save": {
+    call: (form) => onMessage(form, "", "PUT", message(form)),
+    done: (form) => messagePage(form, "saved"),
+  },
+  "ops-message-clubs": {
+    // One button per club: it is added or taken out.
+    call: (form) => {
+      const remove = text(form, "remove");
+      const clubIds = [...text(form, "clubIds").split(","), text(form, "add")].filter(
+        (c) => isUuid(c) && c !== remove,
+      );
+      return onMessage(form, "/clubs", "PUT", { clubIds: [...new Set(clubIds)] });
+    },
+    done: (form) => messagePage(form, "clubs"),
+  },
+  "ops-message-send": {
+    call: (form) => onMessage(form, "/send", "POST", confirmed(form)),
+    done: (form, result) => {
+      const waits = (result as { status?: unknown } | null)?.status === "awaiting_approval";
+      return messagePage(form, waits ? "awaiting_approval" : "sending");
+    },
+  },
+  "ops-message-approve": {
+    call: (form) => onMessage(form, "/approve", "POST", confirmed(form)),
+    done: (form) => messagePage(form, "sending"),
+  },
+  "ops-message-delete": {
+    call: (form) => onMessage(form, "", "DELETE"),
+    done: () => "/ops/messages?deleted=1",
   },
 };

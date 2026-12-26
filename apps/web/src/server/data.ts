@@ -214,6 +214,7 @@ import {
   MyPaymentsSchema,
   MyPayoutAccountSchema,
   MyPermissionsSchema,
+  MyPlatformMessageSchema,
   MyProfileSchema,
   MyProgrammesSchema,
   MyReopeningRequestListSchema,
@@ -235,6 +236,7 @@ import {
   OpsDatabaseReportSchema,
   OpsHostingOrganizationSchema,
   OpsJobsSchema,
+  OpsMessageClubListSchema,
   OpsOverviewSchema,
   OpsWatchSourcePageSchema,
   parseChallengeSolution,
@@ -253,6 +255,8 @@ import {
   PersonProfileSchema,
   PictureStateSchema,
   PlanListSchema,
+  PlatformMessagePageSchema,
+  PlatformMessageSchema,
   PlayingTimeSummarySchema,
   PostListSchema,
   PostSchema,
@@ -305,6 +309,7 @@ import {
   TrainingItemSchema,
   TrialBalanceSchema,
   TrustedPeopleSchema,
+  UnconfirmedClubsSchema,
   UnreadCountSchema,
   VatReportSchema,
   VersionResponseSchema,
@@ -1450,6 +1455,14 @@ export async function previewAnnouncement(
   const parsed = AnnouncementPreviewSchema.safeParse(await res.json().catch(() => null));
   return parsed.success ? parsed.data : null;
 }
+/** The viewer read a message from the operators (not while viewing as a ward). */
+export async function markPlatformMessageRead(messageId: string): Promise<void> {
+  const session = await requireSession();
+  if (session.record.viewingAs) return;
+  await apiFetch(`/api/v1/me/platform-messages/${requireId(messageId)}/read`, session.record, {
+    method: "POST",
+  }).catch(() => null);
+}
 /** The viewer read an announcement (not while viewing as a ward). */
 export async function markAnnouncementRead(clubId: string, announcementId: string): Promise<void> {
   const session = await requireSession();
@@ -1796,6 +1809,12 @@ export const getAutomationMessage = cache((clubId: string, messageId: string, lo
   required(
     `/api/v1/me/automation-messages/${requireId(clubId)}/${requireId(messageId)}?locale=${encodeURIComponent(locale)}`,
     AutomationMessageSchema,
+  ),
+);
+export const getMyPlatformMessage = cache((messageId: string, locale: string) =>
+  required(
+    `/api/v1/me/platform-messages/${requireId(messageId)}?locale=${encodeURIComponent(locale)}`,
+    MyPlatformMessageSchema,
   ),
 );
 export const getAppletReviews = cache(() =>
@@ -2521,6 +2540,37 @@ export const getOpsBackups = cache(() =>
 );
 export const getOpsDatabaseReport = cache((days: number) =>
   apiGet(`/api/v1/ops/database-report?days=${days}`, OpsDatabaseReportSchema, { nullOn: [403] }),
+);
+// Messages to the clubs (part C).
+export const getOpsMessages = cache((cursor: string | null) =>
+  apiGet(
+    `/api/v1/ops/platform-messages${page(
+      new URLSearchParams(cursor && isUuid(cursor) ? { cursor } : {}),
+    )}`,
+    PlatformMessagePageSchema,
+    { nullOn: [403] },
+  ),
+);
+export const getOpsMessage = cache((messageId: string) =>
+  apiGet(`/api/v1/ops/platform-messages/${requireId(messageId)}`, PlatformMessageSchema, {
+    nullOn: [403],
+  }),
+);
+export const getOpsMessageUnconfirmed = cache((messageId: string, cursor: string | null) =>
+  apiGet(
+    `/api/v1/ops/platform-messages/${requireId(messageId)}/unconfirmed${page(
+      new URLSearchParams(cursor && isUuid(cursor) ? { cursor } : {}),
+    )}`,
+    UnconfirmedClubsSchema,
+    { nullOn: [403] },
+  ),
+);
+export const findOpsMessageClubs = cache((q: string) =>
+  apiGet(
+    `/api/v1/ops/platform-message-clubs${page(new URLSearchParams({ q: q.slice(0, 80) }))}`,
+    OpsMessageClubListSchema,
+    { nullOn: [403] },
+  ),
 );
 export const getOpsOperators = cache(() =>
   apiGet("/api/v1/ops/operators", OperatorListSchema, { nullOn: [403] }),

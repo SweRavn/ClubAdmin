@@ -111,6 +111,8 @@ let ids: {
   /** SVK's welcome letter and Peter's welcome to IKN's board (P3.18). */
   welcomeAutomation: string;
   peterMessage: string;
+  /** The operators' security message, which FIL has not confirmed (P3.26 part C). */
+  platformMessage: string;
   /** F2017's own reminder, and a fee run waiting to be sent (P3.10). */
   teamAutomation: string;
   previewedRun: string;
@@ -164,6 +166,18 @@ const bookingSeries = () => {
     startTime: "07:00",
     endTime: "08:00",
   };
+};
+
+/** The operators' message as Kari gets it: neither read nor confirmed in FIL (P3.26 part C). */
+const unreadPlatformMessage = async () => {
+  await t.query(
+    "admin",
+    `WITH r AS (UPDATE platform_message_receipts SET read_at = NULL, confirmed_at = NULL
+       WHERE club_id = $1),
+     c AS (UPDATE platform_message_clubs SET read_by = 0, confirmed_at = NULL WHERE club_id = $1)
+     UPDATE platform_messages SET read_people = 12, confirmed_clubs = sent_clubs - 1`,
+    [key("fil")],
+  );
 };
 
 /** Billing (P1.13, BILLING_ENABLED only): the club's billing page and the operator console. */
@@ -3453,6 +3467,62 @@ const CASES: Case[] = [
     statements: 1,
     pages: 20,
   },
+  // Messages to the clubs (part C): the counts are kept on the message and per
+  // club, so no page counts the clubs or the receipts.
+  {
+    route: "GET /api/v1/ops/platform-messages",
+    persona: "operator",
+    method: "GET",
+    url: () => "/api/v1/ops/platform-messages?limit=50",
+    mfa: true,
+    statements: 2,
+    pages: 20,
+  },
+  {
+    route: "GET /api/v1/ops/platform-messages/{messageId}",
+    persona: "operator",
+    method: "GET",
+    url: () => `/api/v1/ops/platform-messages/${ids.platformMessage}`,
+    mfa: true,
+    statements: 2,
+    pages: 30,
+  },
+  {
+    route: "GET /api/v1/ops/platform-messages/{messageId}/unconfirmed",
+    persona: "operator",
+    method: "GET",
+    url: () => `/api/v1/ops/platform-messages/${ids.platformMessage}/unconfirmed?limit=50`,
+    mfa: true,
+    statements: 3,
+    pages: 30,
+  },
+  {
+    route: "GET /api/v1/me/platform-messages/{messageId}",
+    persona: "kari",
+    method: "GET",
+    url: () => `/api/v1/me/platform-messages/${ids.platformMessage}?locale=sv`,
+    statements: 1,
+    pages: 30,
+  },
+  {
+    route: "POST /api/v1/me/platform-messages/{messageId}/read",
+    persona: "kari",
+    method: "POST",
+    url: () => `/api/v1/me/platform-messages/${ids.platformMessage}/read`,
+    reset: unreadPlatformMessage,
+    statements: 3,
+    pages: 40,
+  },
+  {
+    route: "POST /api/v1/me/platform-messages/{messageId}/confirm",
+    persona: "kari",
+    method: "POST",
+    url: () => `/api/v1/me/platform-messages/${ids.platformMessage}/confirm`,
+    reset: unreadPlatformMessage,
+    statements: 4,
+    // Three tables with their checks, the record history and the club's log.
+    pages: 130,
+  },
   // Dietary needs (P3.4): mine and my wards' (the app's settings), a
   // parent saves and withdraws a child's, the team's list for its leaders.
   // The family's age rules are read in one go (not per person).
@@ -5122,6 +5192,7 @@ beforeAll(async () => {
     erikInvoice: string;
     welcomeAutomation: string;
     peterMessage: string;
+    platformMessage: string;
     teamAutomation: string;
   }>(
     "admin",
@@ -5162,6 +5233,7 @@ beforeAll(async () => {
         WHERE r.person_id = $5 AND p.status = 'paid'
           AND r.purpose <> 'cash_desk_contribution') AS "alvaPayment",
        (SELECT id FROM fee_invoices WHERE payer_person_id = $6 AND reminder_step = 1) AS "erikInvoice",
+       (SELECT id FROM platform_messages LIMIT 1) AS "platformMessage",
        (SELECT i.id FROM automation_installations i
         JOIN applet_versions v ON v.id = i.applet_version_id JOIN applets a ON a.id = v.applet_id
         WHERE i.club_id = $3 AND a.key = 'laganda.welcome-club') AS "welcomeAutomation",

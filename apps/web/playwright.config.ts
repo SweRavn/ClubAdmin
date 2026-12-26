@@ -219,7 +219,13 @@ export default defineConfig({
           testMatch: /operator-console\.spec\.ts/,
           dependencies: ["payouts"],
         },
-        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["operator-console"] },
+        // Messages to the clubs (P3.26 part C): one security message to FIL, confirmed by Kari.
+        {
+          name: "platform-messages",
+          testMatch: /platform-messages\.spec\.ts/,
+          dependencies: ["operator-console"],
+        },
+        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["platform-messages"] },
         { name: "profile", testMatch: /profile\.spec\.ts/, dependencies: ["cleanup"] },
         // The footer, About, the one privacy page and Erik's name; put back at the end.
         { name: "about", testMatch: /about\.spec\.ts/, dependencies: ["profile"] },

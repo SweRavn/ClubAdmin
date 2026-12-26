@@ -893,6 +893,62 @@ describe("permission matrix", () => {
       expected: ALL_FORBIDDEN,
       body: { reason: "Matrix check" },
     },
+    // Messages to the clubs (part C). The reader has not got this one.
+    "GET /api/v1/ops/platform-messages": {
+      url: () => `/api/v1/ops/platform-messages`,
+      expected: ALL_FORBIDDEN,
+    },
+    "POST /api/v1/ops/platform-messages": {
+      url: () => `/api/v1/ops/platform-messages`,
+      expected: ALL_FORBIDDEN,
+      body: {
+        kind: "operations",
+        audience: "managers",
+        allClubs: true,
+        texts: { sv: { title: "T", body: "B" } },
+      },
+    },
+    "GET /api/v1/ops/platform-message-clubs": {
+      url: () => `/api/v1/ops/platform-message-clubs?q=te`,
+      expected: ALL_FORBIDDEN,
+    },
+    "GET /api/v1/ops/platform-messages/:messageId": {
+      url: () => `/api/v1/ops/platform-messages/${SOME_ID}`,
+      expected: ALL_FORBIDDEN,
+    },
+    "PUT /api/v1/ops/platform-messages/:messageId": {
+      url: () => `/api/v1/ops/platform-messages/${SOME_ID}`,
+      expected: ALL_FORBIDDEN,
+      body: {
+        kind: "operations",
+        audience: "managers",
+        allClubs: true,
+        texts: { sv: { title: "T", body: "B" } },
+      },
+    },
+    "DELETE /api/v1/ops/platform-messages/:messageId": {
+      url: () => `/api/v1/ops/platform-messages/${SOME_ID}`,
+      expected: ALL_FORBIDDEN,
+    },
+    "PUT /api/v1/ops/platform-messages/:messageId/clubs": {
+      url: () => `/api/v1/ops/platform-messages/${SOME_ID}/clubs`,
+      expected: ALL_FORBIDDEN,
+      body: { clubIds: [] },
+    },
+    "POST /api/v1/ops/platform-messages/:messageId/send": {
+      url: () => `/api/v1/ops/platform-messages/${SOME_ID}/send`,
+      expected: ALL_FORBIDDEN,
+      body: { version: 1, clubs: 1, people: 1, reason: "Matrix check" },
+    },
+    "POST /api/v1/ops/platform-messages/:messageId/approve": {
+      url: () => `/api/v1/ops/platform-messages/${SOME_ID}/approve`,
+      expected: ALL_FORBIDDEN,
+      body: { version: 1, clubs: 1, people: 1, reason: "Matrix check" },
+    },
+    "GET /api/v1/ops/platform-messages/:messageId/unconfirmed": {
+      url: () => `/api/v1/ops/platform-messages/${SOME_ID}/unconfirmed`,
+      expected: ALL_FORBIDDEN,
+    },
     "GET /api/v1/ops/watch-sources": {
       url: () => "/api/v1/ops/watch-sources",
       expected: ALL_FORBIDDEN,

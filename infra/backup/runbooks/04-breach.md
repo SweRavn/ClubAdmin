@@ -4,7 +4,9 @@ Someone had unauthorised access to production (servers, database,
 credentials). Contain, keep evidence, rebuild clean, restore from **before**
 the intrusion, rotate everything. The incident plan in
 [docs/operations/incident.md](../../../docs/operations/incident.md) (whom to
-tell, within 72 hours, post-mortem) runs alongside.
+tell, within 72 hours, post-mortem) runs alongside. If the clubs cannot be
+told through the service, their managers' contact details are in the vault:
+`pnpm ops:contact-list` on your own machine.
 
 1. **Preserve evidence. Do not restore over it.**
    - Snapshot the affected disks or volumes at the provider (or

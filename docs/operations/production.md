@@ -831,6 +831,10 @@ INSERT INTO audit.events (actor_kind, actor_person_id, action, club_id, resource
 COMMIT;
 ```
 
+**A message to the clubs.** There is no SQL for it: when the service is down it
+could not be sent. The managers' addresses and phone numbers are in the vault
+([incident.md](incident.md#telling-the-clubs)).
+
 **Suspend or reopen a club** (`active`, `read_only` or `suspended`; `NULL` as
 the source when it is `active`):
 

@@ -60,6 +60,10 @@ export const HISTORY_EXCLUSIONS: Record<string, string> = {
     "the invoices a fee run will write (P3.10, ADR 0065): computed again at any time, deleted as they are written or after seven days; the runs and the invoices have history",
   "public.accounting_period_sums":
     "monthly sums of the books (P3.10): derived from the posted vouchers, which have history, and rebuilt from them; IDs, months and amounts only",
+  "public.platform_message_clubs":
+    "how far an operators' message has come per club (P3.26 part C): counts and times, rewritten while it is sent and read; confirmations are in the club's audit log",
+  "public.platform_message_receipts":
+    "who got, read and confirmed an operators' message (P3.26 part C): written once per person, IDs and times only",
   "public.club_plugin_secrets":
     "a plugin's encrypted secrets per club (P2.7): only that one was set or changed matters, which the audit log records by name",
 };

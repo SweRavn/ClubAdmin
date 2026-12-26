@@ -317,6 +317,8 @@ export const PERMISSIONS = [
   "ops.database.read",
   "ops.operators.read",
   "ops.operators.manage",
+  "ops.messages.read",
+  "ops.messages.send",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

@@ -4,15 +4,19 @@
 # delete (ADR 0074, infra/backup/README.md, "The vault").
 #
 #   write                  a dump of each database, the roles, the deletion
-#                          ledger and the files that are new this month,
-#                          encrypted for BACKUP_VAULT_RECIPIENTS; prints the
-#                          run's name and size
+#                          ledger, the club managers' contact list and the
+#                          files that are new this month, encrypted for
+#                          BACKUP_VAULT_RECIPIENTS; prints the run's name and size
 #   list                   the complete runs, oldest first
 #   fetch RUN|latest DIR [--files all|none|N] [--as-of TIME]
 #                          read a run back and decrypt it into DIR, on a
 #                          machine that has the private key
 #                          (BACKUP_VAULT_IDENTITY_FILE) and a key to the
-#                          bucket that may read
+#                          bucket that may read; the contact list is checked
+#                          but not written
+#   contacts [RUN|latest]  the club managers' names, email addresses and phone
+#                          numbers (CSV) to standard output, on the same
+#                          machine (ADR 0084): they are written to no file
 #
 # The encryption is age with public keys only (made with -pq: X25519 and ML-KEM-768,
 # so quantum-safe): nothing on the server opens what it has written. "manifest.age" comes last: a run without it is
@@ -182,6 +186,14 @@ cmd_write() {
   local db
   pg_dumpall -h "$SOCKET" -U "$DB_USER" --roles-only | put roles.sql
   sql "SELECT json_build_object('startedAt', now(), 'rowCounts', ops.key_table_counts())" | put counts.json
+  # Whom to call when everything is down (P3.26 part C). Straight from the
+  # database to age: never a file, and no other role may run it.
+  # A database that is not updated yet has no list, and is backed up all the same.
+  if [ "$(sql "SELECT to_regprocedure('ops.manager_contact_list()') IS NOT NULL")" = t ]; then
+    sql "COPY (SELECT * FROM ops.manager_contact_list()) TO STDOUT WITH (FORMAT csv, HEADER)" | put contacts.csv
+  else
+    log "no contact list: the database is not updated yet"
+  fi
   for db in $DATABASES; do
     pg_dump -h "$SOCKET" -U "$DB_USER" --format=custom --compress=zstd:6 --dbname "$db" | put "$db.dump"
   done
@@ -206,6 +218,35 @@ open() {
   "${RCLONE[@]}" cat "$VAULT/$1.age" | age --decrypt --identity "$IDENTITY"
 }
 
+identity() {
+  IDENTITY=${BACKUP_VAULT_IDENTITY_FILE:?BACKUP_VAULT_IDENTITY_FILE is not set (the private key, never on the server)}
+}
+
+# complete RUN|latest: a complete run's name.
+complete() {
+  local run=$1
+  if [ "$run" = latest ]; then
+    run=$("${RCLONE[@]}" lsf --recursive --files-only --include '/*/manifest.age' "$VAULT/runs" | cut -d/ -f1 | sort | tail -n 1)
+    [ -n "$run" ] || die "the vault has no complete run"
+  fi
+  printf '%s\n' "$run"
+}
+
+cmd_contacts() {
+  local run hash
+  setup
+  identity
+  run=$(complete "${1:-latest}")
+  log "reading $run"
+  hash=$(open "runs/$run/manifest" | awk -F'\t' '$3 == "contacts.csv" { print $1 }')
+  [ -n "$hash" ] || die "$run has no contact list (written before there was one)"
+  mkfifo "$WORK/p1"
+  sha256sum <"$WORK/p1" >"$WORK/sum" &
+  open "runs/$run/contacts.csv" | tee "$WORK/p1"
+  wait
+  [ "$(cut -d' ' -f1 <"$WORK/sum")" = "$hash" ] || die "the contact list is not what the manifest says"
+}
+
 cmd_fetch() {
   local run=${1:-} dir=${2:-} files=all
   [ -n "$run" ] && [ -n "$dir" ] || die "usage: laganda-vault fetch RUN|latest DIR [--files all|none|N] [--as-of TIME]"
@@ -219,16 +260,18 @@ cmd_fetch() {
     esac
     shift 2
   done
-  IDENTITY=${BACKUP_VAULT_IDENTITY_FILE:?BACKUP_VAULT_IDENTITY_FILE is not set (the private key, never on the server)}
-  if [ "$run" = latest ]; then
-    run=$("${RCLONE[@]}" lsf --recursive --files-only --include '/*/manifest.age' "$VAULT/runs" | cut -d/ -f1 | sort | tail -n 1)
-    [ -n "$run" ] || die "the vault has no complete run"
-  fi
+  identity
+  run=$(complete "$run")
   mkdir -p "$dir"
   log "reading $run"
   open "runs/$run/manifest" >"$dir/manifest"
   local hash size name path wanted
   while IFS=$'\t' read -r hash size name; do
+    # Checked, but in no file: "contacts" shows it.
+    if [ "$name" = contacts.csv ]; then
+      [ "$(open "runs/$run/$name" | sha256sum | cut -d' ' -f1)" = "$hash" ] || die "$name is not what the manifest says"
+      continue
+    fi
     open "runs/$run/$name" >"$dir/$name"
     [ "$(sha256sum <"$dir/$name" | cut -d' ' -f1)" = "$hash" ] || die "$name is not what the manifest says"
   done <"$dir/manifest"
@@ -264,5 +307,6 @@ case "$command" in
   write) cmd_write ;;
   list) cmd_list ;;
   fetch) cmd_fetch "$@" ;;
+  contacts) cmd_contacts "$@" ;;
   *) awk 'NR > 2 && /^set -euo/ { exit } NR > 2' "$0" | sed 's/^# \{0,1\}//' ;;
 esac

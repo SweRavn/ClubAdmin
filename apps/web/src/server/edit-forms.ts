@@ -9,6 +9,7 @@ export const EDIT_ACTIONS: ReadonlySet<string> = new Set([
   // The club, its groups and members.
   "update-club-settings",
   "ops-hosting-save",
+  "ops-message-save",
   "set-club-phone-numbers",
   "update-club-group-settings",
   "update-group",

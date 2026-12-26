@@ -30,8 +30,11 @@ describe("operator forms", () => {
       operatorId: ID,
       appletId: ID,
       email: "a@example.org",
+      messageId: ID,
     };
-    for (const action of Object.keys(OPS_ACTIONS)) {
+    // A draft to the clubs changes nothing for anybody: only sending it says why.
+    const drafts = ["create", "save", "clubs", "delete"].map((a) => `ops-message-${a}`);
+    for (const action of Object.keys(OPS_ACTIONS).filter((a) => !drafts.includes(a))) {
       const sent = call(action, values) as { body: Record<string, unknown> };
       // A paused automation's reason is the note its maker sees.
       expect([sent.body.reason, sent.body.note], action).toContain(REASON);
@@ -64,6 +67,53 @@ describe("operator forms", () => {
       body: { task: "events:deliver", event: "club.created", cause: "mail" },
     });
     expect(call("ops-jobs", { ...values, event: "" })).toMatchObject({ body: { event: null } });
+  });
+
+  it("writes a draft in the languages that are filled in, and opens it", () => {
+    const values = {
+      kind: "news",
+      audience: "members",
+      clubs: "chosen",
+      "title.sv": "Rubrik",
+      "body.sv": "Text",
+      "title.nb": " ",
+    };
+    expect(call("ops-message-create", values)).toMatchObject({
+      body: {
+        kind: "news",
+        audience: "members",
+        allClubs: false,
+        texts: { sv: { title: "Rubrik", body: "Text" } },
+      },
+    });
+    const sent = call("ops-message-create", values) as { body: { texts: object } };
+    expect(Object.keys(sent.body.texts)).toEqual(["sv"]);
+    const next = (result: unknown) => OPS_ACTIONS["ops-message-create"]!.done(form({}), result);
+    expect(next({ id: ID })).toBe(`/ops/messages/${ID}?done=saved`);
+    expect(next({ id: "//example.org" })).toBe("/ops/messages");
+  });
+
+  it("adds and takes out one club at a time", () => {
+    const clubs = (values: Record<string, string>) =>
+      (
+        call("ops-message-clubs", { messageId: ID, clubIds: CLUB, ...values }) as {
+          body: { clubIds: string[] };
+        }
+      ).body.clubIds;
+    expect(clubs({ add: ID })).toEqual([CLUB, ID]);
+    expect(clubs({ add: CLUB })).toEqual([CLUB]);
+    expect(clubs({ remove: CLUB })).toEqual([]);
+  });
+
+  it("sends the version and the numbers that the button showed", () => {
+    const values = { messageId: ID, version: "3", clubs: "8", people: "11", concernsMembers: "on" };
+    for (const action of ["send", "approve"]) {
+      expect(call(`ops-message-${action}`, values)).toEqual({
+        path: `/api/v1/ops/platform-messages/${ID}/${action}`,
+        method: "POST",
+        body: { version: 3, clubs: 8, people: 11, concernsMembers: true, reason: REASON },
+      });
+    }
   });
 
   it("gives a volunteer support only, whatever is ticked", () => {

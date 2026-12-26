@@ -563,6 +563,14 @@ export const AUDIT_ACTIONS = [
   "notification.retried",
   "platform.operator.changed",
   "platform.operator.ended",
+  // Messages to the clubs (P3.26 part C): a club reads the last two in its own log.
+  "platform.message.drafted",
+  "platform.message.changed",
+  "platform.message.deleted",
+  "platform.message.approval_requested",
+  "platform.message.sent",
+  "platform.message.received",
+  "platform.message.confirmed",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

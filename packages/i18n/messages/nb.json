@@ -1451,7 +1451,15 @@
     "account_kind_unknown": "Nummeret sier ikke hvilken type konto det er. Velg type.",
     "project_invalid": "Velg et av klubbens aktive prosjekter.",
     "cost_centre_invalid": "Velg et av klubbens aktive kostnadssteder.",
-    "claim_booked": "Utlegget er allerede bokført. Lag et bilag som flytter kostnaden i stedet."
+    "claim_booked": "Utlegget er allerede bokført. Lag et bilag som flytter kostnaden i stedet.",
+    "platform_message_sent": "Meldingen er allerede sendt og kan ikke endres.",
+    "platform_message_changed": "Teksten eller mottakerne er endret. Les gjennom på nytt, og send så.",
+    "platform_message_not_counted": "Mottakerne telles fortsatt. Vent litt.",
+    "platform_message_nobody": "Ingen får meldingen. Velg minst én klubb som har en ansvarlig.",
+    "platform_message_language_missing": "Det mangler tekst på et språk som en av mottakerne har.",
+    "platform_message_members_only_if_concerned": "Kryss av for at det handler om noe som angår medlemmene, eller send bare til de ansvarlige.",
+    "platform_message_other_operator": "En annen operatør må godkjenne meldingen.",
+    "platform_message_unfinished": "Teksten har fortsatt noe fra malen i hakeparenteser. Skriv det ferdig, eller ta det bort."
   },
   "memberExport": {
     "columns": {
@@ -2992,7 +3000,28 @@
         "title": "«{title}» vises igjen",
         "body": "Den som driver {product}, har ombestemt seg. Den deles på samme måte som før. {club}"
       }
-    }
+    },
+    "platform": {
+      "message": {
+        "security": {
+          "title": "Viktig om sikkerheten i {product}",
+          "body": "{title}. Les og bekreft at du har lest."
+        },
+        "reminder": {
+          "title": "Påminnelse: bekreft at du har lest",
+          "body": "{title}. Ingen i {club} har bekreftet ennå."
+        },
+        "operations": {
+          "title": "Om driften av {product}",
+          "body": "{title}"
+        },
+        "news": {
+          "title": "Nyheter om {product}",
+          "body": "{title}"
+        }
+      }
+    },
+    "platformMessageConfirm": "Åpne meldingen og bekreft at du har lest den. Det holder at én ansvarlig i klubben gjør det."
   },
   "notifyCategories": {
     "schedule": "Timeplan",
@@ -3010,7 +3039,8 @@
     "carpool": "Samkjøring",
     "duties": "Dugnad",
     "club": "Fra klubben",
-    "website": "Nettsiden"
+    "website": "Nettsiden",
+    "platform_news": "Nyheter om {product}"
   },
   "notifications": {
     "title": "Varsler",
@@ -4134,7 +4164,14 @@
       "job_dropped": "{actor} fjernet mislykkede jobber",
       "notification_retried": "{actor} sendte meldinger som ikke kom fram, på nytt",
       "platform_operator_changed": "{actor} endret hva en operatør kan gjøre",
-      "platform_operator_ended": "{actor} avsluttet en operatørs oppdrag"
+      "platform_operator_ended": "{actor} avsluttet en operatørs oppdrag",
+      "platform_message_drafted": "{actor} skrev en melding til klubbene",
+      "platform_message_changed": "{actor} endret en melding til klubbene",
+      "platform_message_deleted": "{actor} slettet et utkast til klubbene",
+      "platform_message_approval_requested": "{actor} ba en annen operatør godkjenne en melding til medlemmene",
+      "platform_message_sent": "{actor} sendte en melding til klubbene",
+      "platform_message_received": "Klubben fikk en melding fra driften",
+      "platform_message_confirmed": "{actor} bekreftet en melding fra driften"
     },
     "explanation": "Driftens forklaring: {text}"
   },
@@ -10635,7 +10672,9 @@
       "database": "Hva som koster mest i databasen. Spørringene vises uten verdier.",
       "hosting": "Navnet, lenken og logoen vises nederst på alle sider. Tomme felt vises ikke.",
       "operators": "Hvem som står for driften, og hva hver enkelt kan gjøre. Ikke gi noen mer enn de trenger.",
-      "log": "Alt operatører har gjort, og hvorfor. Loggen kan ikke endres."
+      "log": "Alt operatører har gjort, og hvorfor. Loggen kan ikke endres.",
+      "messages": "Skriv til dem som er ansvarlige i klubbene. Du ser hvor mange som har lest, aldri hvem.",
+      "message": "Alt som sendes, går til virkelige personer. Les forhåndsvisningen før du sender."
     }
   },
   "budgets": {
@@ -11765,6 +11804,14 @@
       "opsLog": {
         "title": "Hva operatørene har gjort",
         "words": "operatør logg historikk"
+      },
+      "opsMessages": {
+        "title": "Meldinger til klubbene",
+        "words": "operatør drift utsending hendelse sikkerhet bekreftelse"
+      },
+      "opsMessageNew": {
+        "title": "Skriv til klubbene",
+        "words": "operatør drift utsending hendelse nyhet"
       }
     }
   },
@@ -11891,7 +11938,8 @@
         "maintenance": "Drift",
         "automations": "Automatiseringer og kilder",
         "content": "Delt innhold",
-        "operators": "Operatører"
+        "operators": "Operatører",
+        "messages": "Utsendinger"
       },
       "links": {
         "clubs": "Alle klubber",
@@ -11911,7 +11959,8 @@
         "operators": "Hvem kan gjøre hva",
         "log": "Dette er gjort",
         "overview": "Status nå",
-        "hosting": "Hvem som driver tjenesten"
+        "hosting": "Hvem som driver tjenesten",
+        "messages": "Meldinger til klubbene"
       }
     },
     "reason": {
@@ -11941,7 +11990,9 @@
       "disk": "Disken begynner å bli full",
       "status_old": "Tallene er gamle: bakgrunnsjobbene ser ut til å stå stille",
       "invoices_overdue": "{count, plural, one {# forfalt faktura} other {# forfalte fakturaer}}",
-      "payments_failed": "{count, plural, one {# kortbetaling} other {# kortbetalinger}} har mislyktes"
+      "payments_failed": "{count, plural, one {# kortbetaling} other {# kortbetalinger}} har mislyktes",
+      "messages_to_approve": "{count, plural, one {# melding} other {# meldinger}} til medlemmene å godkjenne",
+      "messages_unconfirmed": "{count, plural, one {# klubb} other {# klubber}} har ikke bekreftet en sikkerhetsmelding"
     },
     "fine": {
       "creation_requests": "nye klubber",
@@ -11958,7 +12009,9 @@
       "disk": "disken",
       "status_old": "bakgrunnsjobbene",
       "invoices_overdue": "fakturaer",
-      "payments_failed": "kortbetalinger"
+      "payments_failed": "kortbetalinger",
+      "messages_to_approve": "meldinger å godkjenne",
+      "messages_unconfirmed": "bekreftelser fra klubbene"
     },
     "accessStates": {
       "active": "Åpen",
@@ -12017,7 +12070,8 @@
           "read_only": "Tillat bare lesing",
           "suspended": "Steng klubben"
         }
-      }
+      },
+      "unconfirmedMessages": "Ubekreftede sikkerhetsmeldinger"
     },
     "requests": {
       "title": "Nye klubber",
@@ -12176,7 +12230,7 @@
       "support": "Hjelpe en klubb som selv har gitt tilgang.",
       "clubs": "Godkjenne nye klubber, stenge og åpne, invitere en klubbansvarlig, logge ut noen.",
       "billing": "Abonnementer, fakturaer og betalinger.",
-      "messages": "Skrive til klubbene. Sidene for det finnes ikke ennå.",
+      "messages": "Skrive til klubbene. Du ser hvor mange som har lest, aldri hvem.",
       "maintenance": "Jobber, sikkerhetskopier, databasen, automatiseringer og tillegg.",
       "operators": "Utnevne andre operatører og se hva alle har gjort."
     },
@@ -12191,6 +12245,118 @@
     "explanation": {
       "label": "Forklaring til klubben",
       "help": "De som er ansvarlige i klubben, leser dette i klubbens logg. Ikke skriv navn."
+    },
+    "messages": {
+      "title": "Meldinger til klubbene",
+      "new": "Skriv en melding",
+      "newIncident": "Start fra malen for en sikkerhetshendelse",
+      "empty": "Ingen meldinger ennå.",
+      "untitled": "Uten tittel",
+      "kinds": {
+        "security": "Sikkerhet",
+        "operations": "Drift",
+        "news": "Nyheter"
+      },
+      "kindHelp": {
+        "security": "Går til alle ansvarlige i klubbene, også den som har slått av varsler. De blir bedt om å bekrefte, og får en påminnelse etter 24 timer.",
+        "operations": "Planlagte avbrudd og annet om driften. Følger innstillingene til hver enkelt.",
+        "news": "Følger innstillingene til hver enkelt. Kan slås helt av."
+      },
+      "statuses": {
+        "draft": "Utkast",
+        "awaiting_approval": "Venter på godkjenning",
+        "sending": "Sendes",
+        "sent": "Sendt"
+      },
+      "form": {
+        "kind": "Hva det handler om",
+        "audience": "Til",
+        "managers": "Klubbansvarlige",
+        "members": "Alle medlemmer",
+        "membersHelp": "Bare for nyheter, og bare om det angår medlemmene selv. Barnas foresatte får det også.",
+        "clubs": "Klubber",
+        "all": "Alle klubber",
+        "chosen": "Bare noen, som du velger i neste steg",
+        "text": "Tekst på {language}",
+        "subject": "Tittel",
+        "body": "Melding",
+        "bodyHelp": "**fet**, lister med - og lenker fungerer. Hele teksten står i e-posten. Ikke skriv navn på medlemmer.",
+        "languageHelp": "Skriv på språkene mottakerne har. La de andre stå tomme.",
+        "create": "Lagre utkastet",
+        "save": "Lagre",
+        "remove": "Slett utkastet"
+      },
+      "chosen": {
+        "title": "Klubber som får den",
+        "none": "Ingen klubb er valgt ennå.",
+        "search": "Finn en klubb på navn",
+        "find": "Søk",
+        "add": "Legg til",
+        "remove": "Fjern {name}",
+        "noHits": "Ingen klubb passer."
+      },
+      "who": {
+        "title": "Hvem som får den",
+        "counting": "Mottakerne telles …",
+        "count": "{people, plural, one {# person} other {# personer}} i {clubs, plural, one {# klubb} other {# klubber}}.",
+        "missing": "Det mangler tekst på {languages}. En av mottakerne leser det språket.",
+        "nobody": "Ingen får meldingen slik den er nå."
+      },
+      "preview": "Slik blir den på {language}",
+      "from": "Emnet i e-posten: {heading}: {title}",
+      "send": {
+        "title": "Send",
+        "intro": "Kontroller teksten over og hvor mange den går til. Den kan ikke trekkes tilbake.",
+        "concerns": "Dette handler om noe som angår medlemmene selv",
+        "needsApproval": "En annen operatør må godkjenne før den går til medlemmene.",
+        "send": "Send til {people, plural, one {# person} other {# personer}} i {clubs, plural, one {# klubb} other {# klubber}}",
+        "ask": "Be om godkjenning",
+        "waiting": "Venter på at en annen operatør godkjenner. Endrer du teksten, må du be om godkjenning på nytt.",
+        "approve": "Godkjenn og send til {people, plural, one {# person} other {# personer}} i {clubs, plural, one {# klubb} other {# klubber}}"
+      },
+      "result": {
+        "title": "Slik har det gått",
+        "sending": "Sendt til {clubs, plural, one {# klubb} other {# klubber}} så langt.",
+        "sent": "Sendt {when} til {clubs, plural, one {# klubb} other {# klubber}}.",
+        "read": "{read} av {people} har lest den i {product}. Den som bare leser e-posten, telles ikke.",
+        "confirmed": "{confirmed} av {clubs} klubber har bekreftet.",
+        "by": "Sendt av {operator}.",
+        "approvedBy": "Godkjent av {operator}."
+      },
+      "unconfirmed": {
+        "title": "Klubber å ringe",
+        "intro": "Ingen ansvarlig har bekreftet. Telefonnumrene står i den krypterte kontaktlisten, som bare åpnes med driftens egen nøkkel.",
+        "none": "Alle klubbene har bekreftet.",
+        "club": "Klubb",
+        "managers": "Ansvarlige",
+        "read": "Har lest",
+        "reminded": "Påminnet",
+        "notYet": "Ikke ennå"
+      },
+      "contacts": {
+        "title": "Kontaktlisten når alt ligger nede",
+        "written": "Listen over klubbansvarlige ble sist skrevet {when}. Den er kryptert og kan bare åpnes med driftens egen nøkkel, aldri herfra.",
+        "never": "Listen over klubbansvarlige skrives ikke. Den krever at serveren har en kryptert reservekopi med driftens nøkkel. Uten den finnes ingen telefonnumre å ringe når alt ligger nede."
+      },
+      "done": {
+        "saved": "Utkastet er lagret.",
+        "clubs": "Klubbene er lagret.",
+        "deleted": "Utkastet er slettet.",
+        "sending": "Meldingen sendes nå.",
+        "awaiting_approval": "En annen operatør må godkjenne meldingen."
+      },
+      "incident": {
+        "title": "Sikkerhetshendelse i {product} [dato]",
+        "body": "[Dato og tid] oppdaget vi at [hva som har skjedd, i én setning].\n\n**Hva det betyr for klubben deres:** [hvilke opplysninger, hvor mange personer, hva vi ikke vet ennå].\n\n**Hva vi har gjort:** [tiltak].\n\n**Hva dere må gjøre:** Dere er ansvarlige for medlemmenes personopplysninger. Dere kan måtte melde dette til Datatilsynet innen 72 timer etter at dere fikk denne meldingen. Vi hjelper dere med opplysningene. [Bytte passord, informere medlemmer].\n\nVi skriver igjen [dato og tid]. Spørsmål: [hvem og hvordan]."
+      }
     }
+  },
+  "platformMessage": {
+    "title": "Melding fra driften",
+    "from": "Fra driften av {product}",
+    "confirmTitle": "Bekreft at du har lest",
+    "confirmHelp": "Driften ser at klubben har lest, ikke hvem i den. I klubbens egen logg står det hvem som bekreftet.",
+    "confirm": "Jeg har lest",
+    "confirmed": "Du bekreftet {when}."
   }
 }

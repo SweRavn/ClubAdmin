@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 import { FILE_EXPIRY_RULES } from "@laganda/server-kit/object-storage";
 import { describe, expect, it } from "vitest";
@@ -14,7 +15,7 @@ import {
   parseObjectLock,
   parseVersioning,
 } from "./object-lock.ts";
-import { parseCounts } from "./vault.ts";
+import { contactList, parseCounts } from "./vault.ts";
 import { formatChecks, judgeLedgerExport, mergeLedgers } from "./verify.ts";
 
 const info = JSON.stringify([
@@ -135,6 +136,12 @@ describe("the locked buckets (S.1 part C)", () => {
     expect(lockedBucket(own, "vault")?.url.href).toBe("https://vault.s3.vault.example/");
     own.set("BACKUP_VAULT_S3_URI_STYLE", "path");
     expect(lockedBucket(own, "vault")?.url.href).toBe("https://s3.vault.example/vault");
+  });
+
+  it("says plainly that there is no contact list without a vault or a key", async () => {
+    const identity = fileURLToPath(import.meta.url);
+    await expect(contactList(env, { identity })).rejects.toThrow("there is no vault");
+    await expect(contactList(env, { identity: "/no/such/key" })).rejects.toThrow("no file");
   });
 
   it("reads the row counts of a run in the vault", () => {

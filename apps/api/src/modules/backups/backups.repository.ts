@@ -34,6 +34,17 @@ export async function latestRuns(
   return { lastRun: lastRun ?? null, lastSuccess: lastSuccess ?? null };
 }
 
+/** When the vault was last written (with the clubs' contact list); null: never. */
+export async function lastVaultAt(tx: Tx): Promise<Date | null> {
+  const [row] = await tx
+    .select({ at: backupRuns.finishedAt })
+    .from(backupRuns)
+    .where(and(eq(backupRuns.kind, "vault"), eq(backupRuns.status, "succeeded")))
+    .orderBy(desc(backupRuns.startedAt))
+    .limit(1);
+  return row?.at ?? null;
+}
+
 export async function latestVerifications(
   tx: Tx,
 ): Promise<{ lastRun: VerificationRow | null; lastPassed: VerificationRow | null }> {

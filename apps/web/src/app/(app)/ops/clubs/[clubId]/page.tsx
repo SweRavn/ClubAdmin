@@ -77,6 +77,10 @@ export default async function OpsClubPage({ params, searchParams }: Props) {
         ]
       : []),
     { label: t("ops.club.failedJobs"), value: format.number(club.failedJobs) },
+    {
+      label: t("ops.club.unconfirmedMessages"),
+      value: format.number(club.unconfirmedMessages),
+    },
     ...(billing
       ? [
           {

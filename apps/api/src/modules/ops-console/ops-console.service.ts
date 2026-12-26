@@ -110,10 +110,14 @@ export class OpsConsoleService {
     };
 
     const updatedAt = await this.db.withActor(operator, async (tx) => {
-      const { versionStartedAt, invitedClubs, status } = await repo.overviewNumbers(
+      const { versionStartedAt, invitedClubs, status, ...messages } = await repo.overviewNumbers(
         tx,
         this.deps.version,
       );
+      if (may("messages")) {
+        say("messages_to_approve", "decision", messages.messagesToApprove);
+        say("messages_unconfirmed", "problem", messages.clubsUnconfirmed);
+      }
       if (may("clubs")) {
         say("creation_requests", "decision", await this.deps.onboarding.pendingRequestsInTx(tx));
         say("operator_invitations", "problem", invitedClubs);
@@ -213,7 +217,7 @@ export class OpsConsoleService {
       if (!club) throw new DomainError("not_found");
       const managers = await this.deps.roles.activeManagersInTx(tx, clubId);
       const invitations = await this.deps.invitations.openManagerInvitationsInTx(tx, clubId);
-      const { failedJobs, seen, numbers } = await repo.clubState(
+      const { failedJobs, unconfirmedMessages, seen, numbers } = await repo.clubState(
         tx,
         clubId,
         invitations.filter((i) => i.byOperator).map((i) => i.id),
@@ -240,6 +244,7 @@ export class OpsConsoleService {
           managerActive: seen.has(i.id),
         })),
         failedJobs,
+        unconfirmedMessages,
         actions: actions.map(toAction),
       };
     });
