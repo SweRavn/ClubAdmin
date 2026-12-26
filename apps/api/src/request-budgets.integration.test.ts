@@ -5453,7 +5453,8 @@ beforeAll(async () => {
   // set the visibility map yet (index-only scans read the heap until then).
   await t.query("admin", "VACUUM (ANALYZE)");
   for (const c of MEASURED) after.set(c.route, await measure(c));
-}, 900_000);
+  // Only against hanging, no budget: 6 to 14 minutes in CI, depending on the runner.
+}, 1_800_000);
 afterAll(async () => {
   await app?.close();
   await t?.drop();

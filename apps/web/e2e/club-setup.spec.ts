@@ -20,6 +20,8 @@ async function createClub(page: Page, slug: string, administrators: string) {
 }
 
 test("creates a club with several administrators and goes through the guide", async ({ page }) => {
+  // Every page here is compiled on its first visit: 40 s in CI, more on a slow runner.
+  test.setTimeout(120_000);
   await loginAs(page, PERSONAS.erik, { mfa: true });
   const slug = `prov-${unique()}`;
   // What is not an address is named, and nothing typed is lost.
