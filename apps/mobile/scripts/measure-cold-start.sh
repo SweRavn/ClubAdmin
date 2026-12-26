@@ -46,6 +46,16 @@ for i in $(seq 1 "$runs"); do
 done
 
 median=$(printf '%s\n' "${times[@]}" | sort -n | awk '{ a[NR] = $1 } END { print a[int((NR + 1) / 2)] }')
+# How fast this machine is: Android's own Settings, started cold. Shown beside
+# the result, and never part of the verdict.
+reference=()
+for _ in 1 2 3; do
+  adb shell am force-stop com.android.settings
+  sleep 1
+  reference+=("$(adb shell am start -W -n com.android.settings/.Settings | awk '/^TotalTime:/ { print $2 + 0 }' || true)")
+done
+adb shell am force-stop com.android.settings
+echo "for comparison, Android's Settings: ${reference[*]} ms"
 echo "cold start to cached Home: median ${median} ms over ${runs} runs (budget ${budget} ms)"
 if [ "$median" -gt "$budget" ]; then
   echo "over budget" >&2
