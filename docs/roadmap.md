@@ -133,6 +133,8 @@ built since is under "Status"):
 | P3.27 | Service providers | Designed ([ADR 0085](adr/0085-service-providers.md)) | All of it, after the first clubs have run for some months; the size of the fee and who sends the invoices are open until part C |
 | P3.28 | A text editor for all formatted texts | Part A built ([ADR 0088](adr/0088-text-editor.md)) | Parts B–D: announcements and posts; documents, minutes, public page and letters; writing in the app |
 | P3.29 | A group's files, and its blog | Planned | All of it; an ADR first, for the blog |
+| P3.30 | Maps from our own server | Designed ([ADR 0089](adr/0089-our-own-maps.md)) | All of it; a trial first; before P3.25 |
+| P3.31 | The club's data protection contact | Proposed | The maintainer's answers, then an ADR; parts A and B before live video |
 
 Phases 0–2 and [Fas S](#fas-s--security-before-launch) are built;
 [Fas D](#fas-d--democratic-club-governance) follows Phase 3, apart from D.1,
@@ -190,6 +192,8 @@ have settled.
 | [P3.27](prompts/P3.27-service-providers.md) (designed) | **Service providers** (ADR 0085, decided 2026-12-25). Companies register, are approved by an operator and are asked for quotes by the clubs in the areas they serve; each kind of service is a module, travel (buses) first, clothes and printing later. A provider sees numbers, never members; the club decides on a quote and is invoiced by the company, which pays Laganda a small fee (its size is open) that both can see and that never affects the order. Seen only by those who may ask for services. | P2.5, P3.26 (part B); the fee: D.1 | ADR 0085 |
 | [P3.28](prompts/P3.28-text-editor.md) (part A built) | **A text editor for all formatted texts** (ADR 0088, decided 2026-12-26). What is written looks as it will be read, with buttons for headings, lists, links and pictures, and pictures stand where they belong in the text. The same editor everywhere: first exercises and sessions, then announcements and posts, then governing documents, minutes, the public page and automatic letters, and last in the app. Texts are stored as before. | P3.13, P3.11 | ADR 0088 |
 | [P3.29](prompts/P3.29-group-files-and-blog.md) (planned) | **A group's files, and a blog for whom the group chooses.** Files are put straight on the group's page without a folder first. A post, for instance a report from a trip, is written once and read by the group, its section, the whole club or everybody on the public page; it can go further out later, and is then checked again. | P2.2, P3.11 part B, P3.20, P3.28 part B | an ADR before part B |
+| [P3.30](prompts/P3.30-maps.md) (designed) | **Maps from our own server** (ADR 0089, decided 2026-12-26). Places, and later routes, on a map of OpenStreetMap data that we serve ourselves, so no map company learns who looks at what. | P3.25 uses it | ADR 0089 |
+| [P3.31](prompts/P3.31-data-protection-contact.md) (proposed) | **The club's data protection contact.** A role that receives questions about personal data and has a say before something sensitive is turned on; one list with deadlines, assessments with reasons, and a record of breaches. | – | an ADR when the questions are answered |
 
 **Licences for shared training plans (P3.13).** When a leader shares an
 exercise or a session plan outside the club, the licence says what others
@@ -328,7 +332,8 @@ Calendar invitations by email with Accept/Decline from the native calendar
 put the schedule in people's calendars with answer links) · automatic fair
 distribution of volunteer duties by quota and unavailability, and a
 register of people's qualifications (training, licences) for duties and
-leaders (ADR 0050) · live streaming and recordings (a video broadcast
+leaders (ADR 0050) · **live video and recordings** ([P4.1](prompts/P4.1-live-video.md),
+[ADR 0090](adr/0090-live-video-and-recordings.md), decided 2026-12-26: a broadcast
 started from a chat channel, e.g. a match sent to everyone in a group,
 including supporters such as a grandparent who is in the group to watch its
 matches; recordings kept per the club's retention) · filming a match as a
