@@ -39,8 +39,13 @@ after(async () => {
 
 test("a tournament: leaders, teams and watchers", async () => {
   let base = await start();
-  const page = await fetch(base + "/");
+  const front = await fetch(base + "/");
+  assert.equal(front.status, 200);
+  assert.match(await front.text(), /href="\/turnering"/);
+  assert.equal((await fetch(base + "/figtree.woff2")).headers.get("content-type"), "font/woff2");
+  const page = await fetch(base + "/turnering");
   assert.equal(page.status, 200);
+  assert.match(await page.text(), /id="create"/);
   assert.match(page.headers.get("content-security-policy"), /default-src 'self'/);
   assert.equal((await fetch(base + "/qrcode.js")).status, 200);
 

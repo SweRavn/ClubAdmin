@@ -61,7 +61,11 @@ tournament, and sends every change to all open pages (server-sent events).
 `server/online.js` gives `shared.js` a small document database API on top
 of it and tells the page its role.
 
-- **Roles and links.** "Skapa ny turnering" on the start page makes a
+- **The front page** (`/`, `server/apps.html`) lists the small apps behind
+  the address; the tournament (`/turnering`) is the first. A new small app is
+  a container of its own in `compose.yml`, a `handle /<name>*` block for it in
+  the Caddyfile and one more `<li>` on the front page.
+- **Roles and links.** "Skapa ny turnering" on the page `/turnering` makes a
   tournament and opens the leaders' page. Keys travel in the link's
   #fragment, so they never reach the server's or Caddy's logs, and the
   browser keeps them, so a reload keeps the role.
@@ -105,7 +109,7 @@ of it and tells the page its role.
   nicknames.
 
 Run it locally: `node experiments/tournament/server/server.mjs` (port 8080,
-data in `./data`), then open http://localhost:8080. Test:
+data in `./data`), then open http://localhost:8080/turnering. Test:
 `node --test experiments/tournament/server/server.test.mjs`.
 
 ### On a server
