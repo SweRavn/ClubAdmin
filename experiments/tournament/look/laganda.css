@@ -49,23 +49,36 @@ a {
   outline: 3px solid var(--accent);
   outline-offset: 1px;
 }
-/* The top of every page: the mark, Laganda and the app's name, which lead to the list of apps. */
+/* The top of every page: the mark leads to the list of apps, the name to the app's start. */
 .brand {
   border-bottom: 1px solid var(--line);
   background: var(--surface);
-  padding: calc(env(safe-area-inset-top, 0px) + 8px) max(5vw, 16px, env(safe-area-inset-right, 0px))
-    8px max(5vw, 16px, env(safe-area-inset-left, 0px));
+  padding: calc(env(safe-area-inset-top, 0px) + 2px) max(5vw, 16px, env(safe-area-inset-right, 0px))
+    2px max(5vw, 16px, env(safe-area-inset-left, 0px));
 }
 .brand > * {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
   max-width: var(--page, 1040px);
   margin: 0 auto;
   color: var(--ink);
   font-size: 20px;
   font-weight: 800;
   text-decoration: none;
+}
+.brand > * > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: none;
+}
+.brand > * > .mark {
+  justify-content: center;
+  min-width: 44px;
+  margin: 0 -6px;
 }
 .brand img {
   width: 32px;
