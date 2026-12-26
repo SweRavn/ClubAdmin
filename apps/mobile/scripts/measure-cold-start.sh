@@ -59,7 +59,7 @@ for _ in 1 2 3; do
 done
 adb shell am force-stop com.android.settings
 machine=$(printf '%s\n' "${reference[@]}" | grep -E '^[1-9][0-9]*$' | sort -n | awk '{ a[NR] = $1 } END { print a[int((NR + 1) / 2)] + 0 }' || true)
-allowed=$(awk -v b="$budget" -v m="${machine:-0}" -v r="$reference_budget" 'BEGIN { printf "%d", m > r ? b * m / r : b }')
+allowed=$(awk -v b="$budget" -v m="${machine:-0}" -v r="$reference_budget" 'BEGIN { printf "%d", (m > r) ? b * m / r : b }')
 echo "for comparison, Android's Settings: ${reference[*]} ms"
 echo "cold start to cached Home: median ${median} ms over ${runs} runs (budget ${budget} ms, ${allowed} ms on this machine)"
 if [ "$median" -gt "$allowed" ]; then
