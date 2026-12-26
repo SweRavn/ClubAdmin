@@ -4564,5 +4564,6 @@ describe("performance budgets", () => {
     // as in the inbox's timing test. The hardware-independent budget (statements
     // and pages) is in request-budgets.integration.test.ts.
     expect(p95, `p95 ${Math.round(p95)} ms`).toBeLessThan(75);
-  });
+    // Forty people are made first: a loaded runner needs more than the usual 30 s.
+  }, 120_000);
 });

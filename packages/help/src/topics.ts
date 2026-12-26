@@ -75,7 +75,6 @@ export const HELP_TEXT_SETS = {
  */
 export const HELP_TOPICS_WAITING = {
   "account.language": "E1",
-  "account.overview": "E1",
   "account.profile": "E1",
   "account.second-factor": "E1",
   "account.sessions": "E1",

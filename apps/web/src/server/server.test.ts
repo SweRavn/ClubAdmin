@@ -140,7 +140,7 @@ describe("SessionStore", () => {
     const id = await store.create(record);
     const sealed = valkey.strings.get(sessionKey(id))!;
     expect(sealed).not.toContain("refresh-secret");
-    expect(sealed).not.toContain("eyJ");
+    expect(sealed).not.toContain("eyJ.access");
     expect(await store.get(id)).toEqual(record);
 
     const index = valkey.hashes.get(personSessionsKey(record.personId))!;

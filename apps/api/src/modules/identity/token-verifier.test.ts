@@ -99,19 +99,29 @@ describe("TokenVerifier", () => {
       issuer: own.issuer,
       audience: TEST_AUDIENCE,
       jwksUrl: own.jwksUrl,
-      jwksCooldownMs: 300,
+      jwksCooldownMs: 50,
     });
     await v.verify((await own.issue({ sub: "user-1" })).accessToken);
     expect(own.jwksRequests()).toBe(1);
-    await new Promise((resolve) => setTimeout(resolve, 350));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     await own.rotate();
     await v.verify((await own.issue({ sub: "user-1" })).accessToken);
     expect(own.jwksRequests()).toBe(2);
-    // Unknown kids right after a fetch do not trigger more fetches (cooldown).
+    // Unknown kids right after a fetch do not trigger more fetches. With the
+    // usual cooldown (60 s): a slow machine must not outlast it.
+    const patient = new TokenVerifier({
+      issuer: own.issuer,
+      audience: TEST_AUDIENCE,
+      jwksUrl: own.jwksUrl,
+    });
+    await patient.verify((await own.issue({ sub: "user-1" })).accessToken);
+    expect(own.jwksRequests()).toBe(3);
     await own.rotate();
     const unknown = (await own.issue({ sub: "user-1" })).accessToken;
-    for (let i = 0; i < 5; i++) await expect(v.verify(unknown)).rejects.toBeInstanceOf(TokenError);
-    expect(own.jwksRequests()).toBe(2);
+    for (let i = 0; i < 5; i++) {
+      await expect(patient.verify(unknown)).rejects.toBeInstanceOf(TokenError);
+    }
+    expect(own.jwksRequests()).toBe(3);
     await own.close();
   });
 

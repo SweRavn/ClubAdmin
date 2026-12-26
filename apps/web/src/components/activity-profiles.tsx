@@ -9,13 +9,16 @@ import {
   profileChoiceName,
   profileFieldName,
   profileKindName,
+  profileName,
   profileWord,
 } from "@laganda/i18n";
 import {
   ACTIVITY_KINDS,
   ACTIVITY_TOOL_KEYS,
   type ActivityProfileContent,
+  type ActivityProfileList,
   type FieldWithValue,
+  GENERAL_PROFILE,
   type OwnProfileContent,
   PROFILE_FAMILIES,
   PROFILE_FIELD_READERS,
@@ -33,13 +36,69 @@ import {
 import { formatDateTime } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { inputClass } from "./action-form.tsx";
+import { ActionForm, inputClass } from "./action-form.tsx";
 import { RowList } from "./row-list.tsx";
+import { TapChoice } from "./tap-choice.tsx";
 
 export type Translator = Awaited<ReturnType<typeof getTranslations<never>>>;
 
 export const profileReferenceOf = (profile: { id: string | null; key: string | null }) =>
   profile.id ? `id:${profile.id}` : `key:${profile.key ?? ""}`;
+
+/** The profile of the groups that neither choose nor inherit one. */
+export function clubProfile(list: ActivityProfileList) {
+  const chosen = list.defaultProfile;
+  const reference = profileReferenceOf({
+    id: chosen && "id" in chosen ? chosen.id : null,
+    key: chosen && "key" in chosen ? chosen.key : GENERAL_PROFILE,
+  });
+  return {
+    reference,
+    profile: list.items.find((p) => profileReferenceOf(p) === reference) ?? null,
+  };
+}
+
+/** What the club does, chosen with one tap (ADR 0055). */
+export async function ClubProfileChoice({
+  clubId,
+  list,
+  back,
+  testId,
+}: {
+  clubId: string;
+  list: ActivityProfileList;
+  back?: string;
+  testId: string;
+}) {
+  const t = await getTranslations();
+  const { reference } = clubProfile(list);
+  return (
+    <ActionForm
+      action="activity-profile-default"
+      {...(back ? { back } : {})}
+      className="flex flex-wrap gap-2"
+    >
+      <input type="hidden" name="clubId" value={clubId} />
+      {list.items
+        .filter((p) => !p.archived)
+        .map((p) => {
+          const value = profileReferenceOf(p);
+          return (
+            <TapChoice
+              key={value}
+              name="profile"
+              value={value}
+              chosen={value === reference}
+              disabled={!list.canManage}
+              testId={`${testId}-${p.key ?? p.id}`}
+            >
+              {profileName(t, { key: p.key, name: p.content.name })}
+            </TapChoice>
+          );
+        })}
+    </ActionForm>
+  );
+}
 
 /** Its words, kinds and details in a few lines. */
 export async function ProfileFacts({ content }: { content: ActivityProfileContent }) {

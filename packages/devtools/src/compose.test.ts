@@ -98,6 +98,7 @@ describe("trust-ca on simulators and emulators", () => {
       "adb push /ca.crt /data/misc/user/0/cacerts-added/1a2b3c4d.0",
       "adb shell chmod 644 /data/misc/user/0/cacerts-added/1a2b3c4d.0",
       "adb reverse tcp:443 tcp:443",
+      "adb shell ping -c 1 api.laganda.localhost",
     ]);
   });
 });

@@ -74,7 +74,14 @@ export default async function ChartOfAccountsPage({ params, searchParams }: Prop
       {on ? <AccountingTabs clubId={club.id} current="accounts" /> : null}
       <FormError code={query.error ?? settings.error ?? undefined} />
       {notice ? <Notice>{t(enumKey("accounting.chart.notices", notice))}</Notice> : null}
-      {settings.page && !on ? <p>{t("accounting.off")}</p> : null}
+      {settings.page && !on ? (
+        // The overview says what it gives and who turns it on.
+        <p>
+          <a href={`/clubs/${club.id}/accounting`} className="text-accent underline">
+            {t("accounting.off.title")}
+          </a>
+        </p>
+      ) : null}
       {on ? (
         <>
           <DimensionsExplained />

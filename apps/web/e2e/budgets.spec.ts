@@ -44,6 +44,28 @@ test("the treasurer fills in a team, accepts another's lines and proposes", asyn
   await expect(total).toContainText("82 000");
   await expect(row.getByText("Fördelat på månader")).toBeVisible();
 
+  // As many rows as wanted: two more, one of them taken out again unsaved.
+  const lines = page.getByTestId("budget-lines");
+  await expect(rows).toHaveCount(4);
+  await lines.getByTestId("budget-row-add").last().click();
+  await expect(rows).toHaveCount(5);
+  await expect(rows.last().getByRole("combobox")).toBeFocused();
+  await rows.last().getByTestId("budget-row-remove").click();
+  await expect(rows).toHaveCount(4);
+  // A saved line is taken out when saved, and can be kept after all.
+  await rows.last().getByRole("combobox").selectOption({ index: 1 });
+  await rows.last().getByRole("textbox").fill("700");
+  await lines.getByRole("button", { name: "Spara" }).click();
+  const saved = lines.getByTestId("budget-row");
+  await expect(saved).toHaveCount(2);
+  await saved.last().getByTestId("budget-row-remove").click();
+  await saved.last().getByTestId("budget-row-undo").click();
+  await expect(saved.last().getByRole("textbox").first()).toHaveValue("700,00");
+  await saved.last().getByTestId("budget-row-remove").click();
+  await lines.getByRole("button", { name: "Spara" }).click();
+  await expect(saved).toHaveCount(1);
+  await expect(total).toContainText("82 000");
+
   // One tap accepts F2017's lines; its own page then only shows them.
   await page
     .getByTestId("budget-unit")

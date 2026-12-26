@@ -15,7 +15,21 @@ export type MenuItem =
       value?: string;
       current?: boolean;
     }
-  | { kind: "separator"; key: string };
+  | { kind: "separator"; key: string }
+  /** A submenu: links in groups with a line between them. `current`: one of them is the page. */
+  | {
+      kind: "sub";
+      key: string;
+      label: string;
+      current?: boolean;
+      items: readonly (readonly MenuLink[])[];
+    };
+
+export interface MenuLink {
+  label: string;
+  href: string;
+  current?: boolean;
+}
 
 export interface MenuProps {
   /** Accessible name of the trigger button. */

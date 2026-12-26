@@ -109,7 +109,14 @@ export default async function AccountingObjectsPage({ params, searchParams }: Pr
       {count !== null && Number.isInteger(count) ? (
         <Notice>{t("accounting.objects.notices.created", { count })}</Notice>
       ) : null}
-      {settings.page && !on ? <p>{t("accounting.off")}</p> : null}
+      {settings.page && !on ? (
+        // The overview says what it gives and who turns it on.
+        <p>
+          <a href={`/clubs/${club.id}/accounting`} className="text-accent underline">
+            {t("accounting.off.title")}
+          </a>
+        </p>
+      ) : null}
       {on ? (
         <>
           <DimensionsExplained />

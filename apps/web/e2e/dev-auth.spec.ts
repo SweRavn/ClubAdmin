@@ -9,7 +9,7 @@ import { loginAs, PERSONAS } from "./personas.ts";
 const anna = PERSONAS.anna;
 
 async function devLogin(page: Page, options: { mfa?: boolean; returnTo?: string } = {}) {
-  await loginAs(page, anna, { returnTo: "/me", ...options });
+  await loginAs(page, anna, { returnTo: "/me/profile", ...options });
 }
 
 test("log in as a persona from the picker; MFA can be toggled", async ({ page }) => {
