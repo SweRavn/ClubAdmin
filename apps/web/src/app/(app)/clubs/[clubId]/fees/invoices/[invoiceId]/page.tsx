@@ -16,6 +16,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../../../components/action-form.tsx";
 import { money } from "../../../../../../../components/billing.tsx";
+import { Copy } from "../../../../../../../components/copy.tsx";
 import {
   date,
   feeAccess,
@@ -83,7 +84,12 @@ export default async function ClubInvoicePage({ params, searchParams }: Props) {
           {t("fees.payer")} <PersonName person={invoice.payer} protectedLabel={protectedLabel} /> ·{" "}
           {t("fees.issued", { date: date(locale, invoice.issueDate) })} ·{" "}
           {t("payments.due", { date: date(locale, invoice.dueDate) })}
-          {invoice.reference ? ` · ${t("fees.referenceLabel")} ${invoice.reference}` : ""}
+          {invoice.reference ? (
+            <>
+              {` · ${t("fees.referenceLabel")} ${invoice.reference} `}
+              <Copy text={invoice.reference} what={t("fees.referenceLabel")} />
+            </>
+          ) : null}
         </p>
         <p className="font-medium" data-testid="fee-invoice-state">
           {await invoiceStateText(invoice)}

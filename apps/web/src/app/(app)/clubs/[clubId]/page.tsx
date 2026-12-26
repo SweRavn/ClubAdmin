@@ -7,6 +7,7 @@ import { getTranslations } from "next-intl/server";
 import { AdministratorsBanner } from "../../../../components/administrators-banner.tsx";
 import { ClubSetupBanner } from "../../../../components/club-setup-banner.tsx";
 import { ClubTime } from "../../../../components/club-time.tsx";
+import { Copy } from "../../../../components/copy.tsx";
 import { Notice } from "../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
 import { UndeliveredEmails } from "../../../../components/undelivered-emails.tsx";
@@ -235,7 +236,8 @@ export default async function ClubPage({ params, searchParams }: Params) {
               <dd>
                 <a href={`mailto:${club.email}`} className="underline">
                   {club.email}
-                </a>
+                </a>{" "}
+                <Copy text={club.email} what={t("clubSettings.email")} />
               </dd>
             </>
           ) : null}
@@ -245,7 +247,8 @@ export default async function ClubPage({ params, searchParams }: Params) {
               <dd>
                 <a href={`tel:${p.number.replace(/[^+0-9]/g, "")}`} className="underline">
                   {p.number}
-                </a>
+                </a>{" "}
+                <Copy text={p.number} what={p.label} />
               </dd>
             </div>
           ))}

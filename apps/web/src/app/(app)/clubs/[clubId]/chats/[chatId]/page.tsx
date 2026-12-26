@@ -20,6 +20,7 @@ import {
   chatTitle,
 } from "../../../../../../components/chat-parts.tsx";
 import { ChatRoom, type ChatRoomTexts } from "../../../../../../components/chat-room.tsx";
+import { emojiTexts } from "../../../../../../components/emoji-field.tsx";
 import { FormError } from "../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import {
@@ -104,13 +105,7 @@ export default async function ChatPage({ params, searchParams }: Params) {
     typing: t("chat.typing", { name: "{name}" }),
     offline: t("chat.offline"),
     offlineReason: t("chat.offlineReason", { reason: "{reason}" }),
-    emoji: {
-      open: t("chat.emoji.open"),
-      search: t("chat.emoji.search"),
-      recent: t("chat.emoji.recent"),
-      none: t("chat.emoji.none"),
-      loading: t("chat.emoji.loading"),
-    },
+    emoji: await emojiTexts(),
     addReaction: t("chat.addReaction"),
     loadOlder: t("chat.loadOlder"),
     readBy: t("chat.readBy", { count: 2 }).replace("2", "{count}"),

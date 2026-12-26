@@ -15,7 +15,13 @@ import {
   useSaveMyCarpoolSettings,
 } from "../../../api/queries.ts";
 import { ErrorView } from "../../../components/error-view.tsx";
-import { FormError, formErrorsOf, TextField, useOnline } from "../../../components/form.tsx";
+import {
+  FormError,
+  formErrorsOf,
+  SaveButton,
+  TextField,
+  useOnline,
+} from "../../../components/form.tsx";
 import { Button, EmptyState, Loading, Muted, Screen } from "../../../components/ui.tsx";
 import { useTheme } from "../../../theme.ts";
 
@@ -57,6 +63,9 @@ function Defaults({ settings }: { settings: PersonalCarpoolSettings | null }) {
       : String(settings.returnMinutes),
   );
   const [local, setLocal] = useState<Record<string, string>>({});
+  const typed = JSON.stringify([seats, place.trim(), note.trim(), minutes]);
+  /** What the form held when it was opened or last saved. */
+  const [kept, setKept] = useState(typed);
   const [saved, setSaved] = useState(false);
   const remote = formErrorsOf(save.error);
   const errors = { form: remote.form, fields: { ...remote.fields, ...local } };
@@ -78,7 +87,12 @@ function Defaults({ settings }: { settings: PersonalCarpoolSettings | null }) {
         note: note.trim() || null,
         returnMinutes: m,
       },
-      { onSuccess: () => setSaved(true) },
+      {
+        onSuccess: () => {
+          setKept(typed);
+          setSaved(true);
+        },
+      },
     );
   };
   return (
@@ -120,10 +134,11 @@ function Defaults({ settings }: { settings: PersonalCarpoolSettings | null }) {
         error={errors.fields.returnMinutes}
       />
       <FormError errors={errors} />
-      {saved ? <Muted testID="defaults-saved">{t("carpool.defaults.saved")}</Muted> : null}
       {online ? null : <Muted>{t("mobile.needsConnection")}</Muted>}
-      <Button
+      <SaveButton
         label={t("carpool.defaults.save")}
+        changed={typed !== kept}
+        saved={saved}
         disabled={!online}
         busy={save.isPending && save.variables !== null}
         onPress={submit}

@@ -494,9 +494,9 @@ function activityFieldsOf(form: FormData, clear: boolean) {
   };
 }
 /** The way home's minutes after the end (P2.7f); empty: none (cleared on edit). */
-function returnMinutesOf(form: FormData, clear: boolean) {
-  if (!form.has("carpoolReturnMinutes")) return {};
-  const value = text(form, "carpoolReturnMinutes");
+function returnMinutesOf(form: FormData, clear: boolean, field = "carpoolReturnMinutes") {
+  if (!form.has(field)) return {};
+  const value = text(form, field);
   const minutes = Number(value);
   if (value === "" || !Number.isInteger(minutes) || minutes < 0 || minutes > 240) {
     return clear ? { carpoolReturnMinutes: null } : {};
@@ -3630,7 +3630,10 @@ const CARPOOL_ACTIONS: Record<string, FormAction> = {
           startLocationId: id(form, "startLocationId"),
           // The way home's default minutes (P2.7f); empty: none (15).
           ...(form.has("returnMinutes")
-            ? { returnMinutes: returnMinutesOf(form, true).carpoolReturnMinutes ?? null }
+            ? {
+                returnMinutes:
+                  returnMinutesOf(form, true, "returnMinutes").carpoolReturnMinutes ?? null,
+              }
             : {}),
         },
       };

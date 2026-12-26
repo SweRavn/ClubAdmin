@@ -26,6 +26,31 @@
 }
 
 /*
+ * A form saved in place (ADR 0055, rule 10). The save button of a form that
+ * changes something saved rests, as an outline of the same size, until
+ * something in the form is changed (enhanced-form.tsx); it can always be
+ * pressed. Buttons with a name do something else as well (publish, a choice).
+ */
+@media (scripting: enabled) {
+  form[data-edit="rest"] button[type="submit"].bg-accent:not([name]) {
+    background-color: transparent;
+    color: var(--ca-fg);
+    box-shadow: inset 0 0 0 1px var(--ca-border);
+  }
+}
+.ca-saved {
+  display: inline-block;
+  align-self: center;
+  margin-inline-start: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ca-accent);
+}
+.ca-saved::before {
+  content: "\2713\00a0" / "";
+}
+
+/*
  * The "?" of the help (P3.14, help-button.tsx): the browser's own popover. A
  * sheet at the bottom of a narrow screen; on a wide one below its button,
  * or in the middle where the browser cannot place it by the button. Without

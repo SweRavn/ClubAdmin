@@ -205,11 +205,13 @@ export default defineConfig({
         { name: "profile", testMatch: /profile\.spec\.ts/, dependencies: ["cleanup"] },
         // The footer, About, the one privacy page and Erik's name; put back at the end.
         { name: "about", testMatch: /about\.spec\.ts/, dependencies: ["profile"] },
+        // Saving in place, the copy button and emoji (ADR 0055): tidies up after itself.
+        { name: "saving", testMatch: /saving\.spec\.ts/, dependencies: ["about"] },
         // Pages and a form without client JavaScript (ADR 0055): Erik changes his phone and back.
         {
           name: "no-javascript",
           testMatch: /no-javascript\.spec\.ts/,
-          dependencies: ["about"],
+          dependencies: ["saving"],
         },
         // New clubs, several administrators and the guide (ADR 0087): clubs of its own.
         {

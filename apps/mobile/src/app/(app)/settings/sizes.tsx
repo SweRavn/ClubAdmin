@@ -12,7 +12,13 @@ import { useFormatter, useTranslations } from "use-intl";
 
 import { type MySizes, useMySizes, useSaveSizes } from "../../../api/queries.ts";
 import { ErrorView } from "../../../components/error-view.tsx";
-import { Choice, FormError, formErrorsOf, useOnline } from "../../../components/form.tsx";
+import {
+  Choice,
+  FormError,
+  formErrorsOf,
+  SaveButton,
+  useOnline,
+} from "../../../components/form.tsx";
 import { PersonName } from "../../../components/person-name.tsx";
 import { Body, Button, Loading, Muted, Screen, Section } from "../../../components/ui.tsx";
 import { useTheme } from "../../../theme.ts";
@@ -53,6 +59,8 @@ function PersonSizes({ item }: { item: Item }) {
   const format = useFormatter();
   const online = useOnline();
   const save = useSaveSizes();
+  // What was just saved counts at once, before the list has been read again.
+  const saved = save.isSuccess && "sizes" in save.variables ? save.variables.sizes : item.sizes;
   const [values, setValues] = useState<Record<Garment, string>>({
     top: item.sizes.top ?? "",
     bottom: item.sizes.bottom ?? "",
@@ -88,8 +96,10 @@ function PersonSizes({ item }: { item: Item }) {
             onChange={(v) => setValues({ ...values, [garment]: v })}
           />
         ))}
-        <Button
+        <SaveButton
           label={t("sizes.save")}
+          changed={CLOTHING_GARMENTS.some((g) => values[g] !== (saved[g] ?? ""))}
+          saved={save.isSuccess && !("confirm" in save.variables)}
           disabled={!online}
           busy={save.isPending}
           onPress={() =>

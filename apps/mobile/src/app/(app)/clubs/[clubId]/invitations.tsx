@@ -15,6 +15,7 @@ import {
   useInvitations,
   useRevokeInvitation,
 } from "../../../../api/joining.ts";
+import { Copyable } from "../../../../components/copy-button.tsx";
 import { DataAge } from "../../../../components/data-age.tsx";
 import { ErrorView } from "../../../../components/error-view.tsx";
 import {
@@ -123,15 +124,17 @@ function Invitations({ clubId }: { clubId: string }) {
       {created && shareText ? (
         <View style={{ gap: theme.space(2) }} testID="invitation-created">
           <Banner>{t("invitations.created")}</Banner>
-          <Body
-            style={{
-              fontSize: created.code ? theme.type.title : theme.type.body,
-              fontWeight: "700",
-            }}
-            testID="invitation-secret"
-          >
-            {shareText}
-          </Body>
+          <Copyable text={shareText} what={t("forms.invitation")}>
+            <Body
+              style={{
+                fontSize: created.code ? theme.type.title : theme.type.body,
+                fontWeight: "700",
+              }}
+              testID="invitation-secret"
+            >
+              {shareText}
+            </Body>
+          </Copyable>
           <Button
             label={t("mobile.joining.share")}
             onPress={() => void Share.share({ message: shareText })}

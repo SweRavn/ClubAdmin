@@ -21,7 +21,7 @@ What young people write is always read by an adult before it is published. No ad
 
 1. Open the team and choose “Match reports and posts”.
 2. Choose “Write a match report” or “Write a post”. It is easiest to start a match report on the match's page. The result comes along by itself, if the team shows its results.
-3. Write a title and a text. Choose “Save and go on”.
+3. Write a title and a text. The smiley beside the field adds an emoji. Choose “Save and go on”.
 4. Add pictures if you like.
 5. Choose “Publish” or “Send for approval”. Which button you see depends on what you may do.
 

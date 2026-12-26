@@ -81,6 +81,8 @@ export default async function ActivityTrainingPlanPage({ params, searchParams }:
         <details
           className="rounded-lg border border-border p-3 print:hidden"
           open={open}
+          // A plan is put together in several steps, each saved.
+          data-stays-open
           data-testid="training-plan-change"
         >
           <summary className="cursor-pointer font-medium">

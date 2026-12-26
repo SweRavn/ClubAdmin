@@ -61,6 +61,7 @@ export * from "./domain/roles.ts";
 export * from "./domain/safeguarding.ts";
 export * from "./domain/schemas.ts";
 export * from "./domain/sections.ts";
+export * from "./domain/shorten.ts";
 export * from "./domain/sizes.ts";
 export * from "./domain/suspicious-networks.ts";
 export * from "./domain/training.ts";

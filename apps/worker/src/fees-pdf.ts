@@ -7,10 +7,10 @@
 // is left out, and a protected payer has no address.
 
 import { type Locale } from "@laganda/i18n";
-import PDFDocument from "pdfkit";
 
 import { formatMoney } from "./billing-pdf.ts";
 import { render } from "./mail.ts";
+import { PdfDocument } from "./pdf-text.ts";
 
 export interface FeeDocument {
   kind: "invoice" | "credit_note" | "reminder";
@@ -88,7 +88,7 @@ export function renderFeePdf(doc: FeeDocument, locale: Locale): Promise<Buffer> 
       : doc.kind === "credit_note"
         ? label(locale, "creditNote")
         : label(locale, "reminderStep", { step: String(doc.step ?? 1) });
-  const pdf = new PDFDocument({
+  const pdf = new PdfDocument({
     size: "A4",
     margin: 50,
     info: { Title: `${title} ${doc.number}`, Author: doc.seller.name },

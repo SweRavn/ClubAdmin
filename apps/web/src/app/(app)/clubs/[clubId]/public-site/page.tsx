@@ -19,6 +19,7 @@ import {
   inputClass,
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
+import { Copy } from "../../../../../components/copy.tsx";
 import { DragRows } from "../../../../../components/drag-rows.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
@@ -34,6 +35,7 @@ import {
   getPublicSiteSettings,
   requireSession,
 } from "../../../../../server/data.ts";
+import { siteUrl } from "../../../../../server/http.ts";
 import { availableGroupItems } from "../../../../../server/public-items.ts";
 import { publicPath } from "../../../../../server/public-path.ts";
 
@@ -100,7 +102,8 @@ export default async function PublicSiteSettingsPage({ params, searchParams }: P
                   data-testid="site-link"
                 >
                   {address}
-                </a>
+                </a>{" "}
+                <Copy text={siteUrl(address)} what={tAll("forms.address")} />
               </p>
             ) : (
               <>

@@ -119,18 +119,18 @@ describe("announcements", () => {
 
   it("a group's announcement reaches its members and guardians, nobody else", async () => {
     teamNotice = await create(coach.id, `${base()}/groups/${teamId}/announcements`, {
-      title: "Planen är stängd",
+      title: "Planen är stängd 🎉",
       body: "Ingen träning **tisdag**.\n\n- Vi ses torsdag",
       channels: ["board", "push"],
       send: true,
     });
-    expect(titles(await board(family.guardian.id))).toEqual(["Planen är stängd"]);
-    expect(titles(await board(family.coGuardian.id))).toEqual(["Planen är stängd"]);
+    expect(titles(await board(family.guardian.id))).toEqual(["Planen är stängd 🎉"]);
+    expect(titles(await board(family.coGuardian.id))).toEqual(["Planen är stängd 🎉"]);
     expect(titles(await board(otherFamily.guardian.id))).toEqual([]);
     // The group's own board, and one announcement.
     const group = await api(family.guardian.id, "GET", `${base()}/groups/${teamId}/announcements`);
     expect(group.statusCode).toBe(200);
-    expect(titles(group.json<AnnouncementBoard>())).toEqual(["Planen är stängd"]);
+    expect(titles(group.json<AnnouncementBoard>())).toEqual(["Planen är stängd 🎉"]);
     const one = await api(family.guardian.id, "GET", `${base()}/announcements/${teamNotice}`);
     expect(one.statusCode).toBe(200);
     const shown = one.json<AnnouncementDetail>();
@@ -212,7 +212,7 @@ describe("announcements", () => {
     expect(b.items.map((a) => a.title)).toEqual([]);
     const own = await board(family.guardian.id);
     expect(own.pinned.map((a) => a.title)).toEqual(["Årsmöte 12 mars"]);
-    expect(own.items.map((a) => a.title)).toEqual(["Planen är stängd"]);
+    expect(own.items.map((a) => a.title)).toEqual(["Planen är stängd 🎉"]);
     expect(own.pinned[0]).toMatchObject({ important: true, pinned: true });
     // A person outside the club has an empty board.
     expect(titles(await board(outsider.id))).toEqual([]);
@@ -330,7 +330,7 @@ describe("announcements", () => {
   it("withdraws and deletes", async () => {
     const withdrawn = await api(coach.id, "POST", `${base()}/announcements/${teamNotice}/withdraw`);
     expect(withdrawn.statusCode).toBe(204);
-    expect(titles(await board(family.guardian.id))).not.toContain("Planen är stängd");
+    expect(titles(await board(family.guardian.id))).not.toContain("Planen är stängd 🎉");
     expect(
       (await api(family.guardian.id, "GET", `${base()}/announcements/${teamNotice}`)).statusCode,
     ).toBe(404);

@@ -9,8 +9,8 @@ import { join } from "node:path";
 import { expect, test } from "vitest";
 
 const SRC = import.meta.dirname;
-/** Client components whose content only exists after a tap. */
-const ON_DEMAND = ["components/emoji-picker.tsx"];
+/** Client components whose content only exists after a tap, or (the error page) only in the browser. */
+const ON_DEMAND = ["components/emoji-picker.tsx", "app/(app)/error.tsx"];
 
 test("no page has a part that needs a script to show", () => {
   const files = readdirSync(SRC, { recursive: true, encoding: "utf8" }).filter((file) =>

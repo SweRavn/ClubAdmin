@@ -86,6 +86,38 @@ svaret"), while the mobile app answers with one tap. About 190 actions on
    form is being sent, a link inside the app waits for the answer: it is
    followed when the form is saved; if it was not, the page stays with the
    error and what was typed. Closing the tab meanwhile asks (`guard`).
+10. **It shows when something is saved** (2026-12-25). A message at the top
+   of the page is easy to miss, so the control itself answers, the same way
+   everywhere, in the shared component (`enhanced-form.tsx`):
+   - An editor opened with a button ("Ändra") closes when it is saved. The
+     button is back in its place with the new values shown, has the focus,
+     and "✓ Sparat" stands beside it. The mark goes when something is
+     changed or opened again.
+   - A form that is always there rests: its save button is an outline until
+     something differs from what is saved, and again once it is saved, with
+     the mark beside it. A resting button can still be pressed.
+   - The result is read out through one live region (`announce.ts`).
+   - When it was not saved, everything stays open with what was typed and
+     the error (rule 9). The same goes for what was typed while it was being
+     sent.
+
+   An editor built up in steps stays open: `data-stays-open` on its
+   `<details>`. So does one where a single button beside the edit was used
+   ("Dela"), a choice by rule 3. Which actions change something that has a resting state is
+   listed in `apps/web/src/server/edit-forms.ts` (`EDIT_ACTIONS`); a unit
+   test fails for a new action that sounds like an edit until it is listed
+   there or, with the reason, in `NOT_EDITS`. The app does the same with
+   `EditButton`, `SaveButton` and `SavedMark` (`components/form.tsx`); an
+   edit on a screen of its own goes back to what was edited. Without
+   JavaScript the page is loaded again with its message, as before.
+11. **What people hand on can be copied** (2026-12-25). A link, a code, an
+   address, an account or a reference number that someone sends on or types
+   in elsewhere has the copy button beside it: two overlapping squares, a
+   tick and "Kopierad" (read out) when done, without moving anything. The
+   web has `Copy` (`components/copy.tsx`), the app `Copyable`
+   (`components/copy-button.tsx`). It copies only what the page already shows
+   that person, never for a person with protected identity, and it is not
+   there where it cannot work (no JavaScript, no clipboard).
 
 **Consequences.** One client component and a JSON answer from the BFF
 action route; Playwright tests check that the page did not reload (a marker
