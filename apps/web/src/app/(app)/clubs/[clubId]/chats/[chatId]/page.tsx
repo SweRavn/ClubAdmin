@@ -84,6 +84,9 @@ export default async function ChatPage({ params, searchParams }: Params) {
   for (const m of members) if (m.personId) readPointers[m.personId] = m.lastReadMessageId;
 
   const label = (m: ChatMember) => chatPersonLabel(labels, m.person);
+  // A guardian can be in the chat for a child who is not in it.
+  const childrenOf = (m: ChatMember) =>
+    m.guardianOf.flatMap((id) => members.find((x) => x.personId === id) ?? []);
   const guardiansIn = members.filter((m) => m.guardianOf.length > 0 && m.status === "active");
   const texts: ChatRoomTexts = {
     placeholder: t("chat.placeholder"),
@@ -290,12 +293,8 @@ export default async function ChatPage({ params, searchParams }: Params) {
                 {m.leader ? <RoleBadge label={t("chat.leader")} /> : null}
                 <span className="text-xs text-muted">
                   {m.status === "offered" ? t("chat.offeredStatus") : t(`chat.reasons.${m.reason}`)}
-                  {m.guardianOf.length > 0
-                    ? ` · ${t("chat.guardianOf", {
-                        names: m.guardianOf
-                          .map((id) => label(members.find((x) => x.personId === id)!))
-                          .join(", "),
-                      })}`
+                  {childrenOf(m).length > 0
+                    ? ` · ${t("chat.guardianOf", { names: childrenOf(m).map(label).join(", ") })}`
                     : ""}
                 </span>
                 {detail.can.manage &&
