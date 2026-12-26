@@ -4,11 +4,13 @@
 // and the "viewing as" switcher for guardians. People without a club see the
 // onboarding placeholder. Requests run in parallel; cached data shows first.
 // Since P2.7g the "Mer" tab: also "Närvaro" for leaders and the links that
-// have no tab of their own.
+// have no tab of their own. Since P3.34 under three headings: "Att göra",
+// "Min familj" (with fees) and "Föreningar"; help last.
 
 import { enumKey } from "@laganda/i18n";
 import { personLabel } from "@laganda/shared";
-import { Link, router, Stack } from "expo-router";
+import { router, Stack } from "expo-router";
+import type { ReactNode } from "react";
 import { View } from "react-native";
 import { useTranslations } from "use-intl";
 
@@ -24,6 +26,7 @@ import { isLeaderFunction } from "../../../components/attendance-logic.ts";
 import { ClubMark } from "../../../components/club-mark.tsx";
 import { DataAge } from "../../../components/data-age.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
+import { HelpLink } from "../../../components/help.tsx";
 import { RoleBadge } from "../../../components/role-badge.tsx";
 import {
   Body,
@@ -39,6 +42,36 @@ import { hasFeature } from "../../../state/client-info.ts";
 import { useCurrentClub } from "../../../state/club.tsx";
 import { useSession } from "../../../state/session.tsx";
 import { useTheme } from "../../../theme.ts";
+
+/** A heading with the places one goes to from it. */
+function Links({
+  title,
+  links,
+  testID,
+  children,
+}: {
+  title: string;
+  links: readonly { label: string; href: string; testID: string }[];
+  testID: string;
+  children?: ReactNode;
+}) {
+  return (
+    <Section title={title} testID={testID}>
+      {links.map((link, index) => (
+        <Row
+          key={link.href}
+          onPress={() => router.push(link.href)}
+          accessibilityLabel={link.label}
+          last={!children && index === links.length - 1}
+          testID={link.testID}
+        >
+          <Body>{link.label}</Body>
+        </Row>
+      ))}
+      {children}
+    </Section>
+  );
+}
 
 export default function Home() {
   const t = useTranslations();
@@ -106,67 +139,62 @@ export default function Home() {
         </Body>
       ) : null}
       <DataAge updatedAt={clubs.dataUpdatedAt} />
-      {/* "Närvaro" (P2.7g): the sessions of my groups waiting for attendance. */}
-      {(groups.data?.groups ?? []).some((g) => g.functions.some(isLeaderFunction)) ? (
-        <LinkButton
-          label={t("attendance.title")}
-          onPress={() => router.push("/attendance")}
-          testID="open-attendance"
-        />
-      ) : null}
-      {/* "Mina dokument" (P2.2): in the screen, the header has no room. */}
-      <LinkButton
-        label={t("nav.documents")}
-        onPress={() => router.push("/documents")}
-        testID="open-documents"
+      <Links
+        title={t("mobile.easier.toDo")}
+        testID="more-to-do"
+        links={[
+          // "Närvaro" (P2.7g): the sessions of my groups waiting for attendance.
+          ...((groups.data?.groups ?? []).some((g) => g.functions.some(isLeaderFunction))
+            ? [{ label: t("attendance.title"), href: "/attendance", testID: "open-attendance" }]
+            : []),
+          // Action items from meetings (P2.4).
+          { label: t("nav.tasks"), href: "/tasks", testID: "open-tasks" },
+          // Drives and booked seats (P2.5).
+          { label: t("nav.carpools"), href: "/carpools", testID: "open-carpools" },
+          // Something bought or driven for a club (P3.9).
+          { label: t("expenses.mine"), href: "/expenses", testID: "open-my-expenses" },
+          { label: t("nav.documents"), href: "/documents", testID: "open-documents" },
+        ]}
       />
-      {/* "Mina samåkningar" (P2.5): drives and booked seats. */}
-      <LinkButton
-        label={t("nav.carpools")}
-        onPress={() => router.push("/carpools")}
-        testID="open-carpools"
-      />
-      {/* "Mina uppgifter" (P2.4): action items from meetings. */}
-      <LinkButton
-        label={t("nav.tasks")}
-        onPress={() => router.push("/tasks")}
-        testID="open-tasks"
-      />
-      {/* "Mina utlägg" (P3.9): something bought or driven for a club. */}
-      <LinkButton
-        label={t("expenses.mine")}
-        onPress={() => router.push("/expenses")}
-        testID="open-my-expenses"
-      />
-      {/* Applications, waiting lists and hand-overs (P3.2, #17). */}
-      <LinkButton
-        label={t("mobile.joining.applications")}
-        onPress={() => router.push("/me/applications")}
-        testID="open-applications"
-      />
-
-      {actingWards.length > 0 ? (
-        <Section title={t("viewingAs.label")}>
-          {[null, ...actingWards].map((ward, index) => {
-            const id = ward?.person.id ?? null;
-            const selected = viewingAs === id;
-            return (
-              <Row
-                key={id ?? "self"}
-                onPress={() => setViewingAs(id)}
-                accessibilityLabel={ward ? personLabel(ward.person) : t("viewingAs.self")}
-                last={index === actingWards.length}
-                testID={`viewing-as-${id ?? "self"}`}
-              >
-                <Body style={{ fontWeight: selected ? "700" : "400" }}>
-                  {ward ? personLabel(ward.person) : t("viewingAs.self")}
-                  {selected ? ` · ${t("mobile.selected")}` : ""}
-                </Body>
-              </Row>
-            );
-          })}
-        </Section>
-      ) : null}
+      {/* Fees and family were in the settings, where few looked (P3.34 A4). */}
+      <Links
+        title={t("mobile.easier.myFamily")}
+        testID="more-family"
+        links={[
+          { label: t("payments.title"), href: "/settings/payments", testID: "open-payments" },
+          { label: t("family.title"), href: "/settings/family", testID: "open-family" },
+          // Applications, waiting lists and hand-overs (P3.2, #17).
+          {
+            label: t("mobile.joining.applications"),
+            href: "/me/applications",
+            testID: "open-applications",
+          },
+        ]}
+      >
+        {actingWards.length > 0 ? (
+          <>
+            <Muted style={{ paddingTop: theme.space(2) }}>{t("viewingAs.label")}</Muted>
+            {[null, ...actingWards].map((ward, index) => {
+              const id = ward?.person.id ?? null;
+              const selected = viewingAs === id;
+              return (
+                <Row
+                  key={id ?? "self"}
+                  onPress={() => setViewingAs(id)}
+                  accessibilityLabel={ward ? personLabel(ward.person) : t("viewingAs.self")}
+                  last={index === actingWards.length}
+                  testID={`viewing-as-${id ?? "self"}`}
+                >
+                  <Body style={{ fontWeight: selected ? "700" : "400" }}>
+                    {ward ? personLabel(ward.person) : t("viewingAs.self")}
+                    {selected ? ` · ${t("mobile.selected")}` : ""}
+                  </Body>
+                </Row>
+              );
+            })}
+          </>
+        ) : null}
+      </Links>
 
       {myClubs.length === 0 ? (
         <Section title={t("onboarding.title")}>
@@ -184,7 +212,7 @@ export default function Home() {
           />
         </Section>
       ) : (
-        <Section title={t("home.myClubs")}>
+        <Section title={t("mobile.clubs")} testID="more-clubs">
           {myClubs.map((entry, index) => {
             const selected = current?.club.id === entry.club.id;
             return (
@@ -224,12 +252,15 @@ export default function Home() {
           <EmptyState title={t("home.noGroups")} />
         ) : (
           (groups.data?.groups ?? []).map((entry, index, all) => (
-            <Row key={entry.group.id} last={index === all.length - 1}>
-              <Link href={`/groups/${entry.group.id}`} testID={`group-${entry.group.id}`}>
-                <Body style={{ color: theme.colors.accent, fontWeight: "600" }}>
-                  {entry.group.name}
-                </Body>
-              </Link>
+            <Row
+              key={entry.group.id}
+              onPress={() => router.push(`/groups/${entry.group.id}`)}
+              last={index === all.length - 1}
+              testID={`group-${entry.group.id}`}
+            >
+              <Body style={{ color: theme.colors.accent, fontWeight: "600" }}>
+                {entry.group.name}
+              </Body>
               <Muted>{`${t(enumKey("kinds", entry.group.kind))} · ${entry.club.name}`}</Muted>
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: theme.space(1) }}>
                 {entry.functions.map((fn) => (
@@ -254,12 +285,14 @@ export default function Home() {
               <EmptyState title={t("home.noWardGroups")} />
             ) : (
               ward.groups.map((entry, index) => (
-                <Row key={entry.group.id} last={index === ward.groups.length - 1}>
-                  <Link href={`/groups/${entry.group.id}`}>
-                    <Body style={{ color: theme.colors.accent, fontWeight: "600" }}>
-                      {entry.group.name}
-                    </Body>
-                  </Link>
+                <Row
+                  key={entry.group.id}
+                  onPress={() => router.push(`/groups/${entry.group.id}`)}
+                  last={index === ward.groups.length - 1}
+                >
+                  <Body style={{ color: theme.colors.accent, fontWeight: "600" }}>
+                    {entry.group.name}
+                  </Body>
                   <Muted>{entry.club.name}</Muted>
                 </Row>
               ))
@@ -267,6 +300,7 @@ export default function Home() {
           </Section>
         );
       })}
+      <HelpLink />
     </Screen>
   );
 }

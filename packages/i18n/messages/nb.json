@@ -665,6 +665,21 @@
       "codeHint": "Skriv bare koder fra testserveren her. Har du en kode til den ekte klubben din, går du tilbake først.",
       "stoppedTitle": "Appen kan ikke vise testserveren akkurat nå",
       "stoppedBody": "Noe på testserveren får appen til å stoppe. Trykk på «Tilbake» i den oransje linjen."
+    },
+    "easier": {
+      "manage": "{team, select, yes {Administrer laget} other {Administrer gruppen}}",
+      "manageActivity": "Administrer aktiviteten",
+      "toDo": "Å gjøre",
+      "myFamily": "Min familie",
+      "feesMoved": "Finnes nå under Mer.",
+      "help": "Hjelp med denne siden",
+      "done": {
+        "sendsFirst": "Når du trykker på Ferdig, sendes de siste markeringene dine først. Deretter får foreldrene vite om et barn ikke kom, eller kom likevel.",
+        "sending": "Sender markeringene…",
+        "notSent": "Ikke alle markeringene er sendt ennå. Ingen foreldre har fått vite noe. Prøv igjen om en stund.",
+        "refused": "En markering ble ikke godtatt. Les hvorfor nederst, og sjekk listen. Så kan du trykke på Ferdig.",
+        "failed": "Oppmøtet kunne ikke fullføres"
+      }
     }
   },
   "email": {

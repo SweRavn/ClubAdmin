@@ -168,6 +168,18 @@ export function flushAttendance(client: QueryClient, activityId: string, settlin
   setWaiting(client, activityId, rest);
 }
 
+/** Whether marks of an activity wait on the phone, and whether some are on their way. */
+export function activityMarks(client: QueryClient, activityId: string) {
+  return {
+    waiting: waitingIn(client)[activityId] !== undefined,
+    sending: client
+      .getMutationCache()
+      .findAll({ mutationKey: OUTBOX_KEY, exact: true, status: "pending" })
+      .map((m) => m.state.variables as AttendanceWrite)
+      .some((w) => w.kind === "attendance" && w.activityId === activityId),
+  };
+}
+
 /** Every activity's marks: leaving the app, coming back to it, coverage again. */
 export function flushAllAttendance(client: QueryClient): void {
   for (const activityId of Object.keys(waitingIn(client))) flushAttendance(client, activityId);
@@ -235,8 +247,17 @@ export async function applyAttendance(
     });
   // An answer already on its way would undo this.
   await client.cancelQueries({ queryKey: ["attendance", activityId] });
+  // Who is told when the leader presses "Klar" follows the marks.
+  const { absenceNotices } = result.attendance;
   client.setQueriesData<Attendance>({ queryKey: ["attendance", activityId] }, (old) =>
-    old ? { ...old, participants: merge(old.participants), leaders: merge(old.leaders) } : old,
+    old
+      ? {
+          ...old,
+          participants: merge(old.participants),
+          leaders: merge(old.leaders),
+          ...(absenceNotices ? { absenceNotices } : {}),
+        }
+      : old,
   );
   const older = result.stale ?? [];
   if (older.length > 0)

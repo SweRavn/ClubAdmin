@@ -665,6 +665,21 @@
       "codeHint": "Skriv bara koder från testservern här. Har du en kod till din riktiga förening går du tillbaka först.",
       "stoppedTitle": "Appen kan inte visa testservern just nu",
       "stoppedBody": "Något på testservern gör att appen stannar. Tryck på ”Tillbaka” i den orange raden."
+    },
+    "easier": {
+      "manage": "{team, select, yes {Hantera laget} other {Hantera gruppen}}",
+      "manageActivity": "Hantera aktiviteten",
+      "toDo": "Att göra",
+      "myFamily": "Min familj",
+      "feesMoved": "Finns nu under Mer.",
+      "help": "Hjälp med den här sidan",
+      "done": {
+        "sendsFirst": "När du trycker på Klar skickas dina senaste markeringar först. Sedan får föräldrarna veta om ett barn inte kom, eller kom ändå.",
+        "sending": "Skickar markeringarna…",
+        "notSent": "Alla markeringar har inte skickats än. Ingen förälder har fått veta något. Försök igen om en stund.",
+        "refused": "En markering togs inte emot. Läs varför längst ner och kontrollera listan. Sedan kan du trycka på Klar.",
+        "failed": "Det gick inte att bli klar med närvaron"
+      }
     }
   },
   "email": {

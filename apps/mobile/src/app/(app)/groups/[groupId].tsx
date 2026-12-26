@@ -8,7 +8,8 @@
 // "Ny kanal" (each shown only to those who may). Since P3.20 a section
 // lists the groups below it and a collection its groups; neither has
 // activities of its own, and a reached member sees the section's chat and
-// announcements but not its roster.
+// announcements but not its roster. Since P3.34 at most three buttons come
+// before the coming activities; the rest is folded under "Hantera laget".
 
 import { ApiError } from "@laganda/api-client";
 import { activityName, enumKey, profileWord } from "@laganda/i18n";
@@ -22,6 +23,7 @@ import { usePrefetchCashDesk } from "../../../api/cash-desks.ts";
 import { useTeamForms } from "../../../api/match-rules.ts";
 import {
   type RosterEntry,
+  useActivityDefaults,
   useCarpoolSummaries,
   useClubGroups,
   useCollection,
@@ -57,6 +59,7 @@ import {
   Screen,
   Section,
 } from "../../../components/ui.tsx";
+import { WriteToLeaders } from "../../../components/write-to-leaders.tsx";
 import { useTheme } from "../../../theme.ts";
 import NotFound from "../../+not-found.tsx";
 
@@ -102,6 +105,8 @@ function Group({ groupId }: { groupId: string }) {
   usePrefetchCashDesk(group.data?.clubId, groupId, group.data?.canReadCashDesk === true);
   // P3.10: "Budget" too.
   usePrefetchBudget(groupId, group.data?.canReadBudget === true);
+  // The kind "Ny aktivitet" begins with, so that the form opens at once.
+  useActivityDefaults(groupId, calendar.data?.canManage === true);
   const entries: RosterEntry[] = roster.data?.pages.flatMap((page) => page.items) ?? [];
   const showsProtected =
     entries.some((e) => e.person.protected) || (group.data?.owners ?? []).some((p) => p.protected);
@@ -150,7 +155,8 @@ function Group({ groupId }: { groupId: string }) {
     withValues(profile?.fields ?? [], "group", group.data.fieldValues),
   );
   const canManage = calendar.data?.canManage === true;
-  const leaderActions = [
+  // In sight, before what comes next (P3.34 A6): at most three, with "Skriv till ledarna".
+  const firstActions = [
     canManage
       ? {
           label: t("activities.newTitle"),
@@ -165,6 +171,16 @@ function Group({ groupId }: { groupId: string }) {
           testID: "group-attendance",
         }
       : null,
+    mayPost
+      ? {
+          label: t("mobile.newAnnouncement"),
+          href: `/announcements/new?clubId=${clubId}&groupId=${groupId}`,
+          testID: "group-new-announcement",
+        }
+      : null,
+  ].filter((a) => a !== null);
+  // The rest, folded under "Hantera laget".
+  const manageActions = [
     // Roles in the group (P3.2): for those who manage its members.
     holds(permissions.data, "group.members.manage", groupId)
       ? {
@@ -250,13 +266,6 @@ function Group({ groupId }: { groupId: string }) {
           testID: "group-dietary",
         }
       : null,
-    mayPost
-      ? {
-          label: t("mobile.newAnnouncement"),
-          href: `/announcements/new?clubId=${clubId}&groupId=${groupId}`,
-          testID: "group-new-announcement",
-        }
-      : null,
     chats.data?.canCreate
       ? {
           label: t("chat.newChannel"),
@@ -264,7 +273,15 @@ function Group({ groupId }: { groupId: string }) {
           testID: "group-new-channel",
         }
       : null,
+    group.data.canGiveBadges
+      ? {
+          label: t("badges.title"),
+          href: `/group-badges/${groupId}`,
+          testID: "group-badges",
+        }
+      : null,
   ].filter((a) => a !== null);
+  const writeToLeaders = <WriteToLeaders clubId={clubId} groupId={groupId} />;
   const memberLines = (entry: RosterEntry) =>
     detailLines(withValues(memberFields, "member", entry.fieldValues)).map(
       (d) => `${d.label}: ${d.text}`,
@@ -316,19 +333,18 @@ function Group({ groupId }: { groupId: string }) {
         <Muted key={d.key}>{`${d.label}: ${d.text}`}</Muted>
       ))}
       <DataAge updatedAt={roster.dataUpdatedAt || group.dataUpdatedAt} />
-      {leaderActions.length > 0 ? (
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: theme.space(2) }}>
-          {leaderActions.map((a) => (
-            <Button
-              key={a.testID}
-              kind="secondary"
-              label={a.label}
-              onPress={() => router.push(a.href)}
-              testID={a.testID}
-            />
-          ))}
-        </View>
-      ) : null}
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: theme.space(2) }}>
+        {firstActions.map((a) => (
+          <Button
+            key={a.testID}
+            kind="secondary"
+            label={a.label}
+            onPress={() => router.push(a.href)}
+            testID={a.testID}
+          />
+        ))}
+        {firstActions.length < 3 ? writeToLeaders : null}
+      </View>
       {coming.length > 0 ? (
         <Section title={t("mobile.coming")}>
           {coming.slice(0, 8).map((a, index, list) => (
@@ -358,6 +374,27 @@ function Group({ groupId }: { groupId: string }) {
                 settings={carpoolDefaults}
                 returnPlace={a.location?.name ?? a.locationText}
               />
+            </Row>
+          ))}
+        </Section>
+      ) : null}
+      {manageActions.length > 0 ? (
+        <Section
+          title={t("mobile.easier.manage", { team: kind === "team" ? "yes" : "no" })}
+          collapsible
+          initiallyCollapsed
+          summary={String(manageActions.length)}
+          testID="group-manage"
+        >
+          {manageActions.map((a, index) => (
+            <Row
+              key={a.testID}
+              onPress={() => router.push(a.href)}
+              accessibilityLabel={a.label}
+              last={index === manageActions.length - 1}
+              testID={a.testID}
+            >
+              <Body>{a.label}</Body>
             </Row>
           ))}
         </Section>
@@ -473,14 +510,6 @@ function Group({ groupId }: { groupId: string }) {
           testID="group-rules"
         />
       ) : null}
-      {group.data?.canGiveBadges ? (
-        <Button
-          kind="secondary"
-          label={t("badges.title")}
-          onPress={() => router.push(`/group-badges/${groupId}`)}
-          testID="group-badges"
-        />
-      ) : null}
       {rosterHidden ? (
         <Section title={t("group.members")}>
           <Muted style={{ paddingVertical: theme.space(2) }} testID="roster-hidden">
@@ -506,6 +535,7 @@ function Group({ groupId }: { groupId: string }) {
               leaders.map((entry, index, list) => renderEntry(entry, index, list, true))
             )}
           </Section>
+          {firstActions.length < 3 ? null : writeToLeaders}
           <Section title={word("member") ?? t("group.members")}>
             <Muted style={{ paddingTop: theme.space(2) }}>
               {t("group.memberCount", { count: total })}

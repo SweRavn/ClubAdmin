@@ -665,6 +665,21 @@
       "codeHint": "Only enter codes from the test server here. If you have a code for your real club, go back first.",
       "stoppedTitle": "The app cannot show the test server right now",
       "stoppedBody": "Something on the test server makes the app stop. Press “Back” in the orange line."
+    },
+    "easier": {
+      "manage": "{team, select, yes {Manage the team} other {Manage the group}}",
+      "manageActivity": "Manage the activity",
+      "toDo": "To do",
+      "myFamily": "My family",
+      "feesMoved": "Now under More.",
+      "help": "Help with this page",
+      "done": {
+        "sendsFirst": "When you press Done, your latest marks are sent first. Then the parents are told if a child did not come, or came after all.",
+        "sending": "Sending the marks…",
+        "notSent": "Not all marks have been sent yet. No parent has been told anything. Try again in a while.",
+        "refused": "A mark was not accepted. Read why at the bottom and check the list. Then you can press Done.",
+        "failed": "The attendance could not be finished"
+      }
     }
   },
   "email": {

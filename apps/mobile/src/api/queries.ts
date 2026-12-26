@@ -1576,6 +1576,41 @@ function useActivityRefresh() {
   };
 }
 
+export type ActivityDefaults = Schemas["ActivityDefaults"];
+/** The kind a new activity of the group begins with (P3.33 B5); an older server has none. */
+export function useActivityDefaults(groupId: string, enabled = true) {
+  const { api, personId } = useSession();
+  const scope = useScope();
+  return useQuery({
+    queryKey: ["group", groupId, "activityDefaults", ...scope],
+    queryFn: async () =>
+      data(
+        await api.GET("/api/v1/groups/{groupId}/activity-defaults", {
+          params: { path: { groupId } },
+        }),
+      ),
+    enabled: enabled && personId !== null,
+  });
+}
+
+/** How many are told if the activity is cancelled now (P3.33): asked for each time, never kept. */
+export function useCancellation(activityId: string, enabled: boolean) {
+  const { api } = useSession();
+  const scope = useScope();
+  return useQuery({
+    queryKey: ["activity", activityId, "cancellation", ...scope],
+    queryFn: async () =>
+      data(
+        await api.GET("/api/v1/activities/{activityId}/cancellation", {
+          params: { path: { activityId } },
+        }),
+      ),
+    enabled,
+    staleTime: 0,
+    gcTime: 0,
+  });
+}
+
 export function useCreateActivity(groupId: string) {
   const { api } = useSession();
   const refresh = useActivityRefresh();

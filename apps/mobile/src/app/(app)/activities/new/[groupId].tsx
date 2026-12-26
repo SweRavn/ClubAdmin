@@ -8,6 +8,7 @@ import { useMemo } from "react";
 import { useTranslations } from "use-intl";
 
 import {
+  useActivityDefaults,
   useClub,
   useCreateActivity,
   useGroup,
@@ -15,9 +16,10 @@ import {
   useGroupMembers,
   useLocations,
 } from "../../../../api/queries.ts";
-import { ActivityForm, useKindTitles } from "../../../../components/activity-form.tsx";
-import { newActivityValues } from "../../../../components/activity-logic.ts";
+import { ActivityForm, useKindTitles, useOwnKinds } from "../../../../components/activity-form.tsx";
+import { newActivityValues, startKind } from "../../../../components/activity-logic.ts";
 import { ErrorView } from "../../../../components/error-view.tsx";
+import { HelpButton } from "../../../../components/help.tsx";
 import { useProtectScreen } from "../../../../components/protect-screen.ts";
 import { useIdParam } from "../../../../components/route-id.ts";
 import { EmptyState, Loading, Muted, Screen } from "../../../../components/ui.tsx";
@@ -37,6 +39,9 @@ function NewActivity({ groupId }: { groupId: string }) {
   const club = useClub(group.data?.clubId ?? "");
   const locations = useLocations(group.data?.clubId);
   const members = useGroupMembers(groupId);
+  // The group's screen has fetched it; without coverage, or a server without it: training.
+  const defaults = useActivityDefaults(groupId);
+  const ownKinds = useOwnKinds(group.data?.profile?.kinds);
   const create = useCreateActivity(groupId);
   // The players to call up; leaders take part anyway (as the web, P2.7e).
   const players = useMemo(
@@ -49,7 +54,9 @@ function NewActivity({ groupId }: { groupId: string }) {
   );
   const zone = club.data?.timeZone;
   // The form keeps its first values (ActivityForm's state); later renders keep what was typed.
-  const initial = zone ? newActivityValues(new Date(), zone, titles) : null;
+  const initial = zone
+    ? newActivityValues(new Date(), zone, titles, startKind(defaults.data, ownKinds))
+    : null;
 
   if (group.isError) {
     return (
@@ -58,7 +65,14 @@ function NewActivity({ groupId }: { groupId: string }) {
       </Screen>
     );
   }
-  if (!group.data || !calendar.data || !initial || !zone || members.isPending) {
+  if (
+    !group.data ||
+    !calendar.data ||
+    !initial ||
+    !zone ||
+    members.isPending ||
+    defaults.isLoading
+  ) {
     return <Loading label={t("common.loading")} />;
   }
   if (!calendar.data.canManage) {
@@ -70,7 +84,12 @@ function NewActivity({ groupId }: { groupId: string }) {
   }
   return (
     <Screen testID="new-activity-screen">
-      <Stack.Screen options={{ title: t("activities.newTitle") }} />
+      <Stack.Screen
+        options={{
+          title: t("activities.newTitle"),
+          headerRight: () => <HelpButton page="plan-activity" />,
+        }}
+      />
       <Muted>{group.data.name}</Muted>
       <ActivityForm
         initial={initial}

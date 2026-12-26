@@ -1,6 +1,6 @@
 # A team cash desk's contribution paid in the app (P3.8): SVK F2017 asked
 # the families for "Cup i Göteborg" (300 kr); Maja's share, paid by Erik, is
-# open and overdue. Erik opens Settings → My payments, where it is titled
+# open and overdue. Erik opens More → Fees and payments, where it is titled
 # "Lagkassa F2017: Cup i Göteborg", and pays it with the fake provider (no
 # real money). The screen shows the receipt.
 appId: ${APP_ID}
@@ -10,8 +10,7 @@ name: Pay a cash desk contribution
     file: subflows/login-as.yaml
     env:
       PERSONA: 0199a000-0000-7000-8000-000000000005
-- tapOn:
-    id: "open-settings"
+# On the Mer tab, under "Min familj" (P3.34).
 - scrollUntilVisible:
     element:
       id: "open-payments"

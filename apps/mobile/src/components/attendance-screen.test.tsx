@@ -9,13 +9,14 @@ import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { IntlProvider } from "use-intl";
 
-import { SEND_AFTER_MS } from "../api/attendance-outbox.ts";
+import { RETRY_AFTER_MS, SEND_AFTER_MS } from "../api/attendance-outbox.ts";
 import { registerOutbox } from "../api/outbox.ts";
 import AttendanceScreen from "../app/(app)/attendance/[activityId].tsx";
 
 const mockActivity = "0199d2a0-0000-7000-8000-00000000000a";
 let mockSheet: Record<string, unknown>;
 let mockIds = 0;
+const mockPOST = jest.fn();
 jest.mock("expo-crypto", () => ({ randomUUID: () => `key-${++mockIds}` }));
 jest.mock("expo-router", () => {
   const { useEffect } = jest.requireActual<{
@@ -28,7 +29,7 @@ jest.mock("expo-router", () => {
   };
 });
 jest.mock("../state/session.tsx", () => ({
-  useSession: () => ({ personId: "me", viewingAs: null, api: {} }),
+  useSession: () => ({ personId: "me", viewingAs: null, api: { POST: mockPOST } }),
 }));
 jest.mock("./protect-screen.ts", () => ({ useProtectScreen: () => undefined }));
 jest.mock("../app/+not-found.tsx", () => ({ __esModule: true, default: () => null }));
@@ -106,6 +107,7 @@ const sentMarks = (call: number) =>
 beforeEach(() => {
   jest.useFakeTimers();
   PUT.mockReset().mockResolvedValue({ data: {} });
+  mockPOST.mockReset().mockResolvedValue({ data: { attendance: {}, told: 2, arrived: 0 } });
   mockSheet = sheetOf();
   client = new QueryClient({ defaultOptions: { mutations: { gcTime: Infinity } } });
   registerOutbox(client, { PUT } as unknown as ApiClient);
@@ -254,5 +256,158 @@ describe("AttendanceScreen", () => {
       correctedReason: "Kom sent",
     });
     expect(sentMarks(0).marks).toHaveLength(1);
+  });
+});
+
+describe("Klar", () => {
+  const absence = { open: true, toTell: 2, toCorrect: 0, told: 1, notReached: ["Cleo"] };
+  const refusal = (status: number, detail: string) =>
+    new ApiError(status, { type: "about:blank", title: "", status, detail } as never, undefined);
+  const disabled = () =>
+    (screen.getByTestId("attendance-done").props.accessibilityState as { disabled: boolean })
+      .disabled;
+
+  it("is only there when the server says that the club tells parents", () => {
+    show();
+    expect(screen.queryByTestId("attendance-done")).toBeNull();
+    screen.unmount();
+    mockSheet = sheetOf({ absenceNotices: absence, canRecord: false, canCorrect: true });
+    show();
+    expect(screen.queryByTestId("attendance-done")).toBeNull();
+    screen.unmount();
+    mockSheet = sheetOf({ absenceNotices: { ...absence, open: false } });
+    show();
+    expect(screen.getByTestId("attendance-done-closed")).toBeTruthy();
+    expect(screen.queryByTestId("attendance-done")).toBeNull();
+  });
+
+  it("says what it does first, and is never pressed by itself", async () => {
+    mockSheet = sheetOf({ absenceNotices: absence });
+    show();
+    expect(
+      screen.getByText(/^När du trycker på Klar får föräldrarna till 2 barn veta.*redan fått veta/),
+    ).toBeTruthy();
+    expect(screen.getByText(/^4 personer är inte markerade/)).toBeTruthy();
+    expect(screen.getByText(/^De här kom inte, och ingen förälder får besked/)).toBeTruthy();
+    await press("mark-absent-Didrik");
+    expect(screen.getByText(/skickas dina senaste markeringar först/)).toBeTruthy();
+    await untilSent();
+    screen.unmount();
+    await untilSent();
+    expect(PUT).toHaveBeenCalledTimes(1);
+    expect(mockPOST).not.toHaveBeenCalled();
+  });
+
+  it("sends the marks first and tells after, once for two taps", async () => {
+    mockSheet = sheetOf({ absenceNotices: absence });
+    let answer: (value: unknown) => void = () => undefined;
+    PUT.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    show();
+    await press("mark-absent-Didrik");
+    fireEvent.press(screen.getByTestId("attendance-done"));
+    fireEvent.press(screen.getByTestId("attendance-done"));
+    await wait(0);
+    expect(PUT).toHaveBeenCalledTimes(1);
+    expect(mockPOST).not.toHaveBeenCalled();
+    expect(disabled()).toBe(true);
+    mockSheet = sheetOf({ absenceNotices: { ...absence, toTell: 0, told: 3 } });
+    answer({ data: {} });
+    await wait(0);
+    expect(mockPOST).toHaveBeenCalledTimes(1);
+    expect(mockPOST).toHaveBeenCalledWith("/api/v1/activities/{activityId}/attendance/done", {
+      params: { path: { activityId: mockActivity } },
+    });
+    expect(screen.getByText(/^Klart\. Föräldrarna till 2 barn/)).toBeTruthy();
+  });
+
+  it("sends what is tapped while the marks are on their way before it tells", async () => {
+    mockSheet = sheetOf({ absenceNotices: absence });
+    let answer: (value: unknown) => void = () => undefined;
+    PUT.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    const order: string[] = [];
+    PUT.mockImplementation(() => {
+      order.push("marks");
+      return Promise.resolve({ data: {} });
+    });
+    mockPOST.mockImplementation(() => {
+      order.push("done");
+      return Promise.resolve({ data: { attendance: {}, told: 0, arrived: 1 } });
+    });
+    show();
+    await press("mark-absent-Didrik");
+    await press("attendance-done");
+    await press("mark-present-Didrik");
+    answer({ data: {} });
+    await wait(0);
+    expect(order).toEqual(["marks", "done"]);
+    expect(PUT).toHaveBeenCalledTimes(2);
+  });
+
+  it("tells nobody when a mark did not get through, and says so", async () => {
+    mockSheet = sheetOf({ absenceNotices: absence });
+    PUT.mockRejectedValue(refusal(429, "rate_limited"));
+    show();
+    await press("mark-absent-Didrik");
+    await press("attendance-done");
+    await wait(30_000);
+    expect(screen.getByTestId("attendance-done-not-sent")).toBeTruthy();
+    // Sent later, by itself: still nobody is told.
+    PUT.mockResolvedValue({ data: {} });
+    await wait(RETRY_AFTER_MS + 100);
+    expect(screen.queryByTestId("attendance-state-phone")).toBeNull();
+    expect(mockPOST).not.toHaveBeenCalled();
+    expect(disabled()).toBe(false);
+  });
+
+  it("is stopped by a refused mark until the leader has seen it", async () => {
+    mockSheet = sheetOf({ absenceNotices: absence });
+    PUT.mockRejectedValue(refusal(403, "attendance_locked"));
+    show();
+    await press("mark-absent-Didrik");
+    await press("attendance-done");
+    await wait(100);
+    expect(mockPOST).not.toHaveBeenCalled();
+    expect(screen.getByTestId("attendance-done-refused")).toBeTruthy();
+    expect(disabled()).toBe(true);
+    await press("attendance-refused-dismiss");
+    expect(disabled()).toBe(false);
+  });
+
+  it("needs a connection, and is not queued", async () => {
+    mockSheet = sheetOf({ absenceNotices: absence });
+    onlineManager.setOnline(false);
+    show();
+    expect(screen.getByTestId("attendance-done-offline")).toBeTruthy();
+    expect(disabled()).toBe(true);
+    await press("attendance-done");
+    await act(async () => {
+      onlineManager.setOnline(true);
+      await jest.advanceTimersByTimeAsync(60_000);
+    });
+    expect(mockPOST).not.toHaveBeenCalled();
+  });
+
+  it("tells nobody when the connection goes while the marks are sent", async () => {
+    mockSheet = sheetOf({ absenceNotices: absence });
+    PUT.mockReturnValue(new Promise(() => undefined));
+    show();
+    await press("mark-absent-Didrik");
+    await press("attendance-done");
+    await act(async () => {
+      onlineManager.setOnline(false);
+      await jest.advanceTimersByTimeAsync(0);
+    });
+    expect(screen.getByTestId("attendance-done-not-sent")).toBeTruthy();
+    expect(mockPOST).not.toHaveBeenCalled();
+  });
+
+  it("says why when the server says no", async () => {
+    mockSheet = sheetOf({ absenceNotices: absence });
+    mockPOST.mockRejectedValue(refusal(409, "absence_notices_off"));
+    show();
+    await press("attendance-done");
+    expect(screen.getByTestId("form-error")).toBeTruthy();
+    expect(screen.queryByText("Det gick inte. Försök igen.")).toBeNull();
+    expect(disabled()).toBe(false);
   });
 });
