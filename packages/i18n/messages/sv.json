@@ -1451,7 +1451,15 @@
     "account_kind_unknown": "Numret säger inte vilken typ av konto det är. Välj typ.",
     "project_invalid": "Välj ett av föreningens aktiva projekt.",
     "cost_centre_invalid": "Välj ett av föreningens aktiva kostnadsställen.",
-    "claim_booked": "Utlägget är redan bokfört. Gör en verifikation som flyttar kostnaden i stället."
+    "claim_booked": "Utlägget är redan bokfört. Gör en verifikation som flyttar kostnaden i stället.",
+    "platform_message_sent": "Meddelandet är redan skickat och går inte att ändra.",
+    "platform_message_changed": "Texten eller mottagarna har ändrats. Läs igenom igen och skicka sedan.",
+    "platform_message_not_counted": "Mottagarna räknas fortfarande. Vänta en stund.",
+    "platform_message_nobody": "Ingen får meddelandet. Välj minst en förening som har någon ansvarig.",
+    "platform_message_language_missing": "En text saknas på ett språk som någon av mottagarna har.",
+    "platform_message_members_only_if_concerned": "Kryssa i att det handlar om något som rör medlemmarna, eller skicka bara till de ansvariga.",
+    "platform_message_other_operator": "En annan operatör måste godkänna meddelandet.",
+    "platform_message_unfinished": "Texten har kvar något från mallen inom hakparenteser. Skriv klart eller ta bort det."
   },
   "memberExport": {
     "columns": {
@@ -2992,7 +3000,28 @@
         "title": "”{title}” visas igen",
         "body": "Den som driver {product} har ändrat sig. Den delas på samma sätt som förut. {club}"
       }
-    }
+    },
+    "platform": {
+      "message": {
+        "security": {
+          "title": "Viktigt om säkerheten i {product}",
+          "body": "{title}. Läs och bekräfta att du har läst."
+        },
+        "reminder": {
+          "title": "Påminnelse: bekräfta att du har läst",
+          "body": "{title}. Ingen i {club} har bekräftat än."
+        },
+        "operations": {
+          "title": "Om driften av {product}",
+          "body": "{title}"
+        },
+        "news": {
+          "title": "Nyheter om {product}",
+          "body": "{title}"
+        }
+      }
+    },
+    "platformMessageConfirm": "Öppna meddelandet och bekräfta att du har läst det. Räcker att en ansvarig i föreningen gör det."
   },
   "notifyCategories": {
     "schedule": "Schemat",
@@ -3010,7 +3039,8 @@
     "carpool": "Samåkning",
     "duties": "Arbetspass",
     "club": "Från föreningen",
-    "website": "Webbplatsen"
+    "website": "Webbplatsen",
+    "platform_news": "Nyheter om {product}"
   },
   "notifications": {
     "title": "Notiser",
@@ -4134,7 +4164,14 @@
       "job_dropped": "{actor} tog bort jobb som hade misslyckats",
       "notification_retried": "{actor} skickade om meddelanden som inte kom fram",
       "platform_operator_changed": "{actor} ändrade vad en operatör får göra",
-      "platform_operator_ended": "{actor} avslutade en operatörs uppdrag"
+      "platform_operator_ended": "{actor} avslutade en operatörs uppdrag",
+      "platform_message_drafted": "{actor} skrev ett meddelande till föreningarna",
+      "platform_message_changed": "{actor} ändrade ett meddelande till föreningarna",
+      "platform_message_deleted": "{actor} tog bort ett utkast till föreningarna",
+      "platform_message_approval_requested": "{actor} bad en annan operatör godkänna ett meddelande till medlemmarna",
+      "platform_message_sent": "{actor} skickade ett meddelande till föreningarna",
+      "platform_message_received": "Föreningen fick ett meddelande från driften",
+      "platform_message_confirmed": "{actor} bekräftade ett meddelande från driften"
     },
     "explanation": "Driftens förklaring: {text}"
   },
@@ -10635,7 +10672,9 @@
       "database": "Vad som kostar mest i databasen. Frågorna visas utan värden.",
       "hosting": "Namnet, länken och logotypen visas längst ner på alla sidor. Tomma fält visas inte.",
       "operators": "Vilka som sköter driften och vad var och en får göra. Ge ingen mer än hen behöver.",
-      "log": "Allt operatörer har gjort och varför. Loggen går inte att ändra."
+      "log": "Allt operatörer har gjort och varför. Loggen går inte att ändra.",
+      "messages": "Skriv till dem som är ansvariga i föreningarna. Du ser hur många som har läst, aldrig vilka.",
+      "message": "Allt som skickas går till riktiga personer. Läs förhandsvisningen innan du skickar."
     }
   },
   "budgets": {
@@ -11765,6 +11804,14 @@
       "opsLog": {
         "title": "Vad operatörerna har gjort",
         "words": "operatör logg historik"
+      },
+      "opsMessages": {
+        "title": "Meddelanden till föreningarna",
+        "words": "operatör drift utskick incident säkerhet bekräftelse"
+      },
+      "opsMessageNew": {
+        "title": "Skriv till föreningarna",
+        "words": "operatör drift utskick incident nyhet"
       }
     }
   },
@@ -11891,7 +11938,8 @@
         "maintenance": "Drift",
         "automations": "Automatiseringar och källor",
         "content": "Delat innehåll",
-        "operators": "Operatörer"
+        "operators": "Operatörer",
+        "messages": "Utskick"
       },
       "links": {
         "clubs": "Alla föreningar",
@@ -11911,7 +11959,8 @@
         "operators": "Vem får göra vad",
         "log": "Det här har gjorts",
         "overview": "Läget nu",
-        "hosting": "Vem som driver tjänsten"
+        "hosting": "Vem som driver tjänsten",
+        "messages": "Meddelanden till föreningarna"
       }
     },
     "reason": {
@@ -11941,7 +11990,9 @@
       "disk": "Disken börjar bli full",
       "status_old": "Siffrorna är gamla: bakgrundsjobben verkar stå still",
       "invoices_overdue": "{count, plural, one {# förfallen faktura} other {# förfallna fakturor}}",
-      "payments_failed": "{count, plural, one {# kortbetalning} other {# kortbetalningar}} har misslyckats"
+      "payments_failed": "{count, plural, one {# kortbetalning} other {# kortbetalningar}} har misslyckats",
+      "messages_to_approve": "{count, plural, one {# meddelande} other {# meddelanden}} till medlemmarna att godkänna",
+      "messages_unconfirmed": "{count, plural, one {# förening} other {# föreningar}} har inte bekräftat ett säkerhetsmeddelande"
     },
     "fine": {
       "creation_requests": "nya föreningar",
@@ -11958,7 +12009,9 @@
       "disk": "disken",
       "status_old": "bakgrundsjobben",
       "invoices_overdue": "fakturor",
-      "payments_failed": "kortbetalningar"
+      "payments_failed": "kortbetalningar",
+      "messages_to_approve": "meddelanden att godkänna",
+      "messages_unconfirmed": "bekräftelser från föreningarna"
     },
     "accessStates": {
       "active": "Öppen",
@@ -12017,7 +12070,8 @@
           "read_only": "Tillåt bara läsning",
           "suspended": "Stäng av föreningen"
         }
-      }
+      },
+      "unconfirmedMessages": "Obekräftade säkerhetsmeddelanden"
     },
     "requests": {
       "title": "Nya föreningar",
@@ -12176,7 +12230,7 @@
       "support": "Hjälpa en förening som själv har gett tillgång.",
       "clubs": "Godkänna nya föreningar, stänga av och öppna, bjuda in en föreningsansvarig, logga ut någon.",
       "billing": "Abonnemang, fakturor och betalningar.",
-      "messages": "Skriva till föreningarna. Sidorna för det finns inte än.",
+      "messages": "Skriva till föreningarna. Du ser hur många som har läst, aldrig vilka.",
       "maintenance": "Jobb, säkerhetskopior, databasen, automatiseringar och tillägg.",
       "operators": "Utse andra operatörer och se vad alla har gjort."
     },
@@ -12191,6 +12245,118 @@
     "explanation": {
       "label": "Förklaring till föreningen",
       "help": "De som är ansvariga i föreningen läser det här i föreningens logg. Skriv inga namn."
+    },
+    "messages": {
+      "title": "Meddelanden till föreningarna",
+      "new": "Skriv ett meddelande",
+      "newIncident": "Börja från mallen för en säkerhetsincident",
+      "empty": "Inget meddelande än.",
+      "untitled": "Utan rubrik",
+      "kinds": {
+        "security": "Säkerhet",
+        "operations": "Drift",
+        "news": "Nyheter"
+      },
+      "kindHelp": {
+        "security": "Går till alla ansvariga i föreningarna, också den som har stängt av notiser. De ombeds bekräfta, och får en påminnelse efter 24 timmar.",
+        "operations": "Planerade avbrott och annat om driften. Följer vars och ens inställningar.",
+        "news": "Följer vars och ens inställningar. Går att stänga av helt."
+      },
+      "statuses": {
+        "draft": "Utkast",
+        "awaiting_approval": "Väntar på godkännande",
+        "sending": "Skickas",
+        "sent": "Skickat"
+      },
+      "form": {
+        "kind": "Vad det handlar om",
+        "audience": "Till",
+        "managers": "Föreningsansvariga",
+        "members": "Alla medlemmar",
+        "membersHelp": "Bara för nyheter, och bara om det rör medlemmarna själva. Barnens vårdnadshavare får det också.",
+        "clubs": "Föreningar",
+        "all": "Alla föreningar",
+        "chosen": "Bara några, som du väljer i nästa steg",
+        "text": "Text på {language}",
+        "subject": "Rubrik",
+        "body": "Meddelande",
+        "bodyHelp": "**fet**, listor med - och länkar fungerar. Texten går att läsa direkt i mejlet. Skriv inga namn på medlemmar.",
+        "languageHelp": "Skriv på de språk som mottagarna har. Lämna de andra tomma.",
+        "create": "Spara utkastet",
+        "save": "Spara",
+        "remove": "Ta bort utkastet"
+      },
+      "chosen": {
+        "title": "Föreningar som får det",
+        "none": "Ingen förening är vald än.",
+        "search": "Sök en förening på namn",
+        "find": "Sök",
+        "add": "Lägg till",
+        "remove": "Ta bort {name}",
+        "noHits": "Ingen förening passar."
+      },
+      "who": {
+        "title": "Vem som får det",
+        "counting": "Mottagarna räknas …",
+        "count": "{people, plural, one {# person} other {# personer}} i {clubs, plural, one {# förening} other {# föreningar}}.",
+        "missing": "Text saknas på {languages}. Någon av mottagarna läser det språket.",
+        "nobody": "Ingen får meddelandet som det är nu."
+      },
+      "preview": "Så här blir det på {language}",
+      "from": "Rubriken i mejlet: {heading}: {title}",
+      "send": {
+        "title": "Skicka",
+        "intro": "Kontrollera texten ovanför och hur många det går till. Det går inte att ta tillbaka.",
+        "concerns": "Det här handlar om något som rör medlemmarna själva",
+        "needsApproval": "En annan operatör måste godkänna innan det skickas till medlemmarna.",
+        "send": "Skicka till {people, plural, one {# person} other {# personer}} i {clubs, plural, one {# förening} other {# föreningar}}",
+        "ask": "Be om godkännande",
+        "waiting": "Väntar på att en annan operatör godkänner. Ändrar du texten behöver du be om godkännande igen.",
+        "approve": "Godkänn och skicka till {people, plural, one {# person} other {# personer}} i {clubs, plural, one {# förening} other {# föreningar}}"
+      },
+      "result": {
+        "title": "Så har det gått",
+        "sending": "Skickat till {clubs, plural, one {# förening} other {# föreningar}} hittills.",
+        "sent": "Skickat {when} till {clubs, plural, one {# förening} other {# föreningar}}.",
+        "read": "{read} av {people} har läst det här i {product}. Den som bara läser mejlet räknas inte.",
+        "confirmed": "{confirmed} av {clubs} föreningar har bekräftat.",
+        "by": "Skickat av {operator}.",
+        "approvedBy": "Godkänt av {operator}."
+      },
+      "unconfirmed": {
+        "title": "Föreningar att ringa",
+        "intro": "Ingen ansvarig har bekräftat. Telefonnumren finns i den krypterade kontaktlistan, som bara öppnas med driftens egen nyckel.",
+        "none": "Alla föreningar har bekräftat.",
+        "club": "Förening",
+        "managers": "Ansvariga",
+        "read": "Har läst",
+        "reminded": "Påminda",
+        "notYet": "Inte än"
+      },
+      "contacts": {
+        "title": "Kontaktlistan om allt ligger nere",
+        "written": "Listan över föreningsansvariga skrevs senast {when}. Den är krypterad och går bara att öppna med driftens egen nyckel, aldrig härifrån.",
+        "never": "Listan över föreningsansvariga skrivs inte. Den kräver att servern har en krypterad reservkopia med driftens nyckel. Utan den finns inga telefonnummer att ringa om allt ligger nere."
+      },
+      "done": {
+        "saved": "Utkastet är sparat.",
+        "clubs": "Föreningarna är sparade.",
+        "deleted": "Utkastet är borttaget.",
+        "sending": "Meddelandet skickas nu.",
+        "awaiting_approval": "En annan operatör behöver godkänna meddelandet."
+      },
+      "incident": {
+        "title": "Säkerhetsincident i {product} [datum]",
+        "body": "[Datum och tid] upptäckte vi att [vad som har hänt, i en mening].\n\n**Vad det betyder för er förening:** [vilka uppgifter, hur många personer, vad vi inte vet än].\n\n**Vad vi har gjort:** [åtgärder].\n\n**Vad ni behöver göra:** Ni ansvarar för medlemmarnas personuppgifter. Ni kan behöva anmäla det här till Integritetsskyddsmyndigheten inom 72 timmar från att ni fick det här meddelandet. Vi hjälper er med uppgifterna. [Byta lösenord, informera medlemmar].\n\nVi skriver igen [datum och tid]. Frågor: [vem och hur]."
+      }
     }
+  },
+  "platformMessage": {
+    "title": "Meddelande från driften",
+    "from": "Från driften av {product}",
+    "confirmTitle": "Bekräfta att du har läst",
+    "confirmHelp": "Driften ser att föreningen har läst, inte vem i den. I föreningens egen logg står det vem som bekräftade.",
+    "confirm": "Jag har läst",
+    "confirmed": "Du bekräftade {when}."
   }
 }

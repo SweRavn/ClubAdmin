@@ -48,6 +48,9 @@ export function appRoute(link: string): string {
   // Automations (P3.18): a message from the club, and a club's automations.
   const message = /^\/me\/messages\/([0-9a-f-]{36})\/([0-9a-f-]{36})$/.exec(path);
   if (message) return `/messages/${message[1]}/${message[2]}`;
+  // A message from the operators (P3.26 part C).
+  const platform = /^\/me\/platform-messages\/([0-9a-f-]{36})$/.exec(path);
+  if (platform) return `/platform-messages/${platform[1]}`;
   if (/^\/clubs\/[0-9a-f-]{36}\/automations(\/[0-9a-f-]{36})?$/.test(path)) return path;
   return "/notifications";
 }

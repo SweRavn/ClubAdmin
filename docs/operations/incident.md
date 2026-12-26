@@ -31,7 +31,7 @@ Fill in and keep outside the server:
 | The police | A crime: intrusion, extortion, fraud | 114 14; 112 if it is happening and someone is in danger |
 | CERT-SE | Help and advice; tell them about attacks | cert@cert.se, 010-240 40 40 |
 | IMY | Personal data lost, changed or seen by the wrong person, unless a risk to people is unlikely: **within 72 hours** of finding out | the form on imy.se |
-| The clubs | As soon as their data is affected: they are responsible for it and make the report to IMY; you help them | email and phone; the template below |
+| The clubs | As soon as their data is affected: they are responsible for it and make the report to IMY; you help them | [as below](#telling-the-clubs) |
 
 Whether the Swedish cybersecurity act (2025:1506) applies, with its own
 deadlines for reporting, depends on who runs the service. Find out before
@@ -47,8 +47,36 @@ the first club joins.
    - the whole server: let only your own address through the provider's
      firewall. The snapshot, the vault and the audit stream stay.
 4. **Decide what it is** and follow the case below.
-5. **Tell the clubs** what you know, what you do not know and when they hear
-   from you next. Use another channel than Laganda.
+5. **[Tell the clubs](#telling-the-clubs)** what you know, what you do not know
+   and when they hear from you next.
+
+## Telling the clubs
+
+**The service works and you trust it:** `/ops/messages`, "Start from the
+template for a security incident" ("Börja från mallen för en
+säkerhetsincident"). Fill in the brackets in each language, read the preview
+and send it as *Security*. It reaches everyone who administers a club by
+email, notice and push, whatever they have turned off. The page shows which
+clubs have not confirmed; they are reminded after 24 hours. Call those that
+matter most without waiting for that.
+
+**The service is down, or somebody may still be in it:** use another channel.
+The names, email addresses and phone numbers of the clubs' managers are in the
+[vault](../../infra/backup/README.md#the-contact-list), written last night. On
+your own computer, with the vault reader's key in the environment:
+
+```sh
+pnpm ops:contact-list --identity laganda-vault-1.txt          # shows it, in no file
+pnpm ops:contact-list --identity laganda-vault-1.txt --run 20261223T034000Z
+```
+
+Write to them from an ordinary mailbox, everyone as a blind copy, and call.
+Somebody with a protected identity is on the list without details: reach them
+through another manager of the club.
+
+**Without a vault there is no such list.** Then keep the phone number of each
+club's contact in the password manager, by hand. `/ops/messages` says whether
+the list is written, and when.
 
 ## Cases
 
@@ -122,6 +150,8 @@ not, and what changes. An issue for each change (label `security`; use a
 private security advisory while the flaw is open). Send the clubs a summary.
 
 ## Template: to the clubs
+
+The console has the same text in Swedish, English and Norwegian.
 
 > **Subject: Security incident in {product}, {date}**
 >

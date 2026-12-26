@@ -222,6 +222,33 @@ Every run is in `ops.backup_runs` (kind `vault`). Restoring for real:
 `BACKUP_VAULT_RECIPIENTS`: the next run sends every file again for the new
 ones; keep the old private keys until the older runs have expired.
 
+### The contact list
+
+Every run also holds the clubs' managers with name, email address and phone
+number (`contacts.csv`), for the day the service is down and they must be
+told (ADR 0084). It goes straight from the database to `age`: never to a
+file, a log or the application. Only the database's superuser, which the
+sidecar uses, may run `ops.manager_contact_list()`; the API and the worker
+may not. Read it on your own computer, with the reader's key to the bucket:
+
+```sh
+pnpm ops:contact-list --identity laganda-vault-1.txt
+```
+
+It is shown, not saved. `ops:verify-vault` checks it but writes it nowhere
+either. Without Docker or this repository, with `rclone` and `age` (1.3 or
+later) and the bucket set up as the remote `vault`:
+
+```sh
+rclone lsf vault:<bucket>/laganda/runs                       # the runs, by time
+rclone cat vault:<bucket>/laganda/runs/<run>/contacts.csv.age | age -d -i laganda-vault-1.txt
+```
+
+People with a protected identity are listed without details (ADR 0022), and a
+club that nobody manages as "no manager". **Without the vault, or with no
+key, no list is written**; the first one after an update comes with the next
+night's run. `/ops/messages` says when the last one was written, or that none is.
+
 ## Audit stream
 
 Why and what: [`docs/operations/backup-restore.md`](../../docs/operations/backup-restore.md#audit-stream).

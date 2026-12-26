@@ -14,7 +14,7 @@ import { compose } from "./docker.ts";
 import { loadOpsEnv, required } from "./env.ts";
 import { checkObjectLock, LOCKED_BUCKETS, objectLockExitCode } from "./object-lock.ts";
 import { replayLedger, restoreInPlace } from "./restore.ts";
-import { verifyVault } from "./vault.ts";
+import { contactList, verifyVault } from "./vault.ts";
 import { formatChecks, verifyBackup } from "./verify.ts";
 
 const USAGE = `Usage: pnpm ops:<command> [options]
@@ -27,6 +27,9 @@ const USAGE = `Usage: pnpm ops:<command> [options]
                     read a run of the vault with the private key, restore it into a
                     temporary container and check it. On the operator's own machine:
                     never put the private key on the server
+  contact-list --identity <file> [--run <name>]
+                    the club managers' names, email addresses and phone numbers from
+                    the vault, printed and in no file. On the operator's own machine
   restore [--time <ISO time>] [--ledger-from <database URL>] [--no-backup] [--yes]
                     restore this installation's database in place (stops PostgreSQL)
   replay-ledger [--database-url <URL>] [--ledger-from <database URL>]
@@ -105,6 +108,12 @@ async function main(argv: string[]): Promise<number> {
         `\nVault ${result.ok ? "PASSED" : "FAILED"} (run ${result.label ?? "?"}, ${Math.round(result.durationMs / 1000)} s)\n${formatChecks(result.checks)}`,
       );
       return result.ok ? 0 : 1;
+    }
+    case "contact-list": {
+      const identity = option(args, "--identity");
+      if (!identity) throw new Error("--identity: the file with the private key");
+      const run = option(args, "--run");
+      return contactList(env, { identity, ...(run ? { run } : {}) });
     }
     case "restore": {
       if (!flag("--yes")) {

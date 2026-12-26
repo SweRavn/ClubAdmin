@@ -50,6 +50,8 @@ export const HELP_TOPICS = {
   "ops.backups": { page: "keep-it-running", section: "backups" },
   "ops.database": { page: "keep-it-running", section: "database" },
   "ops.hosting": { page: "keep-it-running", section: "hosting" },
+  "ops.messages": { page: "write-to-clubs", section: null },
+  "ops.message": { page: "write-to-clubs", section: "send" },
   "ops.operators": { page: "operator-console", section: "operators" },
   "ops.log": { page: "operator-console", section: "log" },
   "payouts.batch": { page: "pay-out-claims", section: "file" },

@@ -1388,6 +1388,16 @@ minutes), `job_runs` (every scheduled job with its last run), `app_versions`,
 `club_stats` and `applet_stats` (numbers per club and per automation, counted
 at night; no person IDs).
 
+Messages from the operators to the clubs (P3.26 part C): `platform_messages`
+(`kind` `security`/`operations`/`news`, `audience` `managers`/`members`,
+`all_clubs`, `texts` per language, `status` `draft`/`awaiting_approval`/`sending`/
+`sent`, `version`, the counted audience, who wrote, sent and approved it, and
+how far it has come in numbers), `platform_message_clubs` (the chosen clubs, then
+per club when it was sent, to how many, read by how many, confirmed and
+reminded) and `platform_message_receipts` (per manager and club: read, confirmed;
+seen by the person only, never by operators). Members have no receipt: their
+notice gives them the text. Deleted 24 months after sending.
+
 ## Access in the database (ADR 0023)
 
 Row-level security backs the authorization module: club-owned tables are
@@ -1993,6 +2003,7 @@ each role the permissions listed here.
 | `ops.sessions.end` | platform | capability `clubs`, with MFA and a recent login: ending a person's sessions by login address |
 | `ops.jobs.read`, `ops.jobs.manage` | platform | capability `maintenance`, with MFA: jobs by task and cause, the automations' numbers; running failed jobs and messages again, dropping jobs |
 | `ops.database.read` | platform | capability `maintenance`, with MFA: the database report |
+| `ops.messages.read`, `ops.messages.send` | platform | capability `messages`, with MFA (sending and approving: a recent login): messages to the clubs, with counts and the clubs that have not confirmed, never people (P3.26 part C) |
 | `ops.operators.read`, `ops.operators.manage` | platform | capability `operators`, with MFA (changes: a recent login): who may do what, what operators have done, appointing, changing and ending |
 | `ops.anti_abuse.manage` | platform | platform operators, with MFA: the address ranges whose sign-up and joining requests always meet a challenge (S.1, ADR 0018) |
 | `ops.hosting.manage` | platform | platform operators, with MFA: the hosting organisation's name, link, texts and logo |

@@ -802,7 +802,10 @@ schedule (Ola left two years ago).
   (Selma); last night's numbers for clubs and automations; and one job that
   was given up on, `members:purge_imports`, because a service could not be
   reached. Try `/ops` as both, with a second factor. The state, the
-  scheduled jobs and the version appear once the worker runs.
+  scheduled jobs and the version appear once the worker runs. A security
+  message sent two days ago (`/ops/messages`) has been confirmed by every
+  club but Fjordvik; Kari opens and confirms it at
+  `/me/platform-messages/<id>`, the ID from the console.
 
 ## Club-defined roles (P1.15)
 

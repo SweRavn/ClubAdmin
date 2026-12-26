@@ -2831,6 +2831,16 @@ const CASES: Record<Permission, Case[]> = {
     { name: "a support volunteer", actor: supportVolunteer, resource: platformR, allowed: false },
     { name: "club manager", actor: manager, resource: platformR, allowed: false },
   ],
+  "ops.messages.read": [
+    { name: "platform operator", actor: operatorWithoutGrant, resource: platformR, allowed: true },
+    { name: "a support volunteer", actor: supportVolunteer, resource: platformR, allowed: false },
+    { name: "club manager", actor: manager, resource: platformR, allowed: false },
+  ],
+  "ops.messages.send": [
+    { name: "platform operator", actor: operatorWithoutGrant, resource: platformR, allowed: true },
+    { name: "a support volunteer", actor: supportVolunteer, resource: platformR, allowed: false },
+    { name: "club manager", actor: manager, resource: platformR, allowed: false },
+  ],
   "ops.operators.read": [
     { name: "platform operator", actor: operatorWithoutGrant, resource: platformR, allowed: true },
     { name: "a support volunteer", actor: supportVolunteer, resource: platformR, allowed: false },

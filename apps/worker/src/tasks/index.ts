@@ -68,6 +68,7 @@ import {
   deleteObjectsTask as pictureDeleteObjectsTask,
   processTask as pictureProcessTask,
 } from "./pictures.ts";
+import { platformMessageTasks } from "./platform-messages.ts";
 import {
   applyDecisionsTask,
   auditRetentionTask,
@@ -350,6 +351,8 @@ function notificationTasks(deps: TaskDependencies): TaskList {
     "notifications:duty_reminders": dutyRemindersTask({ db: deps.db, channels }),
     // Clothing sizes (P2.11): the twice-yearly question.
     "notifications:size_checks": sizeChecksTask({ db: deps.db, channels }),
+    // Messages from the operators to the clubs (P3.26 part C).
+    ...platformMessageTasks(deps.db, channels),
     "notifications:retention": notificationsRetentionTask(deps.db),
     "automations:retention": automationsRetentionTask(deps.db),
     "automations:timed": automationsTimedTask(deps.db),
@@ -381,7 +384,8 @@ function notificationTasks(deps: TaskDependencies): TaskList {
  * 05:19 UTC (P1.12); administrators (P1.15 A3: expired suspension requests,
  * grace period reminders) hourly at :11; abandoned document uploads (P2.2)
  * hourly at :29 and abandoned picture uploads (P3.3) at :31; documents' deletion dates daily at 03:23 UTC; scheduled
- * announcements (P2.3) every minute; duty shift reminders (P2.6) every 15
+ * announcements (P2.3) every minute; the operators' messages to the clubs
+ * (P3.26): the reminder after a day, hourly, and deletion after 24 months; duty shift reminders (P2.6) every 15
  * minutes, the day before; the clothing sizes' question (P2.11) daily at
  * 08:13 UTC in the clubs' check months, and the sizes of people who left
  * every club a year ago daily at 05:41 UTC; payments past seven years
@@ -450,6 +454,8 @@ export const crontab = [
   "33 3 * * * documents:unattached_receipts ?fill=2d",
   "21 5 * * * expenses:retention ?fill=2d",
   "* * * * * announcements:due ?max=1",
+  "11 * * * * platform_messages:remind ?max=1",
+  "31 3 * * * platform_messages:retention ?fill=2d",
   "13 8 * * * notifications:size_checks ?fill=2d",
   "41 5 * * * sizes:retention ?fill=2d",
   "47 5 * * * dietary:retention ?fill=2d",

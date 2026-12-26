@@ -990,6 +990,19 @@ export const DOMAIN_ERRORS = {
   operator_volunteer: "conflict",
   /** Somebody must be able to appoint operators. */
   last_operator: "conflict",
+  // Messages to the clubs (P3.26 part C).
+  /** It has gone out: nothing in it can change. */
+  platform_message_sent: "conflict",
+  /** The text or who gets it is not what was on the screen. */
+  platform_message_changed: "conflict",
+  platform_message_not_counted: "conflict",
+  platform_message_nobody: "conflict",
+  platform_message_language_missing: "conflict",
+  /** Something from the template is left in square brackets. */
+  platform_message_unfinished: "conflict",
+  platform_message_members_only_if_concerned: "conflict",
+  /** Who asked for it to be sent does not approve it. */
+  platform_message_other_operator: "conflict",
 } as const satisfies Record<string, ProblemSlug>;
 
 export type DomainErrorCode = keyof typeof DOMAIN_ERRORS;

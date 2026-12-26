@@ -314,6 +314,18 @@ export class ClubsService {
     return repo.operatorClubById(tx, clubId);
   }
 
+  /** For an operator's message to the clubs (P3.26 part C): names only. */
+  async namesForMessagesInTx(
+    tx: Tx,
+    ids: readonly string[],
+  ): Promise<{ id: string; name: string }[]> {
+    return ids.length === 0 ? [] : repo.clubNamesForMessages(tx, { ids });
+  }
+
+  searchForMessagesInTx(tx: Tx, q: string, limit: number): Promise<{ id: string; name: string }[]> {
+    return repo.clubNamesForMessages(tx, { q, limit });
+  }
+
   /** By an operator, who says why: internally and to the club (P3.26). */
   setAccessState(
     context: TenantContext,

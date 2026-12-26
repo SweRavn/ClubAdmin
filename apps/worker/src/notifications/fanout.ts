@@ -190,7 +190,8 @@ export async function createNotices(
       (notice.clubId ? clubZone.get(notice.clubId) : undefined) ??
       "Europe/Stockholm";
     const devices = recipient.devices ?? [];
-    const pushes = options.channels.push && category.push && devices.length > 0;
+    const pushes =
+      options.channels.push && (info.mandatoryPush || category.push) && devices.length > 0;
     if (pushes) {
       const quietEnd = quietUntil(now, zone, settings.quietHours);
       const urgent =

@@ -470,6 +470,8 @@ export const FUNCTIONS = {
   opsSharedContent: { href: "/ops/shared-content-reports", operator: true },
   opsSources: { href: "/ops/watch-sources", operator: true },
   opsNetworks: { href: "/ops/suspicious-networks", operator: true },
+  opsMessages: { href: "/ops/messages", operator: true },
+  opsMessageNew: { href: "/ops/messages/new", operator: true },
   opsBilling: { href: "/ops/billing", operator: true, feature: "billing" },
 } as const satisfies Record<string, FunctionEntry>;
 
@@ -535,4 +537,6 @@ export const NOT_FUNCTIONS: Readonly<Record<string, string>> = {
   "/ops/clubs/[clubId]": "one club",
   "/ops/club-types/[clubTypeId]": "one club type",
   "/ops/shared-content-reports/[reportId]": "one report",
+  "/ops/messages/[messageId]": "one message",
+  "/me/platform-messages/[messageId]": "one message",
 };

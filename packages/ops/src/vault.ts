@@ -15,7 +15,7 @@ import {
   type VerificationCheck,
 } from "@laganda/db/admin";
 
-import { backupImage, capture, dockerNetwork } from "./docker.ts";
+import { backupImage, capture, dockerNetwork, run } from "./docker.ts";
 import { backupEnvFile, type OpsEnv } from "./env.ts";
 import type { VerifyResult } from "./verify.ts";
 
@@ -41,6 +41,36 @@ export function parseCounts(json: string): BackupSnapshot {
     rowCounts: Record<string, number>;
   };
   return { label: null, startedAt: new Date(startedAt), rowCounts };
+}
+
+/**
+ * `pnpm ops:contact-list` (ADR 0084, docs/operations/incident.md): the club
+ * managers' names, email addresses and phone numbers from the vault, as CSV on
+ * standard output and in no file. Only on a machine with the private key.
+ */
+export async function contactList(
+  env: OpsEnv,
+  options: Pick<VerifyVaultOptions, "identity" | "run">,
+): Promise<number> {
+  const identity = resolve(options.identity);
+  if (!existsSync(identity)) throw new Error(`no file ${identity}`);
+  if (!env.get("BACKUP_VAULT_S3_BUCKET")) {
+    throw new Error(
+      'there is no vault (BACKUP_VAULT_* is not set), so no contact list is written: infra/backup/README.md, "The vault"',
+    );
+  }
+  const settings = backupEnvFile(env, { BACKUP_VAULT_IDENTITY_FILE: "/identity" });
+  try {
+    const network = dockerNetwork(env);
+    return await run("docker", [
+      ...["run", "--rm", "--env-file", settings.path],
+      ...(network ? ["--network", network] : []),
+      ...["--volume", `${identity}:/identity:ro`],
+      ...[backupImage(env), "laganda-vault", "contacts", options.run ?? "latest"],
+    ]);
+  } finally {
+    settings.remove();
+  }
 }
 
 export async function verifyVault(env: OpsEnv, options: VerifyVaultOptions): Promise<VerifyResult> {

@@ -115,6 +115,19 @@ describe("demo scenario", () => {
     expect(failed.rows).toEqual([{ task: "members:purge_imports" }]);
   });
 
+  it("has a security message that one club has not confirmed (P3.26)", async () => {
+    const { rows } = await first.query(
+      "admin",
+      `SELECT c.name, mc.recipients, mc.reminded_at IS NOT NULL AS reminded,
+         m.sent_clubs - m.confirmed_clubs AS left
+       FROM platform_messages m
+       JOIN platform_message_clubs mc ON mc.message_id = m.id AND mc.confirmed_at IS NULL
+       JOIN clubs c ON c.id = mc.club_id`,
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ reminded: true, left: 1 });
+  });
+
   it("is deterministic: identical IDs and summaries", async () => {
     expect(await summariseSeed(second, data)).toEqual(await summariseSeed(first, data));
     const ids = async (t: TestDatabase) =>

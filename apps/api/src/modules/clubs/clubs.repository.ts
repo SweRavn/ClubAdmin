@@ -149,6 +149,27 @@ export async function operatorClubs(
   return rows.map(operatorClub);
 }
 
+/**
+ * Names of clubs for an operator who writes to them (`messages`, P3.26 part
+ * C), through the ops_messages lookup; the search uses the trigram index.
+ */
+export async function clubNamesForMessages(
+  tx: Tx,
+  filter: { ids: readonly string[] } | { q: string; limit: number },
+): Promise<{ id: string; name: string }[]> {
+  await tx.execute(sql`SELECT set_config('app.lookup', 'ops_messages', true)`);
+  const { rows } = await tx.execute<{ id: string; name: string }>(
+    "ids" in filter
+      ? sql`SELECT id, name FROM public.clubs WHERE id = ANY (${`{${filter.ids.join(",")}}`}::uuid[])
+          ORDER BY name, id`
+      : sql`SELECT id, name FROM public.clubs
+          WHERE status <> 'archived'
+            AND lower(name) LIKE ${`%${filter.q.toLowerCase().replace(/[\\%_]/g, "\\$&")}%`}
+          ORDER BY name, id LIMIT ${filter.limit}`,
+  );
+  return rows;
+}
+
 /** One club for an operator, in the club's own context. */
 export async function operatorClubById(tx: Tx, clubId: string): Promise<OperatorClubRow | null> {
   const { rows } = await tx.execute<OperatorClubDb>(sql`

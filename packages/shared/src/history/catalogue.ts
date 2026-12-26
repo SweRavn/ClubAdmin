@@ -413,6 +413,14 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "notification.retried",
   "platform.operator.changed",
   "platform.operator.ended",
+  // Messages to the clubs (P3.26 part C): a club reads the last two in its own log.
+  "platform.message.drafted",
+  "platform.message.changed",
+  "platform.message.deleted",
+  "platform.message.approval_requested",
+  "platform.message.sent",
+  "platform.message.received",
+  "platform.message.confirmed",
 ];
 
 /** The verb of an action (`audit.verbs.<verb>`): its last segment. */

@@ -323,6 +323,8 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   | The operators' watch sources (P3.19) | 1 | budget 50 |
   | The operator console: first page (twelve are the backup status), a club, jobs (P3.26) | 17, 6, 3 | budget 40, 110, 110 |
   | Its lists: clubs, automations, new clubs, operators, their actions, the database report (P3.26) | 2, 2, 1, 1, 1, 2 | budget 30, 70, 20, 20, 20, 30 |
+  | Messages to the clubs: the list, one, its unconfirmed clubs (P3.26 part C) | 2, 2, 3 | budget 20, 30, 30 |
+  | A message from the operators: reading, marking read, confirming (P3.26 part C) | 1, 3, 4 | budget 30, 40, 130 |
   | The treasurer's cash desk overview, a desk's reconciliations, the categories (P3.8) | 7, 2, 1 | budget 40, 15, 10 |
   | A group's cash desk, the families' summary, a desk's entries (P3.8) | 8, 6, 7 | budget 50, 40, 70 |
   | Recording a cost (posted, series K), reversing an entry, adding a receipt later (P3.8) | 39, 43, 10 | budget 480, 520, 90 |
