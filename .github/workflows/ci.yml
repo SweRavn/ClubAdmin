@@ -222,6 +222,7 @@ jobs:
             /groups/0199a000-0000-7000-8002-000000000001 /groups/0199a000-0000-7000-8002-000000000001/members \
             /groups/0199a000-0000-7000-8002-000000000001/activities \
             "/people/0199a000-0000-7000-8000-000000000005?clubId=0199a000-0000-7000-8001-000000000002" \
+            /me/privacy/questions /c/strandvikens-vk/privacy/ask \
             /c/strandvikens-vk /c/strandvikens-vk/news /c/strandvikens-vk/teams/herr-senior/squad
 
       - name: Lighthouse CI (LCP, TBT, CLS, script size, accessibility)

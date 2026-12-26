@@ -259,6 +259,11 @@ export interface AuditEventFilter {
   resourceId?: string;
   from?: Date;
   to?: Date;
+  /**
+   * Events the reader does not get (P3.31): of these resource types, all of
+   * them or (`byActors`) only what these people did.
+   */
+  except?: readonly { resourceTypes: readonly string[]; byActors?: readonly string[] }[];
 }
 
 /**
@@ -280,6 +285,14 @@ export function auditEventsSql(
   if (filter.actorPersonId) conditions.push(sql`e.actor_person_id = ${filter.actorPersonId}`);
   if (filter.resourceType) conditions.push(sql`e.resource_type = ${filter.resourceType}`);
   if (filter.resourceId) conditions.push(sql`e.resource_id = ${filter.resourceId}`);
+  for (const { resourceTypes, byActors } of filter.except ?? []) {
+    const types = sql`e.resource_type = ANY (${pgArray(resourceTypes)}::text[])`;
+    conditions.push(
+      byActors
+        ? sql`NOT coalesce(${types} AND e.actor_person_id = ANY (${pgArray(byActors)}::uuid[]), false)`
+        : sql`NOT ${types}`,
+    );
+  }
   return sql`
     SELECT e.id, e.created_at, e.actor_person_id, e.on_behalf_of_person_id, e.actor_kind,
       e.action, e.resource_type, e.resource_id, e.changed_fields, e.request_id, e.explanation

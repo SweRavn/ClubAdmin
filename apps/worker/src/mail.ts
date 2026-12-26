@@ -29,8 +29,8 @@ import {
   guardianInvitationUrl,
   invitationUrl,
 } from "@laganda/server-kit/invitations";
-import { formatDay } from "@laganda/server-kit/notifications";
-import { DOMAIN_EVENTS } from "@laganda/shared";
+import { formatDay, openOutgoingEmail } from "@laganda/server-kit/notifications";
+import { DOMAIN_EVENTS, privacyCaseReference } from "@laganda/shared";
 import { IntlMessageFormat } from "intl-messageformat";
 
 import { clubHolders } from "./holders.ts";
@@ -119,6 +119,8 @@ export interface MailHandlerOptions {
   webUrl: string;
   /** INVITATION_TOKEN_KEY: without it invitation emails cannot carry a link. */
   invitationTokenKey: string | undefined;
+  /** NOTIFICATION_TOKEN_KEY: opens an answer the API sealed for this email (P3.31). */
+  tokenKey?: string | undefined;
   /** OPERATOR_CONTACT_EMAIL: where a decision by the operators is objected to. */
   operatorContact?: string | undefined;
 }
@@ -181,6 +183,7 @@ export function mailHandler(options: MailHandlerOptions): OutboxHandler {
       "account.invited",
       "account.email.change_requested",
       "shared_content_report.decided",
+      "privacy_case.answer_emailed",
     ],
     async handle(event, tx) {
       switch (event.type) {
@@ -231,6 +234,51 @@ export function mailHandler(options: MailHandlerOptions): OutboxHandler {
             }),
             c.name,
           );
+          return;
+        }
+        case "privacy_case.answer_emailed": {
+          // P3.31: the club's answer to somebody without an account. The API
+          // sealed the address and the text for this email; they go with it.
+          const { clubId, caseId, messageId } = DOMAIN_EVENTS["privacy_case.answer_emailed"].parse(
+            event.payload,
+          );
+          await inClub(tx, clubId);
+          const { rows } = await tx.execute<{
+            email_sealed: string | null;
+            locale: string;
+            slug: string;
+            open: boolean;
+          }>(sql`
+            SELECT m.email_sealed, p.locale, c.slug, app.public_club(c.slug) IS NOT NULL AS open
+            FROM public.privacy_case_messages m
+            JOIN public.privacy_cases p ON p.club_id = m.club_id AND p.id = m.case_id
+            JOIN public.clubs c ON c.id = m.club_id
+            WHERE m.club_id = ${clubId}::uuid AND m.id = ${messageId}::uuid
+            FOR UPDATE OF m`);
+          const answer = rows[0];
+          const c = await club(tx, clubId);
+          if (!answer?.email_sealed || !c) return;
+          if (!options.tokenKey) throw new Error("NOTIFICATION_TOKEN_KEY is not set");
+          const { to, text } = openOutgoingEmail(options.tokenKey, messageId, answer.email_sealed);
+          const locale = pickLocale(answer.locale);
+          const values = {
+            club: c.name,
+            text,
+            reference: privacyCaseReference(caseId),
+            hasForm: answer.open ? "yes" : "no",
+            url: link(`/c/${answer.slug}/privacy/ask`),
+          };
+          await send(
+            event,
+            { personId: messageId, email: to, locale: null },
+            locale,
+            render(locale, "privacyAnswer.subject", values),
+            render(locale, "privacyAnswer.body", values),
+            c.name,
+          );
+          await tx.execute(sql`
+            UPDATE public.privacy_case_messages SET email_sealed = NULL, emailed_at = now()
+            WHERE club_id = ${clubId}::uuid AND id = ${messageId}::uuid`);
           return;
         }
         case "shared_content_report.decided": {

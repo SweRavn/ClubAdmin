@@ -2,6 +2,7 @@
 import { Global, Module } from "@nestjs/common";
 
 import { API_CONFIG, type ApiConfig } from "../../config.ts";
+import { FIELD_ENCRYPTION, type FieldEncryption } from "../../platform/crypto/field-encryption.ts";
 import { PENDING_DELETION } from "../../platform/domain/pending-deletion.ts";
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
 import { OBJECT_STORAGE, type OptionalObjectStorage } from "../../platform/infra/object-storage.ts";
@@ -26,6 +27,8 @@ import {
   OUTSTANDING_OBLIGATIONS,
   type OutstandingObligationsProvider,
 } from "./outstanding-obligations.ts";
+import { PrivacyCasesController } from "./privacy-cases.controller.ts";
+import { PrivacyCasesService } from "./privacy-cases.service.ts";
 
 // Global for PENDING_DELETION (GET /me in the identity module, P1.8b) and
 // OUTSTANDING_OBLIGATIONS (modules that invoice members add their provider).
@@ -41,7 +44,13 @@ import {
     PeopleModule,
     RolesModule,
   ],
-  controllers: [ConsentsController, ClubPrivacyController, LeavingController, DataRightsController],
+  controllers: [
+    ConsentsController,
+    ClubPrivacyController,
+    LeavingController,
+    DataRightsController,
+    PrivacyCasesController,
+  ],
   providers: [
     // Modules that issue invoices to members add their provider to this list
     // when they start (member fees, P3.7); privacy never imports them.
@@ -57,6 +66,23 @@ import {
       inject: [DATABASE, ClubsService],
       useFactory: (db: OptionalDatabase, clubs: ClubsService) =>
         new ClubPrivacyService(requireDatabase(db), { clubs }),
+    },
+    {
+      provide: PrivacyCasesService,
+      inject: [DATABASE, FIELD_ENCRYPTION, API_CONFIG, ClubsService, RolesService],
+      useFactory: (
+        db: OptionalDatabase,
+        encryption: FieldEncryption,
+        config: ApiConfig,
+        clubs: ClubsService,
+        roles: RolesService,
+      ) =>
+        new PrivacyCasesService(requireDatabase(db), {
+          clubs,
+          roles,
+          encryption,
+          tokenKey: config.NOTIFICATION_TOKEN_KEY,
+        }),
     },
     {
       provide: DataExportsService,
@@ -118,6 +144,7 @@ import {
     ConsentsService,
     ClubPrivacyService,
     LeavingService,
+    PrivacyCasesService,
     DataExportsService,
     ErasureService,
     OUTSTANDING_OBLIGATIONS,

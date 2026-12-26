@@ -43,9 +43,13 @@ import {
   MEMBER_EXPORT_COLUMNS,
   type MemberExportColumn,
   MEMBERSHIP_TYPES,
+  MyPrivacyCaseSchema,
   NOTIFICATION_CATEGORIES,
   parseEmailList,
   PICTURE_REMOVAL_REASONS,
+  PRIVACY_CASE_KINDS,
+  PRIVACY_CASE_OUTCOMES,
+  PRIVACY_CASE_TEXT_MAX,
   type ProfileReference,
   QUESTION_TYPES,
   RegisterFilterSchema,
@@ -2142,7 +2146,100 @@ const NOTIFICATION_ACTIONS: Record<string, FormAction> = {
 };
 
 /** Privacy (P1.8a): consents, leaving a club, stepping down, the board's decisions. */
+/** A question about personal data (P3.31): /clubs/<id>/privacy/<cases|my-cases>/<id>/<what>. */
+const privacyCasePath = (form: FormData, list: "cases" | "my-cases", what: string) => {
+  const clubId = id(form, "clubId");
+  const caseId = id(form, "caseId");
+  return clubId && caseId ? `/api/v1/clubs/${clubId}/privacy/${list}/${caseId}/${what}` : null;
+};
+
 const PRIVACY_ACTIONS: Record<string, FormAction> = {
+  // Questions about personal data (P3.31, ADR 0091).
+  "privacy-ask": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const kind = oneOf(PRIVACY_CASE_KINDS, text(form, "kind"));
+      if (!clubId || !kind || !text(form, "text")) return null;
+      const subjectPersonId = id(form, "subjectPersonId");
+      return {
+        path: `/api/v1/clubs/${clubId}/privacy/my-cases`,
+        method: "POST",
+        body: {
+          kind,
+          ...(subjectPersonId ? { subjectPersonId } : {}),
+          aboutContact: text(form, "aboutContact") === "1",
+          text: text(form, "text").slice(0, PRIVACY_CASE_TEXT_MAX),
+        },
+      };
+    },
+    done: (form, result) => {
+      const made = MyPrivacyCaseSchema.safeParse(result);
+      return made.success
+        ? `/me/privacy/questions/${made.data.club.id}/${made.data.id}`
+        : back(form, "/me/privacy/questions");
+    },
+  },
+  "privacy-write": {
+    call: (form) => {
+      const path = privacyCasePath(form, "my-cases", "messages");
+      const body = { text: text(form, "text").slice(0, PRIVACY_CASE_TEXT_MAX) };
+      return path && body.text ? { path, method: "POST", body } : null;
+    },
+    done: (form) => back(form, "/me/privacy/questions"),
+  },
+  "privacy-case-open": {
+    call: (form) => {
+      const path = privacyCasePath(form, "cases", "open");
+      return path ? { path, method: "POST" } : null;
+    },
+    done: (form) => back(form),
+  },
+  "privacy-case-answer": {
+    call: (form) => {
+      const path = privacyCasePath(form, "cases", "messages");
+      const answer = text(form, "text").slice(0, PRIVACY_CASE_TEXT_MAX);
+      const outcome = oneOf(PRIVACY_CASE_OUTCOMES, text(form, "outcome"));
+      if (!path || !answer) return null;
+      return {
+        path,
+        method: "POST",
+        body: {
+          text: answer,
+          showName: text(form, "showName") === "1",
+          ...(outcome ? { outcome } : {}),
+        },
+      };
+    },
+    done: (form) => back(form),
+  },
+  "privacy-case-close": {
+    call: (form) => {
+      const path = privacyCasePath(form, "cases", "close");
+      const outcome = oneOf(PRIVACY_CASE_OUTCOMES, text(form, "outcome"));
+      return path && outcome ? { path, method: "POST", body: { outcome } } : null;
+    },
+    done: (form) => back(form),
+  },
+  "privacy-case-to-managers": {
+    call: (form) => {
+      const path = privacyCasePath(form, "cases", "to-managers");
+      return path ? { path, method: "POST" } : null;
+    },
+    done: (form) => back(form),
+  },
+  "privacy-officer": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const personId = id(form, "personId");
+      if (!clubId || !personId) return null;
+      return {
+        path: `/api/v1/clubs/${clubId}/privacy/contacts/${personId}`,
+        method: "PUT",
+        body: { officer: text(form, "officer") === "1" },
+      };
+    },
+    done: (form) => back(form),
+  },
   "give-consent": {
     call: (form) => {
       const personId = id(form, "personId");

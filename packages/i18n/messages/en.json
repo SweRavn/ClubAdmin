@@ -470,7 +470,8 @@
     "safeguarding_officer": "Safeguarding officer",
     "communications": "Communications",
     "staff": "Staff",
-    "kit_manager": "Kit manager"
+    "kit_manager": "Kit manager",
+    "data_protection_contact": "Data protection contact"
   },
   "functions": {
     "member": "Member",
@@ -747,6 +748,10 @@
     "contentReport": {
       "subject": "Answer to your report about “{title}”",
       "body": "You reported “{title}” on {product}.\n\n{decision, select, hide {We have hidden the content.} other {We have left the content as it is.}}\n\nWhy:\n{reason}\n\n{hasContact, select, yes {Do you think this is wrong? Write to {contact}.\n\n} other {}}We have now deleted your email address."
+    },
+    "privacyAnswer": {
+      "subject": "An answer to your question about personal data",
+      "body": "You asked {club} about personal data. Here is the answer:\n\n{text}\n\nYour question has the reference {reference}.{hasForm, select, yes { To write more, use the form and give the reference: {url}} other {}}\n\nThis email cannot be answered."
     }
   },
   "profileForm": {
@@ -1486,7 +1491,14 @@
     "platform_message_unfinished": "The text still has something from the template in square brackets. Finish it or take it out.",
     "test_user_not_added": "The right could not be given. Either nobody logs in with the address, or the person's birth date is missing or shows that they are under 18, or the person has the right already. For privacy reasons you are not told which.",
     "absence_notices_off": "The club has not chosen to tell parents.",
-    "absence_notices_closed": "Parents can be told from when the activity starts until a day after it has ended."
+    "absence_notices_closed": "Parents can be told from when the activity starts until a day after it has ended.",
+    "privacy_case_limit": "Many questions have come in the last day. Try again tomorrow.",
+    "privacy_case_nobody": "Nobody else in the club can receive the question. Give somebody the role Data protection contact first.",
+    "privacy_case_not_opened": "Open the case before you read or answer.",
+    "privacy_case_closed": "The case is already closed. Reload the page.",
+    "privacy_case_not_answered": "Answer the question before you close the case.",
+    "privacy_case_full": "The conversation is too long for more messages. Start a new question.",
+    "privacy_case_no_email": "The server cannot send email right now, so the answer would not arrive. Nothing is saved."
   },
   "memberExport": {
     "columns": {
@@ -3084,6 +3096,28 @@
         "title": "Came after all: {title} {when}",
         "body": "The child who was marked as absent has come. {club}"
       }
+    },
+    "privacy_case": {
+      "received": {
+        "title": "A question about personal data is waiting",
+        "body": "Open it and answer in time. {club}"
+      },
+      "due_soon": {
+        "title": "A question about personal data needs an answer soon",
+        "body": "The last day is within a week. {club}"
+      },
+      "overdue": {
+        "title": "A question about personal data was not answered in time",
+        "body": "Make sure somebody answers as soon as possible. {club}"
+      },
+      "answered": {
+        "title": "Your question about personal data has been answered",
+        "body": "Read the answer, and write again if anything is unclear. {club}"
+      },
+      "opened": {
+        "title": "Your question about personal data has been opened",
+        "body": "Whoever answers the questions now sees who you are. {club}"
+      }
     }
   },
   "notifyCategories": {
@@ -3584,7 +3618,8 @@
       "payoutAccount": "Account for payouts",
       "trainingItems": "Exercises and training sessions",
       "publicPosts": "Posts on the website",
-      "publicAppearances": "Where the person is shown on the website"
+      "publicAppearances": "Where the person is shown on the website",
+      "privacyCases": "Questions about personal data"
     },
     "fields": {
       "givenName": "Given name",
@@ -3814,7 +3849,8 @@
       "public_squads": "Squads on the website",
       "public_post_approval": "Who approves posts",
       "public_children_months": "Months that children are shown in posts",
-      "guardian_confirmed_at": "Guardian's yes"
+      "guardian_confirmed_at": "Guardian's yes",
+      "data_protection_officer": "Data protection officer"
     },
     "resources": {
       "person": "Person",
@@ -3869,7 +3905,9 @@
       "activity_invitee_override": "Exception to the series' call-up",
       "activity_callup_revocation": "Withdrawn call-up",
       "person_clothing_sizes": "Clothing sizes",
-      "person_dietary_needs": "Dietary needs"
+      "person_dietary_needs": "Dietary needs",
+      "privacy_case": "a question about personal data",
+      "privacy_case_managers": "a question about personal data"
     },
     "statuses": {
       "scheduled": "Scheduled",
@@ -4239,7 +4277,15 @@
       "platform_test_user_added": "{actor} gave somebody the right to the test server",
       "platform_test_user_refused": "{actor} tried to give somebody the right to the test server",
       "platform_test_user_ended": "{actor} took back somebody’s right to the test server",
-      "attendance_guardians_told": "{actor} told parents about the attendance"
+      "attendance_guardians_told": "{actor} told parents about the attendance",
+      "privacy_case_asked": "A question about personal data came in",
+      "privacy_case_asked_again": "Whoever asked about personal data wrote again",
+      "privacy_case_opened": "{actor} opened a question about personal data",
+      "privacy_case_answered": "{actor} answered a question about personal data",
+      "privacy_case_closed": "A question about personal data was closed",
+      "privacy_case_sent_to_managers": "{actor} passed a question about personal data to the club managers",
+      "privacy_case_officer_chosen": "{actor} appointed a data protection officer",
+      "privacy_case_officer_ended": "{actor} ended an appointment as data protection officer"
     },
     "explanation": "The operators’ explanation: {text}"
   },
@@ -5416,6 +5462,11 @@
         "name": "Publish for the team on the website",
         "description": "Can write match reports and posts that everyone on the internet can read, and approve what others in the team have written.",
         "example": "For example, a coach can publish a short report with a picture after the match."
+      },
+      "club_privacy_cases_manage": {
+        "name": "Answer questions about personal data",
+        "description": "Receives questions about personal data from members and others, sees who asks when the case is opened and answers in time. Gives no access to the member register, health notes or chats.",
+        "example": "For example the club’s data protection contact or officer."
       }
     }
   },
@@ -10749,6 +10800,12 @@
       "log": "Everything operators have done and why. The log cannot be changed.",
       "messages": "Write to those who manage the clubs. You see how many have read it, never who.",
       "message": "Everything that is sent goes to real people. Read the preview before you send."
+    },
+    "data-protection": {
+      "cases": "Questions about personal data from members and others. Answer by the day shown with the question.",
+      "case": "Open the case to see who asks and what. The log records that you opened it.",
+      "officer": "Most clubs manage with a data protection contact. An officer is an appointment of its own with rules in the law.",
+      "ask": "You can ask what data there is, ask for a correction or for something to be deleted. The club answers within a month."
     }
   },
   "budgets": {
@@ -11890,6 +11947,14 @@
       "opsMessageNew": {
         "title": "Write to the clubs",
         "words": "operator incident news"
+      },
+      "myPrivacyQuestions": {
+        "title": "Ask the club about my data",
+        "words": "gdpr personal data correct delete officer complain"
+      },
+      "clubDataProtection": {
+        "title": "Data protection: questions about personal data",
+        "words": "gdpr contact officer case request"
       }
     }
   },
@@ -11969,7 +12034,9 @@
         "roles": "Who does what",
         "rolesIntro": "A role says what someone may do, for example treasurer or secretary. Give the roles to those who have the tasks, once they are in the club. You can change the roles and make your own.",
         "rolesLink": "See the roles and what they may do",
-        "giveRoles": "Give someone a role"
+        "giveRoles": "Give someone a role",
+        "contact": "Who answers about personal data",
+        "contactIntro": "Choose a data protection contact if you can: somebody who answers when a member asks about their data. Until you have chosen somebody, the club managers get the questions."
       },
       "tools": {
         "title": "Tools",
@@ -12458,5 +12525,147 @@
     "confirmHelp": "The operators see that the club has read it, not who in it. The club’s own log says who confirmed.",
     "confirm": "I have read this",
     "confirmed": "You confirmed on {when}."
+  },
+  "dataProtection": {
+    "title": "Data protection",
+    "intro": "Questions to the club about personal data, and who answers them.",
+    "case": "A question about personal data",
+    "questions": "Questions",
+    "deadline": "Answer as soon as you can, at the latest {months, plural, one {one month} other {# months}} after the question came.",
+    "waitingCount": "Waiting for an answer ({count})",
+    "clubLate": "{count, plural, one {One question was} other {# questions were}} not answered in time. Talk to the data protection contact.",
+    "states": {
+      "waiting": "Waiting for an answer",
+      "answered": "Answered",
+      "closed": "Closed"
+    },
+    "myStates": {
+      "waiting": "Waiting for an answer",
+      "answered": "You have an answer",
+      "closed": "Closed"
+    },
+    "empty": {
+      "waiting": "No questions are waiting for an answer from you",
+      "answered": "No answered questions",
+      "closed": "No closed questions"
+    },
+    "kinds": {
+      "question": "A question about personal data",
+      "access": "Find out what data there is",
+      "correction": "Correct something that is wrong",
+      "erasure": "Delete data",
+      "objection": "Object to how data is used",
+      "video_removal": "Remove a picture or video"
+    },
+    "outcomes": {
+      "done": "Done",
+      "partly": "Partly done",
+      "refused": "Refused, with the reason",
+      "withdrawn": "Not needed any more"
+    },
+    "late": "Late",
+    "notOpened": "Not opened",
+    "outsider": "Somebody without an account",
+    "aMember": "A member",
+    "aboutPerson": "about <who></who>",
+    "answerBy": "Answer by {date}",
+    "askedOn": "Asked {date}",
+    "more": "Show more",
+    "earlier": "Show earlier messages",
+    "contacts": "Who answers",
+    "nobody": "Nobody is chosen. Until then the club managers get the questions.",
+    "choose": "Give somebody the role Data protection contact",
+    "change": "Change who has the role",
+    "officer": "Data protection officer",
+    "officerWhat": "What does being a data protection officer mean?",
+    "officerDuties": "Most sports clubs need no data protection officer, but may appoint one. Then the law’s rules for officers apply:\n– The officer is independent and gets no instructions on how to do the task.\n– The officer may not be punished for their advice.\n– The club notifies {authority} of the officer.\nThe club is still responsible.",
+    "makeOfficer": "Appoint as data protection officer",
+    "endOfficer": "End the appointment as officer",
+    "conflict": "Is also {tasks}. A data protection officer should not review their own decisions, so somebody else is a better choice. You decide.",
+    "conflicts": {
+      "manager": "club manager",
+      "chair": "chair",
+      "treasurer": "responsible for the finances"
+    },
+    "links": {
+      "title": "More about the club’s data",
+      "consents": "Consents and information to members",
+      "retention": "How long data is kept",
+      "audit": "The audit log",
+      "publicForm": "The form for people without an account"
+    },
+    "authority": "If you are not satisfied, you can complain to {name}:",
+    "from": "From",
+    "about": "About",
+    "emailAddress": "Email",
+    "asked": "Asked",
+    "lastDay": "Answer by",
+    "reference": "Reference",
+    "askedByChild": "Whoever asks is under 18. The guardians do not see the question. Write so that it is easy to understand.",
+    "guardianEnded": "Whoever asked is no longer registered as a guardian and cannot read the answer here. Do not give out data about the child.",
+    "checkWho": "You do not know who wrote this. Do not give out any data until you are sure who it is.",
+    "openWhat": "Open the case to read and answer. The log records that you opened it.",
+    "open": "Open the case",
+    "conversation": "The conversation",
+    "you": "You",
+    "theAsker": "Whoever asks",
+    "theClub": "The club’s data protection",
+    "contactNamed": "{name}, the club’s data protection",
+    "emailed": "sent by email",
+    "emailWaits": "on its way by email",
+    "answer": "Answer",
+    "answerByEmail": "The answer is sent by email. Whoever gets it does not see your name.",
+    "answerHere": "Whoever asked is notified and reads the answer here in {product}.",
+    "yourAnswer": "Your answer",
+    "showName": "Show my name. Otherwise it says that the club’s data protection answers.",
+    "after": "When the answer is sent",
+    "keepOpen": "Keep the case open, in case of more questions",
+    "closeAs": "Close: {outcome}",
+    "sendAnswer": "Send the answer",
+    "otherWays": "Close or pass on",
+    "closeAnswered": "The question is answered. If the person writes again, the case opens again.",
+    "closeWithdrawn": "Close without an answer only if the question is not needed any more or is not a real question.",
+    "close": "Close the case",
+    "toManagersWhat": "Is the question about the data protection contact? Then the club managers should answer. You will not see it afterwards.",
+    "toManagers": "Pass to the club managers",
+    "closedNote": "The case is closed. It is deleted 24 months after it was closed.",
+    "ask": {
+      "title": "Ask about your data",
+      "one": "Your question about personal data",
+      "short": "Do you want to know what data the club has, correct something or have something deleted? Write to the club. You get an answer within a month.",
+      "open": "Ask a question",
+      "intro": "Only whoever in the club answers questions about personal data reads what you write.",
+      "mine": "Your questions",
+      "new": "New question",
+      "noClub": "You are not in any club. To ask a club something, use the form on its website.",
+      "club": "Which club?",
+      "chooseClub": "Choose a club",
+      "whose": "Who is it about?",
+      "myself": "Myself",
+      "what": "What do you want?",
+      "text": "Tell us more",
+      "textHint": "Write what you wonder or what is wrong. Do not write identity numbers or health information.",
+      "aboutContact": "The question is about the club’s data protection contact. The club managers get it instead.",
+      "send": "Send the question",
+      "waits": "The data protection contact has the question. You get an answer by {date}.",
+      "waitsManagers": "The club managers have the question. You get an answer by {date}.",
+      "opened": "Opened {date}.",
+      "addMore": "Do you want to add something?",
+      "reply": "Write again",
+      "replyHint": "Is anything unclear or not right? The club then has another month to answer.",
+      "sendMore": "Send"
+    },
+    "public": {
+      "intro": "Here you can ask {club} about personal data even if you do not have an account. The answer comes by email.",
+      "haveAccount": "Do you have an account? Log in and ask there instead.",
+      "email": "Your email address",
+      "emailHint": "Check that it is right. The answer is sent there.",
+      "textHint": "Write what you wonder. If you have written before, give the reference you got. Do not write identity numbers or health information.",
+      "kept": "Only those who answer read your question and your address. They are deleted 24 months after the case is closed.",
+      "sent": "Thank you, your question has been sent. You get an answer by email within {months, plural, one {one month} other {# months}}. Keep the reference {reference}.",
+      "tooMany": "Too many questions have come in. Go back to save what you wrote and try again tomorrow.",
+      "failed": "The question could not be sent. Go back and try again.",
+      "invalid": "Check the email address and that you have written a question. Go back to change what you wrote."
+    }
   }
 }

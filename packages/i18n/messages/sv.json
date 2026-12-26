@@ -470,7 +470,8 @@
     "safeguarding_officer": "Trygghetsansvarig",
     "communications": "Kommunikation",
     "staff": "Personal",
-    "kit_manager": "Klädansvarig"
+    "kit_manager": "Klädansvarig",
+    "data_protection_contact": "Dataskyddskontakt"
   },
   "functions": {
     "member": "Medlem",
@@ -747,6 +748,10 @@
     "contentReport": {
       "subject": "Svar på din rapport om ”{title}”",
       "body": "Du rapporterade ”{title}” på {product}.\n\n{decision, select, hide {Vi har dolt innehållet.} other {Vi har låtit innehållet vara kvar.}}\n\nVarför:\n{reason}\n\n{hasContact, select, yes {Tycker du att det är fel? Skriv till {contact}.\n\n} other {}}Vi har nu tagit bort din e-postadress."
+    },
+    "privacyAnswer": {
+      "subject": "Svar på din fråga om personuppgifter",
+      "body": "Du har frågat {club} om personuppgifter. Här är svaret:\n\n{text}\n\nDin fråga har referensen {reference}.{hasForm, select, yes { Vill du skriva mer, använd formuläret och ange referensen: {url}} other {}}\n\nDet går inte att svara på det här mejlet."
     }
   },
   "profileForm": {
@@ -1486,7 +1491,14 @@
     "platform_message_unfinished": "Texten har kvar något från mallen inom hakparenteser. Skriv klart eller ta bort det.",
     "test_user_not_added": "Det gick inte att ge rätten. Antingen loggar ingen in med adressen, eller så saknas personens födelsedatum eller visar att hen är under 18, eller så har personen rätten redan. Av integritetsskäl får du inte veta vilket.",
     "absence_notices_off": "Föreningen har inte valt att berätta för föräldrar.",
-    "absence_notices_closed": "Föräldrar kan få veta det från att aktiviteten börjar till ett dygn efter att den slutat."
+    "absence_notices_closed": "Föräldrar kan få veta det från att aktiviteten börjar till ett dygn efter att den slutat.",
+    "privacy_case_limit": "Det har kommit många frågor det senaste dygnet. Försök igen i morgon.",
+    "privacy_case_nobody": "Det finns ingen annan i föreningen som kan ta emot frågan. Ge någon rollen Dataskyddskontakt först.",
+    "privacy_case_not_opened": "Öppna ärendet innan du läser eller svarar.",
+    "privacy_case_closed": "Ärendet är redan avslutat. Ladda om sidan.",
+    "privacy_case_not_answered": "Svara på frågan innan du avslutar ärendet.",
+    "privacy_case_full": "Samtalet är för långt för fler meddelanden. Börja en ny fråga.",
+    "privacy_case_no_email": "Servern kan inte skicka mejl just nu, så svaret skulle inte komma fram. Inget är sparat."
   },
   "memberExport": {
     "columns": {
@@ -3084,6 +3096,28 @@
         "title": "Kom ändå: {title} {when}",
         "body": "Barnet som var markerat som borta har kommit. {club}"
       }
+    },
+    "privacy_case": {
+      "received": {
+        "title": "En fråga om personuppgifter väntar",
+        "body": "Öppna den och svara i tid. {club}"
+      },
+      "due_soon": {
+        "title": "En fråga om personuppgifter behöver svar snart",
+        "body": "Sista dagen är inom en vecka. {club}"
+      },
+      "overdue": {
+        "title": "En fråga om personuppgifter har inte fått svar i tid",
+        "body": "Se till att någon svarar så snart som möjligt. {club}"
+      },
+      "answered": {
+        "title": "Du har fått svar på din fråga om personuppgifter",
+        "body": "Läs svaret, och skriv igen om något är oklart. {club}"
+      },
+      "opened": {
+        "title": "Din fråga om personuppgifter har öppnats",
+        "body": "Den som svarar på frågorna ser nu vem du är. {club}"
+      }
     }
   },
   "notifyCategories": {
@@ -3584,7 +3618,8 @@
       "payoutAccount": "Konto för utbetalningar",
       "trainingItems": "Övningar och träningspass",
       "publicPosts": "Inlägg på webbsidan",
-      "publicAppearances": "Var personen syns på webbsidan"
+      "publicAppearances": "Var personen syns på webbsidan",
+      "privacyCases": "Frågor om personuppgifter"
     },
     "fields": {
       "givenName": "Förnamn",
@@ -3814,7 +3849,8 @@
       "public_squads": "Trupper på webbsidan",
       "public_post_approval": "Vem som godkänner inlägg",
       "public_children_months": "Månader som barn visas i inlägg",
-      "guardian_confirmed_at": "Vårdnadshavares ja"
+      "guardian_confirmed_at": "Vårdnadshavares ja",
+      "data_protection_officer": "Dataskyddsombud"
     },
     "resources": {
       "person": "Person",
@@ -3869,7 +3905,9 @@
       "activity_invitee_override": "Undantag i seriens kallelse",
       "activity_callup_revocation": "Återkallad kallelse",
       "person_clothing_sizes": "Klädstorlekar",
-      "person_dietary_needs": "Kostuppgifter"
+      "person_dietary_needs": "Kostuppgifter",
+      "privacy_case": "en fråga om personuppgifter",
+      "privacy_case_managers": "en fråga om personuppgifter"
     },
     "statuses": {
       "scheduled": "Planerad",
@@ -4239,7 +4277,15 @@
       "platform_test_user_added": "{actor} gav någon rätt till testservern",
       "platform_test_user_refused": "{actor} försökte ge någon rätt till testservern",
       "platform_test_user_ended": "{actor} tog tillbaka någons rätt till testservern",
-      "attendance_guardians_told": "{actor} berättade för föräldrar om närvaron"
+      "attendance_guardians_told": "{actor} berättade för föräldrar om närvaron",
+      "privacy_case_asked": "En fråga om personuppgifter kom in",
+      "privacy_case_asked_again": "Den som frågade om personuppgifter skrev igen",
+      "privacy_case_opened": "{actor} öppnade en fråga om personuppgifter",
+      "privacy_case_answered": "{actor} svarade på en fråga om personuppgifter",
+      "privacy_case_closed": "En fråga om personuppgifter avslutades",
+      "privacy_case_sent_to_managers": "{actor} lämnade över en fråga om personuppgifter till de föreningsansvariga",
+      "privacy_case_officer_chosen": "{actor} utsåg ett dataskyddsombud",
+      "privacy_case_officer_ended": "{actor} avslutade ett uppdrag som dataskyddsombud"
     },
     "explanation": "Driftens förklaring: {text}"
   },
@@ -5416,6 +5462,11 @@
         "name": "Publicera för laget på webbsidan",
         "description": "Kan skriva matchreferat och inlägg som syns för alla på internet, och godkänna det som andra i laget har skrivit.",
         "example": "Till exempel kan en tränare lägga ut ett kort referat med en bild efter matchen."
+      },
+      "club_privacy_cases_manage": {
+        "name": "Svara på frågor om personuppgifter",
+        "description": "Tar emot frågor om personuppgifter från medlemmar och andra, ser vem som frågar när ärendet öppnas och svarar i tid. Ger inte tillgång till medlemsregistret, hälsouppgifter eller chattar.",
+        "example": "Till exempel föreningens dataskyddskontakt eller dataskyddsombud."
       }
     }
   },
@@ -10749,6 +10800,12 @@
       "log": "Allt operatörer har gjort och varför. Loggen går inte att ändra.",
       "messages": "Skriv till dem som är ansvariga i föreningarna. Du ser hur många som har läst, aldrig vilka.",
       "message": "Allt som skickas går till riktiga personer. Läs förhandsvisningen innan du skickar."
+    },
+    "data-protection": {
+      "cases": "Frågor om personuppgifter från medlemmar och andra. Svara senast den dag som står vid frågan.",
+      "case": "Öppna ärendet för att se vem som frågar och vad. Att du öppnade det skrivs i loggen.",
+      "officer": "De flesta föreningar klarar sig med en dataskyddskontakt. Ett dataskyddsombud är ett eget uppdrag med regler i lagen.",
+      "ask": "Du kan fråga vilka uppgifter som finns, be om rättning eller be att något tas bort. Föreningen svarar inom en månad."
     }
   },
   "budgets": {
@@ -11890,6 +11947,14 @@
       "opsMessageNew": {
         "title": "Skriv till föreningarna",
         "words": "operatör drift utskick incident nyhet"
+      },
+      "myPrivacyQuestions": {
+        "title": "Fråga föreningen om mina uppgifter",
+        "words": "gdpr personuppgifter rätta radera dataskyddsombud klaga"
+      },
+      "clubDataProtection": {
+        "title": "Dataskydd: frågor om personuppgifter",
+        "words": "gdpr dataskyddskontakt dataskyddsombud ärende registerutdrag"
       }
     }
   },
@@ -11969,7 +12034,9 @@
         "roles": "Vem som gör vad",
         "rolesIntro": "En roll säger vad någon får göra, till exempel kassör eller sekreterare. Ge rollerna till dem som har uppdragen, när de är med i föreningen. Ni kan ändra rollerna och göra egna.",
         "rolesLink": "Se rollerna och vad de får göra",
-        "giveRoles": "Ge någon en roll"
+        "giveRoles": "Ge någon en roll",
+        "contact": "Vem som svarar om personuppgifter",
+        "contactIntro": "Välj gärna en dataskyddskontakt: någon som svarar när en medlem frågar om sina uppgifter. Tills ni har valt någon får de föreningsansvariga frågorna."
       },
       "tools": {
         "title": "Verktyg",
@@ -12458,5 +12525,147 @@
     "confirmHelp": "Driften ser att föreningen har läst, inte vem i den. I föreningens egen logg står det vem som bekräftade.",
     "confirm": "Jag har läst",
     "confirmed": "Du bekräftade {when}."
+  },
+  "dataProtection": {
+    "title": "Dataskydd",
+    "intro": "Frågor om personuppgifter till föreningen, och vem som svarar på dem.",
+    "case": "En fråga om personuppgifter",
+    "questions": "Frågor",
+    "deadline": "Svara så snart ni kan, senast {months, plural, one {en månad} other {# månader}} efter att frågan kom.",
+    "waitingCount": "Väntar på svar ({count})",
+    "clubLate": "{count, plural, one {En fråga har} other {# frågor har}} inte fått svar i tid. Prata med dataskyddskontakten.",
+    "states": {
+      "waiting": "Väntar på svar",
+      "answered": "Besvarad",
+      "closed": "Avslutad"
+    },
+    "myStates": {
+      "waiting": "Väntar på svar",
+      "answered": "Du har fått svar",
+      "closed": "Avslutad"
+    },
+    "empty": {
+      "waiting": "Inga frågor väntar på svar från dig",
+      "answered": "Inga besvarade frågor",
+      "closed": "Inga avslutade frågor"
+    },
+    "kinds": {
+      "question": "En fråga om personuppgifter",
+      "access": "Få veta vilka uppgifter som finns",
+      "correction": "Rätta en uppgift som är fel",
+      "erasure": "Ta bort uppgifter",
+      "objection": "Säga nej till hur uppgifter används",
+      "video_removal": "Ta bort en bild eller film"
+    },
+    "outcomes": {
+      "done": "Klart",
+      "partly": "Delvis gjort",
+      "refused": "Avslag med förklaring",
+      "withdrawn": "Behövs inte längre"
+    },
+    "late": "Försenad",
+    "notOpened": "Inte öppnad",
+    "outsider": "Någon utan konto",
+    "aMember": "En medlem",
+    "aboutPerson": "gäller <who></who>",
+    "answerBy": "Svar senast {date}",
+    "askedOn": "Frågan kom {date}",
+    "more": "Visa fler",
+    "earlier": "Visa tidigare meddelanden",
+    "contacts": "Vem som svarar",
+    "nobody": "Ingen är vald. Tills dess får de föreningsansvariga frågorna.",
+    "choose": "Ge någon rollen Dataskyddskontakt",
+    "change": "Ändra vem som har rollen",
+    "officer": "Dataskyddsombud",
+    "officerWhat": "Vad innebär det att vara dataskyddsombud?",
+    "officerDuties": "De flesta idrottsföreningar behöver inget dataskyddsombud, men får utse ett. Då gäller lagens regler för ombud:\n– Ombudet är självständigt och får inte instruktioner om hur uppdraget ska utföras.\n– Ombudet får inte straffas för sina råd.\n– Föreningen anmäler ombudet till {authority}.\nFöreningen har fortfarande ansvaret.",
+    "makeOfficer": "Utse till dataskyddsombud",
+    "endOfficer": "Avsluta uppdraget som ombud",
+    "conflict": "Har också uppdrag som {tasks}. Ett dataskyddsombud ska inte granska sina egna beslut, så välj hellre någon annan. Ni bestämmer själva.",
+    "conflicts": {
+      "manager": "föreningsansvarig",
+      "chair": "ordförande",
+      "treasurer": "ansvarig för ekonomin"
+    },
+    "links": {
+      "title": "Mer om föreningens uppgifter",
+      "consents": "Samtycken och information till medlemmar",
+      "retention": "Hur länge uppgifter sparas",
+      "audit": "Granskningsloggen",
+      "publicForm": "Formuläret för dem som inte har konto"
+    },
+    "authority": "Den som inte är nöjd kan klaga hos {name}:",
+    "from": "Från",
+    "about": "Gäller",
+    "emailAddress": "E-post",
+    "asked": "Frågan kom",
+    "lastDay": "Svara senast",
+    "reference": "Referens",
+    "askedByChild": "Den som frågar är under 18 år. Vårdnadshavarna ser inte frågan. Skriv så att det är lätt att förstå.",
+    "guardianEnded": "Den som frågade är inte längre registrerad som vårdnadshavare och kan inte läsa svaret här. Lämna inte ut uppgifter om barnet.",
+    "checkWho": "Du vet inte vem som har skrivit. Lämna inte ut uppgifter förrän du är säker på vem det är.",
+    "openWhat": "Öppna ärendet för att läsa och svara. Det skrivs i loggen att du har öppnat det.",
+    "open": "Öppna ärendet",
+    "conversation": "Samtalet",
+    "you": "Du",
+    "theAsker": "Den som frågar",
+    "theClub": "Föreningens dataskydd",
+    "contactNamed": "{name}, föreningens dataskydd",
+    "emailed": "skickat med e-post",
+    "emailWaits": "på väg med e-post",
+    "answer": "Svara",
+    "answerByEmail": "Svaret skickas med e-post. Den som får det ser inte ditt namn.",
+    "answerHere": "Den som frågade får en avisering och läser svaret här i {product}.",
+    "yourAnswer": "Ditt svar",
+    "showName": "Visa mitt namn. Annars står det att föreningens dataskydd svarar.",
+    "after": "När svaret är skickat",
+    "keepOpen": "Låt ärendet vara öppet, om det kommer fler frågor",
+    "closeAs": "Avsluta: {outcome}",
+    "sendAnswer": "Skicka svaret",
+    "otherWays": "Avsluta eller lämna över",
+    "closeAnswered": "Frågan är besvarad. Skriver personen igen öppnas ärendet på nytt.",
+    "closeWithdrawn": "Avsluta utan svar bara om frågan inte behövs längre eller inte är en riktig fråga.",
+    "close": "Avsluta ärendet",
+    "toManagersWhat": "Gäller frågan dataskyddskontakten? Då ska de föreningsansvariga svara. Du ser den inte längre efteråt.",
+    "toManagers": "Lämna över till de föreningsansvariga",
+    "closedNote": "Ärendet är avslutat. Det tas bort 24 månader efter att det avslutades.",
+    "ask": {
+      "title": "Fråga om dina uppgifter",
+      "one": "Din fråga om personuppgifter",
+      "short": "Vill du veta vilka uppgifter föreningen har, rätta något eller få något borttaget? Skriv till föreningen. Du får svar inom en månad.",
+      "open": "Ställ en fråga",
+      "intro": "Bara den i föreningen som svarar på frågor om personuppgifter läser det du skriver.",
+      "mine": "Dina frågor",
+      "new": "Ny fråga",
+      "noClub": "Du är inte med i någon förening. Har du frågor till en förening kan du använda formuläret på dess webbsida.",
+      "club": "Vilken förening?",
+      "chooseClub": "Välj förening",
+      "whose": "Vem gäller det?",
+      "myself": "Mig själv",
+      "what": "Vad vill du?",
+      "text": "Berätta mer",
+      "textHint": "Skriv vad du undrar eller vad som är fel. Skriv inte personnummer eller hälsouppgifter.",
+      "aboutContact": "Frågan gäller den som är dataskyddskontakt i föreningen. Då får de föreningsansvariga den i stället.",
+      "send": "Skicka frågan",
+      "waits": "Dataskyddskontakten har frågan. Du får svar senast {date}.",
+      "waitsManagers": "De föreningsansvariga har frågan. Du får svar senast {date}.",
+      "opened": "Öppnad {date}.",
+      "addMore": "Vill du lägga till något?",
+      "reply": "Skriv igen",
+      "replyHint": "Är något oklart eller inte rätt? Föreningen får då en ny månad på sig att svara.",
+      "sendMore": "Skicka"
+    },
+    "public": {
+      "intro": "Här kan du fråga {club} om personuppgifter även om du inte har ett konto. Svaret kommer med e-post.",
+      "haveAccount": "Har du ett konto? Logga in och fråga där i stället.",
+      "email": "Din e-postadress",
+      "emailHint": "Kontrollera att den stämmer. Dit skickas svaret.",
+      "textHint": "Skriv vad du undrar. Har du skrivit förut, ange referensen du fick. Skriv inte personnummer eller hälsouppgifter.",
+      "kept": "Din fråga och din adress läses bara av dem som svarar. De tas bort 24 månader efter att ärendet avslutats.",
+      "sent": "Tack, din fråga är skickad. Du får svar med e-post inom {months, plural, one {en månad} other {# månader}}. Spara referensen {reference}.",
+      "tooMany": "Det har kommit för många frågor. Gå tillbaka för att spara det du skrev och försök igen i morgon.",
+      "failed": "Det gick inte att skicka frågan. Gå tillbaka och försök igen.",
+      "invalid": "Kontrollera e-postadressen och att du har skrivit en fråga. Gå tillbaka för att ändra det du skrev."
+    }
   }
 }

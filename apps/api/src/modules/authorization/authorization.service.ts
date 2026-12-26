@@ -52,6 +52,7 @@ import {
   loadPaymentRequestScope,
   loadPaymentScope,
   loadPersonInClub,
+  loadPrivacyCaseScope,
   loadProgrammeScope,
   loadProgrammeTemplateScope,
   loadPublicPostScope,
@@ -76,6 +77,7 @@ import type {
   PaymentRequestResource,
   PaymentResource,
   PersonResource,
+  PrivacyCaseResource,
   ProgrammeResource,
   ProgrammeTemplateResource,
   PublicPostResource,
@@ -288,6 +290,8 @@ export class AuthorizationService {
     if (resource.kind === "public_post") {
       return canReadPublicPost(actor, resource) ? "forbidden" : "not-found";
     }
+    // Whether there is a case at all is told to nobody else (P3.31).
+    if (resource.kind === "privacy_case") return "not-found";
     // Programmes one cannot see do not exist (P2.9).
     if (resource.kind === "programme") {
       return canReadProgramme(actor, resource) ? "forbidden" : "not-found";
@@ -341,7 +345,21 @@ export class AuthorizationService {
         return this.bookingRequestResource(authorization, request);
       case "public_post":
         return this.publicPostResource(authorization, request);
+      case "privacy_case":
+        return this.privacyCaseResource(request);
     }
+  }
+
+  /** A question about personal data within :clubId (P3.31): who asked and who gets it. */
+  private privacyCaseResource(request: FastifyRequest): Promise<PrivacyCaseResource> {
+    const { clubId } = this.clubResource(request);
+    const caseId = param(request, "caseId");
+    if (!caseId || !isUuid(caseId)) throw new ProblemError("not-found");
+    return this.db.withSystem("authz:privacy-cases", { clubId }, async (tx) => {
+      const scope = await loadPrivacyCaseScope(tx, clubId, caseId);
+      if (!scope) throw new ProblemError("not-found");
+      return { kind: "privacy_case" as const, clubId, caseId, ...scope };
+    });
   }
 
   /** A payment request within :clubId (P3.6): who it is for and who pays. */

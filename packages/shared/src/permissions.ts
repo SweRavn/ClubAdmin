@@ -306,6 +306,13 @@ export const PERMISSIONS = [
   // Plans from it on an activity or a series: read and chosen by whoever
   // manages one of its groups' activities.
   "activity.training_plans.manage",
+  // Questions about personal data (P3.31, ADR 0091): the data protection
+  // contact's list, and the club managers' when nobody is appointed; a case
+  // for whoever handles it, and for whoever asked.
+  "club.privacy.cases.manage",
+  "club.privacy.cases.ask",
+  "privacy_case.handle",
+  "privacy_case.follow",
   // The operator console (P3.26, ADR 0084): each for operators with one
   // capability (ops/console.ts, OPERATOR_PERMISSIONS); the first page for all.
   "ops.overview.read",

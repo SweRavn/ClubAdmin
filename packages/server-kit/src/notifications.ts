@@ -66,26 +66,52 @@ export const unsubscribeUrl = (webUrl: string, token: string) =>
 
 // --- Push tokens ---------------------------------------------------------------------
 
-const pushKey = (key: string) => Buffer.from(hkdfSync("sha256", key, "laganda", "push-token", 32));
+const keyFor = (key: string, purpose: string) =>
+  Buffer.from(hkdfSync("sha256", key, "laganda", purpose, 32));
+const PUSH_TOKEN = "push-token";
 
 /** sha256 of a push token: the lookup key of push_devices. */
 export const hashPushToken = (token: string) =>
   createHash("sha256").update(token, "utf8").digest("base64url");
 
 /** AES-256-GCM with a key derived from NOTIFICATION_TOKEN_KEY: "v1.<iv>.<tag>.<ciphertext>". */
-export function sealPushToken(key: string, token: string): string {
+export const sealPushToken = (key: string, token: string): string => seal(key, PUSH_TOKEN, token);
+export const openPushToken = (key: string, sealed: string): string => open(key, PUSH_TOKEN, sealed);
+
+/**
+ * An email the API hands to the worker with its address and text (P3.31: an
+ * answer to somebody without an account). The worker does not have the
+ * field-encryption keys; both have this one. `id` binds it to its message.
+ */
+export const sealOutgoingEmail = (
+  key: string,
+  id: string,
+  email: { to: string; text: string },
+): string => seal(key, `outgoing-email:${id}`, JSON.stringify(email));
+export const openOutgoingEmail = (
+  key: string,
+  id: string,
+  sealed: string,
+): { to: string; text: string } =>
+  JSON.parse(open(key, `outgoing-email:${id}`, sealed)) as { to: string; text: string };
+
+function seal(key: string, purpose: string, text: string): string {
   const iv = randomBytes(12);
-  const cipher = createCipheriv("aes-256-gcm", pushKey(key), iv);
-  const data = Buffer.concat([cipher.update(token, "utf8"), cipher.final()]);
+  const cipher = createCipheriv("aes-256-gcm", keyFor(key, purpose), iv);
+  const data = Buffer.concat([cipher.update(text, "utf8"), cipher.final()]);
   return ["v1", iv, cipher.getAuthTag(), data]
     .map((p) => (typeof p === "string" ? p : p.toString("base64url")))
     .join(".");
 }
 
-export function openPushToken(key: string, sealed: string): string {
+function open(key: string, purpose: string, sealed: string): string {
   const [version, iv, tag, data] = sealed.split(".");
-  if (version !== "v1" || !iv || !tag || !data) throw new Error("not a sealed push token");
-  const decipher = createDecipheriv("aes-256-gcm", pushKey(key), Buffer.from(iv, "base64url"));
+  if (version !== "v1" || !iv || !tag || !data) throw new Error("not a sealed value");
+  const decipher = createDecipheriv(
+    "aes-256-gcm",
+    keyFor(key, purpose),
+    Buffer.from(iv, "base64url"),
+  );
   decipher.setAuthTag(Buffer.from(tag, "base64url"));
   return Buffer.concat([
     decipher.update(Buffer.from(data, "base64url")),
@@ -252,6 +278,13 @@ export function noticeLink(input: NoticeInput): string {
       });
       return input.clubId ? `/clubs/${input.clubId}/grants?${query}` : "/";
     }
+    // Questions about personal data (P3.31): the case, the list, one's own question.
+    case "privacy_case":
+      return input.clubId && id ? `/clubs/${input.clubId}/data-protection/${id}` : "/";
+    case "privacy_cases":
+      return input.clubId ? `/clubs/${input.clubId}/data-protection` : "/";
+    case "my_privacy_case":
+      return input.clubId && id ? `/me/privacy/questions/${input.clubId}/${id}` : "/me/privacy";
     // Clothing sizes (P2.11): mine and my wards' sizes.
     case "sizes":
       return "/me/sizes";

@@ -69,6 +69,14 @@ export const SE: CountryPack = {
     childSelfBookingAge: 13,
     publicationAge: 16,
   },
+  dataProtection: {
+    authority: {
+      name: "Integritetsskyddsmyndigheten (IMY)",
+      url: "https://www.imy.se",
+      address: "Box 8114, 104 20 Stockholm",
+    },
+    answerMonths: 1,
+  },
   childPictures: "standing_consent",
   // February and August: the spring and autumn seasons start (P2.11).
   sizeCheck: { months: [2, 8], untilAge: 20 },

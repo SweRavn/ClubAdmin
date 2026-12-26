@@ -29,6 +29,7 @@ import type { PersonPresenter, RequestAuthorization } from "../../authorization/
 import type { DietaryService } from "../../dietary/index.ts";
 import type { EventsService } from "../../events/index.ts";
 import type { PeopleService } from "../../people/index.ts";
+import type { PrivacyCasesService } from "../privacy-cases.service.ts";
 import { renderDefaultText } from "../privacy-texts.ts";
 
 /** A uuid[] parameter (IDs only, validated where they enter). */
@@ -96,6 +97,8 @@ export interface CollectDeps {
     ): Promise<{ kind: string; number: string; holder: string; changedAt: Date } | null>;
   };
   presenter: PersonPresenter;
+  /** Questions about personal data (P3.31), decrypted for the asker's own file only. */
+  privacyCases: PrivacyCasesService;
 }
 
 /**
@@ -238,7 +241,8 @@ async function clubsOf(deps: CollectDeps, authz: RequestAuthorization, subjectId
   const system = await deps.db.withSystem(JOB, {}, (tx) =>
     tx.execute<{ club_id: string }>(sql`
       SELECT club_id FROM public.club_memberships WHERE person_id = ${subjectId}
-      UNION SELECT club_id FROM public.event_registrations WHERE person_id = ${subjectId}`),
+      UNION SELECT club_id FROM public.event_registrations WHERE person_id = ${subjectId}
+      UNION SELECT club_id FROM public.privacy_cases WHERE asked_by_person_id = ${subjectId}`),
   );
   // Join requests and waiting lists are visible to the person and their guardians.
   const own = await deps.db.withActor(authz.context, (tx) =>
@@ -1035,6 +1039,12 @@ async function clubPart(
           ORDER BY i.created_at`),
       },
       { key: "payoutAccount", rows: await payoutAccountRows(deps, tx, subjectId, own) },
+      // What they asked about personal data (P3.31), in their own file only: a
+      // guardian does not get what a child asked with a login of their own.
+      {
+        key: "privacyCases",
+        rows: await deps.privacyCases.forExportInTx(tx, clubId, subjectId, own),
+      },
       // Background checks (P2.8): verification metadata only (the club never
       // stores a certificate), and the checks the club asked for.
       {

@@ -217,6 +217,8 @@ import {
   MyPayoutAccountSchema,
   MyPermissionsSchema,
   MyPlatformMessageSchema,
+  MyPrivacyCasePageSchema,
+  MyPrivacyCaseSchema,
   MyProfileSchema,
   MyProgrammesSchema,
   MyReopeningRequestListSchema,
@@ -262,6 +264,11 @@ import {
   PlayingTimeSummarySchema,
   PostListSchema,
   PostSchema,
+  PrivacyCaseDetailSchema,
+  PrivacyCasePageSchema,
+  type PrivacyCaseState,
+  PrivacyMessagePageSchema,
+  PrivacyOverviewSchema,
   PrivacyPolicySchema,
   ProfileViewPageSchema,
   ProgrammeDetailSchema,
@@ -1265,6 +1272,52 @@ export const getHistory = cache((path: string, query: string) =>
 );
 export const getAuditEvents = cache((clubId: string, query: string) =>
   historyGet(`/api/v1/clubs/${requireId(clubId)}/audit-events?${query}`, AuditPageSchema),
+);
+
+// Questions about personal data (P3.31, ADR 0091): the list of whoever answers
+// them (a second factor), and the person's own.
+export const getPrivacyOverview = cache((clubId: string) =>
+  historyGet(`/api/v1/clubs/${requireId(clubId)}/privacy/overview`, PrivacyOverviewSchema),
+);
+export const getPrivacyCases = cache(
+  (clubId: string, state: PrivacyCaseState, cursor: string | null) => {
+    const query = new URLSearchParams({ state });
+    if (cursor && isUuid(cursor)) query.set("cursor", cursor);
+    return historyGet(
+      `/api/v1/clubs/${requireId(clubId)}/privacy/cases?${query}`,
+      PrivacyCasePageSchema,
+    );
+  },
+);
+export const getPrivacyCase = cache((clubId: string, caseId: string) =>
+  historyGet(
+    `/api/v1/clubs/${requireId(clubId)}/privacy/cases/${requireId(caseId)}`,
+    PrivacyCaseDetailSchema,
+  ),
+);
+const pageOf = (cursor: string | null) =>
+  cursor && isUuid(cursor) ? `?${new URLSearchParams({ cursor })}` : "";
+export const getPrivacyCaseMessages = cache(
+  (clubId: string, caseId: string, cursor: string | null) =>
+    historyGet(
+      `/api/v1/clubs/${requireId(clubId)}/privacy/cases/${requireId(caseId)}/messages${pageOf(cursor)}`,
+      PrivacyMessagePageSchema,
+    ),
+);
+export const getMyPrivacyCases = cache((cursor: string | null) =>
+  required(`/api/v1/me/privacy-cases${pageOf(cursor)}`, MyPrivacyCasePageSchema),
+);
+export const getMyPrivacyCase = cache((clubId: string, caseId: string) =>
+  required(
+    `/api/v1/clubs/${requireId(clubId)}/privacy/my-cases/${requireId(caseId)}`,
+    MyPrivacyCaseSchema,
+  ),
+);
+export const getMyPrivacyMessages = cache((clubId: string, caseId: string, cursor: string | null) =>
+  required(
+    `/api/v1/clubs/${requireId(clubId)}/privacy/my-cases/${requireId(caseId)}/messages${pageOf(cursor)}`,
+    PrivacyMessagePageSchema,
+  ),
 );
 
 // Child safety in chat (P2.1 part B): the club's safeguarding officers, with a

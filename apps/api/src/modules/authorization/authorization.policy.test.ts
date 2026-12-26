@@ -396,6 +396,25 @@ const deskR = (sharesSummary = false): Resource => ({
   status: "active",
 });
 
+/** Questions about personal data (P3.31): the contact, and a case they get. */
+const privacyContact = as(
+  { ...member(), roles: [{ clubId: club, role: "data_protection_contact" }] },
+  { mfa: true },
+);
+const otherPrivacyContact = as(
+  { roles: [{ clubId: uuidv7(), role: "data_protection_contact" }] },
+  { mfa: true },
+);
+const caseR = (overrides: Partial<Extract<Resource, { kind: "privacy_case" }>> = {}): Resource => ({
+  kind: "privacy_case",
+  clubId: club,
+  caseId: uuidv7(),
+  askedByPersonId: plainMember.personId,
+  subjectPersonId: plainMember.personId,
+  handlers: [privacyContact.personId],
+  ...overrides,
+});
+
 /** The training library (P3.13): leaders read and write it, nobody else in the club. */
 const TRAINING_LIBRARY_USERS: Case[] = [
   { name: "club manager", actor: manager, resource: clubR, allowed: true },
@@ -1217,6 +1236,97 @@ const CASES: Record<Permission, Case[]> = {
   "club.access_state.update": [
     { name: "platform operator", actor: operatorWithoutGrant, resource: clubR, allowed: true },
     { name: "club manager", actor: manager, resource: clubR, allowed: false },
+  ],
+  // Questions about personal data (P3.31, ADR 0091).
+  "club.privacy.cases.manage": [
+    { name: "data protection contact", actor: privacyContact, resource: clubR, allowed: true },
+    { name: "club manager (nobody appointed)", actor: manager, resource: clubR, allowed: true },
+    { name: "chair", actor: chair, resource: clubR, allowed: true },
+    { name: "registrar", actor: registrar, resource: clubR, allowed: false },
+    { name: "plain member", actor: plainMember, resource: clubR, allowed: false },
+    {
+      name: "contact of another club",
+      actor: otherPrivacyContact,
+      resource: clubR,
+      allowed: false,
+    },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "club.privacy.cases.ask": [
+    { name: "member", actor: plainMember, resource: clubR, allowed: true },
+    { name: "guardian of a member", actor: parent, resource: clubR, allowed: true },
+    {
+      name: "outsider (the public form is theirs)",
+      actor: outsider,
+      resource: clubR,
+      allowed: false,
+    },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "privacy_case.handle": [
+    { name: "whoever gets the case", actor: privacyContact, resource: caseR(), allowed: true },
+    {
+      name: "a contact who does not get it (it is about them)",
+      actor: privacyContact,
+      resource: caseR({ handlers: [uuidv7()] }),
+      allowed: false,
+    },
+    {
+      name: "a contact who asked it",
+      actor: privacyContact,
+      resource: caseR({ askedByPersonId: privacyContact.personId }),
+      allowed: false,
+    },
+    {
+      name: "a contact whom it is about",
+      actor: privacyContact,
+      resource: caseR({ subjectPersonId: privacyContact.personId }),
+      allowed: false,
+    },
+    {
+      name: "club manager while a contact has it",
+      actor: manager,
+      resource: caseR(),
+      allowed: false,
+    },
+    { name: "plain member", actor: plainMember, resource: caseR(), allowed: false },
+    { name: "outsider", actor: outsider, resource: caseR(), allowed: false },
+  ],
+  "privacy_case.follow": [
+    {
+      name: "the asker, about themselves",
+      actor: plainMember,
+      resource: caseR({
+        askedByPersonId: plainMember.personId,
+        subjectPersonId: plainMember.personId,
+      }),
+      allowed: true,
+    },
+    {
+      name: "a guardian about the child they act for",
+      actor: parent,
+      resource: caseR({ askedByPersonId: parent.personId, subjectPersonId: ward }),
+      allowed: true,
+    },
+    {
+      name: "a guardian who is one no longer",
+      actor: plainMember,
+      resource: caseR({ askedByPersonId: plainMember.personId, subjectPersonId: ward }),
+      allowed: false,
+    },
+    {
+      name: "the guardian of a child who asked alone",
+      actor: parent,
+      resource: caseR({ askedByPersonId: ward, subjectPersonId: ward }),
+      allowed: false,
+    },
+    { name: "whoever answers", actor: privacyContact, resource: caseR(), allowed: false },
+    {
+      name: "nobody follows an outsider's",
+      actor: plainMember,
+      resource: caseR({ askedByPersonId: null, subjectPersonId: null }),
+      allowed: false,
+    },
   ],
   "billing.plans.read": [
     { name: "platform operator", actor: operatorWithoutGrant, resource: platformR, allowed: true },

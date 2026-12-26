@@ -309,6 +309,8 @@ export const clubRoleAssignments = pgTable(
     roleId: uuid(), // NOT NULL in the database (0032); filled by a trigger for writers naming the template key
     assignedByPersonId: uuid().references(() => people.id),
     endedByPersonId: uuid().references(() => people.id),
+    /** With the data protection contact's role: the appointed officer (P3.31, ADR 0091). */
+    dataProtectionOfficer: boolean().notNull().default(false),
     ...validity,
     ...timestamps,
   },

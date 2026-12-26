@@ -55,6 +55,7 @@ import {
   ErasureService,
   LeavingService,
   type OutstandingObligationsProvider,
+  PrivacyCasesService,
 } from "./modules/privacy/index.ts";
 import { ProgrammesService } from "./modules/programmes/index.ts";
 import {
@@ -145,6 +146,8 @@ export interface CoreServices {
   announcements: AnnouncementsService;
   consents: ConsentsService;
   clubPrivacy: ClubPrivacyService;
+  /** Questions about personal data (P3.31). */
+  privacyCases: PrivacyCasesService;
   publicPages: PublicPagesService;
   publicSite: PublicSiteSettingsService;
   clubLooks: ClubLooksService;
@@ -160,6 +163,8 @@ export function createCoreServices(
     encryption: FieldEncryption;
     defaultCountry?: string;
     invitationTokenKey?: string;
+    /** NOTIFICATION_TOKEN_KEY: an answer by email to somebody without an account (P3.31). */
+    tokenKey?: string | undefined;
     webUrl?: string;
     storage?: ObjectStorage | null;
     /** What members owe their clubs (P1.8a; tests register a fake). */
@@ -366,6 +371,12 @@ export function createCoreServices(
     documents,
     consents,
     clubPrivacy,
+    privacyCases: new PrivacyCasesService(db, {
+      clubs,
+      roles,
+      encryption,
+      tokenKey: options.tokenKey,
+    }),
     governing,
     meetings,
     accounting,

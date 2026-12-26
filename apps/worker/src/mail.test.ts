@@ -16,6 +16,9 @@ const VALUES = {
   expires: "1 November 2026",
   waits: "no",
   opens: "25 October 2026",
+  text: "We have corrected it.",
+  reference: "A815B320",
+  hasForm: "yes",
 };
 
 const KEYS = [
@@ -32,6 +35,8 @@ const KEYS = [
   "clubCreation.approvedBody",
   "clubCreation.rejectedSubject",
   "clubCreation.rejectedBody",
+  "privacyAnswer.subject",
+  "privacyAnswer.body",
 ];
 
 describe("email templates", () => {

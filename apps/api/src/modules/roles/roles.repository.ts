@@ -217,3 +217,62 @@ export async function insertReassignment(
   const [row] = await tx.insert(reassignments).values(values).returning({ id: reassignments.id });
   return row!.id;
 }
+
+/**
+ * Who has a role with `permission` in the club, the earliest first: the
+ * assignment's officer flag (P3.31) and what all their roles hold.
+ */
+export async function holdersWithPermissions(
+  tx: Tx,
+  clubId: string,
+  permission: string,
+  limit: number,
+): Promise<{ personId: string; officer: boolean; permissions: string[] }[]> {
+  const { rows } = await tx.execute<{
+    person_id: string;
+    officer: boolean;
+    permissions: string[];
+  }>(sql`
+    WITH holders AS (
+      SELECT r.person_id, bool_or(r.data_protection_officer) AS officer, min(r.valid_from) AS since
+      FROM public.club_role_assignments r
+      WHERE r.club_id = ${clubId}::uuid AND r.valid_to IS NULL AND EXISTS (
+        SELECT 1 FROM public.role_permissions rp
+        WHERE rp.club_id = r.club_id AND rp.role_id = r.role_id AND rp.permission = ${permission})
+      GROUP BY r.person_id
+      ORDER BY since, r.person_id LIMIT ${limit})
+    SELECT h.person_id, h.officer, array_agg(DISTINCT rp.permission) AS permissions
+    FROM holders h
+    JOIN public.club_role_assignments r ON r.club_id = ${clubId}::uuid
+      AND r.person_id = h.person_id AND r.valid_to IS NULL
+    JOIN public.role_permissions rp ON rp.club_id = r.club_id AND rp.role_id = r.role_id
+    GROUP BY h.person_id, h.officer, h.since
+    ORDER BY h.since, h.person_id`);
+  return rows.map((r) => ({
+    personId: r.person_id,
+    officer: r.officer,
+    permissions: r.permissions,
+  }));
+}
+
+/** Sets the officer flag on the person's open roles with `permission`; the changed assignments. */
+export async function setOfficer(
+  tx: Tx,
+  clubId: string,
+  personId: string,
+  permission: string,
+  officer: boolean,
+): Promise<{ held: boolean; changed: string[] }> {
+  const held = sql`r.club_id = ${clubId}::uuid AND r.person_id = ${personId}::uuid
+    AND r.valid_to IS NULL AND EXISTS (SELECT 1 FROM public.role_permissions rp
+      WHERE rp.club_id = r.club_id AND rp.role_id = r.role_id AND rp.permission = ${permission})`;
+  const { rows: open } = await tx.execute<{ id: string; officer: boolean }>(sql`
+    SELECT r.id, r.data_protection_officer AS officer FROM public.club_role_assignments r
+    WHERE ${held} FOR UPDATE`);
+  const changed = open.filter((r) => r.officer !== officer).map((r) => r.id);
+  for (const id of changed) {
+    await tx.execute(sql`UPDATE public.club_role_assignments
+      SET data_protection_officer = ${officer} WHERE id = ${id}::uuid`);
+  }
+  return { held: open.length > 0, changed };
+}

@@ -15,4 +15,5 @@ export {
 } from "./outstanding-obligations.ts";
 export { PrivacyModule } from "./privacy.module.ts";
 export { PRIVACY_PERSON_REFERENCES } from "./privacy.references.ts";
+export { PrivacyCasesService } from "./privacy-cases.service.ts";
 export { policyValues, renderPolicy } from "./privacy-texts.ts";

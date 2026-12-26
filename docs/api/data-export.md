@@ -115,6 +115,7 @@ with two entries:
 | `backgroundCheckRequests` | Checks the club asked for: type, status, who asked, the check that came of it (never the plugin's reference; also removed from `history`) |
 | `clubMessages` | "Från föreningen" (P3.18): the automations' messages about the subject or sent to them, as the reader got them (title and text in the file's language, the given name as the requester may see it), the documents attached |
 | `tasks` | Tasks assigned to the subject (meetings' action items, automations' tasks), with their status, and the automations' tasks about the subject |
+| `privacyCases` | Questions about personal data the subject asked (P3.31): kind, state, outcome, whom it was about, when it came and was closed, and the conversation (the club's answers without who wrote them). Only in a file the person asked for themselves |
 | `invitationsSent` | Club invitations the subject sent (without addresses) |
 | `history` | Record history of the rows above (the club's notes, addresses and secrets removed) |
 

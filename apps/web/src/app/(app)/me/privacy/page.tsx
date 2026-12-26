@@ -69,6 +69,7 @@ export default async function MyPrivacyPage({ searchParams }: Props) {
               ["consents", t("privacy.consents")],
               ["protected-identity", t("protection.name")],
               ["access-log", t("protection.accessLog")],
+              ["ask", t("dataProtection.ask.title")],
               ["exports", t("privacy.exports.title")],
               ["deletion", t("privacy.deletion.title")],
             ] as const
@@ -265,6 +266,20 @@ export default async function MyPrivacyPage({ searchParams }: Props) {
         <p className="text-sm text-muted">{t("protection.accessLogIntro")}</p>
         <LinkButton href={`/people/${me.personId}/access-log`} data-testid="my-access-log">
           {t("protection.accessLogOpen")}
+        </LinkButton>
+      </section>
+
+      {/* P3.31 (ADR 0091): the club answers, within the time the law gives. */}
+      <section className="space-y-2" aria-labelledby="ask">
+        <div className="flex items-center gap-1">
+          <h2 id="ask" className="text-xl font-semibold">
+            {t("dataProtection.ask.title")}
+          </h2>
+          <HelpButton topic="data-protection.ask" about={t("dataProtection.ask.title")} />
+        </div>
+        <p className="text-sm text-muted">{t("dataProtection.ask.short")}</p>
+        <LinkButton href="/me/privacy/questions" data-testid="open-privacy-questions">
+          {t("dataProtection.ask.open")}
         </LinkButton>
       </section>
 

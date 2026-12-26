@@ -62,6 +62,14 @@ export const NO: CountryPack = {
     childSelfBookingAge: 13,
     publicationAge: 18,
   },
+  dataProtection: {
+    authority: {
+      name: "Datatilsynet",
+      url: "https://www.datatilsynet.no",
+      address: "Postboks 458 Sentrum, 0105 Oslo",
+    },
+    answerMonths: 1,
+  },
   childPictures: "unavailable",
   // February and August: the spring and autumn seasons start (P2.11).
   sizeCheck: { months: [2, 8], untilAge: 20 },

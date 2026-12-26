@@ -168,6 +168,29 @@ interface Resolved {
 
 type Pending = { kind: "person"; id: string } | { kind: "record"; type: NameKind; id: string };
 
+/**
+ * What the log does not tell about questions on personal data (P3.31, ADR
+ * 0091): a data protection contact not that somebody asked about them (nor
+ * does anybody but the club managers and the chair learn it), and guardians
+ * not that a child with a login of their own asked.
+ */
+export function hiddenPrivacyCases(
+  authz: RequestAuthorization,
+  clubId: string,
+): { resourceTypes: string[]; byActors?: string[] }[] {
+  const { actor } = authz;
+  const contact = actor.holds("club.privacy.cases.manage", clubId);
+  const manager =
+    actor.holds("club.roles.manage", clubId) || actor.holds("club.managers.claim", clubId);
+  const wards = actor.relationships.wards.map((w) => w.personId);
+  return [
+    ...(contact || !manager ? [{ resourceTypes: ["privacy_case_managers"] }] : []),
+    ...(wards.length > 0
+      ? [{ resourceTypes: ["privacy_case", "privacy_case_managers"], byActors: wards }]
+      : []),
+  ];
+}
+
 export class HistoryService {
   private readonly db: Database;
   private readonly people: PeopleService;
@@ -289,6 +312,7 @@ export class HistoryService {
             ...(query.resourceType ? { resourceType: query.resourceType } : {}),
             ...(query.resourceId ? { resourceId: query.resourceId } : {}),
             ...range,
+            except: hiddenPrivacyCases(authz, clubId),
           },
           { before, limit: query.limit + 1 },
         );

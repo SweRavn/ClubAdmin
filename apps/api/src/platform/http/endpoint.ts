@@ -39,7 +39,8 @@ export type EndpointResource =
   | "invoice"
   | "cash_desk"
   | "booking_request"
-  | "public_post";
+  | "public_post"
+  | "privacy_case";
 
 /** Metadata of @RequireMfa() (identity module). */
 export const REQUIRE_MFA = "laganda:require-mfa";

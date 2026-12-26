@@ -78,6 +78,7 @@ import {
   protectionChangedTask,
   purgeMemberTask,
 } from "./privacy.ts";
+import { privacyCasesTask } from "./privacy-cases.ts";
 import { anonymizeProfileViewsTask, profileViewsRetentionTask } from "./profile-views.ts";
 import {
   cleanupPublicPicturesTask,
@@ -227,6 +228,8 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     "chat:maintenance": chatMaintenanceTask(deps.db, deps.valkey),
     "privacy:anonymize_profile_views": anonymizeProfileViewsTask(deps.db),
     "privacy:profile_views": profileViewsRetentionTask(deps.db),
+    // Questions about personal data (P3.31): reminders, closing and retention.
+    "privacy:cases": privacyCasesTask(deps.db),
     "attendance:retention": attendanceRetentionTask(deps.db),
     "grants:attendance_changed": attendanceChangedTask(deps.db),
     "members:export": memberExportTask(deps.db, deps.storage ?? null),
@@ -419,6 +422,7 @@ export const crontab = [
   "53 4 * * * joining:retention ?fill=2d",
   "57 4 * * * bookings:retention ?fill=2d",
   "7 5 * * * attendance:retention ?fill=2d",
+  "37 6 * * * privacy:cases ?fill=2d",
   "*/10 * * * * members:expire_exports ?max=1",
   "17 * * * * members:purge_imports ?max=1",
   "* * * * * notifications:deliver ?max=1&jobKey=notifications:deliver",

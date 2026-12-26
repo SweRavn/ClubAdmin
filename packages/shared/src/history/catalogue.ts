@@ -152,6 +152,7 @@ const CATEGORY_RULES: readonly [AuditCategory, readonly string[]][] = [
       "person.erased",
       "person.erasure.",
       "account.deletion.",
+      "privacy_case.",
     ],
   ],
   [
@@ -367,6 +368,15 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "public_picture.reported",
   "public_picture.removed",
   "consent.guardian_confirmed",
+  // Questions about personal data (P3.31).
+  "privacy_case.asked",
+  "privacy_case.asked_again",
+  "privacy_case.opened",
+  "privacy_case.answered",
+  "privacy_case.closed",
+  "privacy_case.sent_to_managers",
+  "privacy_case.officer_chosen",
+  "privacy_case.officer_ended",
   // Facility booking (P3.15): "created: booking request" says too little.
   "booking_place.enabled",
   "booking_place.changed",

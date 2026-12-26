@@ -687,6 +687,14 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   read is an audit event; hiding, muting and closing are audited too, and
   the person concerned is told. Reporting is limited per account (20 an
   hour).
+- **Questions about personal data (P3.31, ADR 0091).** Texts and an
+  outsider's address are sealed with the club's key and never in logs, record
+  history, notices, jobs or events. A case is read only after "Öppna
+  ärendet", which is audited; the role gives no other way to a member's
+  details. The public form is challenged and limited (five an hour per IP, 30
+  a day per club), answers the same for every address and sends no email by
+  itself. What an outsider writes is shown as plain text without links, and
+  an answer's subject and sender hold nothing they wrote.
 - Request body limits and timeouts.
 - **Rate limits** (fixed one-minute windows in Valkey, shared by all API
   instances; in memory without Valkey; `429` problem details with

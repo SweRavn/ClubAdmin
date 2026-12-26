@@ -41,6 +41,7 @@ import { payoutsDemoStep } from "./steps/payouts.ts";
 import { picturesDemoStep } from "./steps/pictures.ts";
 import { pluginsDemoStep } from "./steps/plugins.ts";
 import { privacyDemoStep } from "./steps/privacy.ts";
+import { privacyCasesDemoStep } from "./steps/privacy-cases.ts";
 import { profilesDemoStep } from "./steps/profiles.ts";
 import { programmesDemoStep } from "./steps/programmes.ts";
 import { protectionDemoStep } from "./steps/protection.ts";
@@ -64,6 +65,7 @@ export const DEMO_STEPS: readonly (DemoStep | readonly DemoStep[])[] = [
   attendanceDemoStep,
   eventsDemoStep,
   privacyDemoStep,
+  privacyCasesDemoStep,
   notificationsDemoStep,
   calendarDemoStep,
   protectionDemoStep,

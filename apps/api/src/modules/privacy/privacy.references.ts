@@ -12,4 +12,7 @@ export const PRIVACY_PERSON_REFERENCES: readonly PersonReference[] = [
   { table: "public.consents", column: "withdrawn_by_guardian_person_id", clubScoped: true },
   { table: "public.consent_texts", column: "published_by_person_id", clubScoped: true },
   { table: "public.club_setting_decisions", column: "recorded_by_person_id", clubScoped: true },
+  { table: "public.privacy_cases", column: "asked_by_person_id", clubScoped: true },
+  { table: "public.privacy_cases", column: "subject_person_id", clubScoped: true },
+  { table: "public.privacy_case_messages", column: "author_person_id", clubScoped: true },
 ];
