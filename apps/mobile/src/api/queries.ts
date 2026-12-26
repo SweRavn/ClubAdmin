@@ -176,11 +176,12 @@ export function useClubGroups(clubId: string | null) {
   });
 }
 
-export function useGroup(groupId: string) {
+export function useGroup(groupId: string, enabled = true) {
   const { api } = useSession();
   const scope = useScope();
   return useQuery({
     queryKey: ["group", groupId, ...scope],
+    enabled: enabled && groupId !== "",
     queryFn: async () =>
       data(await api.GET("/api/v1/groups/{groupId}", { params: { path: { groupId } } })),
   });

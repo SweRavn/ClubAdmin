@@ -1253,6 +1253,7 @@
     "match_not_a_match": "Bara matcher kan dokumenteras.",
     "match_started": "Matchen har börjat, så sport och uppställning kan inte ändras här.",
     "match_format_unknown": "Sporten eller uppställningen finns inte längre. Välj en annan.",
+    "match_format_other_sport": "Spelformen hör till en annan idrott än gruppens. Byt idrott först, eller välj en annan spelform.",
     "match_formation_size": "En uppställning behöver en position för varje spelare på planen.",
     "match_format_in_use": "Antalet spelare kan inte ändras så länge sporten har uppställningar. Ta bort dem först.",
     "match_formats_full": "Klubben har så många sporter eller uppställningar den kan ha. Ta bort någon först.",
@@ -1762,7 +1763,8 @@
     "earlier": "← Tidigare",
     "later": "Senare →",
     "now": "Nu",
-    "moreWeeks": "Visa fler veckor"
+    "moreWeeks": "Visa fler veckor",
+    "showAll": "Visa alla {count} aktiviteter"
   },
   "activities": {
     "calendar": "Kalender",
@@ -8849,17 +8851,38 @@
       "change": "Byt",
       "above": "från {group}",
       "club": "föreningens",
-      "choose": "Vad håller {group} på med?",
-      "chooseHint": "Det gäller även grupperna under den, om de inte väljer något eget.",
+      "choose": "Vad gör {group}?",
+      "chooseHint": "Välj så följer rätt ord, regler, spelformer och övningar med. Det gäller även grupperna under den, om de inte väljer något eget.",
       "now": "Nu: {name}",
       "inherit": "Samma som gruppen över eller föreningen",
-      "missing": "Finns inte din verksamhet här?",
-      "missingManager": "Gör en profil för den",
+      "missing": "Finns inte det ni gör här?",
+      "missingManager": "Gör en egen profil",
       "missingOther": "Be föreningens administratörer att lägga till en.",
       "details": "Uppgifter om gruppen",
       "activityDetails": "Mer om aktiviteten",
       "notGiven": "Inte angivet",
-      "leadersOnly": "Bara ledarna ser det här."
+      "leadersOnly": "Bara ledarna ser det här.",
+      "otherSport": "En annan idrott? Skriv vad den heter",
+      "otherSportAdd": "Välj den",
+      "otherSportHint": "Till exempel judo eller orientering. Namnet används i bidragsrapporterna.",
+      "sportMissing": "Idrotten har inget namn. Den saknas därför i bidragsrapporterna. Skriv vad den heter här nedanför.",
+      "sportMissingOther": "Idrotten har inget namn. Den saknas därför i bidragsrapporterna.",
+      "forms": "Spelform",
+      "formsHint": "Tryck på det ni spelar. Väljer ni flera föreslås den första vid match.",
+      "formsAbove": "Nu gäller det {group} har valt: {forms}. Väljer ni något här gäller det i stället.",
+      "formsOnly": "Det finns en spelform, {form}, så ni behöver inte välja.",
+      "formsOwn": "Föreningens egna",
+      "formsReplaced": "Byter ni idrott försvinner lagets spelformer: {forms}. Matcher som redan finns ändras inte.",
+      "has": "Det här har gruppen nu",
+      "hasKinds": "Slag av aktiviteter",
+      "hasWords": "Ord",
+      "hasTraining": "Övningar och pass för {name}",
+      "offer": "Välj vad gruppen gör",
+      "offerHint": "så följer rätt ord, regler och övningar med.",
+      "inheritFrom": "Samma som {group}: {name}",
+      "inheritClub": "Samma som gruppen över, annars föreningens: {name}",
+      "selectOther": "Annat",
+      "new": "Vad gör gruppen?"
     },
     "parts": {
       "title": "Gruppens delar",
@@ -9163,7 +9186,9 @@
       "photoChoose": "Välj en bild",
       "photoRemove": "Ta bort bilden",
       "photoFailed": "Övningen är sparad, men bilden gick inte att ladda upp. Lägg till den på webben.",
-      "saveExercise": "Spara och lägg till"
+      "saveExercise": "Spara och lägg till",
+      "allSports": "Visa alla övningar och pass",
+      "onlySport": "Visar det som gäller {name}."
     }
   },
   "matchRules": {
@@ -9193,8 +9218,6 @@
     "noForms": "Laget har inte valt någon spelform än.",
     "teamForms": "Lagets spelformer",
     "teamFormsHelp": "Den första föreslås vid match. Reglerna visas för alla i gruppen.",
-    "savedForms": "Sparat.",
-    "addForm": "Lägg till",
     "removeForm": "Ta bort {form}",
     "firstForm": "Gör {form} till den första",
     "suggested": "Föreslås vid match",
@@ -9899,6 +9922,9 @@
       "mine": "Här finns alla chattar du är med i, från alla dina grupper och föreningar.",
       "room": "Alla som är med i chatten ser det du skriver. Är barn med kan deras föräldrar se vilka som är med och gå med själva."
     },
+    "groups": {
+      "profile": "Välj det gruppen gör, till exempel volleyboll 4 mot 4 nivå 6. Regler, övningar och ord följer med."
+    },
     "protection": {
       "badge": "Den överstrukna kameran visar vem som har skyddad identitet. Fotografera inte personen och berätta inte för andra var personen är.",
       "members": "De här medlemmarna har skyddad identitet. Andra medlemmar ser dem inte, och ingen får sprida var de är.",
@@ -10522,7 +10548,7 @@
       },
       "clubGroups": {
         "title": "Se föreningens grupper och lag",
-        "words": "träningsgrupp lista sektioner"
+        "words": "träningsgrupp lista sektioner koppla lag till idrott spelform nivå"
       },
       "clubEvents": {
         "title": "Se och anmäla sig till evenemang",
@@ -10869,8 +10895,8 @@
         "words": "ta bort radera avsluta lägga ner lag"
       },
       "groupProfile": {
-        "title": "Välja vad en grupp sysslar med",
-        "words": "idrott sport aktivitetsprofil"
+        "title": "Koppla ett lag eller en grupp till idrott, spelform och nivå",
+        "words": "idrott sport koppla lag spelform nivå volleyboll kidsvolley verksamhet aktivitetsprofil"
       },
       "groupParts": {
         "title": "Dela in gruppen i delar",

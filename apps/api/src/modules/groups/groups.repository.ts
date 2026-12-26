@@ -1,30 +1,53 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { and, eq, inArray, isNull, schema, sql, type Tx } from "@laganda/db";
+import { and, eq, getTableColumns, inArray, isNull, schema, sql, type Tx } from "@laganda/db";
 import type { WaitlistClosedReason } from "@laganda/shared";
 
 const { groups, groupOwners, seasons, groupSeasons, groupWaitlistEntries } = schema;
 
-export type GroupRow = typeof groups.$inferSelect;
+/** A group as stored, without the old `sport`: nothing reads that column (ADR 0073). */
+export type GroupRow = Omit<typeof groups.$inferSelect, "sport">;
+/** With the sport of the profile that applies to it. */
+export type GroupWithSportRow = GroupRow & { sport: string | null };
 export type NewGroupRow = typeof groups.$inferInsert;
 export type GroupOwnerRow = typeof groupOwners.$inferSelect;
 export type SeasonRow = typeof seasons.$inferSelect;
 
+const { sport: _unused, ...groupColumns } = getTableColumns(groups);
+
+/** Groups with their sports (migration 0144): the club's are read once, whatever the number. */
+const readGroupsWithSports = (tx: Tx) =>
+  tx
+    .select({ ...groupColumns, sport: sql<string | null>`sports.sport` })
+    .from(groups)
+    .leftJoin(
+      sql`app.group_sports(app.current_club_id()) AS sports`,
+      sql`sports.group_id = ${groups.id}`,
+    );
+
 export async function insertGroup(tx: Tx, values: NewGroupRow): Promise<GroupRow> {
-  const [row] = await tx.insert(groups).values(values).returning();
+  const [row] = await tx.insert(groups).values(values).returning(groupColumns);
   return row!;
 }
 
 export async function findGroup(tx: Tx, id: string): Promise<GroupRow | null> {
-  const [row] = await tx.select().from(groups).where(eq(groups.id, id));
+  const [row] = await tx.select(groupColumns).from(groups).where(eq(groups.id, id));
   return row ?? null;
 }
 
 export async function findGroups(tx: Tx, ids: readonly string[]): Promise<GroupRow[]> {
   if (ids.length === 0) return [];
   return tx
-    .select()
+    .select(groupColumns)
     .from(groups)
     .where(inArray(groups.id, [...ids]));
+}
+
+export async function findGroupsWithSports(
+  tx: Tx,
+  ids: readonly string[],
+): Promise<GroupWithSportRow[]> {
+  if (ids.length === 0) return [];
+  return readGroupsWithSports(tx).where(inArray(groups.id, [...ids]));
 }
 
 export async function endOwnershipsOfPerson(
@@ -47,7 +70,7 @@ export async function endOwnershipsOfPerson(
 }
 
 export async function lockGroup(tx: Tx, id: string): Promise<GroupRow | null> {
-  const [row] = await tx.select().from(groups).where(eq(groups.id, id)).for("update");
+  const [row] = await tx.select(groupColumns).from(groups).where(eq(groups.id, id)).for("update");
   return row ?? null;
 }
 
@@ -239,7 +262,7 @@ export async function listGroupsPage(
   tx: Tx,
   clubId: string,
   page: { cursor: string | null; limit: number; includeArchived: boolean },
-): Promise<{ rows: GroupRow[]; cursorFound: boolean }> {
+): Promise<{ rows: GroupWithSportRow[]; cursorFound: boolean }> {
   let anchor: { name: string; id: string } | undefined;
   if (page.cursor) {
     [anchor] = await tx
@@ -248,9 +271,7 @@ export async function listGroupsPage(
       .where(and(eq(groups.clubId, clubId), eq(groups.id, page.cursor)));
     if (!anchor) return { rows: [], cursorFound: false };
   }
-  const rows = await tx
-    .select()
-    .from(groups)
+  const rows = await readGroupsWithSports(tx)
     .where(
       and(
         eq(groups.clubId, clubId),

@@ -17,6 +17,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
+import { GuardedForm } from "../../../../../../components/guarded-form.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { RoleNameFields } from "../../../../../../components/role-name-fields.tsx";
 import {
@@ -28,7 +29,6 @@ import {
   permissionsByArea,
   roleName,
 } from "../../../../../../components/roles.ts";
-import { GuardedForm } from "../../../../../../components/unsaved-guard.tsx";
 import {
   getClub,
   getClubRoles,

@@ -181,7 +181,6 @@
       "kind": "team",
       "birthYearAgo": 9,
       "genderCategory": "female",
-      "sport": "volleyball",
       "capacity": 12,
       "admissionMode": "waitlist",
       "waitlistVisiblePublicly": true,
@@ -202,7 +201,6 @@
       "club": "svk",
       "name": "Minivolley",
       "kind": "training_group",
-      "sport": "volleyball",
       "admissionMode": "direct",
       "owners": [
         "sara"
@@ -221,7 +219,6 @@
       "name": "Herr senior",
       "kind": "team",
       "genderCategory": "male",
-      "sport": "volleyball",
       "admissionMode": "direct",
       "owners": [
         "johan"
@@ -241,7 +238,6 @@
       "club": "ikn",
       "name": "Fotboll",
       "kind": "section",
-      "sport": "football",
       "owners": [
         "karin"
       ]
@@ -255,7 +251,6 @@
       "parent": "ikn-fotboll",
       "birthYearAgo": 14,
       "genderCategory": "male",
-      "sport": "football",
       "admissionMode": "direct",
       "owners": [
         "ahmed"
@@ -273,7 +268,6 @@
       "club": "ikn",
       "name": "Innebandy",
       "kind": "section",
-      "sport": "floorball",
       "owners": []
     },
     {
@@ -285,7 +279,6 @@
       "parent": "ikn-innebandy",
       "birthYearAgo": 11,
       "genderCategory": "female",
-      "sport": "floorball",
       "capacity": 12,
       "admissionMode": "waitlist",
       "waitlistAutoOffer": true,
@@ -316,7 +309,6 @@
       "kind": "team",
       "birthYearAgo": 12,
       "genderCategory": "female",
-      "sport": "handball",
       "admissionMode": "direct",
       "owners": [
         "lars"
@@ -334,7 +326,6 @@
       "club": "fil",
       "name": "Veteran",
       "kind": "team",
-      "sport": "handball",
       "admissionMode": "direct",
       "owners": [
         "lars"

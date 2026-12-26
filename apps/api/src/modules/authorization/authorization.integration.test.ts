@@ -2834,7 +2834,7 @@ describe("permission matrix", () => {
     },
     "PUT /api/v1/groups/:groupId/match-formats": {
       url: () => `/api/v1/groups/${m.team.id}/match-formats`,
-      expected: { ...CLUB_FORBIDDEN, coach: 200 },
+      expected: { ...CLUB_FORBIDDEN, coach: 200, manager: 200, owner: 200 },
       body: { formats: [{ key: "volleyball_4v4_5" }] },
     },
     "GET /api/v1/clubs/:clubId/match-formats/:format/rules": {

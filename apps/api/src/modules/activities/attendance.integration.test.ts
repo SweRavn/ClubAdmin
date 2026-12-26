@@ -779,7 +779,7 @@ describe("attendance", () => {
     const x = await team();
     // The hints come from the club's LOK plugin (P2.7): its group has a sport
     // and its members joined before the sessions.
-    await t.query("admin", "UPDATE groups SET sport = 'Fotboll' WHERE id = $1", [x.groupId]);
+    await t.query("admin", "UPDATE groups SET profile_key = 'football' WHERE id = $1", [x.groupId]);
     await t.query(
       "admin",
       "UPDATE club_memberships SET valid_from = now() - interval '120 days' WHERE club_id = $1",

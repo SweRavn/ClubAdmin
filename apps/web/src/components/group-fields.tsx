@@ -9,6 +9,7 @@ import {
   type GroupResponse,
 } from "@laganda/shared";
 import { getTranslations } from "next-intl/server";
+import type { ReactNode } from "react";
 
 import type { FormDraft } from "../server/form-drafts.ts";
 import { inputClass } from "./action-form.tsx";
@@ -17,7 +18,6 @@ export interface GroupFieldValues {
   name?: string | undefined;
   kind?: string | undefined;
   parentGroupId?: string | null | undefined;
-  sport?: string | null | undefined;
   birthYearFrom?: number | null | undefined;
   birthYearTo?: number | null | undefined;
   genderCategory?: string | null | undefined;
@@ -35,6 +35,7 @@ export async function GroupFields({
   parents,
   draft = null,
   only,
+  activity = null,
 }: {
   values?: GroupFieldValues;
   /** The groups that may be the parent (not the group itself). */
@@ -45,6 +46,8 @@ export async function GroupFields({
    * that apply (a section has no places or queue; a collection no parent).
    */
   only?: "section" | "collection" | undefined;
+  /** What a new group does (`ActivitySelect`); a group that is there has a page for it. */
+  activity?: ReactNode;
 }) {
   const t = await getTranslations();
   const checked = (name: "waitlistVisiblePublicly" | "waitlistAutoOffer") =>
@@ -113,7 +116,7 @@ export async function GroupFields({
         <input type="hidden" name="admissionMode" value="closed" />
         {input("name", t("groupForm.name"), { required: true, maxLength: 100 })}
         {only === "section" ? select("parentGroupId", t("group.partOf"), parentOptions) : null}
-        {only === "section" ? input("sport", t("group.sport"), { maxLength: 50 }) : null}
+        {only === "section" ? activity : null}
       </div>
     );
   }
@@ -126,7 +129,7 @@ export async function GroupFields({
         GROUP_KINDS.map((k) => ({ value: k, label: t(enumKey("kinds", k)) })),
       )}
       {select("parentGroupId", t("group.partOf"), parentOptions)}
-      {input("sport", t("group.sport"), { maxLength: 50 })}
+      {activity}
       {input("birthYearFrom", t("groupForm.birthYearFrom"), {
         type: "number",
         min: 1900,

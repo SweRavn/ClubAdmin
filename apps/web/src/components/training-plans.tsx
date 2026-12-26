@@ -3,10 +3,12 @@
 // as a few lines on the activity's page, and the editor that activities and
 // series share. Only leaders get here. Every button saves the whole plan in
 // place (ADR 0055).
-import { enumKey } from "@laganda/i18n";
+import { enumKey, profileName } from "@laganda/i18n";
 import {
   type ActivityDetail,
   type ActivityTrainingPlans,
+  type GroupDetail,
+  shippedKeyOf,
   TRAINING_PLANS_MAX,
   type TrainingItemKind,
   trainingVersionMinutes,
@@ -107,23 +109,34 @@ export async function PlanEditor({
   fields,
   keep,
   q,
+  group = null,
+  all = false,
 }: {
   clubId: string;
   items: readonly PlanEditorItem[];
   fields: Record<string, string>;
   keep: Record<string, string>;
   q: string;
+  /** Whose activity it is: the choices are those of what it does, unless `all`. */
+  group?: GroupDetail | null | undefined;
+  all?: boolean;
 }) {
   const full = items.length >= TRAINING_PLANS_MAX;
-  const [t, found] = await Promise.all([
-    getTranslations(),
-    full
-      ? null
-      : getTrainingItems(
-          clubId,
-          new URLSearchParams({ limit: "10", ...(q.length >= 2 ? { q } : {}) }).toString(),
-        ),
-  ]);
+  const sport = group?.profile ? shippedKeyOf(group.profile, group.sport) : null;
+  const search = (profileKey: string | null) =>
+    getTrainingItems(
+      clubId,
+      new URLSearchParams({
+        limit: "10",
+        ...(q.length >= 2 ? { q } : {}),
+        ...(profileKey ? { profileKey } : {}),
+      }).toString(),
+    );
+  const [t, own] = await Promise.all([getTranslations(), full ? null : search(all ? null : sport)]);
+  // Nothing written for the sport yet: everything rather than an empty list.
+  const narrowed = Boolean(sport && !all && own && own.items.length > 0);
+  const found = own && !narrowed && sport && !all ? await search(null) : own;
+  const everything = `?${new URLSearchParams({ ...keep, ...(q ? { q } : {}), all: "1" })}`;
   const form = "training-plan-form";
   const hidden = Object.entries(fields).map(([name, value]) => (
     <input key={name} type="hidden" name={name} value={value} />
@@ -161,7 +174,7 @@ export async function PlanEditor({
         <section className="space-y-3">
           <h3 className="font-semibold">{t("training.plan.add")}</h3>
           <LiveFilters>
-            {Object.entries(keep).map(([name, value]) => (
+            {Object.entries({ ...keep, ...(all ? { all: "1" } : {}) }).map(([name, value]) => (
               <input key={name} type="hidden" name={name} value={value} />
             ))}
             <LiveSearch
@@ -178,6 +191,14 @@ export async function PlanEditor({
               </button>
             </SubmitWithoutScript>
           </LiveFilters>
+          {narrowed && sport ? (
+            <p className="text-sm text-muted" data-testid="training-plan-sport">
+              {t("training.plan.onlySport", { name: profileName(t, { key: sport, name: sport }) })}{" "}
+              <a href={everything} className="text-accent underline">
+                {t("training.plan.allSports")}
+              </a>
+            </p>
+          ) : null}
           <ul
             id="training-plan-choices"
             className="divide-y divide-border rounded-lg border border-border bg-raised"
@@ -218,7 +239,10 @@ export async function PlanEditor({
           </ul>
           <p className="text-sm text-muted">{t("training.plan.addHint")}</p>
           <p className="text-sm">
-            <a href={`/clubs/${clubId}/training`} className="text-accent underline">
+            <a
+              href={`/clubs/${clubId}/training${sport ? `?profile=${sport}` : ""}`}
+              className="text-accent underline"
+            >
               {t("training.plan.library")}
             </a>
           </p>

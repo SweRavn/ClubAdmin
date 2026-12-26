@@ -813,6 +813,13 @@
       "when": 1801008000000,
       "tag": "0137_club_setups",
       "breakpoints": true
+    },
+    {
+      "idx": 144,
+      "version": "7",
+      "when": 1801612800000,
+      "tag": "0144_group_sport_from_profile",
+      "breakpoints": true
     }
   ]
 }

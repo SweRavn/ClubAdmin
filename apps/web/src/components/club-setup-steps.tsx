@@ -21,6 +21,7 @@ import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./act
 import { clubProfile, ClubProfileChoice, ProfileFacts } from "./activity-profiles.tsx";
 import { AdministratorsBanner } from "./administrators-banner.tsx";
 import { ClubMatchSettings, ClubPictureSettings } from "./club-switches.tsx";
+import { ActivitySelect } from "./group-activity.tsx";
 import { permissionName } from "./roles.ts";
 import { SeasonForm } from "./season-form.tsx";
 
@@ -194,7 +195,11 @@ async function YearStep({ club, permissions }: StepProps) {
 const FIRST_KINDS = ["team", "training_group", "board", "committee", "section", "other"] as const;
 
 async function GroupsStep({ club, here, permissions }: StepProps) {
-  const [t, groups] = await Promise.all([getTranslations(), getClubGroups(club.id)]);
+  const [t, groups, profiles] = await Promise.all([
+    getTranslations(),
+    getClubGroups(club.id),
+    permissions.has("club.groups.create") ? getActivityProfiles(club.id, false) : null,
+  ]);
   const active = groups.filter((g) => !g.archived);
   return (
     <div className="space-y-4">
@@ -222,6 +227,7 @@ async function GroupsStep({ club, here, permissions }: StepProps) {
               ))}
             </select>
           </label>
+          {profiles ? <ActivitySelect clubId={club.id} list={profiles} /> : null}
           <button type="submit" className={secondaryButtonClass} data-testid="setup-group-add">
             {t("clubSetup.steps.groups.add")}
           </button>

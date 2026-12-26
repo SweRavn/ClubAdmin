@@ -78,7 +78,9 @@ test("the group has its words, its kind and its details", async ({ page }) => {
   // Back to the section's.
   await page.goto(`${F2015}/profile`);
   await page.getByTestId("group-profile-inherit").click();
-  await expect(page.getByTestId("group-profile-now")).toContainText("Innebandy (från Innebandy)");
+  await expect(page.getByTestId("group-profile-now")).toContainText(
+    /^Nu: Innebandy.* \(från Innebandy\)$/,
+  );
 });
 
 test("a group in parts, and its attendance by part", async ({ page }) => {

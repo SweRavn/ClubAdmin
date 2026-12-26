@@ -76,35 +76,36 @@ export async function ActionForm({
   return (
     <EnhancedForm
       action={to ?? `/actions/${action}`}
-      className={className}
-      testId={testId}
-      multipart={multipart}
-      id={id}
-      edits={edits}
+      csrf={session.record.csrf}
+      back={`${url.pathname}${url.search}`}
       savedText={tAll(edits ? "forms.saved" : "forms.done")}
-      fieldErrors={fieldErrors.length > 0 ? fieldErrors : undefined}
-      guard={
-        guarded
-          ? {
+      // Only what the form has: a list with a form per row sends these for each.
+      {...(className ? { className } : {})}
+      {...(testId ? { testId } : {})}
+      {...(multipart ? { multipart } : {})}
+      {...(id ? { id } : {})}
+      {...(edits ? { edits } : {})}
+      {...(fieldErrors.length > 0 ? { fieldErrors } : {})}
+      {...(guarded
+        ? {
+            guard: {
               question: t("question"),
               draftKept: draft ? t("draftKept") : null,
               stay: t("stay"),
               leave: t("leave"),
-            }
-          : null
-      }
-      draft={
-        draft
-          ? {
+            },
+          }
+        : {})}
+      {...(draft
+        ? {
+            draft: {
               // Per person: another person on this browser never sees it.
               key: `${session.record.personId}.${draft}`,
               messages: { found: t("draftFound"), resume: t("resume"), discard: t("discard") },
-            }
-          : null
-      }
+            },
+          }
+        : {})}
     >
-      <input type="hidden" name="csrf" value={session.record.csrf} />
-      <input type="hidden" name="back" value={`${url.pathname}${url.search}`} />
       {children}
     </EnhancedForm>
   );

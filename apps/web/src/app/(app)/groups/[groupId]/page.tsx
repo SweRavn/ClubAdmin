@@ -2,13 +2,14 @@
 // A group: details, owners, leaders and members. People appear only as the
 // API presents them (PersonSummary): hidden people are not in the response,
 // protected people the viewer may see carry the crossed-camera icon.
-import { enumKey, profileFieldName, profileName, profileWord } from "@laganda/i18n";
+import { enumKey, profileFieldName, profileWord } from "@laganda/i18n";
 import {
   GROUP_FUNCTIONS,
   GROUP_KINDS_WITHOUT_ACTIVITIES,
   type GroupDetail,
   type GroupFunction,
   type GroupTree,
+  isGeneral,
   PUBLIC_GROUP_KINDS,
 } from "@laganda/shared";
 import { EmptyState, personLabel, PersonName, RoleBadge } from "@laganda/ui";
@@ -22,6 +23,11 @@ import { CashDeskSummary } from "../../../../components/cash-desk-summary.tsx";
 import { ChatRow } from "../../../../components/chat-parts.tsx";
 import { EventList } from "../../../../components/event-list.tsx";
 import { Notice } from "../../../../components/form-error.tsx";
+import {
+  choosesActivity,
+  formsOfGroup,
+  GroupActivityText,
+} from "../../../../components/group-activity.tsx";
 import { membersOfGroup } from "../../../../components/group-membership.ts";
 import { HistoryLink } from "../../../../components/history-view.tsx";
 import { LazyGroupRoster } from "../../../../components/lazy-group-roster.tsx";
@@ -55,6 +61,8 @@ type Params = {
 };
 const PAGE_SIZE = 100;
 const CALENDAR_WEEKS = 4;
+/** So many activities at first, and the rest with a tap: each has answers and car pools. */
+const FIRST_ACTIVITIES = 5;
 
 /** Roster page size: `?limit=` between 10 and 200, else 100. */
 function pageSize(value: string | string[] | undefined): number {
@@ -77,12 +85,13 @@ export default async function GroupPage({ params, searchParams }: Params) {
   // Sections and collections have no activities of their own (P3.20): their groups do.
   const noActivities = GROUP_KINDS_WITHOUT_ACTIVITIES.includes(group.kind);
   const hasTree = group.kind === "section" || group.kind === "collection";
-  const [t, locale, roster, calendar, tree] = await Promise.all([
+  const [t, locale, roster, calendar, tree, team] = await Promise.all([
     getTranslations(),
     getLocale(),
     getGroupMembers(groupId, limit),
     noActivities ? null : getGroupCalendarIfAllowed(groupId, range.from, range.to),
     hasTree ? getGroupTree(groupId) : null,
+    formsOfGroup(group),
   ]);
   const [club, groups, events, me, myGroups, wards, mySchedule, permissions] = await Promise.all([
     getClub(group.clubId),
@@ -117,8 +126,10 @@ export default async function GroupPage({ params, searchParams }: Params) {
   // "Skapa samåkning" for those who keep car-pool defaults (P2.7f).
   const carpoolDefaults = calendar ? (await getMyCarpoolSettings()).settings : null;
   const mine = new Map((mySchedule?.items ?? []).map((e) => [e.activityId, e]));
+  const activities = calendar?.items ?? [];
+  const shown = query.all ? activities : activities.slice(0, FIRST_ACTIVITIES);
   const carpools = await getCarpoolSummaries(
-    (calendar?.items ?? [])
+    shown
       .filter(
         (a) => mine.has(a.id) && a.status === "scheduled" && Date.parse(a.startsAt) > Date.now(),
       )
@@ -430,42 +441,19 @@ export default async function GroupPage({ params, searchParams }: Params) {
         ) : null}
         <SectionLinks group={group} />
         <dl className="mt-3 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
-          {activityProfile && (activityProfile.source !== "none" || group.canManage) ? (
+          {activityProfile &&
+          group.kind !== "collection" &&
+          (!isGeneral(activityProfile) || choosesActivity(group, team)) ? (
             <>
               <dt className="text-muted">{t("profiles.group.title")}</dt>
-              <dd data-testid="group-activity-profile">
-                {profileName(t, activityProfile)}
-                {activityProfile.source === "above" && activityProfile.from ? (
-                  <span className="text-muted">
-                    {" ("}
-                    {t("profiles.group.above", { group: activityProfile.from.name })}
-                    {")"}
-                  </span>
-                ) : null}
-                {group.canManage && !group.archived ? (
-                  <>
-                    {" · "}
-                    <a
-                      href={`/groups/${group.id}/profile`}
-                      className="underline"
-                      data-testid="group-profile-link"
-                    >
-                      {t("profiles.group.change")}
-                    </a>
-                  </>
-                ) : null}
+              <dd>
+                <GroupActivityText group={group} team={team} />
               </dd>
             </>
           ) : null}
           <DetailRows
             details={withValues(activityProfile?.fields ?? [], "group", group.fieldValues)}
           />
-          {group.sport ? (
-            <>
-              <dt className="text-muted">{t("group.sport")}</dt>
-              <dd>{group.sport}</dd>
-            </>
-          ) : null}
           {group.birthYearFrom !== null && group.birthYearTo !== null ? (
             <>
               <dt className="text-muted">{t("group.birthYears")}</dt>
@@ -632,10 +620,21 @@ export default async function GroupPage({ params, searchParams }: Params) {
             ) : null}
           </div>
           <Agenda
-            items={calendar.items.map((a) => withMine(agendaItemOf(a)))}
+            items={shown.map((a) => withMine(agendaItemOf(a)))}
             emptyText={t("activities.noneInRange")}
             testId="group-calendar"
           />
+          {shown.length < activities.length ? (
+            <p>
+              <a
+                href={`/groups/${group.id}?week=${week}&all=1#group-calendar`}
+                className={secondaryButtonClass}
+                data-testid="group-calendar-all"
+              >
+                {t("schedule.showAll", { count: activities.length })}
+              </a>
+            </p>
+          ) : null}
           <SubscribeCalendar target="group" targetId={group.id} />
           <nav className="flex justify-between text-sm" aria-label={t("schedule.weeks")}>
             <a href={`/groups/${group.id}?week=${week - CALENDAR_WEEKS}`} className="underline">

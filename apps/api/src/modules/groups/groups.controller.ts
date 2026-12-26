@@ -67,7 +67,12 @@ import {
 } from "../authorization/index.ts";
 import { EntitlementsService } from "../entitlements/index.ts";
 import { PeopleService } from "../people/index.ts";
-import { type CollectionView, type Group, GroupsService, type Season } from "./groups.service.ts";
+import {
+  type CollectionView,
+  GroupsService,
+  type GroupWithSport,
+  type Season,
+} from "./groups.service.ts";
 
 function toSeasonResponse(season: Season): SeasonResponse {
   return {
@@ -78,7 +83,7 @@ function toSeasonResponse(season: Season): SeasonResponse {
   };
 }
 
-export function toGroupResponse(group: Group): GroupResponse {
+export function toGroupResponse(group: GroupWithSport): GroupResponse {
   return {
     id: group.id,
     clubId: group.clubId,
@@ -226,7 +231,7 @@ export class GroupsController {
       { group: resource },
     );
     return {
-      ...toGroupResponse(group),
+      ...toGroupResponse({ ...group, sport: profile.sport }),
       profile: toGroupProfile(profile),
       fieldValues: fieldValues(
         readableFields(

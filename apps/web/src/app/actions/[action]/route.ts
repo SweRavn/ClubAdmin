@@ -167,9 +167,14 @@ export async function POST(
   const challenge = solution ? { solution } : enhanced ? null : ("unavailable" as const);
   let res: Response | null = null;
   let body: unknown = null;
+  let failedAt: string | null = null;
+  const answers: unknown[] = [];
   for (const one of calls) {
     const sent = one.bodyFrom ? one.bodyFrom(body) : one.body;
-    res = await apiFetch(one.path, session.record, {
+    const path = one.pathFrom ? one.pathFrom(body) : one.path;
+    if (!path) continue;
+    failedAt = one.failedAt?.(body) ?? null;
+    res = await apiFetch(path, session.record, {
       method: one.method,
       ...(sent !== undefined
         ? { headers: { "content-type": "application/json" }, body: JSON.stringify(sent) }
@@ -181,6 +186,7 @@ export async function POST(
       ? await res.json().catch(() => null)
       : null;
     if (!res.ok) break;
+    answers.push(body);
   }
   // Nothing was changed (P3.10: a budget's rows): done, without a call.
   if (!res) return redirectTo(safeReturnTo(action.done(form, null)));
@@ -202,7 +208,7 @@ export async function POST(
     // Invitations whose email is not sent here: their links, on the next page (ADR 0075).
     const undelivered = undeliveredIn(body, formText(form, "email"));
     if (undelivered.length > 0) await saveUndelivered(session.id, undelivered);
-    const next = action.done(form, body);
+    const next = action.done(form, body, answers);
     return redirectTo(
       safeReturnTo(undelivered.length > 0 ? withParam(next, UNDELIVERED_PARAM, "1") : next),
       unfinished,
@@ -224,6 +230,8 @@ export async function POST(
           : res.status === 429
             ? "rate_limited"
             : "failed";
+  // What came before is saved: on to where the rest can be chosen again.
+  if (failedAt) return redirectTo(withError(failedAt, code, { action: name, fields: {} }));
   if (keepValues) await saveFormDraft(session.id, name, form);
   return redirectTo(
     withError(back, code, {

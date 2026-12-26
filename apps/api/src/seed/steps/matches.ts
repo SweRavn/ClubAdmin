@@ -6,7 +6,7 @@
 // notes at the latest, one shared with the team's coaches. Göran has
 // added the sport "Futsal" with a formation for every team in the club.
 // SVK's teams have chosen the forms of volleyball they play (P3.24):
-// Minivolley level 2, F2017 levels 5 and 4 with a match today, Herr senior
+// Minivolley level 2, F2017 levels 5 and 6 with a match today, Herr senior
 // six a side and beach. Anna has added the club's words on level 5's card.
 // F2017 also has a finished level 5 match in two sets, where the serving
 // order and the score say who was on the court (P3.24 part B).
@@ -195,7 +195,7 @@ export const matchesDemoStep: DemoStep = {
     const erik = svk("erik");
     for (const [context, team, forms] of [
       [svk("sara"), "svk-minivolley", ["kidsvolley_2"]],
-      [erik, "svk-f2017", ["volleyball_4v4_5", "volleyball_4v4_4"]],
+      [erik, "svk-f2017", ["volleyball_4v4_5", "volleyball_4v4_6"]],
       [svk("johan"), "svk-herr", ["volleyball", "beach_volleyball"]],
     ] as const) {
       await s.matches.setGroupFormats(context, id(team), {

@@ -13,7 +13,11 @@ import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { PrintButton } from "../../../../../components/print-button.tsx";
 import { trainingFacts, TrainingVersionView } from "../../../../../components/training.tsx";
 import { PlanEditor, planLength, planSource } from "../../../../../components/training-plans.tsx";
-import { getActivity, getActivityTrainingPlans } from "../../../../../server/data.ts";
+import {
+  getActivity,
+  getActivityTrainingPlans,
+  getGroupIfAllowed,
+} from "../../../../../server/data.ts";
 
 type Props = { params: Promise<{ activityId: string }>; searchParams: Promise<Query> };
 
@@ -28,9 +32,10 @@ export default async function ActivityTrainingPlanPage({ params, searchParams }:
     getActivityTrainingPlans(activityId),
   ]);
   if (!plans) notFound();
+  const group = activity.groups[0] ? await getGroupIfAllowed(activity.groups[0].id) : null;
   const offered = (activity.tools ?? []).includes("training_plans");
   const source = planSource(t, plans);
-  const open = plans.items.length === 0 || Boolean(query.edit ?? query.q);
+  const open = plans.items.length === 0 || Boolean(query.edit ?? query.q ?? query.all);
   return (
     <article className="space-y-6" data-testid="training-plan-page">
       <p className="text-sm print:hidden">
@@ -105,6 +110,8 @@ export default async function ActivityTrainingPlanPage({ params, searchParams }:
               fields={{ activityId }}
               keep={{ edit: "1" }}
               q={stringOf(query.q)}
+              group={group}
+              all={stringOf(query.all) === "1"}
             />
             {plans.source === "activity" && plans.seriesHasPlan ? (
               <ActionForm action="training-plan-save">

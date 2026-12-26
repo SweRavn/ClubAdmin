@@ -574,7 +574,11 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
     every library on all pages counts: next-intl stays on the server (client
     components get translated texts as props), the Radix UI menus load on
     first use, TanStack Query and the API client only for rosters longer
-    than one page, list virtualisation only above 200 rows.
+    than one page, list virtualisation only above 200 rows. The data for
+    client components in the page's HTML counts as well: a group page shows
+    the first five activities with their answers and car pools and the rest
+    with a tap. CI measures the heaviest group page of the demo data (F2017
+    as Erik) beside an ordinary one.
   - Lighthouse CI (`pnpm --filter @laganda/web lighthouse`,
     `apps/web/lighthouserc.json`): home and a group page, three runs each on
     the mobile profile (simulated 4G, 4× CPU slowdown); medians must meet

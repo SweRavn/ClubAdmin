@@ -99,12 +99,15 @@ export interface GroupProfileRow {
   from: { id: string; name: string } | null;
   chosen: boolean;
   switches: ToolSwitch[];
+  /** What the sport is called, in the club's language (`app.shipped_sport_name`, or its own); null unless asked for. */
+  sport: string | null;
 }
 
 /** What applies to each of these groups, with the club's tool settings (one statement). */
 export async function groupProfiles(
   tx: Tx,
   groupIds: readonly string[],
+  options: { sport?: boolean } = {},
 ): Promise<GroupProfileRow[]> {
   const { rows } = await tx.execute<{
     group_id: string;
@@ -115,13 +118,21 @@ export async function groupProfiles(
     from_group_name: string | null;
     chosen: boolean;
     switches: ToolSwitch[];
+    sport: string | null;
   }>(sql`
     SELECT g.id AS group_id, gp.profile_key, gp.profile_id, p.content, gp.from_group_id,
       gp.from_group_name, gp.group_id IS NOT NULL AS chosen,
       coalesce((SELECT jsonb_agg(jsonb_build_object('tool', s.tool, 'enabled', s.enabled, 'profile',
           CASE WHEN s.profile_key IS NOT NULL THEN jsonb_build_object('key', s.profile_key)
             WHEN s.profile_id IS NOT NULL THEN jsonb_build_object('id', s.profile_id) END))
-        FROM public.club_tool_settings s WHERE s.club_id = g.club_id), '[]') AS switches
+        FROM public.club_tool_settings s WHERE s.club_id = g.club_id), '[]') AS switches,
+      ${
+        options.sport
+          ? sql`CASE WHEN gp.profile_id IS NOT NULL THEN p.content->>'sport'
+              WHEN gp.profile_key IS NOT NULL THEN app.shipped_sport_name(gp.profile_key,
+                (SELECT c.default_locale FROM public.clubs c WHERE c.id = g.club_id)) END`
+          : sql`NULL`
+      } AS sport
     FROM public.groups g
     LEFT JOIN app.group_profiles(${uuidArray(groupIds)}::uuid[]) gp ON gp.group_id = g.id
     LEFT JOIN public.activity_profiles p ON p.id = gp.profile_id
@@ -134,5 +145,6 @@ export async function groupProfiles(
     from: r.from_group_id ? { id: r.from_group_id, name: r.from_group_name! } : null,
     chosen: r.chosen,
     switches: r.switches,
+    sport: r.sport,
   }));
 }

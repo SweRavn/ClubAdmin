@@ -176,12 +176,34 @@ export async function saveFormation(
 
 // --- A team's forms and the club's notes on the rules (P3.24) ------------------------
 
-/** The forms the group plays, as it chose them. */
-export async function groupFormats(tx: Tx, groupId: string): Promise<MatchFormatReference[]> {
+/** The forms a group and those above it have chosen, the nearest first. */
+export interface ChosenFormats {
+  group: { id: string; name: string } | null;
+  formats: MatchFormatReference[];
+}
+
+/** The group's own choice; `group` is null, for itself. */
+export async function groupFormats(tx: Tx, groupId: string): Promise<ChosenFormats[]> {
   const { rows } = await tx.execute<{ formats: MatchFormatReference[] }>(sql`
     SELECT formats FROM public.group_match_formats
     WHERE club_id = app.current_club_id() AND group_id = ${groupId}`);
-  return rows[0]?.formats ?? [];
+  return rows.map(({ formats }) => ({ group: null, formats }));
+}
+
+/** The choices of the groups above it. */
+export async function formatsAbove(tx: Tx, groupId: string): Promise<ChosenFormats[]> {
+  const { rows } = await tx.execute<{
+    id: string;
+    name: string;
+    formats: MatchFormatReference[];
+  }>(sql`
+    SELECT g.id, g.name, f.formats
+    FROM public.group_ancestors a
+    JOIN public.group_match_formats f ON f.club_id = a.club_id AND f.group_id = a.ancestor_id
+    JOIN public.groups g ON g.id = a.ancestor_id
+    WHERE a.club_id = app.current_club_id() AND a.group_id = ${groupId} AND a.depth > 0
+    ORDER BY a.depth`);
+  return rows.map(({ id, name, formats }) => ({ group: { id, name }, formats }));
 }
 
 export async function setGroupFormats(

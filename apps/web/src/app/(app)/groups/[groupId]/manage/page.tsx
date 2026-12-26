@@ -16,6 +16,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { GroupActivityLine } from "../../../../../components/group-activity.tsx";
 import { LiveSearch, SubmitWithoutScript } from "../../../../../components/live-search.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { roleName } from "../../../../../components/roles.ts";
@@ -112,6 +113,7 @@ export default async function ManageGroupPage({ params, searchParams }: Props) {
           </a>
         </p>
         <PageHeading helpTopic="groups.members">{t("groupAdmin.title")}</PageHeading>
+        <GroupActivityLine group={group} />
         <FormError code={query.error} />
         {query.owner === "added" ? <Notice>{t("groupAdmin.ownerAdded")}</Notice> : null}
         {query.owner === "removed" ? <Notice>{t("groupAdmin.ownerRemoved")}</Notice> : null}

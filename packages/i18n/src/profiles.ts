@@ -107,3 +107,36 @@ export function copiedProfile(
     })),
   };
 }
+
+type NamedForm = { key: string | null; name: string; series?: string | null | undefined };
+
+/** A form of play: a shipped one by its key, a club's own as written. */
+export function matchFormName(t: Translate, form: Pick<NamedForm, "key" | "name">): string {
+  const key = form.key ? enumKey("matches.formats", form.key) : "common.other";
+  return key === "common.other" ? form.name : t(key);
+}
+
+/**
+ * What a form is called among the sport's others: six against six has the
+ * sport's own name, so it says its series ("Volleyboll 6 mot 6").
+ */
+export function matchFormChoiceName(
+  t: Translate,
+  form: NamedForm,
+  profile: { key: string | null; name: string },
+): string {
+  const name = matchFormName(t, form);
+  const series = form.series ? enumKey("matches.series", form.series) : "common.other";
+  return name === profileName(t, profile) && series !== "common.other" ? t(series) : name;
+}
+
+/** What a group does, in one line: "Volleyboll, 4 mot 4 nivå 6", "Fotboll 7 mot 7". */
+export function activityName(
+  t: Translate,
+  profile: { key: string | null; name: string },
+  forms: readonly NamedForm[],
+): string {
+  const sport = profileName(t, profile);
+  const names = forms.map((f) => matchFormChoiceName(t, f, profile));
+  return [...(names[0]?.startsWith(sport) ? [] : [sport]), ...names].join(", ");
+}

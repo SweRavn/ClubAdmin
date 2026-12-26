@@ -9510,8 +9510,8 @@ export interface paths {
      */
     get: operations["Matches_groupFormats"];
     /**
-     * Choose the forms the group plays; the first is suggested at a match
-     * @description Requires permission `group.playing_time.manage` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     * Choose the forms the group plays, or (none) those of the group above it
+     * @description Requires permission `group.match_formats.choose` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     put: operations["Matches_setGroupFormats"];
     post?: never;
@@ -23132,6 +23132,13 @@ export interface components {
         note: string | null;
       }[];
       canManage: boolean;
+      /** @enum {string} */
+      source?: "group" | "above" | "profile" | "none";
+      from?: {
+        /** Format: uuid */
+        id: string;
+        name: string;
+      } | null;
     };
     GroupMemberList: {
       items: {
@@ -24075,6 +24082,7 @@ export interface components {
           | "cash_desk.summary.read"
           | "activity.match.use"
           | "group.playing_time.manage"
+          | "group.match_formats.choose"
           | "group.match_score.record"
           | "club.match_formats.read"
           | "club.match_formats.manage"
@@ -52000,6 +52008,10 @@ export interface operations {
             | "collection";
           /** Format: uuid */
           parentGroupId?: string | null;
+          /**
+           * @deprecated
+           * @description Ignored. The sport comes from the group's activity profile.
+           */
           sport?: string | null;
           birthYearFrom?: number | null;
           birthYearTo?: number | null;
@@ -52014,6 +52026,7 @@ export interface operations {
           waitlistAutoOffer?: boolean;
           adapted?: boolean;
           guestsInChannel?: boolean;
+          profile?: components["schemas"]["ProfileReference"];
         };
       };
     };
@@ -70045,6 +70058,10 @@ export interface operations {
             | "collection";
           /** Format: uuid */
           parentGroupId?: string | null;
+          /**
+           * @deprecated
+           * @description Ignored. The sport comes from the group's activity profile.
+           */
           sport?: string | null;
           birthYearFrom?: number | null;
           birthYearTo?: number | null;

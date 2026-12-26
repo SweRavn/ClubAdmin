@@ -264,16 +264,16 @@ export class MatchesController {
     const group = resourceOf(authz, "group");
     return {
       ...(await this.matches.groupFormats(tenantContext(authz, group.clubId), group.groupId)),
-      canManage: permits(authz.actor, "group.playing_time.manage", group),
+      canManage: permits(authz.actor, "group.match_formats.choose", group),
     };
   }
 
   @Endpoint({
     method: "PUT",
     path: "groups/:groupId/match-formats",
-    summary: "Choose the forms the group plays; the first is suggested at a match",
+    summary: "Choose the forms the group plays, or (none) those of the group above it",
     tags: TAGS,
-    access: { permission: "group.playing_time.manage", resource: "group" },
+    access: { permission: "group.match_formats.choose", resource: "group" },
     request: { params: GroupParamsSchema, body: SetGroupMatchFormatsSchema },
     response: GroupMatchFormatsSchema,
   })

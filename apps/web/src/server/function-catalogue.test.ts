@@ -187,6 +187,9 @@ describe("searching", () => {
     ["aktivitetspaket", "clubProfiles"],
     ["verksamhet", "clubProfiles"],
     ["starta bokföring", "clubAccounting"],
+    ["koppla lag till idrott", "groupProfile"],
+    ["spelform", "groupProfile"],
+    ["nivå", "groupProfile"],
   ])("sv: %s → %s", (query, key) => {
     expect(first("sv", query)).toBe(key);
   });
@@ -198,6 +201,8 @@ describe("searching", () => {
     ["en", "attendance", "groupAttendance"],
     ["en", "sport", "clubProfiles"],
     ["en", "volleyball", "clubProfiles"],
+    ["en", "form of play", "groupProfile"],
+    ["nb", "spilleform", "groupProfile"],
     ["nb", "idrett", "clubProfiles"],
     ["nb", "volleyball", "clubProfiles"],
     ["nb", "aktivitetspakke", "clubProfiles"],

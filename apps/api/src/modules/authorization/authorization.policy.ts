@@ -1479,6 +1479,16 @@ export const POLICIES: readonly Policy[] = [
     ({ actor, resource }) =>
       !actor.onBehalfOf && actor.holds("group.playing_time.manage", resource),
   ),
+  // Which forms the team plays (ADR 0073): the coaches, and those who choose
+  // the group's profile. It shows nobody's playing time.
+  definePolicy(
+    "group.match_formats.choose",
+    "group",
+    ({ actor, resource }) =>
+      actor.holds("group.update", resource) ||
+      actor.ownsGroup(resource) ||
+      (!actor.onBehalfOf && actor.holds("group.playing_time.manage", resource)),
+  ),
   // Which team scored, never who: team managers too, and whoever the club
   // gives it to.
   definePolicy(

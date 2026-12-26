@@ -11,18 +11,10 @@
 // once it is saved, and stays, with the error, if it was not. Without JavaScript nothing
 // of this happens and the form works as before.
 
-import {
-  type ComponentProps,
-  type RefObject,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
 
 import { isChanged, SKIPPED } from "./form-values.ts";
 import type * as UnsavedUi from "./unsaved-ui.tsx";
-import type { GuardMessages } from "./unsaved-ui.tsx";
 
 /** What is shown (unsaved-ui.tsx): fetched once something is typed or a draft is there. */
 type Ui = typeof UnsavedUi;
@@ -248,38 +240,4 @@ export function useUnsavedGuard({
     resume,
     discard,
   };
-}
-
-/**
- * A plain form (a GET form leading to a review step, such as a role's
- * permissions) that asks before the user leaves it with changes.
- */
-export function GuardedForm({
-  messages,
-  children,
-  ...props
-}: ComponentProps<"form"> & { messages: GuardMessages; "data-testid"?: string }) {
-  const formRef = useRef<HTMLFormElement | null>(null);
-  const unsaved = useUnsavedGuard({
-    formRef,
-    enabled: true,
-    draftKey: null,
-    question: messages.question,
-  });
-  return (
-    <>
-      <form
-        {...props}
-        ref={formRef}
-        onInput={unsaved.onChange}
-        onChange={unsaved.onChange}
-        onSubmit={unsaved.release}
-      >
-        {children}
-      </form>
-      {unsaved.pending && unsaved.ui ? (
-        <unsaved.ui.LeaveDialog messages={messages} onStay={unsaved.stay} onLeave={unsaved.leave} />
-      ) : null}
-    </>
-  );
 }

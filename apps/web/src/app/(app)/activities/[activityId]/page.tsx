@@ -8,7 +8,7 @@
 // attendance". A call-up (#19) is linked for leaders and noted for everyone.
 // The car pool (P2.5) when the activity has own transport.
 // Calendar data never lists participants.
-import { activityKindName, enumKey } from "@laganda/i18n";
+import { activityKindName, enumKey, matchFormName } from "@laganda/i18n";
 import {
   fieldValues,
   localDate,
@@ -52,6 +52,7 @@ import {
   getMyWards,
   getResponseList,
   getResponseSummary,
+  getTeamForms,
 } from "../../../../server/data.ts";
 
 type Props = {
@@ -101,6 +102,11 @@ export default async function ActivityPage({ params, searchParams }: Props) {
         MATCH_TOOL_PERMISSIONS.some((p) => g.permissions.includes(p)) &&
         activity.groups.some((a) => a.id === g.groupId),
     );
+  // The rules of the form the team plays.
+  const rulesOf =
+    (activity.tools ?? []).includes("rules") && activity.groups[0]
+      ? { group: activity.groups[0], form: (await getTeamForms(activity.groups[0].id))?.items[0] }
+      : null;
   const asked = answers.responseMode !== "none";
   const zone = activity.timeZone;
   const start = new Date(activity.startsAt);
@@ -144,13 +150,14 @@ export default async function ActivityPage({ params, searchParams }: Props) {
           {t("matches.title")}
         </a>
       ) : null}
-      {(activity.tools ?? []).includes("rules") && activity.groups[0] ? (
+      {rulesOf ? (
         <a
-          href={`/groups/${activity.groups[0].id}/rules`}
+          href={`/groups/${rulesOf.group.id}/rules`}
           className="block text-sm text-accent underline"
           data-testid="activity-rules-link"
         >
           {t("profiles.toolNames.rules")}
+          {rulesOf.form ? `: ${matchFormName(t, rulesOf.form.format)}` : ""}
         </a>
       ) : null}
       {activity.programmeId ? (
