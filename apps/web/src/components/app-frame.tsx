@@ -198,7 +198,7 @@ export async function AppFrame({ children }: { children: ReactNode }) {
         className={`border-club-line bg-surface print:hidden ${look && !isProductLook(look) ? "border-b-4" : "border-b"}`}
       >
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-3 px-4 py-2">
-          <a href="/" className="inline-flex items-center gap-2 font-semibold">
+          <a href="/" className="inline-flex items-center gap-2 text-lg font-extrabold">
             <BrandMark look={look} />
             {t("common.appName")}
           </a>

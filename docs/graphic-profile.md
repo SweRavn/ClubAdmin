@@ -48,6 +48,20 @@ colours of its own gets its variant in them, and in the light and dark themes
 `packages/shared/src/look/colours.ts` computes the colours of buttons, links
 and lines so that they can be read.
 
+## The typeface: Figtree
+All of Laganda is set in Figtree (decided 2026-12-26), a free typeface under the
+[SIL Open Font License 1.1](https://openfontlicense.org), whose text lies beside
+the font files. The product's name beside the mark is Figtree ExtraBold (800).
+Headings are bold, buttons and the chosen tab semibold, running text regular.
+
+The files come from our own server or lie in the app, so no font company learns
+who uses Laganda. Figtree has the Latin letters; Greek, Cyrillic and Arabic names
+are shown in the device's own typeface.
+
+| Where | Files |
+|---|---|
+| The web, also the clubs' public pages | `apps/web/src/fonts/` |
+
 ## The colours: "Syren"
 | Name | Light | Dark | Used for |
 |---|---|---|---|

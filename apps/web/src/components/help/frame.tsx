@@ -27,7 +27,10 @@ export async function HelpFrame({
             className="inline-flex min-h-11 items-center gap-2 font-semibold"
           >
             <BrandMark />
-            {t("common.appName")} · {t("help.title")}
+            <span>
+              <span className="text-lg font-extrabold">{t("common.appName")}</span> ·{" "}
+              {t("help.title")}
+            </span>
           </a>
           <TextLink
             href="/"

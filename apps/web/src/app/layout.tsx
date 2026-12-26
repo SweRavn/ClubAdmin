@@ -12,6 +12,7 @@ import { BrowserTimeZone } from "../components/browser-time-zone.tsx";
 import { ClientTextsProvider } from "../components/client-texts.tsx";
 import { EarlySubmits } from "../components/early-submits.tsx";
 import { Footer } from "../components/footer.tsx";
+import { fontClass } from "../fonts/figtree.ts";
 import { colourPair, lookClass, lookHref } from "../server/club-look.ts";
 import { isTestServer } from "../server/config.ts";
 import { getPageLook } from "../server/context.ts";
@@ -58,7 +59,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     copied: t("forms.copied"),
   };
   return (
-    <html lang={locale} data-theme={dataTheme} className={colours ? lookClass(colours) : undefined}>
+    <html
+      lang={locale}
+      data-theme={dataTheme}
+      className={colours ? `${fontClass} ${lookClass(colours)}` : fontClass}
+    >
       {/* The club's colours (ADR 0092). In the head, so nothing is painted before they are there. */}
       {colours ? <link rel="stylesheet" href={lookHref(colours)} precedence="club" /> : null}
       <body className="flex min-h-dvh flex-col bg-bg text-fg antialiased">
