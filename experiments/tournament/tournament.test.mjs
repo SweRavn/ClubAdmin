@@ -173,3 +173,59 @@ test("two sets: a set won 1 point, a level set 1/2, ties broken by points", () =
     false,
   );
 });
+
+const timed = {
+  groups: 1,
+  courts: 2,
+  mode: "groups",
+  koTeams: 4,
+  bronze: true,
+  sets: 1,
+  minutes: 10,
+  timeBy: "set",
+  totalMinutes: 120,
+  pause: 5,
+};
+
+test("the total time counts every slot and the pauses between them", () => {
+  // Four teams on two courts: three slots, two pauses.
+  assert.deepEqual(T.timePlan(4, timed), { slots: 3, minutes: 10, total: 40, fits: true });
+  assert.equal(T.timePlan(4, { ...timed, sets: 2 }).total, 70);
+  assert.equal(T.timePlan(4, { ...timed, courts: 1 }).total, 6 * 10 + 5 * 5);
+  // Then semifinals side by side, and the final beside the bronze match.
+  assert.equal(T.timePlan(4, { ...timed, mode: "ko" }).slots, 5);
+  assert.equal(T.timePlan(4, { ...timed, mode: "ko", courts: 1 }).slots, 6 + 2 + 2);
+  assert.equal(T.timePlan(4, { ...timed, mode: "ko", courts: 1, bronze: false }).slots, 9);
+});
+
+test("a chosen total time gives sets that fit in it", () => {
+  const total = { ...timed, timeBy: "total", totalMinutes: 60 };
+  // (60 - 2 pauses of 5) / 3 slots = 16.7, down to half minutes.
+  assert.deepEqual(T.timePlan(4, total), { slots: 3, minutes: 16.5, total: 59.5, fits: true });
+  assert.equal(T.timePlan(4, { ...total, sets: 2 }).minutes, 8);
+  assert.equal(T.timePlan(4, { ...total, totalMinutes: 11 }).fits, false);
+  assert.equal(T.duration(59.5), "59,5 min");
+  assert.equal(T.duration(120), "2 h");
+  assert.equal(T.duration(125), "2 h 5 min");
+});
+
+test("the planned slots are those of the real schedule", () => {
+  for (const count of [4, 5, 7, 9, 12])
+    for (const courts of [1, 2, 3])
+      for (const groups of [1, 2]) {
+        const teams = Array.from({ length: count }, (_, i) => ({
+          id: "t" + i,
+          strength: count - i,
+        }));
+        let id = 0;
+        const next = () => "m" + id++;
+        const last = (list) => Math.max(...list.map((m) => m.slot));
+        const first = T.schedule(T.makeGroups(teams, groups), courts, 1, next, 1);
+        // A ranking after the matches, unlike the one the plan assumed.
+        const { A, B } = T.splitAB(teams.map((t) => t.id).reverse());
+        const pools = [{ teamIds: A }, { teamIds: B }];
+        const then = T.schedule(pools, courts, last(first) + 1, next, 1);
+        const plan = T.timePlan(count, { ...timed, mode: "ab", groups, courts });
+        assert.equal(plan.slots, last(then), `${count} teams, ${courts} courts, ${groups} groups`);
+      }
+});

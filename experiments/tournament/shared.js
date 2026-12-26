@@ -33,6 +33,9 @@
     sets: 1,
     setKind: "time",
     minutes: 10,
+    timeBy: "set", // or "total": totalMinutes is chosen and minutes follows
+    totalMinutes: 120,
+    pause: 5, // minutes between the matches
     target: 21,
     teamsReport: true, // may teams report their own results (else leaders only)
   };
@@ -373,6 +376,7 @@
     S.settings.groups = S.teams.length <= 6 ? 1 : 2;
     if (S.teams.length < 4 && S.settings.mode === "ab") S.settings.mode = "groups";
     S.settings.koTeams = S.teams.length >= 4 ? 4 : 2;
+    fitSets();
     S.stage = "teams";
     showRanking = false;
     savePrivate();
@@ -393,6 +397,12 @@
         Math.round((t.players.reduce((s, p) => s + p.strength, 0) / t.players.length) * 10) / 10;
     savePrivate();
     render();
+  }
+
+  /** With a chosen total time, the length of a set follows from everything else. */
+  function fitSets() {
+    if (S.settings.timeBy === "total")
+      S.settings.minutes = T.timePlan(S.teams.length, S.settings).minutes;
   }
 
   function nextId() {
@@ -895,7 +905,13 @@
     const n = S.teams.length;
     const set = (k, v) => {
       s[k] = v;
+      fitSets();
       saveState();
+    };
+    /** Starts from the total time it is now, so that nothing jumps. */
+    const chooseTime = (by) => {
+      if (by === "total") s.totalMinutes = Math.ceil(T.timePlan(n, s).total);
+      set("timeBy", by);
     };
     const groupSizes = T.teamSizes(n, Math.min(Math.max(1, s.groups), Math.floor(n / 2) || 1));
     return h(
@@ -1098,19 +1114,66 @@
           ),
         ),
         s.setKind === "time"
-          ? h(
-              "label",
-              {},
-              "Minuter per set",
-              h("input", {
-                id: "minutes",
-                type: "number",
-                min: 1,
-                value: s.minutes,
-                disabled: locked,
-                onchange: (e) => set("minutes", Math.max(1, Number(e.target.value) || 10)),
-              }),
-            )
+          ? [
+              h(
+                "label",
+                {},
+                "Ange",
+                h(
+                  "select",
+                  {
+                    id: "timeBy",
+                    disabled: locked,
+                    onchange: (e) => chooseTime(e.target.value),
+                  },
+                  h("option", { value: "set", selected: s.timeBy !== "total" }, "tid per set"),
+                  h("option", { value: "total", selected: s.timeBy === "total" }, "total tid"),
+                ),
+              ),
+              s.timeBy === "total"
+                ? h(
+                    "label",
+                    {},
+                    "Total tid (minuter)",
+                    h("input", {
+                      id: "totalMinutes",
+                      type: "number",
+                      min: 1,
+                      value: s.totalMinutes,
+                      disabled: locked,
+                      onchange: (e) =>
+                        set("totalMinutes", Math.max(1, Number(e.target.value) || 120)),
+                    }),
+                  )
+                : h(
+                    "label",
+                    {},
+                    "Minuter per set",
+                    h("input", {
+                      id: "minutes",
+                      type: "number",
+                      min: 1,
+                      step: 0.5,
+                      value: s.minutes,
+                      disabled: locked,
+                      onchange: (e) => set("minutes", Math.max(1, Number(e.target.value) || 10)),
+                    }),
+                  ),
+              h(
+                "label",
+                {},
+                "Paus mellan matcher (minuter)",
+                h("input", {
+                  id: "pause",
+                  type: "number",
+                  min: 0,
+                  step: 0.5,
+                  value: s.pause,
+                  disabled: locked,
+                  onchange: (e) => set("pause", Math.max(0, Number(e.target.value) || 0)),
+                }),
+              ),
+            ]
           : h(
               "label",
               {},
@@ -1150,6 +1213,7 @@
           ? ` A-slutspel: de ${Math.ceil(n / 2)} bästa efter gruppspelet, B-slutspel: övriga ${Math.floor(n / 2)}. Alla möter alla i sitt slutspel, resultaten från gruppspelet följer inte med.`
           : "",
       ),
+      s.setKind === "time" ? h("p", { id: "timeplan", "aria-live": "polite" }, timeText()) : null,
       locked
         ? null
         : h(
@@ -1484,9 +1548,20 @@
     );
   }
 
+  /** How long the sets and the whole tournament are (sets on time). */
+  function timeText() {
+    const s = S.settings;
+    const plan = T.timePlan(S.teams.length, s);
+    const text =
+      `${plan.slots} ${plan.slots === 1 ? "omgång" : "omgångar"} med ${s.sets} set à ${T.duration(plan.minutes)}` +
+      (s.pause ? ` och ${T.duration(s.pause)} paus mellan matcherna` : "") +
+      `. Hela turneringen tar ${T.duration(plan.total)}.`;
+    return plan.fits ? text : `Den totala tiden räcker inte. Kortast möjliga: ${text}`;
+  }
+
   function formatText() {
     const s = S.settings;
-    const set = s.setKind === "time" ? `${s.minutes} min` : `till ${s.target} poäng`;
+    const set = s.setKind === "time" ? T.duration(s.minutes) : `till ${s.target} poäng`;
     return s.sets === 1
       ? `Varje match: 1 set ${set}.`
       : `Varje match: ${s.sets} set, ${set} vardera. Vunnet set ger 1 poäng, oavgjort set ½.`;
@@ -1503,6 +1578,7 @@
     const children = [
       h("h2", {}, title),
       h("p", {}, formatText()),
+      S.settings.setKind === "time" ? h("p", { class: "muted" }, timeText()) : null,
       S.settings.setKind === "time" ? clockRow(isLeader() && editable) : null,
       h(
         "p",
