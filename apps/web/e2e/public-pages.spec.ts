@@ -4,6 +4,7 @@
 // club's page, Erik the team's.
 import { type Browser, expect, type Page, test } from "@playwright/test";
 
+import { tap } from "./helpers.ts";
 import { CLUBS, GROUPS, loginAs, PERSONAS } from "./personas.ts";
 
 test.describe.configure({ mode: "serial" });
@@ -14,14 +15,6 @@ const SQUAD = `${SITE}/teams/f2017/squad`;
 /** Somebody who has never been here: no cookies. */
 async function visitor(browser: Browser): Promise<Page> {
   return (await browser.newContext({ ignoreHTTPSErrors: true, locale: "sv-SE" })).newPage();
-}
-/** A tap that is saved: the choice shows as made at once, before the server has it. */
-async function tap(page: Page, testId: string): Promise<void> {
-  const saved = page.waitForResponse(
-    (r) => r.request().method() === "POST" && r.url().includes("/actions/"),
-  );
-  await page.getByTestId(testId).click();
-  await saved;
 }
 const robots = (page: Page) => page.locator('meta[name="robots"]').getAttribute("content");
 
