@@ -127,6 +127,7 @@ export const FUNCTIONS = {
   clubManagers: { href: "/clubs/[clubId]/managers", any: ["club.roles.manage"] },
   // The club and its tools.
   administration: { href: "/clubs/[clubId]/administration", any: ADMINISTRATION_PERMISSIONS },
+  clubSetup: { href: "/clubs/[clubId]/setup", any: ["club.setup.manage"] },
   clubSettings: { href: "/clubs/[clubId]/settings", any: ["club.settings.update"] },
   clubProfiles: {
     href: "/clubs/[clubId]/activity-profiles",
@@ -441,6 +442,7 @@ export type FunctionKey = keyof typeof FUNCTIONS;
 
 /** Pages that are no function of their own, and why. */
 export const NOT_FUNCTIONS: Readonly<Record<string, string>> = {
+  "/clubs/[clubId]/setup/[step]": "one step, from the guide",
   "/clubs/[clubId]/accounting/vouchers/[voucherId]": "one voucher",
   "/clubs/[clubId]/accounting/years/[fiscalYearId]": "one financial year",
   "/clubs/[clubId]/announcements/[announcementId]": "one announcement",

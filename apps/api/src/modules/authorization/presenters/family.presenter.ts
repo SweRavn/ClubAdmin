@@ -13,6 +13,7 @@ import {
   type GuardianshipRight,
   type GuardianshipStatus,
   isFullGuardianshipKind,
+  type MailDelivery,
   type PersonSummary,
 } from "@laganda/shared";
 
@@ -38,6 +39,9 @@ export interface PresentableInvitation {
   invitedByPersonId: string;
   expiresAt: Date;
   resentAt: Date | null;
+  /** Whether its email is sent, and else its link (GuardianshipsService.undelivered). */
+  delivery: MailDelivery;
+  url: string | null;
 }
 
 /** The viewer's standing towards the ward (from GuardianshipsService.wardGuardians). */
@@ -120,6 +124,7 @@ export class FamilyPresenter {
           expiresAt: r.expiresAt.toISOString(),
           resentAt: r.resentAt?.toISOString() ?? null,
           canManage: viewer.fullGuardian || mine,
+          ...(viewer.fullGuardian || mine ? { delivery: r.delivery, url: r.url } : {}),
         },
       ];
     });

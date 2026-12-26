@@ -661,6 +661,11 @@
         "body": "Her er kreditnota {number} til {club}: {amount}. Den krediterer faktura {credited}.\n\nKreditnotaen er vedlagt som PDF.{hasLink, select, yes {\n\nKlubbens faktureringsside (innlogging kreves):\n{url}} other {}}"
       },
       "footer": "Denne e-posten ble sendt av {seller} til fakturaadressen til {club} i {product}."
+    },
+    "inEnglish": "In English",
+    "test": {
+      "subject": "Test-e-post fra {product}",
+      "body": "Dette er en test-e-post fra {product} på {url}. Serveren kan sende e-post."
     }
   },
   "profileForm": {
@@ -718,11 +723,12 @@
     "joinPolicy": "Hvordan man blir med",
     "create": "Opprett klubben",
     "request": "Send søknaden",
-    "secondAdministrator": "Andre administrator (e-post)",
-    "secondAdministratorHint": "En klubb trenger minst to administratorer for å kunne ta imot medlemmer. Personen får en invitasjon når klubben opprettes; du kan også invitere senere.",
     "clubType": "Klubbtype",
     "clubTypeHint": "Klubben får typens roller. Dere kan endre dem etterpå.",
-    "clubTypeRoles": "Roller: {roles}"
+    "clubTypeRoles": "Roller: {roles}",
+    "administrators": "Flere administratorer (e-post)",
+    "administratorsHint": "Skriv én eller flere e-postadresser, høyst {max}, med komma eller linjeskift mellom. Hver av dem får en invitasjon når foreningen opprettes. En forening trenger minst to administratorer for å kunne ta imot medlemmer; dere kan også invitere senere.",
+    "notAddresses": "{count, plural, one {Dette er ikke en e-postadresse: {addresses}} other {Disse er ikke e-postadresser: {addresses}}}"
   },
   "joinPolicies": {
     "open": "Alle blir med med en gang",
@@ -1349,7 +1355,9 @@
     "alt_text_required": "Beskriv bildet med noen få ord, for dem som ikke kan se det.",
     "public_post_changed": "Innlegget er endret siden du åpnet det. Les det på nytt.",
     "hosting_logo_too_large": "Bildet er for stort (høyst 2 MB).",
-    "hosting_url_invalid": "Skriv en adresse som begynner med https://"
+    "hosting_url_invalid": "Skriv en adresse som begynner med https://",
+    "emails_invalid": "Ikke alle e-postadressene kunne leses. Rett dem som står under feltet, og prøv igjen; ingenting annet du skrev er borte.",
+    "emails_too_many": "Det er for mange e-postadresser på en gang. Fjern noen; de andre kan dere invitere etterpå."
   },
   "memberExport": {
     "columns": {
@@ -6279,7 +6287,9 @@
     "booking_units": "Velg minst én del for hver flate.",
     "booking_space_name": "Flatene må ha ulike navn.",
     "booking_hours": "Stengetiden må være etter åpningstiden.",
-    "booking_end": "Slutten må være etter starten."
+    "booking_end": "Slutten må være etter starten.",
+    "emails_invalid": "Her er det noe som ikke er en e-postadresse",
+    "emails_too_many": "For mange adresser"
   },
   "administration": {
     "nav": "Administrasjon",
@@ -6326,7 +6336,8 @@
     "publicSite": "Nettside",
     "facilities": "Lokaler",
     "budget": "Budsjett",
-    "publicPosts": "Nyheter og innlegg"
+    "publicPosts": "Nyheter og innlegg",
+    "setup": "Guide for nye foreninger"
   },
   "roleMatrix": {
     "title": "Rolleoversikt",
@@ -9902,6 +9913,9 @@
     },
     "search": {
       "functions": "Skriv hva du vil gjøre, så kommer du rett dit. Trykk / eller Ctrl+K for å begynne å søke."
+    },
+    "club": {
+      "setup": "Åtte korte steg for en ny forening. Hopp over det dere ikke trenger, og fortsett senere: guiden husker hva som er ferdig."
     }
   },
   "budgets": {
@@ -10597,6 +10611,10 @@
         "title": "Administrasjon: alt på ett sted",
         "words": "admin innstillinger drive klubben"
       },
+      "clubSetup": {
+        "title": "Kom i gang med klubben: veiviseren",
+        "words": "ny klubb starte steg oppsett grunnleggende"
+      },
       "clubSettings": {
         "title": "Klubbens innstillinger",
         "words": "navn språk tidssone adresse telefon e-post organisasjonsnummer land"
@@ -10956,6 +10974,119 @@
       "opsBilling": {
         "title": "Klubbenes abonnementer",
         "words": "operatør drift fakturering"
+      }
+    }
+  },
+  "mailDelivery": {
+    "withheld": "Dette er en testserver, og den sender ikke e-post til {email}. Kopier lenken og send den selv.",
+    "off": "Serveren er ikke satt opp til å sende e-post, så {email} får ingen. Kopier lenken og send den selv.",
+    "withheldNoLink": "Dette er en testserver, og den sender ikke e-post til {email}. Be den som driver serveren om å legge til adressen.",
+    "offNoLink": "Serveren er ikke satt opp til å sende e-post, så {email} får ingen.",
+    "onlyThatAddress": "Lenken fungerer bare for den som logger inn med den adressen.",
+    "link": "Lenken i invitasjonen",
+    "testServer": "Dette er en testserver: den sender e-post bare til noen få adresser. Blir e-posten ikke sendt, får du en lenke du kan sende selv.",
+    "createdNotSent": "Invitasjonen er klar, men serveren sender ikke e-post til den adressen. Lenken står i listen nedenfor.",
+    "testServerImport": "Dette er en testserver: den sender e-post bare til noen få adresser. De andre invitasjonene lages, men kommer ikke frem."
+  },
+  "clubSetup": {
+    "title": "Kom i gang med foreningen",
+    "intro": "Åtte korte steg gjennom det en ny forening pleier å bestemme. Alle kan hoppes over, og det dere velger kan endres senere. Bare landet og nettadressen ligger fast.",
+    "shared": "Guiden er felles: alle som får endre foreningens innstillinger, ser hvor langt dere har kommet og kan fortsette.",
+    "progress": "{done} av {total} steg ferdige",
+    "step": "Steg {step} av {total}",
+    "start": "Begynn",
+    "continue": "Fortsett",
+    "next": "Ferdig, neste steg",
+    "finish": "Ferdig, avslutt guiden",
+    "skip": "Hopp over",
+    "all": "Alle steg",
+    "done": "Ferdig",
+    "banner": "Gå gjennom det viktigste for en ny forening, steg for steg.",
+    "dismiss": "Ikke vis guiden mer",
+    "dismissHint": "Guiden finnes fortsatt under Administrasjon.",
+    "closed": "Guiden er avsluttet. Dere kan åpne den igjen når dere vil, under Administrasjon.",
+    "saved": "Lagret.",
+    "permission": "Dette gjøres av den som har tilgangen: {permission}.",
+    "giveRole": "Gi noen rollen",
+    "steps": {
+      "language": {
+        "title": "Land og språk",
+        "short": "Språket i invitasjoner og utsendelser",
+        "intro": "Foreningens språk brukes i invitasjoner, på den offentlige siden og for den som ikke har valgt noe selv. Alle kan likevel lese på sitt eget språk.",
+        "country": "Landet er {country}. Det styrer blant annet aldersgrenser, kontoplan og maler, og kan ikke endres etterpå. Ble det feil land, må foreningen opprettes på nytt.",
+        "timeZone": "Tidssonen er {timeZone}. Den endrer dere sammen med adresse og telefon under Innstillinger."
+      },
+      "activity": {
+        "title": "Virksomhet",
+        "short": "Hvilken idrett, eller noe annet",
+        "intro": "Velg det de fleste i foreningen driver med. Det styrer ordene, slagene av aktiviteter og hvilke verktøy gruppene får. Er det en idrett, velger dere den her.",
+        "several": "Har dere flere idretter eller noe annet ved siden av? Lag en seksjon for hver i et senere steg, og gi den en egen profil.",
+        "more": "Se hva profilene inneholder, eller lag en egen"
+      },
+      "year": {
+        "title": "År og sesong",
+        "short": "Trengs først når dere teller plasser eller fører regnskap",
+        "intro": "En sesong brukes når dere teller plasser i lagene og fordeler dugnadsvakter. Den kan følge kalenderåret eller spilleåret. Dere trenger ingen for å begynne.",
+        "accounting": "Skal dere føre regnskap i {product}, velger dere regnskapsåret når dere slår på regnskapet. Følg det som står i vedtektene deres.",
+        "seasons": "Sesonger"
+      },
+      "groups": {
+        "title": "Seksjoner og grupper",
+        "short": "Lagene, styret og det som finnes fra starten",
+        "intro": "Begynn med noen få: et par lag og styret er nok. Seksjoner trengs bare hvis dere har flere idretter eller store deler som styrer seg selv.",
+        "name": "Navn",
+        "kind": "Hva det er",
+        "add": "Legg til",
+        "none": "Ingen grupper ennå.",
+        "existing": "Foreningens grupper"
+      },
+      "organisation": {
+        "title": "Styringsdokumenter og roller",
+        "short": "Vedtekter, protokoller, styret og hvem som gjør hva",
+        "documents": "Vedtekter, retningslinjer og protokoller",
+        "documentsIntro": "Her samler dere det som styrer foreningen. Når et dokument er vedtatt, ser alle medlemmer det, med dato og tidligere versjoner. Utkast ser bare de som tar seg av dokumentene.",
+        "create": "Lag en plass for:",
+        "boardMinutes": "Styrets protokoller havner hos gruppen {group}, så bare den leser dem.",
+        "boardFirst": "Skal bare styret lese protokollene sine? Legg til styret som gruppe i steget før, så kan dere lage en plass til dem her.",
+        "open": "Åpne styringsdokumentene",
+        "upload": "Last opp filer, for eksempel en pdf",
+        "roles": "Hvem som gjør hva",
+        "rolesIntro": "En rolle sier hva noen får gjøre, for eksempel kasserer eller sekretær. Gi rollene til dem som har oppgavene, når de er med i foreningen. Dere kan endre rollene og lage egne.",
+        "rolesLink": "Se rollene og hva de får gjøre",
+        "giveRoles": "Gi noen en rolle"
+      },
+      "tools": {
+        "title": "Verktøy",
+        "short": "Hva foreningen vil bruke",
+        "intro": "Slå på det dere trenger nå. Resten finnes fortsatt, og ingenting forsvinner når dere slår av noe.",
+        "more": "Mer å bruke når dere vil",
+        "publicSite": "En egen side for alle, med nyheter og lag",
+        "duties": "Kiosk, vask og annet som medlemmene hjelpes åt med",
+        "fees": "Medlemskontingent og påminnelser",
+        "facilities": "Reserver baner, saler og lokaler",
+        "automations": "Ting som skjer av seg selv, for eksempel en hilsen til nye medlemmer",
+        "plugins": "Koblinger til andre tjenester og rapporter"
+      },
+      "invite": {
+        "title": "Inviter flere",
+        "short": "Administratorer, ledere og medlemmer",
+        "intro": "Begynn med dem som skal drive foreningen sammen med deg. Det trengs minst to administratorer før foreningen kan ta imot medlemmer.",
+        "byInvitation": "Inviter med e-post, lenke eller kode",
+        "byInvitationHint": "Hver lager sin egen innlogging og får rollen og gruppene du velger.",
+        "import": "Hent medlemmer fra en fil",
+        "importHint": "Har dere allerede et medlemsregister, leser dere det inn som regneark eller csv-fil. Ingenting lagres før dere har sett det.",
+        "add": "Legg til et medlem for hånd",
+        "addHint": "For eksempel fra et papirskjema, også for barn uten egen innlogging."
+      },
+      "help": {
+        "title": "Hjelp og innstillinger",
+        "short": "Hvor dere finner svar og endrer ting",
+        "intro": "Dette er greit å vite når dere setter i gang.",
+        "question": "Spørsmålstegnet ved siden av en overskrift forklarer akkurat den siden.",
+        "help": "All hjelp, med søk og guider",
+        "settings": "Foreningens innstillinger: språk, adresse, telefon og hvordan gruppene drives",
+        "administration": "Administrasjon: medlemmer, roller, økonomi og alt annet på ett sted",
+        "own": "Dine egne opplysninger, språket ditt og varslene dine ligger i menyen med navnet ditt."
       }
     }
   }

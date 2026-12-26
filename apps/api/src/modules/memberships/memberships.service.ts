@@ -792,6 +792,16 @@ export class MembershipsService {
     return (await repo.clubsOfPersonQuery(tx, personId)).map((c) => c.clubId);
   }
 
+  /**
+   * The language of the person's club, the oldest of several, or null
+   * without a club: what an invitation about them is written in (the
+   * worker's emails follow the same rule, mail.ts).
+   */
+  async clubLocaleInTx(tx: Tx, personId: string): Promise<string | null> {
+    const [first] = await this.clubIdsOfPersonInTx(tx, personId);
+    return first ? ((await this.clubs.findClubsInTx(tx, [first]))[0]?.defaultLocale ?? null) : null;
+  }
+
   /** Per person, the clubs where they have an open membership (one statement). */
   async clubIdsOfPeopleInTx(tx: Tx, personIds: readonly string[]): Promise<Map<string, string[]>> {
     const byPerson = new Map<string, string[]>(personIds.map((id) => [id, []]));

@@ -7,6 +7,8 @@
 export const PERMISSIONS = [
   "club.read",
   "club.settings.update",
+  // How far a new club has come in its guide (ADR 0087).
+  "club.setup.manage",
   "club.roles.manage",
   // Club-defined roles (P1.15 A2): the roles page and who holds what.
   "club.roles.read",

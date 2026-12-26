@@ -40,7 +40,8 @@ and `scripts/deploy.sh` use it (see
 ## Production
 
 `compose.prod.yml` (P3.16), with `scripts/install.sh` (first installation),
-`scripts/deploy.sh` (updates) and `scripts/smoke.sh` (checks):
+`scripts/deploy.sh` (updates), `scripts/smoke.sh` (checks) and
+`scripts/test-mail.sh <address>` (does email get out?):
 
 | Service | Production settings |
 |---|---|

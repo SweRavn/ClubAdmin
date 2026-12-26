@@ -30,6 +30,7 @@ import { ClubTime } from "../../../../../../components/club-time.tsx";
 import { FormError } from "../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { SecondFactorLink } from "../../../../../../components/second-factor-link.tsx";
+import { isTestServer } from "../../../../../../server/config.ts";
 import {
   getClub,
   getMemberImport,
@@ -411,7 +412,14 @@ async function Mapping({ imported, hidden }: { imported: MemberImport; hidden: R
               className="mt-1"
               data-testid="import-invitations"
             />
-            <span>{t("memberImport.sendInvitations")}</span>
+            <span>
+              {t("memberImport.sendInvitations")}
+              {isTestServer() ? (
+                <span className="block text-sm text-muted">
+                  {t("mailDelivery.testServerImport")}
+                </span>
+              ) : null}
+            </span>
           </label>
         </fieldset>
         <button type="submit" className={secondaryButtonClass} data-testid="import-mapping-submit">

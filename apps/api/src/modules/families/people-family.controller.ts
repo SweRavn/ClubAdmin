@@ -114,6 +114,8 @@ export class PeopleFamilyController {
     return {
       invitationId: invitation.invitationId,
       expiresAt: invitation.expiresAt.toISOString(),
+      delivery: invitation.delivery,
+      url: invitation.url,
     };
   }
 }

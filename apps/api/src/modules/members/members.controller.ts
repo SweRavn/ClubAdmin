@@ -141,7 +141,7 @@ export class MembersController {
       new Map<string, RegisterPerson>(people.map((p) => [p.id, p])),
     );
     if (!member) throw new DomainError("not_found");
-    return { member, invitationsSent: result.invitations };
+    return { member, invitationsSent: result.invitations, undelivered: result.undelivered };
   }
 
   /**

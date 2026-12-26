@@ -550,6 +550,8 @@ describe("tenant isolation of club-owned tables", () => {
                SELECT ${a.id}, ev, p.id, 0 FROM ids, p)
         INSERT INTO training_session_blocks (club_id, version_id, sort_order, minutes, exercise_version_id)
         SELECT ${a.id}, sv, 0, 10, ev FROM ids`);
+      // The guide for new clubs (ADR 0087).
+      await tx.execute(sql`INSERT INTO club_setups (club_id) VALUES (${a.id})`);
       // The session as the plan of an activity and of a series.
       await tx.execute(sql`
         WITH v AS (SELECT version_id AS id FROM training_session_blocks WHERE club_id = ${a.id} LIMIT 1),

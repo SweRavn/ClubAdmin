@@ -93,6 +93,7 @@ import {
   ClubPrivacySchema,
   ClubProfileViewsSchema,
   ClubSearchResultSchema,
+  ClubSetupSchema,
   ClubTypeListSchema,
   ClubTypeSchema,
   ClubWaitlistsSchema,
@@ -1447,6 +1448,10 @@ export const getOpenGroups = cache((clubId: string) =>
 // --- Billing (P1.13; BILLING_ENABLED only) --------------------------------------------------
 
 /** The club's entitlements and access state (banners); null when unreadable. */
+/** The guide for new clubs (ADR 0087); null for those who do not run the club. */
+export const getClubSetup = cache((clubId: string) =>
+  apiGet(`/api/v1/clubs/${requireId(clubId)}/setup`, ClubSetupSchema, { nullOn: [403, 404] }),
+);
 export const getEntitlements = cache((clubId: string) =>
   apiGet(`/api/v1/clubs/${requireId(clubId)}/entitlements`, EntitlementsResponseSchema, {
     nullOn: [403, 404],

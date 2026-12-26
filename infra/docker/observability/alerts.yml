@@ -89,6 +89,18 @@ groups:
           summary: "An account deletion does not finish ({{ $labels.outcome }})"
           runbook: docs/operations/production.md
 
+      # Each failed email is tried again for hours, so one that cannot be sent
+      # is several failures in an hour. A refused recipient is that address's
+      # problem, not the installation's, and only in the worker's log.
+      - alert: LagandaMailFailing
+        expr: |
+          sum by (reason) (increase(laganda_mail_messages_total{outcome="failed",reason!="recipient_refused"}[1h])) > 2
+        labels:
+          severity: warning
+        annotations:
+          summary: "Emails cannot be sent ({{ $labels.reason }}); scripts/test-mail.sh says why"
+          runbook: docs/operations/production.md
+
       # --- Security (S.3, docs/ncsc.md; what to do: docs/operations/incident.md) ---
       # `unless … offset` first: it catches a counter's very first event, for
       # which increase() says 0. Tested by alerts.test.yml.

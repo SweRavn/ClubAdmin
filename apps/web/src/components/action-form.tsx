@@ -107,6 +107,7 @@ export async function ActionForm({
 
 /** Result flags the actions add to the return path (shown once as a notice). */
 const NOTICE_PARAMS = [
+  "undelivered",
   "error",
   "invalid",
   "fields",

@@ -16,6 +16,7 @@
     "./object-storage": "./src/object-storage.ts",
     "./audit-stream": "./src/audit-stream.ts",
     "./notifications": "./src/notifications.ts",
+    "./mail": "./src/mail.ts",
     "./automations": "./src/automations.ts",
     "./calendar": "./src/calendar.ts",
     "./payments": "./src/payments.ts",

@@ -22,27 +22,50 @@ import {
   CompleteProfileSchema,
   type CreateClubInput,
   CreateClubSchema,
+  type MailDelivery,
+  type UndeliveredEmail,
   uuidv7,
 } from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
 import type { AccountsService } from "../accounts/index.ts";
+import type { ClubSetupService } from "../club-setup/index.ts";
 import type { ClubTypesService } from "../club-types/index.ts";
 import type { Club, ClubsService } from "../clubs/index.ts";
 import type { MembershipsService } from "../memberships/index.ts";
 import type { PeopleService, Person } from "../people/index.ts";
 import type { Handover, RolesService } from "../roles/index.ts";
 
-/** The joining module's invitation of the second administrator (P1.15 A3). */
+/** The joining module's invitation of a new club's administrators (P1.15 A3). */
 export interface AdministratorInvitations {
   createAdministratorInvitationInTx(
     tx: Tx,
     clubId: string,
     createdByPersonId: string,
     email: string,
-  ): Promise<boolean>;
+  ): Promise<{ delivery: MailDelivery; url: string | null } | null>;
 }
+
+/** A new club, and the administrators' invitations made with it. */
+export interface CreatedClub {
+  club: Club;
+  invitationsSent: number;
+  /** Those whose email this installation does not send (ADR 0075). */
+  undelivered: UndeliveredEmail[];
+}
+
+/** The addresses to invite, each once: the newer list and the older single field. */
+const administratorsToInvite = (input: {
+  administratorEmails?: readonly string[] | null | undefined;
+  secondAdministratorEmail?: string | null | undefined;
+}): string[] => [
+  ...new Set(
+    [input.secondAdministratorEmail ?? [], input.administratorEmails ?? []]
+      .flat()
+      .map((email) => email.toLowerCase()),
+  ),
+];
 import * as repo from "./onboarding.repository.ts";
 
 export type ClubCreationRequest = repo.CreationRequestRow;
@@ -65,6 +88,7 @@ export class OnboardingService {
   private readonly people: PeopleService | undefined;
   private readonly accounts: AccountsService | undefined;
   private readonly invitations: AdministratorInvitations | undefined;
+  private readonly setup: ClubSetupService | undefined;
   private readonly defaultCountry: string;
 
   constructor(
@@ -78,6 +102,8 @@ export class OnboardingService {
       accounts?: AccountsService;
       /** Invites the second administrator named at creation (P1.15 A3). */
       invitations?: AdministratorInvitations;
+      /** The guide a club made here is taken through (ADR 0087). */
+      setup?: ClubSetupService;
       defaultCountry?: string;
     },
   ) {
@@ -89,6 +115,7 @@ export class OnboardingService {
     this.people = deps.people;
     this.accounts = deps.accounts;
     this.invitations = deps.invitations;
+    this.setup = deps.setup;
     this.defaultCountry = deps.defaultCountry ?? "SE";
   }
 
@@ -120,15 +147,16 @@ export class OnboardingService {
     } = {},
   ): Promise<Club> {
     const clubContext: TenantContext = { ...context, clubId: options.id ?? uuidv7() };
-    return this.db.withTenant(clubContext, (tx) =>
-      this.createClubInTx(
+    return this.db.withTenant(clubContext, async (tx) => {
+      const created = await this.createClubInTx(
         tx,
         clubContext,
         input,
         options.creatorPersonId ?? actorPersonId(context),
         options.administratorsGraceUntil ?? null,
-      ),
-    );
+      );
+      return created.club;
+    });
   }
 
   private async createClubInTx(
@@ -137,7 +165,9 @@ export class OnboardingService {
     input: CreateClubInput,
     creator: string,
     administratorsGraceUntil: Date | null = null,
-  ): Promise<Club> {
+    /** The creator's own login email, when known: they are an administrator already. */
+    creatorEmail: string | null = null,
+  ): Promise<CreatedClub> {
     // The club's type (P1.15 B): its roles are copied by the clubs insert trigger.
     const type = await this.clubTypes.typeForNewClubInTx(tx, input.clubTypeId, input.country);
     const club = await this.clubs.insertClubInTx(tx, clubContext.clubId, input, {
@@ -150,15 +180,20 @@ export class OnboardingService {
       administrator: true,
     });
     await this.roles.assignRoleInTx(tx, clubContext, creator, "club_manager");
-    if (input.secondAdministratorEmail && this.invitations) {
-      await this.invitations.createAdministratorInvitationInTx(
+    const result: CreatedClub = { club, invitationsSent: 0, undelivered: [] };
+    for (const email of administratorsToInvite(input)) {
+      if (!this.invitations || email === creatorEmail) continue;
+      const sent = await this.invitations.createAdministratorInvitationInTx(
         tx,
         clubContext.clubId,
         creator,
-        input.secondAdministratorEmail,
+        email,
       );
+      if (!sent) break;
+      result.invitationsSent++;
+      if (sent.delivery !== "sent") result.undelivered.push({ email, ...sent });
     }
-    return club;
+    return result;
   }
 
   // --- Profile -------------------------------------------------------------
@@ -202,7 +237,7 @@ export class OnboardingService {
     context: ActorContext,
     input: CreateClubInput,
     options: { mode: ClubCreationMode; operator: boolean },
-  ): Promise<{ club: Club } | { request: ClubCreationRequest }> {
+  ): Promise<CreatedClub | { request: ClubCreationRequest }> {
     const { accounts } = this.requirePeople();
     const data = parseInput(CreateClubSchema, input);
     const me = actorPersonId(context);
@@ -211,11 +246,20 @@ export class OnboardingService {
     }
     if (options.mode === "open" || options.operator) {
       const clubContext: TenantContext = { ...context, clubId: uuidv7() };
-      const club = await this.db.withTenant(clubContext, async (tx) => {
+      return this.db.withTenant(clubContext, async (tx) => {
         await accounts.requireReadyForClubsInTx(tx, me);
-        return this.createClubInTx(tx, clubContext, data, me);
+        const own = await accounts.ownAccountInTx(tx, me);
+        const created = await this.createClubInTx(
+          tx,
+          clubContext,
+          data,
+          me,
+          null,
+          own?.email ?? null,
+        );
+        await this.setup?.openInTx(tx, clubContext.clubId);
+        return created;
       });
-      return { club };
     }
     if (!isSupportedCountry(data.country)) throw new DomainError("unsupported_country");
     return this.db.withActor(context, async (tx) => {
@@ -236,7 +280,7 @@ export class OnboardingService {
           currency: data.currency ?? null,
           joinPolicy: data.joinPolicy ?? null,
           organizationNumber: data.organizationNumber ?? null,
-          secondAdministratorEmail: data.secondAdministratorEmail ?? null,
+          administratorEmails: administratorsToInvite(data),
           clubTypeId: data.clubTypeId ?? null,
         });
       } catch (error) {
@@ -329,9 +373,7 @@ export class OnboardingService {
           ...(request.currency ? { currency: request.currency } : {}),
           ...(request.joinPolicy ? { joinPolicy: request.joinPolicy } : {}),
           organizationNumber: request.organizationNumber,
-          ...(request.secondAdministratorEmail
-            ? { secondAdministratorEmail: request.secondAdministratorEmail }
-            : {}),
+          administratorEmails: administratorsToInvite(request),
           // A type deactivated since the request falls back to the default.
           ...(request.clubTypeId &&
           (await this.clubTypes
@@ -343,6 +385,7 @@ export class OnboardingService {
         },
         request.requestedByPersonId,
       );
+      await this.setup?.openInTx(tx, clubContext.clubId);
       return decide(tx, clubContext.clubId);
     });
   }

@@ -19,6 +19,7 @@ import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { NameFields, NameForm } from "../../../../components/name-form.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
 import { PictureEditor } from "../../../../components/picture-editor.tsx";
+import { EmailNotSent } from "../../../../components/undelivered-emails.tsx";
 import { resolveTimeZone } from "../../../../server/context.ts";
 import {
   getMyCarpoolSettings,
@@ -168,6 +169,11 @@ export default async function ProfilePage({ searchParams }: Props) {
                   }).format(new Date(profile.pendingEmail.expiresAt)),
                 })}
               </p>
+              <EmailNotSent
+                email={profile.pendingEmail.email}
+                delivery={profile.pendingEmail.delivery}
+                url={null}
+              />
               <ActionForm action="confirm-email-change" className="flex flex-wrap items-end gap-2">
                 <label className="space-y-1">
                   <span className="block text-sm font-medium">{t("contact.code")}</span>

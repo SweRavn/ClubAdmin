@@ -418,6 +418,16 @@ describe("permission matrix", () => {
       expected: CLUB_FORBIDDEN,
       body: { timeZone: "Europe/Stockholm" },
     },
+    // The guide for new clubs (ADR 0087): without a second factor.
+    "GET /api/v1/clubs/:clubId/setup": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/setup`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "PATCH /api/v1/clubs/:clubId/setup": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/setup`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+      body: { done: "language" },
+    },
     "PUT /api/v1/clubs/:clubId/phone-numbers": {
       url: () => `/api/v1/clubs/${m.clubA.id}/phone-numbers`,
       expected: CLUB_FORBIDDEN,

@@ -661,6 +661,11 @@
         "body": "Here is credit note {number} for {club}: {amount}. It corrects invoice {credited}.\n\nThe credit note is attached as a PDF.{hasLink, select, yes {\n\nThe club's billing page (login required):\n{url}} other {}}"
       },
       "footer": "This email was sent by {seller} to the invoice address of {club} in {product}."
+    },
+    "inEnglish": "In English",
+    "test": {
+      "subject": "Test email from {product}",
+      "body": "This is a test email from {product} at {url}. The server can send email."
     }
   },
   "profileForm": {
@@ -718,11 +723,12 @@
     "joinPolicy": "How people join",
     "create": "Create the club",
     "request": "Send the request",
-    "secondAdministrator": "Second administrator (email)",
-    "secondAdministratorHint": "A club needs at least two administrators to take members. The person gets an invitation when the club is created; you can also invite later.",
     "clubType": "Club type",
     "clubTypeHint": "The club gets the type's roles. You can change them afterwards.",
-    "clubTypeRoles": "Roles: {roles}"
+    "clubTypeRoles": "Roles: {roles}",
+    "administrators": "More administrators (email)",
+    "administratorsHint": "Write one or more email addresses, at most {max}, with a comma or a new line between them. Each gets an invitation when the club is created. A club needs at least two administrators before it can take in members; you can also invite later.",
+    "notAddresses": "{count, plural, one {This is not an email address: {addresses}} other {These are not email addresses: {addresses}}}"
   },
   "joinPolicies": {
     "open": "Anyone joins at once",
@@ -1349,7 +1355,9 @@
     "alt_text_required": "Describe the picture in a few words, for those who cannot see it.",
     "public_post_changed": "The post has changed since you opened it. Read it again.",
     "hosting_logo_too_large": "The image is too large (at most 2 MB).",
-    "hosting_url_invalid": "Enter an address that begins with https://"
+    "hosting_url_invalid": "Enter an address that begins with https://",
+    "emails_invalid": "Not all email addresses could be read. Correct those named under the field and try again; nothing else you wrote is lost.",
+    "emails_too_many": "That is too many email addresses at once. Remove some; you can invite the others afterwards."
   },
   "memberExport": {
     "columns": {
@@ -6279,7 +6287,9 @@
     "booking_units": "Choose at least one part for each space.",
     "booking_space_name": "The spaces need different names.",
     "booking_hours": "Closing must be after opening.",
-    "booking_end": "The end must be after the start."
+    "booking_end": "The end must be after the start.",
+    "emails_invalid": "Something here is not an email address",
+    "emails_too_many": "Too many addresses"
   },
   "administration": {
     "nav": "Administration",
@@ -6326,7 +6336,8 @@
     "publicSite": "Website",
     "facilities": "Facilities",
     "budget": "Budget",
-    "publicPosts": "News and posts"
+    "publicPosts": "News and posts",
+    "setup": "Guide for new clubs"
   },
   "roleMatrix": {
     "title": "Role overview",
@@ -9902,6 +9913,9 @@
     },
     "search": {
       "functions": "Write what you want to do and go straight there. Press / or Ctrl+K to start searching."
+    },
+    "club": {
+      "setup": "Eight short steps for a new club. Skip what you do not need and go on later: the guide remembers what is done."
     }
   },
   "budgets": {
@@ -10597,6 +10611,10 @@
         "title": "Administration: everything in one place",
         "words": "admin settings run the club"
       },
+      "clubSetup": {
+        "title": "Get the club started: the guide",
+        "words": "new club setup steps begin basics"
+      },
       "clubSettings": {
         "title": "The club’s settings",
         "words": "name language time zone address phone email organisation number country"
@@ -10956,6 +10974,119 @@
       "opsBilling": {
         "title": "The clubs’ subscriptions",
         "words": "operator billing"
+      }
+    }
+  },
+  "mailDelivery": {
+    "withheld": "This is a test server, and it does not send email to {email}. Copy the link and pass it on yourself.",
+    "off": "This server is not set up to send email, so {email} gets none. Copy the link and pass it on yourself.",
+    "withheldNoLink": "This is a test server, and it does not send email to {email}. Ask whoever runs the server to add the address.",
+    "offNoLink": "This server is not set up to send email, so {email} gets none.",
+    "onlyThatAddress": "The link only works for someone who logs in with that address.",
+    "link": "The invitation's link",
+    "testServer": "This is a test server: it sends email to a few addresses only. If the email is not sent, you get a link to pass on yourself.",
+    "createdNotSent": "The invitation is ready, but the server does not send email to that address. The link is in the list below.",
+    "testServerImport": "This is a test server: it sends email to a few addresses only. The other invitations are made but do not arrive."
+  },
+  "clubSetup": {
+    "title": "Get the club started",
+    "intro": "Eight short steps through what a new club usually decides. All of them can be skipped, and what you choose can be changed later. Only the country and the web address are fixed.",
+    "shared": "The guide is shared: everyone who may change the club's settings sees how far you have come and can go on.",
+    "progress": "{done} of {total} steps done",
+    "step": "Step {step} of {total}",
+    "start": "Start",
+    "continue": "Continue",
+    "next": "Done, next step",
+    "finish": "Done, finish the guide",
+    "skip": "Skip",
+    "all": "All steps",
+    "done": "Done",
+    "banner": "Go through what matters most for a new club, step by step.",
+    "dismiss": "Do not show the guide again",
+    "dismissHint": "The guide is still there under Administration.",
+    "closed": "The guide is closed. You can open it again whenever you like, under Administration.",
+    "saved": "Saved.",
+    "permission": "This is done by whoever has the permission: {permission}.",
+    "giveRole": "Give someone the role",
+    "steps": {
+      "language": {
+        "title": "Country and language",
+        "short": "The language of invitations and messages",
+        "intro": "The club's language is used in invitations, on the public page and for anyone who has not chosen one. Everyone can still read in their own language.",
+        "country": "The country is {country}. It decides, among other things, age limits, the chart of accounts and templates, and cannot be changed afterwards. If the country is wrong, the club has to be created again.",
+        "timeZone": "The time zone is {timeZone}. You change it together with the address and phone numbers under Settings."
+      },
+      "activity": {
+        "title": "Activity",
+        "short": "Which sport, or something else",
+        "intro": "Choose what most people in the club do. It decides the words, the kinds of activity and which tools the groups get. If it is a sport, choose it here.",
+        "several": "Do you have several sports, or something else besides? Make a section for each in a later step and give it a profile of its own.",
+        "more": "See what the profiles contain, or make your own"
+      },
+      "year": {
+        "title": "Year and season",
+        "short": "Needed only when you count places or keep books",
+        "intro": "A season is used when you count places in the teams and share out volunteer shifts. It can follow the calendar year or the playing year. You need none to begin.",
+        "accounting": "If you will keep the books in {product}, you choose the fiscal year when you turn bookkeeping on. Follow what your statutes say.",
+        "seasons": "Seasons"
+      },
+      "groups": {
+        "title": "Sections and groups",
+        "short": "The teams, the board and what is there from the start",
+        "intro": "Begin with a few: a couple of teams and the board are enough. Sections are needed only if you have several sports or large parts that run themselves.",
+        "name": "Name",
+        "kind": "What it is",
+        "add": "Add",
+        "none": "No groups yet.",
+        "existing": "The club's groups"
+      },
+      "organisation": {
+        "title": "Governing documents and roles",
+        "short": "Statutes, minutes, the board and who does what",
+        "documents": "Statutes, policies and minutes",
+        "documentsIntro": "Here you collect what governs the club. Once a document is adopted, all members see it, with its date and earlier versions. Drafts are seen only by those who look after the documents.",
+        "create": "Make a place for:",
+        "boardMinutes": "The board's minutes go to the group {group}, so that only it reads them.",
+        "boardFirst": "Should only the board read its minutes? Add the board as a group in the step before, and you can make a place for them here.",
+        "open": "Open the governing documents",
+        "upload": "Upload files, for example a PDF",
+        "roles": "Who does what",
+        "rolesIntro": "A role says what someone may do, for example treasurer or secretary. Give the roles to those who have the tasks, once they are in the club. You can change the roles and make your own.",
+        "rolesLink": "See the roles and what they may do",
+        "giveRoles": "Give someone a role"
+      },
+      "tools": {
+        "title": "Tools",
+        "short": "What the club wants to use",
+        "intro": "Turn on what you need now. The rest is still there, and nothing disappears when you turn something off.",
+        "more": "More to use when you like",
+        "publicSite": "A page of your own for everyone, with news and teams",
+        "duties": "The kiosk, cleaning and other things members share",
+        "fees": "Membership fees and reminders",
+        "facilities": "Book pitches, halls and rooms",
+        "automations": "Things that happen by themselves, for example a greeting to new members",
+        "plugins": "Connections to other services and reports"
+      },
+      "invite": {
+        "title": "Invite others",
+        "short": "Administrators, leaders and members",
+        "intro": "Begin with those who will run the club with you. At least two administrators are needed before the club can take in members.",
+        "byInvitation": "Invite by email, link or code",
+        "byInvitationHint": "Each makes their own login and gets the role and the groups you choose.",
+        "import": "Take in members from a file",
+        "importHint": "If you already have a register, read it in as a spreadsheet or CSV file. Nothing is saved before you have seen it.",
+        "add": "Add a member by hand",
+        "addHint": "For example from a paper form, also for children without a login of their own."
+      },
+      "help": {
+        "title": "Help and settings",
+        "short": "Where you find answers and change things",
+        "intro": "This is good to know as you get going.",
+        "question": "The question mark beside a heading explains that very page.",
+        "help": "All help, with a search and guides",
+        "settings": "The club's settings: language, address, phone numbers and how groups are run",
+        "administration": "Administration: members, roles, money and everything else in one place",
+        "own": "Your own details, your language and your notifications are in the menu with your name."
       }
     }
   }

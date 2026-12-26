@@ -5,27 +5,33 @@
 import { getTranslations } from "next-intl/server";
 
 import { getMyProfile, getSession } from "../server/data.ts";
+import { langParam } from "../server/invitation-path.ts";
 import { ActionForm, buttonClass } from "./action-form.tsx";
+import { WithEnglish } from "./in-club-language.tsx";
 
 export async function JoinActions({
   clubName,
+  clubLocale,
   here,
   secret,
 }: {
   clubName: string;
+  /** Goes with the links, so that the login is in the invitation's language. */
+  clubLocale: string | null | undefined;
   /** This page, with the token or code. */
   here: string;
   secret: { token: string } | { code: string };
 }) {
   const [t, session] = await Promise.all([getTranslations(), getSession()]);
+  const lang = langParam(clubLocale);
   if (!session) {
     return (
       <a
-        href={`/login?returnTo=${encodeURIComponent(here)}`}
-        className={buttonClass}
+        href={`/login?returnTo=${encodeURIComponent(here)}${lang}`}
+        className={`inline-block ${buttonClass}`}
         data-testid="login-to-accept"
       >
-        {t("joinLanding.login")}
+        <WithEnglish text={(tr) => tr("joinLanding.login")} />
       </a>
     );
   }
@@ -35,7 +41,7 @@ export async function JoinActions({
       <div className="space-y-2">
         <p>{t("joinLanding.completeProfile")}</p>
         <a
-          href={`/me/profile?next=${encodeURIComponent(here)}`}
+          href={`/me/profile?next=${encodeURIComponent(here)}${lang}`}
           className={buttonClass}
           data-testid="complete-profile-to-accept"
         >

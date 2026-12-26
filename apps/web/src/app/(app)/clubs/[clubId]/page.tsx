@@ -5,9 +5,11 @@ import { EmptyState, PersonName } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 
 import { AdministratorsBanner } from "../../../../components/administrators-banner.tsx";
+import { ClubSetupBanner } from "../../../../components/club-setup-banner.tsx";
 import { ClubTime } from "../../../../components/club-time.tsx";
 import { Notice } from "../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
+import { UndeliveredEmails } from "../../../../components/undelivered-emails.tsx";
 import {
   getAdministrators,
   getClub,
@@ -71,13 +73,16 @@ export default async function ClubPage({ params, searchParams }: Params) {
 
       {query.welcome ? <Notice>{t("club.welcome")}</Notice> : null}
       {query.created ? <Notice>{t("club.created")}</Notice> : null}
+      {query.setup ? <Notice>{t("clubSetup.closed")}</Notice> : null}
+      <UndeliveredEmails flag={query.undelivered} />
+      {canSettings ? <ClubSetupBanner clubId={club.id} /> : null}
       {administrators ? <AdministratorsBanner clubId={club.id} overview={administrators} /> : null}
 
       <section
         aria-labelledby="club-details"
         className="rounded-lg border border-border bg-raised p-4"
       >
-        <div className="mb-2 flex items-baseline gap-3">
+        <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h2 id="club-details" className="text-lg font-semibold">
             {t("club.details")}
           </h2>

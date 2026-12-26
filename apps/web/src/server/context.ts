@@ -2,8 +2,10 @@
 // The request's context for the app frame and i18n: the current club (the
 // page's own, club-of-page.ts, else the one the person chose, else their
 // first), and the locale and time zone. The chosen club stays until another
-// is chosen: only the switcher's "Alla föreningar" leaves it. Locale: user preference → current club's default → the
-// browser's Accept-Language → en. Time zone: user preference → club → browser.
+// is chosen: only the switcher's "Alla föreningar" leaves it. Locale: user
+// preference → current club's default → on an invitation's pages the inviting
+// club's → the browser's Accept-Language → en. Time zone: user preference →
+// club → browser.
 
 import { DEFAULT_LOCALE, type Locale, localeOf, negotiateLocale } from "@laganda/i18n";
 import type { MyClubs } from "@laganda/shared";
@@ -25,8 +27,11 @@ import {
   getPost,
   getSeries,
   getSession,
+  lookupGuardianInvitation,
+  lookupInvitation,
 } from "./data.ts";
 import { helpLocaleInPath, isHelpPath } from "./help-path.ts";
+import { invitationInPath, langInPath } from "./invitation-path.ts";
 import { clubChoice, rememberClub } from "./last-club.ts";
 
 /** Set by a small script in the browser (BrowserTimeZone) with its IANA time zone. */
@@ -117,8 +122,22 @@ export const getMenuClub = async (): Promise<CurrentClub | null> => {
   return all ? null : club;
 };
 
+/** The language of the club that an invitation's page is about (the page looks it up too: cached). */
+async function invitationLocale(path: string): Promise<Locale | null> {
+  const invitation = invitationInPath(path);
+  if (!invitation) return null;
+  if (invitation.kind === "guardian") {
+    return localeOf((await quietly(() => lookupGuardianInvitation(invitation.secret)))?.clubLocale);
+  }
+  const answer = await quietly(() =>
+    lookupInvitation(invitation.secret, invitation.kind, invitation.proof),
+  );
+  return answer?.state === "found" ? localeOf(answer.invitation.clubLocale) : null;
+}
+
 export const resolveLocale = cache(async (): Promise<Locale> => {
-  const addressed = helpLocaleInPath(await currentPath());
+  const path = await currentPath();
+  const addressed = helpLocaleInPath(path);
   if (addressed) return addressed;
   if (await getSession()) {
     const me = await quietly(getMe);
@@ -127,6 +146,8 @@ export const resolveLocale = cache(async (): Promise<Locale> => {
     const fromClub = localeOf(club?.defaultLocale);
     if (fromClub) return fromClub;
   }
+  const invited = langInPath(path) ?? (await invitationLocale(path));
+  if (invited) return invited;
   const accepted = (await headers()).get("accept-language");
   return accepted ? negotiateLocale(accepted) : DEFAULT_LOCALE;
 });
