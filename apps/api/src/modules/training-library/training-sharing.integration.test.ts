@@ -670,6 +670,11 @@ describe("shared with everyone (part D)", () => {
   beforeAll(async () => {
     operator = await buildPerson(s);
     await t.query("admin", "INSERT INTO platform_operators (person_id) VALUES ($1)", [operator.id]);
+    await t.query(
+      "admin",
+      "INSERT INTO platform_operator_capabilities (person_id, capability) VALUES ($1, 'maintenance')",
+      [operator.id],
+    );
   });
   const sharePublicly = (a: Sharer, item: TrainingItem, more: object = {}) =>
     ok<TrainingItem>(a.coach, "POST", `${a.items}/${item.id}/publication`, {

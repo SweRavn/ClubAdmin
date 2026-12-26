@@ -110,7 +110,10 @@ export class OpsConsoleService {
     };
 
     const updatedAt = await this.db.withActor(operator, async (tx) => {
-      const { versionStartedAt, invitedClubs } = await repo.overviewNumbers(tx, this.deps.version);
+      const { versionStartedAt, invitedClubs, status } = await repo.overviewNumbers(
+        tx,
+        this.deps.version,
+      );
       if (may("clubs")) {
         say("creation_requests", "decision", await this.deps.onboarding.pendingRequestsInTx(tx));
         say("operator_invitations", "problem", invitedClubs);
@@ -120,7 +123,6 @@ export class OpsConsoleService {
         say("shared_content_reports", "decision", await this.deps.sharedContent.waitingInTx(tx));
       }
       if (may("clubs") || may("billing") || may("maintenance")) {
-        const status = await repo.systemStatus(tx);
         const old = !status || now.getTime() - status.measuredAt.getTime() > STATUS_MAX_AGE_MS;
         if (may("maintenance")) say("status_old", "problem", old);
         if (status && may("clubs")) {
