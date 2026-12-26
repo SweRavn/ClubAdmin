@@ -8,13 +8,20 @@
 // a child who was away came after all.
 
 import type { Tx } from "@laganda/db";
-import { ABSENCE_NOTICE_HOURS } from "@laganda/shared";
+import { ABSENCE_NOTICE_HOURS, type AttendanceStatus } from "@laganda/shared";
 
 import type { ActivityRow } from "./activities.repository.ts";
 import * as records from "./attendance.repository.ts";
-import type { AttendanceEntry } from "./attendance.service.ts";
 
 const HOUR_MS = 3_600_000;
+
+/** What is read of an entry on the attendance list (attendance.service.ts). */
+interface Entry {
+  personId: string;
+  mark: Pick<records.MarkRow, "status" | "guardiansTold"> | null;
+  suggested: AttendanceStatus | null;
+  guest: boolean;
+}
 
 export interface AbsenceNotices {
   /** From the start until a day after the end. */
@@ -43,7 +50,7 @@ export function absenceNoticesOpen(
 
 /** Was the person expected (docs/domain-model.md, "Responses and attendance")? */
 export const expected = (
-  entry: Pick<AttendanceEntry, "guest" | "suggested">,
+  entry: Pick<Entry, "guest" | "suggested">,
   responseMode: string,
 ): boolean =>
   !entry.guest &&
@@ -53,12 +60,12 @@ export const expected = (
 export async function absenceNoticesInTx(
   tx: Tx,
   activity: ActivityRow,
-  entries: readonly AttendanceEntry[],
+  entries: readonly Entry[],
   viewerPersonId: string,
   now: Date,
 ): Promise<AbsenceNotices> {
   const open = absenceNoticesOpen(activity, now);
-  const toldAbsent = (e: AttendanceEntry) => e.mark?.guardiansTold === "absent";
+  const toldAbsent = (e: Entry) => e.mark?.guardiansTold === "absent";
   const absent = entries.filter(
     (e) => e.mark?.status === "absent" && !toldAbsent(e) && expected(e, activity.responseMode),
   );
@@ -70,7 +77,7 @@ export async function absenceNoticesInTx(
         viewerPersonId,
       )
     : new Map<string, records.Reached>();
-  const by = (list: readonly AttendanceEntry[], reach: records.Reached) =>
+  const by = (list: readonly Entry[], reach: records.Reached) =>
     list.map((e) => e.personId).filter((id) => reached.get(id) === reach);
   return {
     open,
