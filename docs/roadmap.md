@@ -137,7 +137,7 @@ built since is under "Status"):
 | P3.31 | The club's data protection contact | Designed ([ADR 0091](adr/0091-data-protection-contact.md)) | All of it; parts A and B before live video |
 | P3.32 | The club's own look | Designed ([ADR 0092](adr/0092-club-look.md)) | Part A (colours and logo for members' pages and the app) is being built; B header and pictures, C everything else |
 | P3.33 | Easier to use: the web | Designed from [the usability study](usability-study.md) | Part A (faults, one word for chat and club) is being built; B–F |
-| P3.34 | Easier to use: the app | Designed from [the usability study](usability-study.md) | Part A (attendance never lost) is being built; B–E |
+| P3.34 | Easier to use: the app | Designed from [the usability study](usability-study.md) | Part A (attendance never lost) is built, to be tried on a phone; B–E |
 
 Phases 0–2 and [Fas S](#fas-s--security-before-launch) are built;
 [Fas D](#fas-d--democratic-club-governance) follows Phase 3, apart from D.1,
@@ -199,7 +199,7 @@ have settled.
 | [P3.31](prompts/P3.31-data-protection-contact.md) (designed) | **The club's data protection contact** (ADR 0091, decided 2026-12-26). A role that receives questions about personal data and has a say before something sensitive is turned on; one list with deadlines, assessments with reasons, and a record of breaches. | – | ADR 0091 |
 | [P3.32](prompts/P3.32-club-look.md) (part A being built) | **The club's own look** (ADR 0092, decided 2026-12-26). A club's colours, logo and header on its pages for members, on its public pages and in the app; the system keeps it readable. Laganda's own look is in [graphic-profile.md](graphic-profile.md). | – | ADR 0092 |
 | [P3.33](prompts/P3.33-easier-web.md) (part A being built) | **Easier to use: the web** (decided 2026-12-26). What waits for a person comes first, a parent joins for the child, short forms, one word per thing, and a header that leaves room for the page. | – | [study](usability-study.md) |
-| [P3.34](prompts/P3.34-easier-app.md) (part A being built) | **Easier to use: the app** (decided 2026-12-26). Attendance is never lost, the schedule shows what waits for an answer, and fees and notifications are one or two taps away. | P3.33 for "waiting for me" and joining for a child | [study](usability-study.md) |
+| [P3.34](prompts/P3.34-easier-app.md) (part A built) | **Easier to use: the app** (decided 2026-12-26). Attendance is never lost, the schedule shows what waits for an answer, and fees and notifications are one or two taps away. | P3.33 for "waiting for me" and joining for a child | [study](usability-study.md) |
 
 **Licences for shared training plans (P3.13).** When a leader shares an
 exercise or a session plan outside the club, the licence says what others

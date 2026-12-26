@@ -7,7 +7,7 @@ permissions: activity.responses.read, activity.attendance.manage
 screens: /activities/[activityId]/attendance
 keywords: roll call, absence, guest, register, grant
 related: answer-activity, protected-identity
-updated: 2026-12-24
+updated: 2026-12-26
 ---
 
 Attendance shows who was actually there. The club may need it when it applies for grants.
@@ -27,7 +27,13 @@ You can do this from one hour before the start.
 
 > An answer never becomes attendance by itself. The list counts only when you have saved it.
 
-In the app you can take attendance even without coverage. It is sent when the phone is connected again.
+### In the app {#app}
+
+There is no save button. Every tap is saved on the phone at once and sent after a few seconds, or when you leave the page. At the bottom you see whether everything is sent.
+
+- Tap “Everyone who answered Coming is here” and then change only those who are not right. Anyone already marked is left as they are.
+- You can take attendance even without coverage. It is sent when the phone is connected again.
+- If someone else marked the same person later, their mark counts.
 
 ## Add a guest {#guests}
 

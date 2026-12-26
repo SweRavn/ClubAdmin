@@ -17,8 +17,9 @@ suffer, and some users prefer the roomier layout.
    scale (title, h1, h2, body, small, tiny; body 15/16). Screens take
    every size from `useTheme()`; a unit test fails on a font-size literal.
 2. **Touch targets stay 44 pt** in both: a row keeps a minimum height of
-   44 pt, a small control (the compact answer, the attendance marks) keeps
-   it with a hit slop. Text scales with the system's font size; rows wrap
+   44 pt, a small control (the compact answer) keeps
+   it with a hit slop; the attendance marks are 44 pt high themselves
+   (P3.34). Text scales with the system's font size; rows wrap
    instead of truncating.
 3. **The choice is kept on the phone** ("Visning: Kompakt/Luftigt" in
    Settings, MMKV), not on the account: a phone and a tablet may want
@@ -51,7 +52,7 @@ reviews the rest). Swipe actions are an addition, never the only way.
   person to answer for, before the deadline, answers with a swipe or a
   long-press (`useAnswer`, through the outbox).
 - Attendance: one line per person with "Här/Borta/Anmält", a swipe right
-  for "Här" and left for "Borta" (saved with the sheet as before), the
+  for "Här" and left for "Borta" (each saved at once since P3.34), the
   sections' counts next to their titles; the leaders' section remembers
   being folded.
 - The activity: the leaders' list and the leaders' answers fold (the latter

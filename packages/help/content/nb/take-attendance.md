@@ -7,7 +7,7 @@ permissions: activity.responses.read, activity.attendance.manage
 screens: /activities/[activityId]/attendance
 keywords: oppmøteliste, fravær, gjest, opprop
 related: answer-activity, protected-identity
-updated: 2026-12-24
+updated: 2026-12-26
 ---
 
 Oppmøtet viser hvem som faktisk var med. Klubben kan trenge det når den søker om støtte.
@@ -27,7 +27,13 @@ Det går fra en time før start.
 
 > Et svar blir aldri oppmøte av seg selv. Listen teller først når du har lagret den.
 
-I appen kan du registrere oppmøte også uten dekning. Det sendes når telefonen får kontakt igjen.
+### I appen {#app}
+
+Der er det ingen lagreknapp. Hvert trykk lagres på telefonen med en gang og sendes etter noen sekunder, eller når du forlater siden. Nederst står det om alt er sendt.
+
+- Trykk på «Alle som har svart Kommer, er her», og endre så bare dem som ikke stemmer. Den som allerede er markert, endres ikke.
+- Du kan registrere oppmøte også uten dekning. Det sendes når telefonen får kontakt igjen.
+- Har noen andre markert den samme personen senere, gjelder den markeringen.
 
 ## Legg til en gjest {#guests}
 

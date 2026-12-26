@@ -6824,6 +6824,17 @@
     "absent": "Borte",
     "excused": "Meldt"
   },
+  "attendanceMarks": {
+    "allYes": "Alle som har svart Kommer, er her",
+    "allYesDone": "Alle som har svart Kommer, er markert",
+    "answered": "Har svart: {answer}",
+    "notMarked": "Ikke markert",
+    "hint": "Marker hvem som er her. Hvert trykk lagres med en gang.",
+    "onPhone": "Lagret på telefonen. Sendes straks.",
+    "sent": "Alt er sendt.",
+    "refused": "Markeringene ble ikke godtatt og er fjernet. {reason}",
+    "newer": "Noen andre har markert senere. Det er den markeringen som gjelder."
+  },
   "pictures": {
     "title": "Profilbilde",
     "intro": "Bildet vises ved siden av navnet ditt for dem som ser navnet: i tropper, oppmøte, chatter og samkjøring.",
