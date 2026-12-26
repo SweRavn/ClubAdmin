@@ -400,7 +400,10 @@
             h(
               "ol",
               {},
-              t.players.map((p) => h("li", { value: p.rank }, p.name)),
+              t.players
+                .map((p) => p.name)
+                .sort((a, b) => a.localeCompare(b, "sv", { numeric: true }))
+                .map((name) => h("li", {}, name)),
             ),
           ),
         ),

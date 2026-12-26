@@ -61,6 +61,7 @@ are shown in the device's own typeface.
 | Where | Files |
 |---|---|
 | The web, also the clubs' public pages | `apps/web/src/fonts/` |
+| The small apps (tournament), with the colours and the mark | `experiments/tournament/look/` |
 | The login pages | `infra/zitadel/login-image/fonts/`, put in place by `patch.mjs` there |
 
 ## The colours: "Syren"
