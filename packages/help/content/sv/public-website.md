@@ -6,7 +6,7 @@ guides: administrator 60, leader 80
 permissions: club.public_pages.manage, group.public_page.manage
 screens: /clubs/[clubId]/public-site, /groups/[groupId]/public-page
 keywords: hemsida, webbsida, publik, trupp, logotyp, samtycke, ta bort namn
-related: write-for-website, protected-identity, roles
+related: club-look, write-for-website, protected-identity, roles
 updated: 2026-12-26
 ---
 
@@ -17,7 +17,7 @@ Webbplatsen kan läsas av alla på internet, utan inloggning. Den är avstängd 
 Du behöver behörigheten ”Hantera föreningens webbsida”.
 
 1. Öppna ”Administration” och sedan ”Webbplats”.
-2. Välj utseende, färger och logotyp. Skriv några rader under ”Om föreningen”.
+2. Välj utseende. Färger och logotyp är [föreningens egna](help:club-look). Skriv några rader under ”Om föreningen”.
 3. Titta på ”Så här ser sidan ut”. Där är startsidan som andra kommer att se den.
 4. Välj ”Visa sidan för alla”.
 

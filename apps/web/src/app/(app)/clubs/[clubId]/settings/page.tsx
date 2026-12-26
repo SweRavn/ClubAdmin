@@ -81,6 +81,9 @@ export default async function ClubSettingsPage({ params, searchParams }: Props) 
         {query.updated ? <Notice>{t("clubSettings.saved")}</Notice> : null}
         <FormError code={query.error} />
         <p className="text-sm text-muted">{t("clubSettings.mfaHint")}</p>
+        <p>
+          <LinkButton href={`/clubs/${club.id}/look`}>{t("clubLook.title")}</LinkButton>
+        </p>
       </div>
 
       <ActionForm action="update-club-settings" className="space-y-4" testId="club-settings-form">

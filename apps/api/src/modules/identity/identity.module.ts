@@ -20,6 +20,7 @@ import {
   AuthorizationService,
   PersonPresenter,
 } from "../authorization/index.ts";
+import { ClubLooksModule } from "../club-looks/index.ts";
 import { ClubsModule, ClubsService } from "../clubs/index.ts";
 import { EntitlementsService } from "../entitlements/index.ts";
 import { GroupsModule } from "../groups/index.ts";
@@ -66,6 +67,7 @@ export class IdentityModule implements OnModuleInit, OnApplicationShutdown {
         AuthorizationModule,
         PeopleModule,
         ClubsModule,
+        ClubLooksModule,
         GroupsModule,
         MembershipsModule,
         NotificationsModule,

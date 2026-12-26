@@ -91,8 +91,6 @@ test("the club's settings: one tap, seen in the preview and on the page", async 
   await expect(preview).toHaveAttribute("data-look", "bold");
   await page.getByTestId("theme-classic").click();
   await expect(preview).toHaveAttribute("data-look", "classic");
-  // The yellow is made darker, and the page says so.
-  await expect(page.getByTestId("adjusted-accent")).toBeVisible();
   const outside = await visitor(browser);
   await outside.goto(SITE);
   await expect(outside.getByTestId("public-site")).toHaveAttribute("data-look", "classic");

@@ -580,6 +580,9 @@ export const POLICIES: readonly Policy[] = [
   // The guide for new clubs (ADR 0087): whoever may change the settings, without
   // a second factor, since it holds only which steps are done.
   definePolicy("club.setup.manage", "club", holdsInClub("club.settings.update")),
+  // The club's own look (ADR 0092): whoever may change the club's settings,
+  // without MFA, as the guide and the public page, where it was before.
+  definePolicy("club.look.manage", "club", holdsInClub("club.settings.update")),
   definePolicy("club.roles.manage", "club", holdsInClub("club.roles.manage"), { mfa: true }),
   // The roles page and who holds what (P1.15 A2): club managers, registrars, the chair.
   definePolicy("club.roles.read", "club", holdsInClub("club.roles.read")),

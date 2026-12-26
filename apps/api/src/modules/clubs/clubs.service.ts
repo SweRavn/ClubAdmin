@@ -30,6 +30,7 @@ import { definedOnly, parseInput } from "../../platform/domain/run.ts";
 import * as repo from "./clubs.repository.ts";
 
 export type Club = repo.ClubRow;
+export type ClubWithLook = repo.ClubWithLook;
 export type ClubPhoneNumber = repo.PhoneNumberRow;
 
 export class ClubsService {
@@ -108,6 +109,19 @@ export class ClubsService {
   /** Clubs the actor (or their ward) belongs to or holds a role in, by ID. */
   findClubs(context: ActorContext, clubIds: readonly string[]): Promise<Club[]> {
     return this.db.withActor(context, (tx) => repo.findClubs(tx, clubIds));
+  }
+
+  /** The same with each club's look (ADR 0092), for ClubLooksService.present; no statement more. */
+  findClubsWithLooks(context: ActorContext, clubIds: readonly string[]): Promise<ClubWithLook[]> {
+    return this.db.withActor(context, (tx) => repo.findClubsWithLooks(tx, clubIds));
+  }
+
+  async getClubWithLook(context: TenantContext): Promise<ClubWithLook> {
+    const [club] = await this.db.withTenant(context, (tx) =>
+      repo.findClubsWithLooks(tx, [context.clubId]),
+    );
+    if (!club) throw new DomainError("not_found");
+    return club;
   }
 
   /** All clubs, without an actor (worker jobs and development tooling). */
@@ -228,6 +242,8 @@ export class ClubsService {
       resourceId: clubId,
       changedFields: ["profile"],
     });
+    // The club's variant follows from it (ADR 0092), on its public page too.
+    await outbox.publish(tx, "club.public_site.changed", { clubId });
   }
 
   /** The club's phone numbers in the order shown (P1.6b). */

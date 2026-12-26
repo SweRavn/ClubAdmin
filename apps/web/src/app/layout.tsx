@@ -2,6 +2,7 @@
 import "./globals.css";
 import "../i18n/types.ts";
 
+import { isProductLook } from "@laganda/shared";
 import { buttonClass } from "@laganda/ui/links";
 import { headers } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -12,7 +13,9 @@ import { ClientTextsProvider } from "../components/client-texts.tsx";
 import { EarlySubmits } from "../components/early-submits.tsx";
 import { Footer } from "../components/footer.tsx";
 import { fontClass } from "../fonts/figtree.ts";
+import { colourPair, lookClass, lookHref } from "../server/club-look.ts";
 import { isTestServer } from "../server/config.ts";
+import { getPageLook } from "../server/context.ts";
 import { currentPath, getMe, getSession } from "../server/data.ts";
 import { isHelpPath } from "../server/help-path.ts";
 import { isPublicPage } from "../server/public-pages.ts";
@@ -35,12 +38,14 @@ async function theme(): Promise<"light" | "dark" | undefined> {
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const [locale, t, dataTheme, publicPage] = await Promise.all([
+  const [locale, t, dataTheme, publicPage, look] = await Promise.all([
     getLocale(),
     getTranslations(),
     theme(),
     isPublicPage(),
+    getPageLook(),
   ]);
+  const colours = look && !isProductLook(look) ? colourPair(look) : null;
   // The request's own policy, from proxy.ts.
   const nonce = /'nonce-([^']+)'/.exec((await headers()).get("content-security-policy") ?? "")?.[1];
   // Client components get translated texts from the server, never the
@@ -54,7 +59,13 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     copied: t("forms.copied"),
   };
   return (
-    <html lang={locale} data-theme={dataTheme} className={fontClass}>
+    <html
+      lang={locale}
+      data-theme={dataTheme}
+      className={colours ? `${fontClass} ${lookClass(colours)}` : fontClass}
+    >
+      {/* The club's colours (ADR 0092). In the head, so nothing is painted before they are there. */}
+      {colours ? <link rel="stylesheet" href={lookHref(colours)} precedence="club" /> : null}
       <body className="flex min-h-dvh flex-col bg-bg text-fg antialiased">
         {/* A public page has no form that posts (ADR 0077). */}
         {publicPage ? null : <EarlySubmits nonce={nonce} />}

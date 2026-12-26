@@ -17,6 +17,7 @@ import {
 } from "../api/queries.ts";
 import { useServerReachable } from "../api/server-status.ts";
 import { useSession } from "../state/session.tsx";
+import { useTheme } from "../theme.ts";
 import { UpdateNotice } from "./gates.tsx";
 import { Banner, LinkButton } from "./ui.tsx";
 
@@ -45,15 +46,22 @@ export function ViewingAsBanner() {
   const t = useTranslations("viewingAs");
   const { viewingAs, setViewingAs } = useSession();
   const wards = useMyWards();
+  const theme = useTheme();
   if (!viewingAs) return null;
   const ward = wards.data?.wards.find((w) => w.person.id === viewingAs);
   if (!ward) return null;
   const name = personLabel(ward.person);
   return (
     <Banner
+      tone="viewingAs"
       testID="viewing-as-banner"
       action={
-        <LinkButton label={t("stop")} onPress={() => setViewingAs(null)} testID="viewing-as-stop" />
+        <LinkButton
+          label={t("stop")}
+          onPress={() => setViewingAs(null)}
+          testID="viewing-as-stop"
+          color={theme.colors.viewingAsAction}
+        />
       }
     >
       {t("banner", { name })}
@@ -65,6 +73,7 @@ export function DeletionBanner() {
   const t = useTranslations("privacy.deletion");
   const format = useFormatter();
   const me = useMe();
+  const theme = useTheme();
   const { cancel } = useAccountDeletion();
   const scheduledFor = me.data?.pendingDeletion?.scheduledFor;
   if (!scheduledFor) return null;
@@ -77,6 +86,7 @@ export function DeletionBanner() {
           label={t("bannerCancel")}
           onPress={() => cancel.mutate()}
           testID="banner-cancel-deletion"
+          color={theme.colors.warningFg}
         />
       }
     >

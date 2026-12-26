@@ -63,17 +63,10 @@ describe("the choices", () => {
     expect(toggled(form([["item", "addresses"]]), PUBLIC_GROUP_ITEMS)).toBeNull();
   });
 
-  it("one colour clears the second, and an empty text is none", () => {
+  it("an empty text is none, and an unknown item nothing", () => {
     const clubId = "01900000-0000-7000-8000-000000000001";
     const call = (name: string, entries: [string, string][]) =>
       PUBLIC_SITE_ACTIONS[name]!.call(form([["clubId", clubId], ...entries]));
-    expect(
-      call("public-site-colours", [
-        ["primaryColour", "#0b4f9c"],
-        ["accentColour", "#ffd200"],
-        ["oneColour", "on"],
-      ]),
-    ).toMatchObject({ body: { primaryColour: "#0b4f9c", accentColour: null } });
     expect(call("public-site-about", [["about", "  "]])).toMatchObject({ body: { about: null } });
     expect(
       call("public-mark", [

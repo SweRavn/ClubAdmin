@@ -1135,6 +1135,9 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "who has a badge (IDs only): on the person's page (person.badge.given, person.badge.taken_back)",
   "public.activity_works":
     "what is played at an activity (no personal data): on its page (activity.works.changed)",
+  // The club's own look (P3.32, ADR 0092).
+  "public.club_looks":
+    "the club's colours, variant and logo (no personal data): on its settings page (club.look.*)",
   // Public club pages (P3.11, ADR 0077).
   "public.club_public_sites":
     "the club's public page (no personal data but who turned it on): on its settings page (public_site.*)",

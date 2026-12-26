@@ -860,6 +860,25 @@ const CASES: Case[] = [
     statements: 1,
     pages: 10,
   },
+  // The club's own look (ADR 0092). Everyone reads it with GET /me/clubs.
+  {
+    route: "GET /api/v1/clubs/{clubId}/look",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/look`,
+    statements: 1,
+    pages: 30,
+  },
+  {
+    route: "PUT /api/v1/clubs/{clubId}/look",
+    // Another club than the audit log's (below), whose latest page it would move.
+    persona: "lars",
+    method: "PUT",
+    url: () => `/api/v1/clubs/${key("fil")}/look`,
+    body: () => ({ variant: "water" }),
+    statements: 6,
+    pages: 60,
+  },
   // Activity profiles (P3.23, ADR 0073).
   {
     route: "GET /api/v1/clubs/{clubId}/activity-profiles",

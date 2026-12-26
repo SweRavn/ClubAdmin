@@ -21,6 +21,7 @@ import {
   useUnreadCount,
 } from "../../../api/queries.ts";
 import { isLeaderFunction } from "../../../components/attendance-logic.ts";
+import { ClubMark } from "../../../components/club-mark.tsx";
 import { DataAge } from "../../../components/data-age.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
 import { RoleBadge } from "../../../components/role-badge.tsx";
@@ -197,10 +198,13 @@ export default function Home() {
                 last={index === myClubs.length - 1}
                 testID={`club-${entry.club.id}`}
               >
-                <Body style={{ fontWeight: "600" }}>
-                  {entry.club.name}
-                  {selected && myClubs.length > 1 ? ` · ${t("mobile.currentClub")}` : ""}
-                </Body>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: theme.space(2) }}>
+                  <ClubMark look={entry.club.look} />
+                  <Body style={{ fontWeight: "600", flex: 1 }}>
+                    {entry.club.name}
+                    {selected && myClubs.length > 1 ? ` · ${t("mobile.currentClub")}` : ""}
+                  </Body>
+                </View>
                 <View style={{ flexDirection: "row", flexWrap: "wrap", gap: theme.space(1) }}>
                   {entry.membership ? (
                     <RoleBadge label={t(enumKey("membershipStatus", entry.membership.status))} />

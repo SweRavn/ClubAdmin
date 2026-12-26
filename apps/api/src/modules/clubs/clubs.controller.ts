@@ -20,6 +20,7 @@ import {
   resourceOf,
   tenantContext,
 } from "../authorization/index.ts";
+import { ClubLooksService } from "../club-looks/index.ts";
 import { PeopleService } from "../people/index.ts";
 import { toClubResponse } from "./club-response.ts";
 import { type Club, type ClubPhoneNumber, ClubsService } from "./clubs.service.ts";
@@ -30,17 +31,20 @@ export class ClubsController {
   private readonly administrators: AdministratorsService;
   private readonly people: PeopleService;
   private readonly presenter: PersonPresenter;
+  private readonly looks: ClubLooksService;
 
   constructor(
     clubs: ClubsService,
     administrators: AdministratorsService,
     people: PeopleService,
     presenter: PersonPresenter,
+    looks: ClubLooksService,
   ) {
     this.clubs = clubs;
     this.administrators = administrators;
     this.people = people;
     this.presenter = presenter;
+    this.looks = looks;
   }
 
   @Endpoint({
@@ -97,7 +101,7 @@ export class ClubsController {
   private async detail(authz: RequestAuthorization, clubId: string): Promise<ClubDetail> {
     const context = tenantContext(authz, clubId);
     // One connection per call: the reads run one after the other.
-    const club = await this.clubs.getClub(context);
+    const club = await this.clubs.getClubWithLook(context);
     // The club's administrators: club.roles.manage through any role, each
     // once (issue #25); the managers page keeps the locked club_manager role.
     const managerIds = await this.administrators.holders(context);
@@ -107,7 +111,12 @@ export class ClubsController {
       clubId,
       await this.people.summaries(context, managerIds),
     );
-    return { ...toClubResponse(club), managers, ...contactOf(club, phoneNumbers) };
+    return {
+      ...toClubResponse(club),
+      look: this.looks.present(club.look),
+      managers,
+      ...contactOf(club, phoneNumbers),
+    };
   }
 }
 

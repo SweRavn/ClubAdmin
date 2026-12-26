@@ -61,7 +61,11 @@ function LocaleLayer() {
   });
   useEffect(() => setAcceptLanguage(acceptLanguage(locale)), [locale, setAcceptLanguage]);
   return (
-    <ThemeProvider preference={preferences?.theme}>
+    <ThemeProvider
+      preference={preferences?.theme}
+      // The chosen club's look (P3.32) comes with the clubs that are kept on the phone.
+      look={signedIn && !preferences?.sameColours ? club?.club.look : null}
+    >
       <I18nProvider locale={locale} timeZone={timeZone}>
         <UpdateGate>
           <BiometricGate>

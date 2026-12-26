@@ -113,6 +113,8 @@ export const UNINDEXED_FOREIGN_KEYS: Record<string, string> = {
   "public.background_check_requests(check_id)": SMALL,
   "public.club_public_sites(club_id, logo_picture_id)":
     "one row per club, found by club_id (club_public_sites_club_unique)",
+  "public.club_looks(club_id, logo_picture_id)":
+    "one row per club, found by club_id (club_looks_club_unique)",
   "public.cash_desk_entries(club_id, payment_id)":
     "payments are deleted after seven years, by the nightly job; it reads the club's own entries, by an index that begins with club_id",
   "public.fee_invoice_payments(club_id, payment_id)":

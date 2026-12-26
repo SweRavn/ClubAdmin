@@ -534,7 +534,8 @@ describe("tenant isolation of club-owned tables", () => {
                VALUES (uuidv7(), ${a.id}, 'logo', 'ready', 'image/png', 1, 1, 1) RETURNING id),
         pm AS (INSERT INTO public_marks (club_id, item, source_id, shown)
                VALUES (${a.id}, 'groups', ${group.id}, false)),
-        pc AS (INSERT INTO public_contacts (club_id, label) VALUES (${a.id}, 'Fixture'))
+        pc AS (INSERT INTO public_contacts (club_id, label) VALUES (${a.id}, 'Fixture')),
+        cl AS (INSERT INTO club_looks (club_id, variant) VALUES (${a.id}, 'water'))
         INSERT INTO club_public_sites (club_id, logo_picture_id) SELECT ${a.id}, id FROM pp`);
       await tx.execute(sql`SELECT app.ensure_group_public_settings(${a.id})`);
       // The training library (P3.13): an exercise with a drawing, in a session.

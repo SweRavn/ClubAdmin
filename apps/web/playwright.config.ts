@@ -225,5 +225,7 @@ export default defineConfig({
           testMatch: /club-setup\.spec\.ts/,
           dependencies: ["no-javascript"],
         },
+        // The club's own look (P3.32): Lars changes Fjordvik's, put back at the end.
+        { name: "club-look", testMatch: /club-look\.spec\.ts/, dependencies: ["club-setup"] },
       ],
 });

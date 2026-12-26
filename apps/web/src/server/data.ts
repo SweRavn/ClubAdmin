@@ -86,6 +86,7 @@ import {
   ClubDetailSchema,
   ClubDuplicatesSchema,
   ClubGuardiansSchema,
+  ClubLookSettingsSchema,
   ClubPaymentPageSchema,
   ClubPaymentSchema,
   ClubPlansSchema,
@@ -594,6 +595,11 @@ export const getAccessLog = cache((personId: string, cursor: string | null) =>
 );
 export const getClubProfileViews = cache((clubId: string, query: string) =>
   required(`/api/v1/clubs/${requireId(clubId)}/profile-views?${query}`, ClubProfileViewsSchema),
+);
+
+/** The club's own look, for those who may change it (ADR 0092). */
+export const getClubLook = cache((clubId: string) =>
+  required(`/api/v1/clubs/${requireId(clubId)}/look`, ClubLookSettingsSchema),
 );
 
 // Public pages' settings (P3.11, ADR 0077).

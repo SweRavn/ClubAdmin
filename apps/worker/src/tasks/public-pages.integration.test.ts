@@ -66,8 +66,7 @@ const image = (id: string, size: number) =>
   storage.getObject(publicPictureKey(id, size), { maxBytes: 1_000_000 });
 const process_ = (pictureId: string) => processPublicPicture(deps(), { clubId: club, pictureId });
 const shown = async () =>
-  (await admin<{ id: string | null }>("SELECT logo_picture_id AS id FROM club_public_sites"))[0]!
-    .id;
+  (await admin<{ id: string | null }>("SELECT logo_picture_id AS id FROM club_looks"))[0]!.id;
 
 beforeAll(async () => {
   t = await createTestDatabase();
@@ -91,7 +90,7 @@ beforeAll(async () => {
   } finally {
     await c.end();
   }
-  await admin("INSERT INTO club_public_sites (club_id) VALUES ($1)", [club]);
+  await admin("INSERT INTO club_looks (club_id) VALUES ($1)", [club]);
 });
 afterAll(async () => {
   await t?.drop();
