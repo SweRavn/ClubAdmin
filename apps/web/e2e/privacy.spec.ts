@@ -78,10 +78,10 @@ test("deleting the account is refused while the coach owns a group, with the clu
   await expect(page.getByTestId("schedule-deletion")).toBeDisabled();
 });
 
-test("a parent schedules her account deletion, sees the banner and cancels it", async ({
+test("a parent schedules his account deletion, sees the banner and cancels it", async ({
   page,
 }) => {
-  await loginAs(page, PERSONAS.mikael, { returnTo: "/me/privacy/delete" });
+  await loginAs(page, PERSONAS.henrik, { returnTo: "/me/privacy/delete" });
   await page.getByTestId("confirm-deletion").check();
   await page.getByTestId("schedule-deletion").click();
   await expect(page.getByTestId("deletion-pending")).toBeVisible();

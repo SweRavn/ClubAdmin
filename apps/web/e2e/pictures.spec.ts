@@ -45,7 +45,7 @@ test("a seeded picture, and a protected child's generated avatar", async ({ page
 
   await loginAs(page, PERSONAS.samira, { returnTo: "/me/family" });
   const nadia = page.locator(`[data-testid="ward"][data-person="${PERSONAS.nadia.id}"]`);
-  await expect(nadia.getByRole("heading")).toContainText("Nadia");
+  await expect(nadia.getByRole("heading", { level: 3 })).toContainText("Nadia");
   await expect(nadia.locator('[data-avatar="generated"]').first()).toBeVisible();
   await expect(nadia.locator("img[data-picture-id]")).toHaveCount(0);
 });
