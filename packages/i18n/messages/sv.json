@@ -9986,8 +9986,15 @@
     "unlock": "Lås upp för laget",
     "unlockHelp": "Raderna är godkända. Lås upp dem om laget behöver ändra något.",
     "lockedHelp": "Raderna är godkända och kan inte ändras här. Be den som sköter budgeten att låsa upp dem om något är fel.",
-    "linesHelp": "Skriv beloppen för hela perioden, även kostnader utan minustecken. Töm ett fält för att ta bort raden.",
-    "newRow": "Lägg till en rad …",
+    "linesHelp": "Skriv beloppen för hela perioden, även kostnader utan minustecken. Lägg till och ta bort rader som du vill.",
+    "newRow": "Välj konto …",
+    "addRow": {
+      "income": "Lägg till en intäkt",
+      "cost": "Lägg till en kostnad"
+    },
+    "removeRow": "Ta bort raden",
+    "rowRemoved": "{item} tas bort när du sparar.",
+    "undoRemove": "Ångra",
     "monthsOpen": "Fördela på månader",
     "monthsSet": "Fördelat på månader",
     "monthsHelp": "Tomma månader betyder att beloppet fördelas jämnt över perioden. Ändrar du bara beloppet behåller månaderna sina andelar.",

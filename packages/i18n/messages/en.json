@@ -9986,8 +9986,15 @@
     "unlock": "Unlock for the team",
     "unlockHelp": "The lines are accepted. Unlock them if the team needs to change something.",
     "lockedHelp": "The lines are accepted and cannot be changed here. Ask whoever keeps the budget to unlock them if something is wrong.",
-    "linesHelp": "Enter the amounts for the whole period, costs too without a minus sign. Empty a field to remove the line.",
-    "newRow": "Add a line …",
+    "linesHelp": "Enter the amounts for the whole period, costs too without a minus sign. Add and remove lines as you like.",
+    "newRow": "Choose an account …",
+    "addRow": {
+      "income": "Add an income line",
+      "cost": "Add a cost line"
+    },
+    "removeRow": "Remove the line",
+    "rowRemoved": "{item} is removed when you save.",
+    "undoRemove": "Undo",
     "monthsOpen": "Split by month",
     "monthsSet": "Split by month (set)",
     "monthsHelp": "Empty months mean the amount is spread evenly over the period. If you only change the amount, the months keep their shares.",

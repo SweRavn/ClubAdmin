@@ -9986,8 +9986,15 @@
     "unlock": "Lås opp for laget",
     "unlockHelp": "Linjene er godkjent. Lås dem opp hvis laget trenger å endre noe.",
     "lockedHelp": "Linjene er godkjent og kan ikke endres her. Be den som har ansvar for budsjettet om å låse dem opp hvis noe er feil.",
-    "linesHelp": "Skriv beløpene for hele perioden, også kostnader uten minustegn. Tøm et felt for å fjerne linjen.",
-    "newRow": "Legg til en linje …",
+    "linesHelp": "Skriv beløpene for hele perioden, også kostnader uten minustegn. Legg til og fjern linjer som du vil.",
+    "newRow": "Velg konto …",
+    "addRow": {
+      "income": "Legg til en inntekt",
+      "cost": "Legg til en kostnad"
+    },
+    "removeRow": "Fjern linjen",
+    "rowRemoved": "{item} fjernes når du lagrer.",
+    "undoRemove": "Angre",
     "monthsOpen": "Fordel på måneder",
     "monthsSet": "Fordelt på måneder",
     "monthsHelp": "Tomme måneder betyr at beløpet fordeles jevnt over perioden. Endrer du bare beløpet, beholder månedene andelene sine.",
