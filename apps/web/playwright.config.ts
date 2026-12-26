@@ -253,5 +253,11 @@ export default defineConfig({
         },
         // The club's own look (P3.32): Lars changes Fjordvik's, put back at the end.
         { name: "club-look", testMatch: /club-look\.spec\.ts/, dependencies: ["club-setup"] },
+        // Group administration, history, pictures, privacy and waiting lists (P1.8-P1.10, P3.3).
+        { name: "groups-admin", testMatch: /groups-admin\.spec\.ts/, dependencies: ["club-look"] },
+        { name: "history", testMatch: /history\.spec\.ts/, dependencies: ["groups-admin"] },
+        { name: "pictures", testMatch: /pictures\.spec\.ts/, dependencies: ["history"] },
+        { name: "waitlists", testMatch: /waitlists\.spec\.ts/, dependencies: ["pictures"] },
+        { name: "privacy", testMatch: /privacy\.spec\.ts/, dependencies: ["waitlists"] },
       ],
 });
