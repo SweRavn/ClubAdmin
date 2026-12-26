@@ -194,7 +194,7 @@ export async function AppFrame({ children }: { children: ReactNode }) {
     <>
       <header className="border-b border-border bg-surface print:hidden">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-3 px-4 py-2">
-          <a href="/" className="inline-flex items-center gap-2 font-semibold">
+          <a href="/" className="inline-flex items-center gap-2 text-lg font-extrabold">
             <BrandMark />
             {t("common.appName")}
           </a>

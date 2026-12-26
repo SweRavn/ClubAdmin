@@ -86,7 +86,11 @@
 }
 
 @theme {
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  /* Figtree (apps/web/src/fonts), which names the two variables. The extended
+     letters come first: they are fetched only when a page has one. */
+  --font-sans:
+    var(--font-figtree-extended, system-ui), var(--font-figtree, system-ui), system-ui,
+    -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
   --spacing: 0.25rem;
   --radius-sm: 0.25rem;
   --radius-md: 0.5rem;
@@ -104,6 +108,11 @@
     background: var(--ca-bg);
     color: var(--ca-fg);
     font-family: var(--font-sans);
+  }
+  em,
+  i,
+  .italic {
+    font-family: var(--font-figtree-italic, system-ui), var(--font-sans);
   }
   :focus-visible {
     outline: 2px solid var(--ca-focus);

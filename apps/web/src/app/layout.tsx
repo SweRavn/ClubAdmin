@@ -11,6 +11,7 @@ import { BrowserTimeZone } from "../components/browser-time-zone.tsx";
 import { ClientTextsProvider } from "../components/client-texts.tsx";
 import { EarlySubmits } from "../components/early-submits.tsx";
 import { Footer } from "../components/footer.tsx";
+import { fontClass } from "../fonts/figtree.ts";
 import { isTestServer } from "../server/config.ts";
 import { currentPath, getMe, getSession } from "../server/data.ts";
 import { isHelpPath } from "../server/help-path.ts";
@@ -53,7 +54,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     copied: t("forms.copied"),
   };
   return (
-    <html lang={locale} data-theme={dataTheme}>
+    <html lang={locale} data-theme={dataTheme} className={fontClass}>
       <body className="flex min-h-dvh flex-col bg-bg text-fg antialiased">
         {/* A public page has no form that posts (ADR 0077). */}
         {publicPage ? null : <EarlySubmits nonce={nonce} />}

@@ -17,8 +17,9 @@ const serious = async (page: Page) =>
 test("About, without a login: version, source, licences and the manifesto", async ({ page }) => {
   await page.goto("/login");
   const footer = page.locator("footer");
-  await expect(footer.getByTestId("philosophy")).toContainText(
-    "de ideella föreningarnas Wikipedia",
+  await expect(footer.getByTestId("footer-logo")).toHaveText("Laganda");
+  await expect(footer.getByTestId("philosophy")).toHaveText(
+    "Laganda: säkert, demokratiskt och transparent föreningsliv för alla.",
   );
   await expect(footer.getByTestId("source-link")).toHaveAttribute("href", /^https:/);
   await expect(footer.getByTestId("version")).toHaveCount(0);
