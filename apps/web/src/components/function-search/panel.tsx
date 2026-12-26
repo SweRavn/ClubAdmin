@@ -10,8 +10,8 @@ import { helpAddress, type HelpIndex, helpIndexJson, searchHelp } from "@laganda
 import type { Locale } from "@laganda/i18n";
 import { type RefObject, useEffect, useImperativeHandle, useMemo, useState } from "react";
 
-import { LIST_ID, type SearchTexts } from "./box.tsx";
 import { findFunctions, type FunctionIndex, respelled } from "./match.ts";
+import { LIST_ID, type SearchTexts } from "./texts.ts";
 
 export interface PanelHandle {
   move: (by: 1 | -1) => void;

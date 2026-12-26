@@ -8,20 +8,7 @@
 import { type ComponentType, type KeyboardEvent, useEffect, useRef, useState } from "react";
 
 import type { PanelHandle, PanelProps } from "./panel.tsx";
-
-export interface SearchTexts {
-  label: string;
-  placeholder: string;
-  functions: string;
-  help: string;
-  loading: string;
-  failed: string;
-  none: string;
-  /** The number of matches: none, one, and more with "#". */
-  count: readonly [string, string, string];
-}
-
-export const LIST_ID = "function-search-list";
+import { LIST_ID, type SearchTexts } from "./texts.ts";
 
 export function FunctionSearch({
   clubId,
