@@ -21,10 +21,12 @@ import {
 import { money } from "../../../../components/billing.tsx";
 import { calendarDate, categoryName } from "../../../../components/cash-desks.tsx";
 import {
+  ClaimBookedOn,
   ClaimFor,
   ClaimLines,
   ClaimReceipts,
   MaskedAccount,
+  ProjectField,
 } from "../../../../components/expenses.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { HelpButton } from "../../../../components/help-button.tsx";
@@ -128,6 +130,7 @@ export default async function MyExpensesPage({ searchParams }: Props) {
           back={here}
           today={new Intl.DateTimeFormat("sv-SE", { timeZone: zoneOf(clubId) }).format(new Date())}
           categories={claimable.categories}
+          projects={claimable.projects}
           currency={claimable.currency}
           groups={[
             ...new Map(
@@ -187,6 +190,7 @@ export default async function MyExpensesPage({ searchParams }: Props) {
                       </li>
                     ))}
                   </ul>
+                  <ProjectField projects={claimable.projects} />
                   <button type="submit" className={buttonClass} data-testid="claim-submit">
                     {t("expenses.submit")}
                   </button>
@@ -237,6 +241,7 @@ export default async function MyExpensesPage({ searchParams }: Props) {
                     : ""}
                 </p>
                 <ClaimLines claim={c} />
+                <ClaimBookedOn claim={c} />
                 <ClaimReceipts claim={c} back={here} />
                 {c.reason ? <p className="text-sm">{c.reason}</p> : null}
               </li>
@@ -259,6 +264,7 @@ async function PurchaseForm({
   back,
   today,
   categories,
+  projects,
   currency,
   groups,
 }: {
@@ -266,6 +272,7 @@ async function PurchaseForm({
   back: string;
   today: string;
   categories: ClaimableDrives["categories"];
+  projects: ClaimableDrives["projects"];
   currency: string;
   groups: readonly { id: string; name: string }[];
 }) {
@@ -353,6 +360,7 @@ async function PurchaseForm({
             <option value="">{t("expenses.purchase.club")}</option>
           </select>
         </label>
+        <ProjectField projects={projects} />
         {line(0)}
         <details>
           <summary className="cursor-pointer text-sm underline" data-testid="purchase-more">

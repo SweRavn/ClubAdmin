@@ -29,6 +29,8 @@ import {
   type PayExpenseClaimInput,
   PayExpenseClaimSchema,
   type PersonSummary,
+  type SetClaimAccountingInput,
+  SetClaimAccountingSchema,
   type StartExpenseReceiptUploadInput,
   StartExpenseReceiptUploadSchema,
   z,
@@ -120,6 +122,15 @@ export class ExpensesController {
       : this.scope(authz, clubId);
   }
 
+  /** Who chooses what a claim is booked on: its attesters, and those who pay or keep the books. */
+  private accountingScope(authz: RequestAuthorization, clubId: string): AttestScope {
+    const { actor } = authz;
+    return !actor.onBehalfOf &&
+      (actor.holds("club.expenses.pay", clubId) || actor.holds("club.accounting.manage", clubId))
+      ? { club: true }
+      : this.scope(authz, clubId);
+  }
+
   private async persons(
     authz: RequestAuthorization,
     clubId: string,
@@ -132,9 +143,10 @@ export class ExpensesController {
   }
 
   private toClaim(
-    { claim: c, receipts, cashDesk }: ClaimView,
+    { claim: c, receipts, cashDesk, project, costCentre, accountingOpen }: ClaimView,
     persons: Map<string, PersonSummary>,
     canDecide: boolean,
+    canSetAccounting = false,
   ): ExpenseClaim {
     return {
       id: c.id,
@@ -162,6 +174,9 @@ export class ExpensesController {
       cashDesk: canDecide ? cashDesk : null,
       payoutBatchId: c.payoutBatchId,
       paidOn: c.paidOn,
+      project,
+      costCentre,
+      canSetAccounting: canSetAccounting && accountingOpen,
     };
   }
 
@@ -186,6 +201,7 @@ export class ExpensesController {
       currency: result.currency,
       mileageRate: result.mileageRate,
       categories: result.categories,
+      projects: result.projects,
       drives: result.drives.map((d) => ({
         offerId: d.offerId,
         activityId: d.activityId,
@@ -355,8 +371,9 @@ export class ExpensesController {
       ]),
     );
     const me = authz.actor.personId;
-    const attests = (groupId: string | null) =>
-      scope.club || (groupId !== null && page.attestGroupIds.has(groupId));
+    const attests = (groupId: string | null, by = scope) =>
+      by.club || (groupId !== null && page.attestGroupIds.has(groupId));
+    const booking = this.accountingScope(authz, params.clubId);
     return {
       items: page.items.map((view) => {
         const c = view.claim;
@@ -364,9 +381,11 @@ export class ExpensesController {
           view,
           persons,
           c.status === "submitted" && c.claimantPersonId !== me && attests(c.groupId),
+          c.claimantPersonId !== me && attests(c.groupId, booking),
         );
       }),
       nextCursor: page.nextCursor,
+      accounting: page.accounting,
     };
   }
 
@@ -398,6 +417,35 @@ export class ExpensesController {
       view.claim.decidedByPersonId,
     ]);
     return this.toClaim(view, persons, false);
+  }
+
+  @Endpoint({
+    method: "PATCH",
+    path: "clubs/:clubId/expense-claims/:claimId/accounting",
+    summary: "The project and cost centre a claim is booked on, until it is; never one's own",
+    tags: TAGS,
+    access: { permission: "club.expenses.read", resource: "club" },
+    request: { params: ExpenseClaimParamsSchema, body: SetClaimAccountingSchema },
+    response: ExpenseClaimSchema,
+  })
+  @RequiresEntitlement("finance")
+  async setAccounting(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: { clubId: string; claimId: string },
+    @Body() body: SetClaimAccountingInput,
+  ): Promise<ExpenseClaim> {
+    const view = await this.expenses.setAccounting(
+      tenantContext(authz, params.clubId),
+      this.accountingScope(authz, params.clubId),
+      params.claimId,
+      body,
+    );
+    const persons = await this.persons(authz, params.clubId, [
+      view.claim.claimantPersonId,
+      view.claim.routedToPersonId,
+      view.claim.decidedByPersonId,
+    ]);
+    return this.toClaim(view, persons, false, true);
   }
 
   @Endpoint({
@@ -453,7 +501,18 @@ export class ExpensesController {
     );
     const day = new Intl.DateTimeFormat("sv-SE", { timeZone: result.timeZone, dateStyle: "short" });
     const rows: string[][] = [
-      ["claim", "decided", "claimant", "group", "kind", "km", "currency", "amount"],
+      [
+        "claim",
+        "decided",
+        "claimant",
+        "group",
+        "kind",
+        "km",
+        "currency",
+        "amount",
+        "project",
+        "cost_centre",
+      ],
       ...result.rows.map((r) => [
         r.id,
         day.format(r.decidedAt),
@@ -463,6 +522,8 @@ export class ExpensesController {
         r.quantity.toFixed(1),
         r.currency,
         amount(r.amountMinor),
+        r.project,
+        r.costCentre,
       ]),
     ];
     void reply.header("content-type", "text/csv; charset=utf-8");

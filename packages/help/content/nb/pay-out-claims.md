@@ -19,6 +19,10 @@ Et utlegg går gjennom to par hender: én attesterer det, og noen betaler det ut
 3. Har laget en lagkasse, kan du velge «Belast lagkassen». Da bærer laget kostnaden når utlegget betales ut.
 4. Velg «Attester», eller avslå med en grunn som medlemmet får se.
 
+### Kostnadssted og prosjekt {#booking}
+
+Fører klubben regnskapet i {product}, bokføres utlegget på gruppens kostnadssted, og på prosjektet hvis medlemmet valgte et. Stemmer det ikke, velger du «Endre kostnadssted og prosjekt» ved utlegget før du attesterer. Når utlegget er bokført, kan det ikke endres. Da flytter du kostnaden med et bilag.
+
 ## Lag en utbetaling {#new}
 
 1. Åpne «Utbetalinger» og velg «Ny utbetaling».

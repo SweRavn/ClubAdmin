@@ -7,9 +7,11 @@
 // the record history keeps every row's changes.
 import {
   type AccountingRules,
+  type AccountKind,
   type ChartTemplate,
   getCountryPack,
   isSupportedCountry,
+  kindOfNumber,
   localName,
 } from "@laganda/country-packs";
 import {
@@ -23,12 +25,15 @@ import {
   type Tx,
 } from "@laganda/db";
 import {
+  type AccountingDimension,
   type AccountingMethod,
   type AccountListQuery,
   type CreateAccountingObjectInput,
   CreateAccountingObjectSchema,
   type CreateFiscalYearInput,
   CreateFiscalYearSchema,
+  type CreateGroupCostCentresInput,
+  CreateGroupCostCentresSchema,
   type CreateLedgerAccountInput,
   CreateLedgerAccountSchema,
   type CreateRevaluationInput,
@@ -153,6 +158,27 @@ function addMonths(date: string, months: number): string {
 /** ISO date `days` after `date`. */
 function addDays(date: string, days: number): string {
   return new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+/** The active objects of a dimension by name: what claimants and desk keepers choose from. */
+export const activeObjects = (
+  objects: readonly repo.ObjectRow[] | null,
+  dimension: AccountingDimension,
+): { id: string; name: string }[] =>
+  (objects ?? [])
+    .filter((o) => o.dimension === dimension && o.active)
+    .map((o) => ({ id: o.id, name: o.name }))
+    .sort((a, b) => a.name.localeCompare(b.name, "sv"));
+
+/** Refuses what is not one of `activeObjects` (also when the club keeps no books here). */
+export function assertActiveObject(
+  objects: readonly repo.ObjectRow[] | null,
+  dimension: AccountingDimension,
+  id: string | null | undefined,
+): void {
+  if (id && !activeObjects(objects, dimension).some((o) => o.id === id)) {
+    throw new DomainError(dimension === "project" ? "project_invalid" : "cost_centre_invalid");
+  }
 }
 
 export class AccountingService {
@@ -615,6 +641,8 @@ export class AccountingService {
           eventId: data.eventId ?? null,
         }),
       );
+      // A group's cost centre has its place in the tree, however it was made.
+      if (data.groupId) await repo.linkGroupCostCentres(tx, [id]);
       await audit.record(tx, {
         action: "accounting.object.created",
         resourceType: "accounting_object",
@@ -624,6 +652,24 @@ export class AccountingService {
       const created = await repo.object(tx, id);
       if (!created) throw new Error("object vanished");
       return created;
+    });
+  }
+
+  /**
+   * Cost centres for groups that have none, as `costCentreForGroupInTx`
+   * makes them on first use; the ones created (the groups above included).
+   */
+  createGroupCostCentres(
+    context: TenantContext,
+    input: CreateGroupCostCentresInput,
+  ): Promise<repo.ObjectRow[]> {
+    return this.db.withTenant(context, async (tx) => {
+      const { groupIds } = parseInput(CreateGroupCostCentresSchema, input);
+      await this.requireSettings(tx);
+      const created = await this.createGroupCentres(tx, groupIds, true);
+      if (created.size === 0) return [];
+      const ids = new Set(created.values());
+      return (await repo.objects(tx)).filter((o) => ids.has(o.id));
     });
   }
 
@@ -662,6 +708,7 @@ export class AccountingService {
         cursor: query.cursor ?? null,
         limit: query.limit + 1,
         active: query.active,
+        search: query.q ?? "",
       });
       const items = rows.slice(0, query.limit);
       return {
@@ -677,6 +724,8 @@ export class AccountingService {
       await this.requireSettings(tx);
       const club = await repo.clubInfo(tx);
       this.assertVatCode(club.country, data.vatCode ?? null);
+      const kind = data.kind ?? this.kindOf(club.country, data.number);
+      if (!kind) throw new DomainError("account_kind_unknown");
       if ((await repo.accountsByNumbers(tx, [data.number])).size > 0) {
         throw new DomainError("account_number_taken");
       }
@@ -686,7 +735,7 @@ export class AccountingService {
           id,
           number: data.number,
           name: data.name,
-          kind: data.kind,
+          kind,
           vatCode: data.vatCode ?? null,
           sruCode: data.sruCode ?? null,
           currency: data.currency ?? null,
@@ -1285,6 +1334,16 @@ export class AccountingService {
     return id;
   }
 
+  /**
+   * The projects and cost centres of a club that keeps its books here, for
+   * the modules whose money is booked on them (expense claims, team cash
+   * desks); the choices are `activeObjects`, the inactive ones are only
+   * there to be named. Null without books.
+   */
+  async objectsInTx(tx: Tx): Promise<repo.ObjectRow[] | null> {
+    return repo.objectsOfBooks(tx);
+  }
+
   /** Adds documents (receipts) to a voucher, posted or not, in the caller's transaction. */
   async attachInTx(tx: Tx, voucherId: string, documentIds: readonly string[]): Promise<void> {
     for (const documentId of documentIds) await repo.attach(tx, voucherId, documentId, null);
@@ -1306,20 +1365,43 @@ export class AccountingService {
     if (!(await repo.settings(tx))) return null;
     const existing = await repo.objectOfGroup(tx, groupId);
     if (existing) return existing.id;
-    // The parent group's cost centre first, so the new one hangs under it
-    // (at most five levels; ADR 0069 decision 7).
-    const parentGroupId = await repo.parentGroupOf(tx, groupId);
-    if (parentGroupId) await this.costCentreForGroupInTx(tx, parentGroupId);
-    const id = uuidv7();
-    const created = await repo.insertGroupCostCentre(tx, id, groupId);
-    if (created === id) {
-      await audit.record(tx, {
-        action: "accounting.object.created",
-        resourceType: "accounting_object",
-        resourceId: id,
-        changedFields: ["dimension", "code", "name"],
-      });
+    const created = await this.createGroupCentres(tx, [groupId]);
+    // Another request may have made it meanwhile; a clashing code leaves the group without one.
+    return created.get(groupId) ?? (await repo.objectOfGroup(tx, groupId))?.id ?? null;
+  }
+
+  /**
+   * Creates the cost centres the groups and the groups above them lack, each
+   * under its parent group's (ADR 0069 decision 7). `strict`: a group that is
+   * not the club's, or a collection (which has no cost centre), is refused.
+   */
+  private async createGroupCentres(
+    tx: Tx,
+    groupIds: readonly string[],
+    strict = false,
+  ): Promise<Map<string, string>> {
+    const groups = await repo.groupsUpwards(tx, groupIds);
+    if (strict) {
+      const usable = new Set(groups.filter((g) => g.kind !== "collection").map((g) => g.id));
+      if (groupIds.some((id) => !usable.has(id))) {
+        throw new DomainError("accounting_reference_unknown");
+      }
     }
+    const created = await repo.insertGroupCostCentres(
+      tx,
+      groups.filter((g) => !g.hasCentre).map((g) => ({ id: uuidv7(), groupId: g.id })),
+    );
+    if (created.size === 0) return created;
+    await repo.linkGroupCostCentres(tx, [...created.values()]);
+    await audit.recordMany(
+      tx,
+      [...created.values()].map((resourceId) => ({
+        action: "accounting.object.created" as const,
+        resourceType: "accounting_object",
+        resourceId,
+        changedFields: ["dimension", "code", "name"],
+      })),
+    );
     return created;
   }
 
@@ -1502,6 +1584,11 @@ export class AccountingService {
   private rulesOf(country: string): AccountingRules {
     if (!isSupportedCountry(country)) throw new DomainError("accounting_template_unknown");
     return getCountryPack(country).accounting;
+  }
+
+  /** The kind an account number has in the country's chart; null when its class says nothing. */
+  private kindOf(country: string, number: string): AccountKind | null {
+    return country === "SE" || country === "NO" ? kindOfNumber(country, number) : null;
   }
 
   private async requireSettings(tx: Tx, forUpdate = false): Promise<repo.SettingsRow> {

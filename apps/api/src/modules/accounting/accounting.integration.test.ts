@@ -22,6 +22,7 @@ import type {
   IncomeStatement,
   Journal,
   Ledger,
+  LedgerAccount,
   LedgerAccountPage,
   Reopening,
   ReopeningList,
@@ -392,6 +393,45 @@ describe("the chart", () => {
     );
     expect(unused.statusCode).toBe(204);
   });
+
+  it("takes an account's kind from its number, and finds accounts by number or name", async () => {
+    const add = (number: string, name: string) =>
+      api(treasurer.id, "POST", `${base}/accounts`, { number, name });
+    const cost = await add("4145", "Domarkurser_50 %");
+    expect(cost.statusCode, cost.body).toBe(201);
+    expect(cost.json<LedgerAccount>()).toMatchObject({ kind: "expense", active: true });
+    expect((await add("2068", "Fond")).json<LedgerAccount>().kind).toBe("equity");
+    const unknown = await add("9000", "Internt");
+    expect([unknown.statusCode, detail(unknown)]).toEqual([400, "account_kind_unknown"]);
+    const find = async (q: string) =>
+      (await api(auditor.id, "GET", `${base}/accounts?q=${encodeURIComponent(q)}`))
+        .json<LedgerAccountPage>()
+        .items.map((a) => a.number);
+    expect(await find("414")).toEqual(["4140", "4145"]);
+    expect(await find("DOMARKURSER_50 %")).toEqual(["4145"]);
+    expect(await find("%")).not.toContain("4140");
+    for (const number of ["4145", "2068"]) {
+      const id = (
+        await api(auditor.id, "GET", `${base}/accounts?q=${number}`)
+      ).json<LedgerAccountPage>().items[0]!.id;
+      expect((await api(treasurer.id, "DELETE", `${base}/accounts/${id}`)).statusCode).toBe(204);
+    }
+  });
+
+  it("keeps the accounts that the posting rules name", async () => {
+    const role = (await api(auditor.id, "GET", `${base}/accounts?q=3030`)).json<LedgerAccountPage>()
+      .items[0]!;
+    for (const res of [
+      await api(treasurer.id, "PATCH", `${base}/accounts/${role.id}`, { active: false }),
+      await api(treasurer.id, "DELETE", `${base}/accounts/${role.id}`),
+    ]) {
+      expect([res.statusCode, detail(res)]).toEqual([409, "account_in_use"]);
+    }
+    const renamed = await api(treasurer.id, "PATCH", `${base}/accounts/${role.id}`, {
+      name: role.name,
+    });
+    expect(renamed.statusCode).toBe(200);
+  });
 });
 
 describe("access", () => {
@@ -501,6 +541,62 @@ describe("dimensions", () => {
     expect(changed.json<AccountingObject>().active).toBe(false);
     const list = await api(auditor.id, "GET", `${base}/objects`);
     expect(list.json<AccountingObjectList>().items.map((o) => o.code)).toEqual(["P2014", "CUP"]);
+  });
+
+  it("creates the groups' missing cost centres as the postings do, in the tree", async () => {
+    const make = (name: string, parentGroupId?: string) =>
+      s.groups.createGroup(club.ctx, {
+        name,
+        kind: parentGroupId ? "team" : "section",
+        ...(parentGroupId ? { parentGroupId } : {}),
+      });
+    const section = await make("Beach");
+    const [first, second, third] = [
+      await make("Beach A", section.id),
+      await make("Beach B", section.id),
+      await make("Beach C", section.id),
+    ];
+    // One made by hand before the section's: it is hung under it.
+    const byHand = await api(treasurer.id, "POST", `${base}/objects`, {
+      dimension: "cost_centre",
+      code: "BEACHA",
+      name: "Beach A",
+      groupId: first.id,
+    });
+    expect(byHand.json<AccountingObject>().parentId).toBeNull();
+    const create = (groupIds: string[], personId = treasurer.id) =>
+      api(personId, "POST", `${base}/group-cost-centres`, { groupIds });
+    const res = await create([second.id, first.id]);
+    expect(res.statusCode, res.body).toBe(201);
+    const made = res.json<AccountingObjectList>().items;
+    expect(made.map((o) => o.name).sort()).toEqual(["Beach", "Beach B"]);
+    const code = (id: string) => `G${id.replaceAll("-", "").slice(-12)}`;
+    const top = made.find((o) => o.groupId === section.id)!;
+    expect(made.find((o) => o.groupId === second.id)).toMatchObject({
+      code: code(second.id),
+      parentId: top.id,
+    });
+    const later = await api(treasurer.id, "POST", `${base}/objects`, {
+      dimension: "cost_centre",
+      code: "BEACHC",
+      name: "Beach C",
+      groupId: third.id,
+    });
+    expect(later.json<AccountingObject>().parentId).toBe(top.id);
+    const all = (await api(auditor.id, "GET", `${base}/objects`)).json<AccountingObjectList>()
+      .items;
+    expect(all.find((o) => o.groupId === first.id)?.parentId).toBe(top.id);
+    // Again: nothing more to make; a posting finds the same one.
+    expect((await create([second.id])).json<AccountingObjectList>().items).toEqual([]);
+    const accounting = new AccountingService(t.db);
+    expect(
+      await t.db.withTenant(club.ctx, (tx) => accounting.costCentreForGroupInTx(tx, second.id)),
+    ).toBe(made.find((o) => o.groupId === second.id)!.id);
+
+    const theirs = await s.groups.createGroup(other.ctx, { name: "Beach", kind: "team" });
+    const foreign = await create([theirs.id]);
+    expect([foreign.statusCode, detail(foreign)]).toEqual([400, "accounting_reference_unknown"]);
+    expect((await create([second.id], auditor.id)).statusCode).toBe(403);
   });
 });
 

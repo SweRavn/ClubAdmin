@@ -241,7 +241,7 @@ export class CashDesksController {
       clubId,
       views.flatMap((v) => [v.entry.personId, v.entry.recordedByPersonId]),
     );
-    return views.map(({ entry, receipts, reversedByEntryId }) => ({
+    return views.map(({ entry, receipts, project, reversedByEntryId }) => ({
       id: entry.id,
       deskId: entry.deskId,
       number: entry.number,
@@ -261,6 +261,7 @@ export class CashDesksController {
       explanation: entry.explanation,
       receipts,
       voucherId: entry.voucherId,
+      project,
       reversesEntryId: entry.reversesEntryId,
       reversedByEntryId,
       reversalReason: entry.reversalReason,
@@ -474,6 +475,7 @@ export class CashDesksController {
         "receipt",
         "voucher",
         "reverses",
+        "project",
       ],
       ...result.rows.map((r) => [
         r.deskName,
@@ -488,6 +490,7 @@ export class CashDesksController {
         r.receiptStatus,
         r.voucherId ?? "",
         r.reversesEntryId ?? "",
+        result.projects.get(r.projectId ?? "")?.name ?? "",
       ]),
     ];
     void reply.header("content-type", "text/csv; charset=utf-8");
@@ -587,6 +590,7 @@ export class CashDesksController {
       totals: view.totals,
       openContributions: view.openContributions.map(toContributionSummary),
       categories: view.categories.map(toCategory),
+      projects: view.projects,
       lastReconciliation: view.lastReconciliation,
       canManage: canManageCashDesk(authz.actor, resource),
     };

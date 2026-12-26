@@ -3,7 +3,7 @@
 // formatted in the page's language, the section's tabs and the year's
 // status.
 import { enumKey } from "@laganda/i18n";
-import type { FiscalYear } from "@laganda/shared";
+import type { AccountingObject, FiscalYear } from "@laganda/shared";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -49,7 +49,7 @@ export function defaultYear<Y extends Pick<FiscalYear, "status" | "startsOn">>(
   return sorted.find((y) => y.status === "open") ?? sorted[0] ?? null;
 }
 
-const TABS = ["overview", "vouchers", "reports"] as const;
+const TABS = ["overview", "vouchers", "reports", "accounts", "objects"] as const;
 
 export async function AccountingTabs({
   clubId,
@@ -80,6 +80,56 @@ export async function AccountingTabs({
     </nav>
   );
 }
+
+/** Account, cost centre and project: what each answers (the chart's and the objects' pages). */
+export async function DimensionsExplained() {
+  const t = await getTranslations("accounting.dimensions");
+  return (
+    <details className="max-w-prose text-sm" data-testid="dimensions-explained">
+      <summary className="cursor-pointer font-medium">{t("title")}</summary>
+      <div className="mt-2 space-y-2">
+        <p>{t("account")}</p>
+        <p>{t("costCentre")}</p>
+        <p>{t("project")}</p>
+        <p>{t("together")}</p>
+      </div>
+    </details>
+  );
+}
+
+/** The code of a cost centre made for a group on first use (`G` and the end of the group's ID). */
+const MADE_CODE = /^G[0-9a-f]{12}$/;
+
+/** A cost centre or project as people read it: its code and name; a code made from an ID is left out. */
+export const objectLabel = (o: Pick<AccountingObject, "code" | "name">): string =>
+  MADE_CODE.test(o.code) || o.code === o.name ? o.name : `${o.code} ${o.name}`;
+
+/** Things in a tree depth first under their parents (a parent missing from the list: at the top). */
+export function treeOrder<T extends { id: string }>(
+  items: readonly T[],
+  parentOf: (item: T) => string | null,
+): { object: T; level: number }[] {
+  const ids = new Set(items.map((c) => c.id));
+  const children = new Map<string | null, T[]>();
+  for (const c of items) {
+    const above = parentOf(c);
+    const parent = above && ids.has(above) ? above : null;
+    children.set(parent, [...(children.get(parent) ?? []), c]);
+  }
+  const out: { object: T; level: number }[] = [];
+  const walk = (parent: string | null, level: number) => {
+    for (const c of children.get(parent) ?? []) {
+      out.push({ object: c, level });
+      if (level < 10) walk(c.id, level + 1);
+    }
+  };
+  walk(null, 0);
+  return out;
+}
+
+/** Cost centres as a tree (P3.20): a group's under its parent group's. */
+export const centreTree = (centres: readonly AccountingObject[]) =>
+  treeOrder(centres, (c) => c.parentId);
 
 export async function YearStatus({ year }: { year: FiscalYear }) {
   const t = await getTranslations();
