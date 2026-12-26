@@ -4,7 +4,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Volleybollturnering</title>
+    <title>Turnering</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link
       href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600;700&display=swap"
@@ -326,6 +326,35 @@
         font-size: 13px;
         color: var(--muted);
       }
+      .match .tag button {
+        min-height: 0;
+        margin-left: 6px;
+        padding: 3px 10px;
+        font-size: 13px;
+      }
+      .locked {
+        font-weight: 700;
+      }
+      /* The teams' pictures: small beside the name, large on the team's own page. */
+      .thumb {
+        width: 32px;
+        height: 32px;
+        margin: 0 6px;
+        border-radius: 50%;
+        object-fit: cover;
+        vertical-align: middle;
+      }
+      .teampic {
+        display: block;
+        max-width: 100%;
+        max-height: 420px;
+        margin: 0 0 10px;
+        border-radius: 12px;
+      }
+      .team .teampic {
+        max-height: 160px;
+        margin: 8px 0;
+      }
       .clockrow {
         align-items: center;
       }
@@ -467,22 +496,24 @@
     </style>
     <header class="band">
       <div class="in">
-        <h1>Volleybollturnering</h1>
+        <h1>Turnering</h1>
         <p>
           Jämna lag ur en rankinglista, gruppspel och slutspel. Alla som öppnar sidan ser samma
           turnering.
         </p>
       </div>
       <svg viewBox="0 0 100 100" aria-hidden="true">
-        <circle cx="50" cy="50" r="46" fill="#ffd34d" />
-        <path d="M50 4a46 46 0 0 1 30 81C70 60 52 40 50 4Z" fill="#2a8fd4" />
-        <path d="M8 34c22-4 48 4 64 26-18-6-42-6-60 2a46 46 0 0 1-4-28Z" fill="#fff" />
         <path
-          d="M20 84c6-24 22-44 46-56-10 18-14 40-10 66-14 2-26-2-36-10Z"
-          fill="#fff"
-          opacity=".9"
+          d="M28 20H10c0 22 8 34 24 36M72 20h18c0 22-8 34-24 36"
+          fill="none"
+          stroke="#ffd34d"
+          stroke-width="7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
         />
-        <circle cx="50" cy="50" r="46" fill="none" stroke="#0b3d42" stroke-width="3" />
+        <path d="M26 10h48v26c0 18-10 30-24 30S26 54 26 36Z" fill="#ffd34d" />
+        <path d="M45 62h10v16H45Z" fill="#ffd34d" />
+        <path d="M30 78h40v12H30Z" fill="#ffd34d" />
       </svg>
     </header>
     <main>

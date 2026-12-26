@@ -71,7 +71,7 @@ of it and tells the page its role.
     browser) and choose whether teams may report their own results.
   - **Teams** (`/t/<id>#team=<team>.<key>`) see their own members, their
     own matches and the tables, report their own results (unless leaders
-    turned that off) and rename their team. A team key is derived from the
+    turned that off), rename their team and add a picture of it. A team key is derived from the
     leaders' key (HMAC), so nothing more is stored and only leaders can make
     team links. The leaders' page has a QR code per team with its members
     (printable), an overview with only the big codes to show the children,
@@ -85,12 +85,21 @@ of it and tells the page its role.
   only its own members from it (alphabetically, no ranks); a team may write
   only `names/<its id>` and, while reporting is on, results whose path and
   body name it as home or away; watchers write nothing.
+
+- **Locked results.** Leaders lock a result ("Lås", or all played ones at
+  once). The server then refuses every change of it, also from a leader's
+  page that has not heard of the lock, until a leader unlocks it.
+- **Pictures of teams.** Made at most 800 px and re-encoded in the browser,
+  which removes the camera's data such as the place. The server sends them
+  to leaders and teams only, never to watchers. Leaders can remove one; a new
+  draw or "Börja om" removes all.
 - **Limits.** Documents only at `t/state`, `t/private`, `t/clock`,
-  `t/logo` (a PNG, JPEG or WebP data URL of at most 200 000 characters),
-  `names/<team>` and `scores/<tournament>~<match>~<home>~<away>`,
+  `t/logo` and `pictures/<team>` (a PNG, JPEG or WebP data URL of at most
+  200 000 characters), `names/<team>` and `scores/<tournament>~<match>~<home>~<away>`,
   256 KiB each, 2000 per tournament; new tournaments and writes are rate
   limited per address; a strict Content-Security-Policy.
-- **Personal data.** Player names are stored, nothing else about anyone.
+- **Personal data.** Player names and the pictures teams add are stored, nothing else about
+  anyone.
   The logs hold tournament IDs only. A tournament not changed for 30 days
   (`RETENTION_DAYS`) is deleted. The start page asks for first names or
   nicknames.
@@ -113,6 +122,7 @@ data in `./data`), then open http://localhost:8080. Test:
 
    Caddy gets the certificate by itself (ports 80 and 443 open in the
    firewall). Check with `curl https://turnering.example.se/healthz`.
+
 3. Update: `git pull && docker compose up -d --build`. Data stays in the
    `tournament_data` volume (back it up with the server if it matters).
 
