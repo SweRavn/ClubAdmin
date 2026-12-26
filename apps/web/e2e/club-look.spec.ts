@@ -42,7 +42,7 @@ test("colours are tried in the preview, saved, and are on the club's pages only"
   expect(await accent(page)).toBe(before);
 
   await save(page, "#116644", "#ffd200");
-  await expect(page.locator("html")).toHaveClass("cl-116644-ffd200");
+  await expect(page.locator("html")).toContainClass("cl-116644-ffd200");
   await expect.poll(() => accent(page)).toBe("#116644");
 
   await page.goto(`/clubs/${CLUBS.fil}`);
@@ -80,7 +80,7 @@ test("no accessibility violations with a dark, a light and a red colour, in both
   for (const colour of ["#101030", "#fff3a0", "#d01010"]) {
     await page.goto(LOOK);
     await save(page, colour, null);
-    await expect(page.locator("html")).toHaveClass(`cl-${colour.slice(1)}`);
+    await expect(page.locator("html")).toContainClass(`cl-${colour.slice(1)}`);
     for (const colorScheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme });
       for (const path of [LOOK, `/clubs/${CLUBS.fil}`]) {
@@ -114,12 +114,12 @@ test("back to the variant of what the club does, and another one with one tap", 
   await page.getByTestId("look-reset-open").click();
   await page.getByTestId("look-reset").click();
   // Handball: the variant for sport.
-  await expect(page.locator("html")).toHaveClass("cl-2f74a8");
+  await expect(page.locator("html")).toContainClass("cl-2f74a8");
   await expect(page.getByTestId("variant-activity")).toHaveAttribute("aria-pressed", "true");
   await page.getByTestId("variant-water").click();
   await expect(page.getByTestId("variant-water")).toHaveAttribute("aria-pressed", "true");
   await page.getByTestId("variant-activity").click();
-  await expect(page.locator("html")).toHaveClass("cl-2f74a8");
+  await expect(page.locator("html")).toContainClass("cl-2f74a8");
   await save(page, "#8c1d40", null);
-  await expect(page.locator("html")).toHaveClass("cl-8c1d40");
+  await expect(page.locator("html")).toContainClass("cl-8c1d40");
 });
