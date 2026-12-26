@@ -12,7 +12,7 @@ import {
   type OutboxHandler,
   sql,
 } from "@laganda/db";
-import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { addOperator, createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import {
   ON_BEHALF_OF_HEADER,
   PersonParamsSchema,
@@ -790,6 +790,96 @@ describe("permission matrix", () => {
       url: () => "/api/v1/ops/hosting/logo",
       expected: ALL_FORBIDDEN,
     },
+    // The operator console (P3.26): a second factor is missing here; which
+    // capability opens what is in ops-console.integration.test.ts.
+    "GET /api/v1/ops/overview": {
+      url: () => `/api/v1/ops/overview`,
+      expected: ALL_FORBIDDEN,
+    },
+    "GET /api/v1/ops/clubs": {
+      url: () => `/api/v1/ops/clubs`,
+      expected: ALL_FORBIDDEN,
+    },
+    "GET /api/v1/ops/clubs/:clubId": {
+      url: () => `/api/v1/ops/clubs/${m.clubA.id}`,
+      expected: ALL_FORBIDDEN,
+    },
+    "POST /api/v1/ops/clubs/:clubId/manager-invitations": {
+      url: () => `/api/v1/ops/clubs/${m.clubA.id}/manager-invitations`,
+      expected: OPERATOR_CLUB,
+      body: {
+        email: "new.manager@example.test",
+        reason: "Matrix check",
+        explanation: "Matrix check",
+      },
+    },
+    "POST /api/v1/ops/clubs/:clubId/manager-invitations/:invitationId/resend": {
+      url: () => `/api/v1/ops/clubs/${m.clubA.id}/manager-invitations/${SOME_ID}/resend`,
+      expected: OPERATOR_CLUB,
+      body: { reason: "Matrix check", explanation: "Matrix check" },
+    },
+    "POST /api/v1/ops/sessions/end": {
+      url: () => `/api/v1/ops/sessions/end`,
+      expected: ALL_FORBIDDEN,
+      body: { email: "somebody@example.test", reason: "Matrix check" },
+    },
+    "GET /api/v1/ops/jobs": {
+      url: () => `/api/v1/ops/jobs`,
+      expected: ALL_FORBIDDEN,
+    },
+    "POST /api/v1/ops/jobs/retry": {
+      url: () => `/api/v1/ops/jobs/retry`,
+      expected: ALL_FORBIDDEN,
+      body: { task: "noop", event: null, cause: "other", reason: "Matrix check" },
+    },
+    "POST /api/v1/ops/jobs/drop": {
+      url: () => `/api/v1/ops/jobs/drop`,
+      expected: ALL_FORBIDDEN,
+      body: { task: "noop", event: null, cause: "other", reason: "Matrix check" },
+    },
+    "POST /api/v1/ops/messages/retry": {
+      url: () => `/api/v1/ops/messages/retry`,
+      expected: ALL_FORBIDDEN,
+      body: { channel: "email", code: "smtp_error", reason: "Matrix check" },
+    },
+    "GET /api/v1/ops/applets": {
+      url: () => `/api/v1/ops/applets`,
+      expected: ALL_FORBIDDEN,
+    },
+    "GET /api/v1/ops/database-report": {
+      url: () => `/api/v1/ops/database-report`,
+      expected: ALL_FORBIDDEN,
+    },
+    "GET /api/v1/ops/operators": {
+      url: () => `/api/v1/ops/operators`,
+      expected: ALL_FORBIDDEN,
+    },
+    "GET /api/v1/ops/operator-actions": {
+      url: () => `/api/v1/ops/operator-actions`,
+      expected: ALL_FORBIDDEN,
+    },
+    "POST /api/v1/ops/operators": {
+      url: () => `/api/v1/ops/operators`,
+      expected: ALL_FORBIDDEN,
+      body: {
+        email: "somebody@example.test",
+        label: "Matrix",
+        volunteer: false,
+        agreementSignedOn: null,
+        capabilities: ["support"],
+        reason: "Matrix check",
+      },
+    },
+    "PUT /api/v1/ops/operators/:operatorId/capabilities": {
+      url: () => `/api/v1/ops/operators/${SOME_ID}/capabilities`,
+      expected: ALL_FORBIDDEN,
+      body: { capabilities: ["support"], reason: "Matrix check" },
+    },
+    "POST /api/v1/ops/operators/:operatorId/end": {
+      url: () => `/api/v1/ops/operators/${SOME_ID}/end`,
+      expected: ALL_FORBIDDEN,
+      body: { reason: "Matrix check" },
+    },
     "GET /api/v1/ops/watch-sources": {
       url: () => "/api/v1/ops/watch-sources",
       expected: ALL_FORBIDDEN,
@@ -968,7 +1058,7 @@ describe("permission matrix", () => {
     "PUT /api/v1/clubs/:clubId/access-state": {
       url: () => `/api/v1/clubs/${m.clubA.id}/access-state`,
       expected: OPERATOR_CLUB,
-      body: { accessState: "active" },
+      body: { accessState: "active", reason: "Matrix check", explanation: "Matrix check" },
     },
     "GET /api/v1/billing/plans": { url: () => "/api/v1/billing/plans", expected: ALL_FORBIDDEN },
     "GET /api/v1/clubs/:clubId/subscription": {
@@ -979,12 +1069,12 @@ describe("permission matrix", () => {
     "PUT /api/v1/clubs/:clubId/subscription": {
       url: () => `/api/v1/clubs/${m.clubA.id}/subscription`,
       expected: OPERATOR_CLUB,
-      body: { planKey: "standard" },
+      body: { planKey: "standard", reason: "Matrix check", explanation: "Matrix check" },
     },
     "PUT /api/v1/clubs/:clubId/subscription/status": {
       url: () => `/api/v1/clubs/${m.clubA.id}/subscription/status`,
       expected: OPERATOR_CLUB,
-      body: { status: "active" },
+      body: { status: "active", reason: "Matrix check", explanation: "Matrix check" },
     },
     // Billing (P1.13): club managers and treasurers; choosing and the
     // details need a second factor (these tokens have none: 403).
@@ -1010,7 +1100,11 @@ describe("permission matrix", () => {
     "PUT /api/v1/clubs/:clubId/subscription/trial": {
       url: () => `/api/v1/clubs/${m.clubA.id}/subscription/trial`,
       expected: OPERATOR_CLUB,
-      body: { trialEndsAt: new Date(Date.now() + 86_400_000).toISOString() },
+      body: {
+        trialEndsAt: new Date(Date.now() + 86_400_000).toISOString(),
+        reason: "Matrix check",
+        explanation: "Matrix check",
+      },
     },
     "GET /api/v1/clubs/:clubId/billing/account": {
       url: () => `/api/v1/clubs/${m.clubA.id}/billing/account`,
@@ -1087,17 +1181,23 @@ describe("permission matrix", () => {
     "POST /api/v1/billing/invoices/:invoiceId/payments": {
       url: () => `/api/v1/billing/invoices/${uuidv7()}/payments`,
       expected: ALL_FORBIDDEN,
-      body: { amountMinor: 100, receivedOn: "2026-11-07", reference: "BG-1" },
+      body: {
+        amountMinor: 100,
+        receivedOn: "2026-11-07",
+        reference: "BG-1",
+        reason: "Matrix check",
+        explanation: "Matrix check",
+      },
     },
     "POST /api/v1/billing/invoices/:invoiceId/credit-note": {
       url: () => `/api/v1/billing/invoices/${uuidv7()}/credit-note`,
       expected: ALL_FORBIDDEN,
-      body: { reason: "goodwill" },
+      body: { reason: "goodwill", internalReason: "Matrix check", explanation: "Matrix check" },
     },
     "POST /api/v1/billing/invoices/:invoiceId/resend": {
       url: () => `/api/v1/billing/invoices/${uuidv7()}/resend`,
       expected: ALL_FORBIDDEN,
-      body: {},
+      body: { reason: "Matrix check", explanation: "Matrix check" },
     },
     // Joining (P1.1). Writes aimed at IDs that do not exist: allowed callers
     // get the service's 404, the others the policy's 403 (or 404 outside the
@@ -1172,7 +1272,11 @@ describe("permission matrix", () => {
     "POST /api/v1/ops/clubs/:clubId/managers": {
       url: () => `/api/v1/ops/clubs/${m.clubA.id}/managers`,
       expected: OPERATOR_CLUB,
-      body: { personId: uuidv7(), reason: "Board minutes 2026-10-01" },
+      body: {
+        personId: uuidv7(),
+        reason: "Board minutes 2026-10-01",
+        explanation: "The board asked for a new manager",
+      },
     },
     // A hand-over exists only for its two parties: everyone else gets 404.
     "POST /api/v1/manager-handovers/:handoverId/accept": {
@@ -3959,7 +4063,7 @@ describe("permission matrix", () => {
     "POST /api/v1/ops/clubs/:clubId/administrators/grace-extension": {
       url: () => `/api/v1/ops/clubs/${m.clubA.id}/administrators/grace-extension`,
       expected: OPERATOR_CLUB,
-      body: {},
+      body: { reason: "Matrix check", explanation: "Matrix check" },
     },
     "POST /api/v1/test-authz/people/:personId/phone": {
       url: () => `/api/v1/test-authz/people/${m.child.id}/phone`,
@@ -4507,7 +4611,7 @@ describe("protected identity", () => {
 
   it("is hidden from an operator with support access", async () => {
     const operator = await buildPerson(s);
-    await t.query("admin", "INSERT INTO platform_operators (person_id) VALUES ($1)", [operator.id]);
+    await addOperator(t, operator.id);
     await grantSupportAccess(t, m.clubA, operator.id);
     const roster = await get(operator.id, `/api/v1/groups/${m.team.id}/members`, { mfa: true });
     expect(roster.statusCode).toBe(200);

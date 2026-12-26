@@ -10,6 +10,7 @@ import {
   type Database,
   databaseError,
   isUniqueViolation,
+  operatorActions,
   outbox,
   sql,
   type TenantContext,
@@ -18,6 +19,7 @@ import {
 import {
   ADMINISTRATORS_GRACE_EXTENSION_DAYS,
   type AdministratorsState,
+  type OperatorNote,
   type StartSuspensionInput,
   StartSuspensionSchema,
   SUSPENSION_REQUEST_HOURS,
@@ -352,9 +354,10 @@ export class AdministratorsService {
   }
 
   /** An operator gives the club more time, once (ADMINISTRATORS_GRACE_EXTENSION_DAYS). */
-  extendGrace(context: TenantContext): Promise<Date> {
+  extendGrace(context: TenantContext, note: OperatorNote): Promise<Date> {
     const { clubId } = context;
     return this.db.withTenant(context, async (tx) => {
+      await operatorActions.explain(tx, note);
       const { rows } = await tx.execute<{
         grace_until: string | null;
         extended_at: string | null;
@@ -378,6 +381,12 @@ export class AdministratorsService {
         resourceType: "club",
         resourceId: clubId,
         changedFields: ["administrators_grace_until", "administrators_grace_extended_at"],
+      });
+      await operatorActions.record(tx, {
+        action: "club.administrators.grace_extended",
+        resourceType: "club",
+        resourceId: clubId,
+        ...note,
       });
       return new Date(updated[0]!.grace_until);
     });

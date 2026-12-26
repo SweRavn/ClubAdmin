@@ -23,6 +23,7 @@ import {
 } from "@laganda/shared";
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   check,
   foreignKey,
   index,
@@ -188,6 +189,8 @@ export const invitations = pgTable(
     maxUses: integer(),
     uses: integer().notNull().default(0),
     createdByPersonId: personRef(),
+    /** Sent by a platform operator (P3.26): the club sees that, never which one. */
+    byOperator: boolean().notNull().default(false),
     acceptedByPersonId: uuid().references(() => people.id),
     acceptedAt: timestamp(tz),
     revokedAt: timestamp(tz),
@@ -207,6 +210,9 @@ export const invitations = pgTable(
     }),
     uniqueIndex("invitations_token_unique").on(t.tokenHash),
     index("invitations_club_idx").on(t.clubId, t.createdAt),
+    index("invitations_by_operator_idx")
+      .on(t.clubId)
+      .where(sql`by_operator AND revoked_at IS NULL AND accepted_at IS NULL`),
   ],
 );
 

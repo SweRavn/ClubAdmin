@@ -300,6 +300,17 @@ export const PERMISSIONS = [
   // Plans from it on an activity or a series: read and chosen by whoever
   // manages one of its groups' activities.
   "activity.training_plans.manage",
+  // The operator console (P3.26, ADR 0084): each for operators with one
+  // capability (ops/console.ts, OPERATOR_PERMISSIONS); the first page for all.
+  "ops.overview.read",
+  "ops.clubs.read",
+  "ops.clubs.manage",
+  "ops.sessions.end",
+  "ops.jobs.read",
+  "ops.jobs.manage",
+  "ops.database.read",
+  "ops.operators.read",
+  "ops.operators.manage",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

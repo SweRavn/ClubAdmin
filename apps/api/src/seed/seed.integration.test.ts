@@ -5,7 +5,8 @@
 // persona picker and protected identity with the real demo data. Also the
 // minimal and load scenarios.
 
-import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import type { OperatorAppointment } from "@laganda/db/admin";
+import { addOperator, createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { devToken, TEST_DEV_AUTH_KEY } from "../testing/oidc.ts";
@@ -37,10 +38,8 @@ async function seeded(
       db: t.db,
       services: createCoreServices(t.db),
       clock,
-      addPlatformOperator: async (personId) => {
-        await t.query("admin", "INSERT INTO platform_operators (person_id) VALUES ($1)", [
-          personId,
-        ]);
+      addPlatformOperator: async (personId: string, appointment?: OperatorAppointment) => {
+        await addOperator(t, personId, appointment);
       },
       admin: async (sql) => {
         await t.query("admin", sql);
@@ -97,6 +96,23 @@ describe("demo scenario", () => {
 
   it("creates exactly the clubs, groups and personas of docs/seed-data.md", async () => {
     expect(await summariseSeed(first, data)).toMatchSnapshot();
+  });
+
+  it("has two operators, one with support only, and a job that was given up on (P3.26)", async () => {
+    const operators = await first.query<{ label: string; volunteer: boolean; n: number }>(
+      "admin",
+      `SELECT o.label, o.volunteer, (SELECT count(*)::int FROM platform_operator_capabilities c
+         WHERE c.person_id = o.person_id) AS n FROM platform_operators o ORDER BY o.label`,
+    );
+    expect(operators.rows).toEqual([
+      { label: "Drift", volunteer: false, n: 6 },
+      { label: "Support (ideell)", volunteer: true, n: 1 },
+    ]);
+    const failed = await first.query(
+      "admin",
+      "SELECT task_identifier AS task FROM graphile_worker.jobs WHERE attempts >= max_attempts",
+    );
+    expect(failed.rows).toEqual([{ task: "members:purge_imports" }]);
   });
 
   it("is deterministic: identical IDs and summaries", async () => {

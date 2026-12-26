@@ -57,11 +57,14 @@ club, so nothing was changed. The API's log has the request ID; the audit log
 says who. Usually a bug: fix it the same day. If someone tried on purpose,
 continue as for a break-in.
 
-**`LagandaOperatorsChanged`.** If nobody on the team did it: a break-in.
+**`LagandaOperatorsChanged`.** `/ops/operators/log` says who appointed or
+ended whom, and why. If nobody on the team did it: a break-in. End the
+operator's task at `/ops/operators`, or on the server
+([production.md](production.md#without-the-console)).
 
 **`LagandaManyExports`.** Look in the audit log for who exported what. Call
-the person. If it was not them, end their sessions, lock the account and treat
-the data as taken.
+the person. If it was not them, end their sessions (`/ops/sessions`, or lock
+the user in Zitadel), lock the account and treat the data as taken.
 
 **`LagandaManyRefusals`.** One address: add it under *Suspicious networks*
 (`/ops/suspicious-networks`) or block it in the provider's firewall. Many

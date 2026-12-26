@@ -13,12 +13,14 @@ import {
 import { getTranslations } from "next-intl/server";
 
 import type { FunctionIndex } from "../components/function-search/match.ts";
+import { opsPages } from "../components/ops.tsx";
 import {
   getClub,
   getEntitlements,
+  getMe,
   getMyClubs,
   getMyGroupPermissions,
-  getOpsClubTypes,
+  getOpsOverview,
 } from "./data.ts";
 import { type FunctionEntry, type FunctionKey, FUNCTIONS } from "./function-catalogue.ts";
 
@@ -124,15 +126,17 @@ export async function clubsToSearch(clubId: string | null): Promise<ClubToSearch
   );
 }
 
-/** Operators see the console's pages; whoever gets no answer from it does not. */
-async function operatorFor(clubs: readonly ClubToSearch[]) {
-  const types = await quietly(getOpsClubTypes());
-  return { allowed: types !== null, billing: clubs.some((c) => c.billing) };
+/** The console's pages this operator's capabilities open; none for everyone else. */
+async function operatorPages(): Promise<ReadonlySet<string>> {
+  if (!(await getMe()).operator) return new Set();
+  const overview = await quietly(getOpsOverview());
+  if (!overview) return new Set();
+  return new Set(["/ops", ...opsPages(overview).flatMap((g) => g.links.map((l) => l.href))]);
 }
 
 export async function functionIndex(clubId: string | null): Promise<FunctionIndex> {
   const [t, clubs] = await Promise.all([getTranslations(), clubsToSearch(clubId)]);
-  const operator = await operatorFor(clubs);
+  const operator = await operatorPages();
   const places: { id: string; name: string }[] = [];
   const numbers = new Map<string, number>();
   const number = (place: { id: string; name: string; clubId: string }): number => {
@@ -150,7 +154,7 @@ export async function functionIndex(clubId: string | null): Promise<FunctionInde
   for (const [key, value] of Object.entries(FUNCTIONS)) {
     const id = key as FunctionKey;
     const entry: FunctionEntry = value;
-    if (entry.operator && (!operator.allowed || (entry.feature && !operator.billing))) continue;
+    if (entry.operator && !operator.has(entry.href)) continue;
     const where = placesOf(entry, clubs);
     if (where?.length === 0) continue;
     const text = {

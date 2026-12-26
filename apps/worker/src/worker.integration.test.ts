@@ -450,6 +450,42 @@ describe("transactional email (P1.1)", () => {
     }
   });
 
+  it("an operator's invitation says from which day it opens while the club has a manager", async () => {
+    const { club, manager } = await clubWithManager();
+    const invitationId = uuidv7();
+    await t.query(
+      "admin",
+      `INSERT INTO invitations (id, club_id, kind, email, token_hash, role_preset, expires_at,
+         created_by_person_id, max_uses, by_operator, created_at)
+       VALUES ($1, $2, 'email', 'nora@example.test', $4, 'club_manager', now() + interval '14 days',
+         $3, 1, true, '2026-01-01T12:00:00Z')`,
+      [invitationId, club, manager, `hash-${invitationId}`],
+    );
+    const text = async () => {
+      const eventId = await t.db.withSystem("test", { clubId: club }, (tx) =>
+        outbox.publish(tx, "invitation.created", { invitationId, clubId: club }),
+      );
+      const provider = memoryMailProvider();
+      await dispatchMail(eventId, provider, key);
+      return provider.sent[0]!.text;
+    };
+    // Long since open: nothing to wait for, and no name.
+    const open = await text();
+    expect(open).toContain("Tacka ja till inbjudan:");
+    expect(open).not.toContain("Anna Berg");
+    await t.query("admin", "UPDATE invitations SET created_at = now() WHERE id = $1", [
+      invitationId,
+    ]);
+    const { rows } = await t.query<{ day: Date }>(
+      "admin",
+      "SELECT ((now() AT TIME ZONE 'Europe/Stockholm')::date + 8)::timestamp AT TIME ZONE 'UTC' AS day",
+    );
+    const day = new Intl.DateTimeFormat("sv", { dateStyle: "long", timeZone: "UTC" }).format(
+      rows[0]!.day,
+    );
+    expect(await text()).toContain(`Du kan tacka ja från och med ${day}.`);
+  });
+
   it("tells the applicant about the decision, and every manager about manager changes", async () => {
     const { club, manager, member } = await clubWithManager();
     const requestId = uuidv7();

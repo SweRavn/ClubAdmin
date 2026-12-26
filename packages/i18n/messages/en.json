@@ -646,7 +646,7 @@
     "footer": "This email was sent by {product} on behalf of {club}.",
     "invitation": {
       "subject": "Invitation to {club}",
-      "body": "{hasInviter, select, yes {{inviter} invites you} other {You are invited}} to join {club} in {product}.\n\nAccept the invitation:\n{url}\n\nThe invitation is valid until {expires}. If you did not expect it, you can ignore this email."
+      "body": "{hasInviter, select, yes {{inviter} invites you} other {You are invited}} to join {club} in {product}.\n\n{waits, select, yes {You can accept from {opens}. The club has a manager, who gets time to say no first. The link is:} other {Accept the invitation:}}\n{url}\n\nThe invitation is valid until {expires}. If you did not expect it, you can ignore this email."
     },
     "joinRequest": {
       "approvedSubject": "{club}: welcome!",
@@ -830,6 +830,8 @@
     "expires": "Valid until {date}",
     "revoke": "Revoke",
     "createdBy": "Created by {name}",
+    "byOperator": "Sent by the operators. Is this wrong? Revoke it and write to the operators. The address is on the Privacy page.",
+    "contactOperators": "Write to the operators",
     "groups": "Groups",
     "groupsHint": "Tick the groups the person is to join and choose a role in each. Without a group the person only becomes a member of the club.",
     "groupsOwnerHint": "You can invite to groups you own. Tick at least one.",
@@ -858,6 +860,7 @@
     "invalid": "This invitation is no longer valid. Ask the club for a new one.",
     "login": "Log in or create an account to accept",
     "accept": "Join {club}",
+    "waits": "You can accept from {date}. The club has a manager, who gets time to say no first.",
     "intro": "You have been invited to join {club} in {product}.",
     "completeProfile": "Complete your profile first; you then come back here.",
     "gives": "If you accept",
@@ -889,6 +892,7 @@
     "not_found": "Not found.",
     "invitation_invalid": "This invitation is no longer valid.",
     "invitation_email_mismatch": "This invitation was sent to another email address. Log in with that address.",
+    "invitation_not_yet": "The club has a manager, who gets time to say no first. Try again on the day given in the email.",
     "role_preset_not_allowed": "Only club managers can invite with a role.",
     "last_club_manager": "A club always needs at least one manager.",
     "not_a_member": "Only active members can become managers.",
@@ -1343,6 +1347,12 @@
     "budget_category_taken": "The account or source already belongs to another category.",
     "budget_agenda_item_missing": "The meeting's agenda has no item for the paper. Add the item first.",
     "budget_paper_unavailable": "There is no adopted budget or closed fiscal year to make the paper of.",
+    "operator_not_self": "You cannot invite yourself to a club. Ask another operator.",
+    "nothing_failed": "There is nothing left to do again: somebody has already taken care of it.",
+    "operator_no_account": "Nobody logs in with that address. Ask the person to log in once first.",
+    "operator_exists": "The person is an operator already.",
+    "operator_volunteer": "A volunteer operator can only have support.",
+    "last_operator": "Somebody must be able to appoint operators. Give another operator that task first.",
     "public_site_off": "Choose how the page should look first, then there is something to show.",
     "public_item_not_allowed": "The club does not allow teams to show that.",
     "public_squads_not_allowed": "The club has decided that this team's squad is not shown.",
@@ -2429,6 +2439,16 @@
         "changed": {
           "title": "The club's managers changed",
           "body": "{club}"
+        }
+      },
+      "manager": {
+        "invited": {
+          "title": "The operators have invited a new manager to {club}",
+          "body": "The operators of {product} sent an invitation to become club manager on {when}. It can be accepted from {date}. The explanation is in the club’s log. Is this wrong? Revoke it under Invitations, and write to the operators. The address is on {product}’s Privacy page."
+        },
+        "invitation_accepted": {
+          "title": "The operators’ invitation to {club} has been accepted",
+          "body": "Someone has accepted the invitation from the operators of {product} and is now a club manager. The invitation was sent on {when}. See who it is under Administrators. Is this wrong? End the role and write to the operators. The address is on {product}’s Privacy page."
         }
       },
       "privacy_policy": {
@@ -4066,8 +4086,17 @@
       "public_picture_face_hidden": "{actor} hid a face in a picture",
       "public_picture_reported": "A visitor reported a picture on the website",
       "public_picture_removed": "{actor} removed a picture from a post",
-      "expense_claim_accounting_changed": "{actor} changed what a claim is booked on"
-    }
+      "expense_claim_accounting_changed": "{actor} changed what a claim is booked on",
+      "club_manager_invited": "{actor} invited a club manager at the board’s request",
+      "invitation_resent": "{actor} sent an invitation again",
+      "account_sessions_ended": "{actor} logged a person out everywhere",
+      "job_retried": "{actor} ran failed jobs again",
+      "job_dropped": "{actor} dropped failed jobs",
+      "notification_retried": "{actor} sent messages again that had not arrived",
+      "platform_operator_changed": "{actor} changed what an operator may do",
+      "platform_operator_ended": "{actor} ended an operator’s task"
+    },
+    "explanation": "The operators’ explanation: {text}"
   },
   "groupAdmin": {
     "manageLink": "Members and owners",
@@ -4590,7 +4619,9 @@
         "cancelled": "Cancelled",
         "other": "Other"
       },
-      "resend": "Email again"
+      "resend": "Email again",
+      "changeTrial": "Change the trial",
+      "credit": "Credit the invoice"
     },
     "nav": "Billing",
     "useCard": "Pay by card",
@@ -10282,6 +10313,10 @@
       "start": {
         "title": "Get started with your club",
         "text": "From an empty club to the first team."
+      },
+      "operator": {
+        "title": "For you who run the service",
+        "text": "The operator console: helping clubs and keeping everything running."
       }
     }
   },
@@ -10377,6 +10412,20 @@
     "accounting": {
       "accounts": "The chart of accounts is the list of the club's accounts. An account says what the money went to, such as hall rent or referees.",
       "objects": "A cost centre shows who a cost is for, such as a team. A project shows which undertaking it belongs to, such as a cup."
+    },
+    "ops": {
+      "overview": "What waits for a decision or has gone wrong, and the way to where it is put right.",
+      "clubs": "The clubs by name and access. You see nothing about their members.",
+      "club": "Here you help a club that is stuck. Everything you do shows in the club’s own log.",
+      "requests": "Those who want to start a club here. The applicant gets your answer.",
+      "sessions": "Logs a person out on every device, for example when a phone is lost.",
+      "jobs": "What happens in the background: messages, cleaning and reminders. Fix the cause first, then run again.",
+      "applets": "How many clubs have each automation, and how often it fails.",
+      "backups": "When everything was last backed up, and whether it could be restored.",
+      "database": "What costs most in the database. The statements are shown without values.",
+      "hosting": "The name, the link and the logo show at the bottom of every page. Empty fields do not show.",
+      "operators": "Who runs the service and what each may do. Give nobody more than they need.",
+      "log": "Everything operators have done and why. The log cannot be changed."
     }
   },
   "budgets": {
@@ -11458,6 +11507,46 @@
       "clubAccountingObjects": {
         "title": "Cost centres and projects in the books",
         "words": "cost centre project profit centre dimension object cup team bookkeeping"
+      },
+      "opsOverview": {
+        "title": "The operator console",
+        "words": "operator status"
+      },
+      "opsClubs": {
+        "title": "All clubs, for operators",
+        "words": "operator suspend reopen manager"
+      },
+      "opsRequests": {
+        "title": "New clubs to approve",
+        "words": "operator application approve"
+      },
+      "opsSessions": {
+        "title": "Log someone out everywhere",
+        "words": "operator lost phone password"
+      },
+      "opsJobs": {
+        "title": "Jobs that have failed",
+        "words": "operator scheduled emails"
+      },
+      "opsBackups": {
+        "title": "Backups",
+        "words": "operator restore"
+      },
+      "opsDatabase": {
+        "title": "The state of the database",
+        "words": "operator disk statements indexes"
+      },
+      "opsAppletUse": {
+        "title": "How the clubs’ automations are doing",
+        "words": "operator pause applet"
+      },
+      "opsOperators": {
+        "title": "Operators and what they may do",
+        "words": "operator appoint support"
+      },
+      "opsLog": {
+        "title": "What the operators have done",
+        "words": "operator log history"
       }
     }
   },
@@ -11572,6 +11661,314 @@
         "administration": "Administration: members, roles, money and everything else in one place",
         "own": "Your own details, your language and your notifications are in the menu with your name."
       }
+    }
+  },
+  "ops": {
+    "title": "Operator console",
+    "more": "Show more",
+    "nav": {
+      "groups": {
+        "clubs": "Clubs",
+        "billing": "Billing",
+        "maintenance": "Maintenance",
+        "automations": "Automations and sources",
+        "operators": "Operators"
+      },
+      "links": {
+        "clubs": "All clubs",
+        "requests": "New clubs",
+        "clubTypes": "Club types",
+        "sessions": "Log someone out",
+        "billing": "Subscriptions and invoices",
+        "jobs": "Jobs",
+        "backups": "Backups",
+        "database": "Database",
+        "plugins": "Plugins",
+        "networks": "Suspicious networks",
+        "applets": "How they do",
+        "reviews": "To review",
+        "sources": "Watched sources",
+        "operators": "Who may do what",
+        "log": "What has been done",
+        "overview": "Right now",
+        "hosting": "Who runs the service"
+      }
+    },
+    "reason": {
+      "label": "Internal reason",
+      "help": "Only the operators read this. Write no names or personal details."
+    },
+    "overview": {
+      "decisions": "Waiting for a decision",
+      "problems": "Needs attention",
+      "fine": "Nothing to report: {what}.",
+      "supportOnly": "You have support. You see nothing about a club until it has given you access itself.",
+      "version": "Version {version}.",
+      "versionSince": "Version {version}, running since {date}."
+    },
+    "issues": {
+      "creation_requests": "{count, plural, one {# new club} other {# new clubs}} to approve",
+      "applet_reviews": "{count, plural, one {# automation} other {# automations}} to review",
+      "clubs_without_manager": "{count, plural, one {# club} other {# clubs}} without a club manager",
+      "operator_invitations": "{count, plural, one {# club} other {# clubs}} with an unanswered invitation from the operators",
+      "jobs_failed": "{count, plural, one {# job has} other {# jobs have}} failed",
+      "emails_failed": "{count, plural, one {# message} other {# messages}} did not arrive in the last week",
+      "jobs_late": "{count, plural, one {# scheduled job has} other {# scheduled jobs have}} not run on time",
+      "backup": "The backups need a look",
+      "vacuum": "The database’s cleaning is falling behind",
+      "statements": "{count, plural, one {# database statement} other {# database statements}} became much dearer yesterday",
+      "disk": "The disk is filling up",
+      "status_old": "The numbers are old: the background jobs seem to have stopped",
+      "invoices_overdue": "{count, plural, one {# overdue invoice} other {# overdue invoices}}",
+      "payments_failed": "{count, plural, one {# card payment has} other {# card payments have}} failed"
+    },
+    "fine": {
+      "creation_requests": "new clubs",
+      "applet_reviews": "automations to review",
+      "clubs_without_manager": "club managers",
+      "operator_invitations": "the operators’ invitations",
+      "jobs_failed": "jobs",
+      "emails_failed": "messages",
+      "jobs_late": "scheduled jobs",
+      "backup": "backups",
+      "vacuum": "the database’s cleaning",
+      "statements": "database statements",
+      "disk": "the disk",
+      "status_old": "the background jobs",
+      "invoices_overdue": "invoices",
+      "payments_failed": "card payments"
+    },
+    "accessStates": {
+      "active": "Open",
+      "read_only": "Read only",
+      "suspended": "Suspended"
+    },
+    "clubs": {
+      "title": "Clubs",
+      "search": "Search by name",
+      "state": "Access",
+      "allStates": "All",
+      "noManager": "Without a club manager",
+      "invited": "With an invitation from the operators",
+      "show": "Show",
+      "empty": "No club matches.",
+      "club": "Club",
+      "members": "Members",
+      "managers": "Club managers",
+      "storage": "Files",
+      "since": "Created",
+      "nightly": "The numbers are counted once a night."
+    },
+    "club": {
+      "failedJobs": "Failed jobs",
+      "actions": "What operators have done",
+      "done": {
+        "access": "The access is changed.",
+        "invited": "The invitation is sent.",
+        "resent": "The invitation is sent again.",
+        "grace": "The club has more time."
+      },
+      "manager": {
+        "title": "Invite a club manager",
+        "intro": "When the last club manager is gone, the board can ask for a new one in writing. Check that the request really comes from the board. The club sees in its log that the invitation was sent. If a manager is still there, they are told at once and have a week to say no.",
+        "openOurs": "Invited by an operator on {sent}. Valid until {until}.",
+        "openClubs": "Invited by the club on {sent}. Valid until {until}.",
+        "opens": "Can be accepted from {date}.",
+        "active": "Somebody who manages the club has been active since the invitation was sent. Contact the board again.",
+        "inactive": "Nobody who manages the club has been active since the invitation was sent.",
+        "resend": "Send again",
+        "email": "Email address",
+        "request": "The board’s request: its date and how it came",
+        "invite": "Invite"
+      },
+      "grace": {
+        "title": "Time to get two club managers",
+        "until": "The club has until {date}.",
+        "extended": "The club has been given more time, until {date}. That is possible once.",
+        "extend": "Give more time"
+      },
+      "access": {
+        "title": "Access",
+        "intro": "Nothing is deleted. In a suspended club, one can only export one’s data.",
+        "set": {
+          "active": "Open the club",
+          "read_only": "Allow reading only",
+          "suspended": "Suspend the club"
+        }
+      }
+    },
+    "requests": {
+      "title": "New clubs",
+      "decided": "The decision is saved and the applicant is told.",
+      "empty": "Nobody is waiting for a decision.",
+      "asked": "Asked on {date}. Web address: {address}",
+      "message": "Answer to the applicant",
+      "messageHelp": "The applicant gets the answer at once. If you approve, it is also in the new club’s log.",
+      "approve": "Approve",
+      "reject": "Refuse"
+    },
+    "sessions": {
+      "title": "Log someone out everywhere",
+      "intro": "For someone who has lost their phone or whose password has leaked. First check that it is the right person asking. They can log in again at once, so ask them to change their password.",
+      "email": "The address the person logs in with",
+      "end": "Log out everywhere",
+      "ended": "Done. If anyone logs in with that address, they are now logged out everywhere."
+    },
+    "jobs": {
+      "title": "Jobs",
+      "failed": "Failed",
+      "noneFailed": "Nothing has failed.",
+      "failedCount": "{count, plural, one {# time} other {# times}}{clubs, plural, =0 {} one { in # club} other { in # clubs}}, last on {last}",
+      "lastFailed": "Last on {last}",
+      "retry": "Run again",
+      "drop": "Drop",
+      "sendAgain": "Send again",
+      "done": {
+        "retried": "The jobs run again.",
+        "dropped": "The jobs are dropped.",
+        "sent": "The messages are sent again."
+      },
+      "causes": {
+        "mail": "the mail server did not answer as it should",
+        "virus_scan": "the virus scanner did not answer",
+        "storage": "the file storage did not answer as it should",
+        "connection": "a service could not be reached",
+        "input": "the data could not be read",
+        "database": "the database refused",
+        "settings": "a setting is missing on the server",
+        "other": "something else, see the server’s log",
+        "unknown": "unknown cause"
+      },
+      "channels": {
+        "email": "{count, plural, one {# email was} other {# emails were}} not sent",
+        "push": "{count, plural, one {# push notification was} other {# push notifications were}} not sent"
+      },
+      "scheduled": "Scheduled jobs",
+      "noWorker": "No jobs have been registered yet. Are the background jobs running?",
+      "job": "Job",
+      "schedule": "Schedule (UTC)",
+      "lastRun": "Last run",
+      "result": "Result",
+      "late": "Has not run on time",
+      "notYet": "Not yet",
+      "ok": "Went well",
+      "failures": "Failed, {count, plural, one {# time} other {# times in a row}}"
+    },
+    "applets": {
+      "title": "The clubs’ automations",
+      "intro": "If an automation causes trouble, you can pause it for everyone. The clubs see that it is paused. When you allow it again, each club turns its own on.",
+      "saved": "Saved.",
+      "paused": "paused for everyone",
+      "official": "From {product}",
+      "numbers": "{clubs, plural, one {# club has} other {# clubs have}} it. Last week: {runs, plural, one {# run} other {# runs}}, {failed, plural, =0 {none failed} one {# failed ({share})} other {# failed ({share})}}.",
+      "unused": "No club has it.",
+      "pause": "Pause for everyone",
+      "allow": "Allow again",
+      "reasonShown": "The operators and the club that made it read this. Write no names."
+    },
+    "backups": {
+      "title": "Backups",
+      "fine": "Everything is backed up as it should be.",
+      "what": "What",
+      "lastSuccess": "Last succeeded",
+      "size": "Size",
+      "kinds": {
+        "database": "The database",
+        "monthly": "The database, monthly copy",
+        "files": "The files",
+        "ledger": "The list of erased people",
+        "vault": "The copy that cannot be changed"
+      },
+      "verification": "Trial restore",
+      "onServer": "Making a copy now, or restoring one, is done on the server.",
+      "warnings": {
+        "backups_disabled": "Backups are turned off on the server.",
+        "database_never_backed_up": "The database has never been backed up.",
+        "database_backup_stale": "The database’s latest copy is too old.",
+        "database_backup_failed": "The database’s latest backup failed.",
+        "files_backup_stale": "The files’ latest copy is too old.",
+        "files_backup_failed": "The files’ latest backup failed.",
+        "vault_backup_stale": "The copy that cannot be changed is too old.",
+        "vault_backup_failed": "The copy that cannot be changed failed last time.",
+        "restore_never_verified": "Nobody has tried to restore a copy.",
+        "restore_verification_stale": "It is too long since a copy was restored as a trial.",
+        "restore_verification_failed": "The latest trial restore failed."
+      }
+    },
+    "database": {
+      "title": "The database",
+      "size": "Size",
+      "disk": "Free on the disk",
+      "diskFree": "{free} ({share})",
+      "cleaning": "Cleaning",
+      "behind": "Is falling behind",
+      "keepsUp": "Keeps up",
+      "measured": "Measured",
+      "period": "Period",
+      "days": "{count, plural, one {# day} other {# days}}",
+      "empty": "There are no measurements yet. They are made every night.",
+      "statements": "The statements that cost most",
+      "cost": "{share} of the time: {calls} times, {ms} ms and {pages} pages each",
+      "slower": "much slower than before",
+      "morePages": "reads much more than before",
+      "unused": "Indexes that no statement uses",
+      "noneUnused": "Every index is used.",
+      "unusedSince": "Measured since {date}. Some are used only once a year.",
+      "tables": "Large tables read from beginning to end",
+      "table": "Table",
+      "scans": "Times",
+      "rows": "Rows"
+    },
+    "operators": {
+      "title": "Operators",
+      "may": "May do",
+      "unnamed": "Without a name",
+      "you": "you",
+      "since": "since {date}",
+      "volunteerSigned": "volunteer, confidentiality agreement {date}",
+      "change": "Change what the operator may do",
+      "save": "Save",
+      "end": "End the task",
+      "appoint": "Appoint an operator",
+      "appointIntro": "The person must have logged in once and needs two-step verification to open the console.",
+      "email": "The address the person logs in with",
+      "label": "Short name",
+      "labelHelp": "This is what the other operators see, for example “Maintenance” or “Support 2”.",
+      "volunteer": "Works as a volunteer: gets support only, and only after signing the confidentiality agreement",
+      "agreement": "Agreement signed on (volunteers)",
+      "done": {
+        "added": "The operator is appointed.",
+        "saved": "Saved. It applies at once.",
+        "ended": "The task is ended. It applies at once."
+      }
+    },
+    "capabilities": {
+      "support": "Support",
+      "clubs": "Clubs",
+      "billing": "Billing",
+      "messages": "Announcements",
+      "maintenance": "Maintenance",
+      "operators": "Operators"
+    },
+    "capabilityHelp": {
+      "support": "Help a club that has given access itself.",
+      "clubs": "Approve new clubs, suspend and reopen, invite a club manager, log someone out.",
+      "billing": "Subscriptions, invoices and payments.",
+      "messages": "Write to the clubs. Its pages do not exist yet.",
+      "maintenance": "Jobs, backups, the database, automations and plugins.",
+      "operators": "Appoint other operators and see what everyone has done."
+    },
+    "log": {
+      "title": "What operators have done",
+      "empty": "Nothing yet.",
+      "someone": "An operator",
+      "club": "Open the club",
+      "internal": "Internal: {text}",
+      "told": "To the club: {text}"
+    },
+    "explanation": {
+      "label": "Explanation to the club",
+      "help": "Those who manage the club read this in the club’s log. Write no names."
     }
   }
 }

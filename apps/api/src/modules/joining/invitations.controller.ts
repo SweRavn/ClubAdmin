@@ -78,6 +78,7 @@ function toResponse(
     createdAt: invitation.createdAt.toISOString(),
     createdBy,
     ...undelivered,
+    byOperator: invitation.byOperator,
   };
 }
 
@@ -189,14 +190,21 @@ export class InvitationsController {
     const page = await this.invitations.list(context, query, {
       ownOnly: !authz.actor.holds("club.invitations.manage", clubId),
     });
-    const creators = [...new Set(page.items.map((i) => i.createdByPersonId))];
+    // Operators are never named to clubs (P3.26).
+    const creators = [
+      ...new Set(page.items.filter((i) => !i.byOperator).map((i) => i.createdByPersonId)),
+    ];
     const rows = await this.people.summaries(context, creators);
     const shown = new Map(
       (await this.presenter.present(authz, clubId, rows)).map((p) => [p.id, p]),
     );
     return {
       items: page.items.map((i) =>
-        toResponse(i, shown.get(i.createdByPersonId) ?? null, this.invitations.undelivered(i)),
+        toResponse(
+          i,
+          i.byOperator ? null : (shown.get(i.createdByPersonId) ?? null),
+          this.invitations.undelivered(i),
+        ),
       ),
       nextCursor: page.nextCursor,
     };

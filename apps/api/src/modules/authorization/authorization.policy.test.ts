@@ -2,7 +2,15 @@
 // Allow and deny cases for every policy (CLAUDE.md, "Tests"). The last test
 // fails when a permission lacks either kind of case.
 
-import { type Permission, PERMISSIONS, uuidv7 } from "@laganda/shared";
+import {
+  OPERATOR_CAPABILITIES,
+  OPERATOR_PERMISSIONS,
+  type OperatorCapability,
+  type OperatorPermission,
+  type Permission,
+  PERMISSIONS,
+  uuidv7,
+} from "@laganda/shared";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -71,6 +79,7 @@ const operatorWithGrant = as(
   { mfa: true },
 );
 const operatorWithoutGrant = as({ operator: true }, { mfa: true });
+const supportVolunteer = as({ operator: true, operatorCapabilities: ["support"] }, { mfa: true });
 
 const clubR = clubResource(club);
 const platformR: Resource = { kind: "platform", clubCreation: "approval" };
@@ -2736,6 +2745,51 @@ const CASES: Record<Permission, Case[]> = {
     },
     { name: "player, the club's", actor: teammate, resource: clubTemplateR, allowed: false },
   ],
+  // The operator console (P3.26): the first page for every operator; the rest by capability.
+  "ops.overview.read": [
+    { name: "a support volunteer", actor: supportVolunteer, resource: platformR, allowed: true },
+    { name: "club manager", actor: manager, resource: platformR, allowed: false },
+  ],
+  "ops.clubs.read": [
+    { name: "platform operator", actor: operatorWithoutGrant, resource: platformR, allowed: true },
+    { name: "a support volunteer", actor: supportVolunteer, resource: platformR, allowed: false },
+    { name: "club manager", actor: manager, resource: platformR, allowed: false },
+  ],
+  "ops.clubs.manage": [
+    { name: "platform operator", actor: operatorWithoutGrant, resource: clubR, allowed: true },
+    { name: "a support volunteer", actor: supportVolunteer, resource: clubR, allowed: false },
+    { name: "club manager", actor: manager, resource: clubR, allowed: false },
+  ],
+  "ops.sessions.end": [
+    { name: "platform operator", actor: operatorWithoutGrant, resource: platformR, allowed: true },
+    { name: "a support volunteer", actor: supportVolunteer, resource: platformR, allowed: false },
+    { name: "club manager", actor: manager, resource: platformR, allowed: false },
+  ],
+  "ops.jobs.read": [
+    { name: "platform operator", actor: operatorWithoutGrant, resource: platformR, allowed: true },
+    { name: "a support volunteer", actor: supportVolunteer, resource: platformR, allowed: false },
+    { name: "club manager", actor: manager, resource: platformR, allowed: false },
+  ],
+  "ops.jobs.manage": [
+    { name: "platform operator", actor: operatorWithoutGrant, resource: platformR, allowed: true },
+    { name: "a support volunteer", actor: supportVolunteer, resource: platformR, allowed: false },
+    { name: "club manager", actor: manager, resource: platformR, allowed: false },
+  ],
+  "ops.database.read": [
+    { name: "platform operator", actor: operatorWithoutGrant, resource: platformR, allowed: true },
+    { name: "a support volunteer", actor: supportVolunteer, resource: platformR, allowed: false },
+    { name: "club manager", actor: manager, resource: platformR, allowed: false },
+  ],
+  "ops.operators.read": [
+    { name: "platform operator", actor: operatorWithoutGrant, resource: platformR, allowed: true },
+    { name: "a support volunteer", actor: supportVolunteer, resource: platformR, allowed: false },
+    { name: "club manager", actor: manager, resource: platformR, allowed: false },
+  ],
+  "ops.operators.manage": [
+    { name: "platform operator", actor: operatorWithoutGrant, resource: platformR, allowed: true },
+    { name: "a support volunteer", actor: supportVolunteer, resource: platformR, allowed: false },
+    { name: "club manager", actor: manager, resource: platformR, allowed: false },
+  ],
 };
 
 describe("policies", () => {
@@ -2811,6 +2865,46 @@ describe("policies", () => {
         resource: platformR,
       }),
     ).toBe(true);
+  });
+});
+
+describe("operator capabilities (P3.26, ADR 0084)", () => {
+  const suspension = suspensionR(2);
+  const resourceFor = (permission: OperatorPermission): Resource =>
+    permission === "club.administrators.confirm_suspension"
+      ? suspension
+      : policyFor(permission)!.resource === "club"
+        ? clubR
+        : platformR;
+
+  it.each(OPERATOR_CAPABILITIES)("%s opens its own permissions and no others", (capability) => {
+    const operator = as({ operator: true, operatorCapabilities: [capability] }, { mfa: true });
+    for (const [permission, needed] of Object.entries(OPERATOR_PERMISSIONS)) {
+      const name = permission as OperatorPermission;
+      const context = { actor: operator, resource: resourceFor(name) };
+      expect(policyFor(name)!.allows(context), name).toBe(needed === capability);
+      if (needed === capability) expect(policyFor(name)!.requiresMfa(context), name).toBe(true);
+    }
+  });
+
+  it("covers every ops permission but the first page", () => {
+    const missing = PERMISSIONS.filter((p) => p.startsWith("ops.") && !(p in OPERATOR_PERMISSIONS));
+    expect(missing).toEqual(["ops.overview.read"]);
+  });
+
+  it("gives nothing to someone who is no longer an operator, or in a set cached before", () => {
+    const former = as({ operator: false, operatorCapabilities: ["clubs"] }, { mfa: true });
+    expect(former.hasCapability("clubs")).toBe(false);
+    const { operatorCapabilities: _none, ...old } = relationships({ operator: true });
+    expect(actorOf(old, { mfa: true }).hasCapability("clubs")).toBe(false);
+  });
+
+  it("needs support for the access a club has given", () => {
+    const grant = { supportGrants: [{ clubId: club, expiresAt: soon }] };
+    const withOnly = (c: OperatorCapability) =>
+      as({ operator: true, operatorCapabilities: [c], ...grant }, { mfa: true });
+    expect(withOnly("support").hasSupportAccess(club)).toBe(true);
+    expect(withOnly("clubs").hasSupportAccess(club)).toBe(false);
   });
 });
 

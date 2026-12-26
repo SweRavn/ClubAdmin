@@ -75,3 +75,83 @@ export async function replacePhoneNumbers(
     .insert(clubPhoneNumbers)
     .values(numbers.map((n, i) => ({ clubId, label: n.label, number: n.number, sortOrder: i })));
 }
+
+/** What an operator sees of a club: never its email, phone numbers or people (P3.26). */
+export interface OperatorClubRow {
+  id: string;
+  name: string;
+  country: string;
+  accessState: string;
+  accessStateSource: string | null;
+  createdAt: Date;
+  graceUntil: Date | null;
+  graceExtended: boolean;
+}
+
+const OPERATOR_CLUB_COLUMNS = sql`c.id, c.name, c.country, c.access_state, c.access_state_source,
+  c.created_at::text, c.administrators_grace_until::text AS grace_until,
+  c.administrators_grace_extended_at IS NOT NULL AS grace_extended`;
+
+type OperatorClubDb = {
+  id: string;
+  name: string;
+  country: string;
+  access_state: string;
+  access_state_source: string | null;
+  created_at: string;
+  grace_until: string | null;
+  grace_extended: boolean;
+};
+
+const operatorClub = (r: OperatorClubDb): OperatorClubRow => ({
+  id: r.id,
+  name: r.name,
+  country: r.country,
+  accessState: r.access_state,
+  accessStateSource: r.access_state_source,
+  createdAt: new Date(r.created_at),
+  graceUntil: r.grace_until ? new Date(r.grace_until) : null,
+  graceExtended: r.grace_extended,
+});
+
+/**
+ * Clubs for the operators' list, newest first (by ID), through the
+ * ops_clubs lookup. A search uses the trigram index on the name;
+ * `noManager` starts from last night's count (club_stats_no_manager_idx).
+ */
+export async function operatorClubs(
+  tx: Tx,
+  filter: {
+    q?: string | undefined;
+    accessState?: string | undefined;
+    noManager: boolean;
+    /** With an open invitation from an operator. */
+    invited: boolean;
+  },
+  cursor: string | null,
+  limit: number,
+): Promise<OperatorClubRow[]> {
+  const pattern = filter.q ? `%${filter.q.toLowerCase().replace(/[\\%_]/g, "\\$&")}%` : null;
+  await tx.execute(sql`SELECT set_config('app.lookup', 'ops_clubs', true)`);
+  const { rows } = await tx.execute<OperatorClubDb>(sql`
+    SELECT ${OPERATOR_CLUB_COLUMNS} FROM public.clubs c
+    WHERE true
+      ${cursor ? sql`AND c.id < ${cursor}::uuid` : sql``}
+      ${pattern ? sql`AND lower(c.name) LIKE ${pattern}` : sql``}
+      ${filter.accessState ? sql`AND c.access_state = ${filter.accessState}` : sql``}
+      ${
+        filter.noManager
+          ? sql`AND c.id IN (SELECT n.club_id FROM ops.club_stats n WHERE n.managers = 0)`
+          : sql``
+      }
+      ${filter.invited ? sql`AND c.id IN (SELECT ops.clubs_with_operator_invitation())` : sql``}
+    ORDER BY c.id DESC LIMIT ${limit}`);
+  return rows.map(operatorClub);
+}
+
+/** One club for an operator, in the club's own context. */
+export async function operatorClubById(tx: Tx, clubId: string): Promise<OperatorClubRow | null> {
+  const { rows } = await tx.execute<OperatorClubDb>(sql`
+    SELECT ${OPERATOR_CLUB_COLUMNS} FROM public.clubs c WHERE c.id = ${clubId}::uuid`);
+  return rows[0] ? operatorClub(rows[0]) : null;
+}

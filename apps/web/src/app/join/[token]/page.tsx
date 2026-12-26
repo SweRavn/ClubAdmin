@@ -45,12 +45,14 @@ export default async function JoinPage({ params, searchParams }: Props) {
         <>
           <InvitationText invitation={invitation} />
           <FormError code={query.error} />
-          <JoinActions
-            clubLocale={invitation.clubLocale}
-            clubName={invitation.clubName}
-            here={here}
-            secret={{ token }}
-          />
+          {invitation.acceptableFrom ? null : (
+            <JoinActions
+              clubLocale={invitation.clubLocale}
+              clubName={invitation.clubName}
+              here={here}
+              secret={{ token }}
+            />
+          )}
         </>
       )}
     </main>

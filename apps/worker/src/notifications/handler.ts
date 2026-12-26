@@ -12,7 +12,13 @@
 // code when the delivery is sent, unchanged. Emails to an address without
 // an account (invitations) stay in mail.ts.
 
-import { type OutboxEvent, type OutboxHandler, sql, type Tx } from "@laganda/db";
+import {
+  operatorInvitationWait,
+  type OutboxEvent,
+  type OutboxHandler,
+  sql,
+  type Tx,
+} from "@laganda/db";
 import { catalogues, localeOf } from "@laganda/i18n";
 import {
   DOMAIN_EVENTS,
@@ -250,6 +256,9 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "announcement.sent",
       "announcement.withdrawn",
       ...WAITLIST_EVENTS,
+      // An operator's invitation to become manager (P3.26).
+      "club.manager.invited",
+      "club.manager.invitation_accepted",
       "club.privacy_policy.published",
       "privacy.export.ready",
       "privacy.erasure.scheduled",
@@ -1758,6 +1767,48 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
               params: {},
               dedupeKey: `administrator.added:${event.idempotencyKey}`,
             })),
+          );
+          return;
+        }
+        case "club.manager.invited":
+        case "club.manager.invitation_accepted": {
+          // An operator's invitation to become manager (P3.26): everyone who
+          // administers the club is told; never by which operator, why or to
+          // which address. A club without a manager has nobody to tell.
+          const { clubId, invitationId } = DOMAIN_EVENTS["club.manager.invited"].parse(
+            event.payload,
+          );
+          const accepted = event.type === "club.manager.invitation_accepted";
+          await useClub(tx, clubId);
+          const wait = accepted ? null : await operatorInvitationWait(tx, invitationId);
+          const { rows } = await tx.execute<{ person_id: string }>(
+            clubHolders(clubId, "club.roles.manage"),
+          );
+          const { rows: facts } = await tx.execute<{ sent: string; time_zone: string }>(sql`
+            SELECT i.created_at::text AS sent, c.time_zone FROM public.invitations i
+            JOIN public.clubs c ON c.id = i.club_id WHERE i.id = ${invitationId}`);
+          if (!facts[0]) return;
+          const params = {
+            startsAt: new Date(facts[0].sent).toISOString(),
+            timeZone: facts[0].time_zone,
+            // Noon UTC: the same day in the club's time zone.
+            ...(wait ? { date: `${wait.from}T12:00:00.000Z` } : {}),
+          };
+          const joined = accepted ? (event.payload as { personId?: unknown }).personId : null;
+          await notify(
+            tx,
+            rows
+              .filter((r) => r.person_id !== joined)
+              .map((r) => ({
+                recipientPersonId: r.person_id,
+                clubId,
+                type: event.type as "club.manager.invited" | "club.manager.invitation_accepted",
+                subjectType: accepted ? "club_administrators" : "club_invitations",
+                subjectId: clubId,
+                about: [],
+                params,
+                dedupeKey: `${event.type}:${invitationId}`,
+              })),
           );
           return;
         }

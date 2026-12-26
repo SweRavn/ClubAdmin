@@ -83,6 +83,8 @@ export * from "./markdown-write.ts";
 export * from "./matches/index.ts";
 export * from "./notifications.ts";
 export * from "./ops/backup-status.ts";
+export * from "./ops/console.ts";
+export * from "./ops/note.ts";
 export * from "./permissions.ts";
 export * from "./privacy/club-settings.ts";
 export * from "./privacy/consent-texts.ts";

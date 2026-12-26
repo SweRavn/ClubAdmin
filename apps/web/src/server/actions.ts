@@ -69,6 +69,7 @@ import { collectionInputOf } from "./collection-form.ts";
 import { FEE_ACTIONS } from "./fee-actions.ts";
 import { HOSTING_ACTIONS } from "./hosting-actions.ts";
 import { formatReference, MATCH_ACTIONS } from "./match-actions.ts";
+import { clubNote, OPS_ACTIONS } from "./ops-actions.ts";
 import { PAYMENT_ACTIONS } from "./payment-actions.ts";
 import { PAYOUT_ACTIONS } from "./payout-actions.ts";
 import { detailsOf, PROFILE_ACTIONS, profileReference } from "./profile-actions.ts";
@@ -2402,7 +2403,7 @@ const BILLING_ACTIONS: Record<string, FormAction> = {
       return {
         path: `/api/v1/billing/invoices/${invoiceId}/payments`,
         method: "POST",
-        body: { amountMinor: Math.round(amount * 100), receivedOn, reference },
+        body: { amountMinor: Math.round(amount * 100), receivedOn, reference, ...clubNote(form) },
       };
     },
     done: (form) => withParam(back(form), "saved", "payment"),
@@ -2424,7 +2425,12 @@ const BILLING_ACTIONS: Record<string, FormAction> = {
       return {
         path: `/api/v1/billing/invoices/${invoiceId}/credit-note`,
         method: "POST",
-        body: { reason, ...(lines.length > 0 ? { lines } : {}) },
+        body: {
+          reason,
+          ...(lines.length > 0 ? { lines } : {}),
+          internalReason: text(form, "internalReason"),
+          explanation: clubNote(form).explanation,
+        },
       };
     },
     done: (form) => withParam(back(form), "saved", "credit"),
@@ -2433,7 +2439,11 @@ const BILLING_ACTIONS: Record<string, FormAction> = {
     call: (form) => {
       const invoiceId = id(form, "invoiceId");
       if (!invoiceId) return null;
-      return { path: `/api/v1/billing/invoices/${invoiceId}/resend`, method: "POST", body: {} };
+      return {
+        path: `/api/v1/billing/invoices/${invoiceId}/resend`,
+        method: "POST",
+        body: clubNote(form),
+      };
     },
     done: (form) => withParam(back(form), "saved", "resent"),
   },
@@ -2445,7 +2455,8 @@ const BILLING_ACTIONS: Record<string, FormAction> = {
       return {
         path: `/api/v1/clubs/${clubId}/subscription/trial`,
         method: "PUT",
-        body: { trialEndsAt: new Date(`${day}T23:00:00Z`).toISOString() },
+        // The evening of that day where the clubs are, not the hour after midnight.
+        body: { trialEndsAt: new Date(`${day}T21:00:00Z`).toISOString(), ...clubNote(form) },
       };
     },
     done: (form) => withParam(back(form), "saved", "trial"),
@@ -2461,7 +2472,7 @@ const BILLING_ACTIONS: Record<string, FormAction> = {
       return {
         path: `/api/v1/clubs/${clubId}/subscription`,
         method: "PUT",
-        body: { planKey, addOns },
+        body: { planKey, addOns, ...clubNote(form) },
       };
     },
     done: (form) => withParam(back(form), "saved", "plan"),
@@ -2475,7 +2486,7 @@ const BILLING_ACTIONS: Record<string, FormAction> = {
       return {
         path: `/api/v1/clubs/${clubId}/subscription/status`,
         method: "PUT",
-        body: { status },
+        body: { status, ...clubNote(form) },
       };
     },
     done: (form) => withParam(back(form), "saved", "status"),
@@ -4258,6 +4269,7 @@ export const FORM_ACTIONS: Record<string, FormAction> = {
   ...AUTOMATION_ACTIONS_MAP,
   ...WATCH_ACTIONS,
   ...HOSTING_ACTIONS,
+  ...OPS_ACTIONS,
   ...PUBLIC_SITE_ACTIONS,
   ...CLUB_LOOK_ACTIONS,
   ...PUBLIC_POST_ACTIONS,

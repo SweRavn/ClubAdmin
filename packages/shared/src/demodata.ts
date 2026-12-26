@@ -350,7 +350,14 @@ export const DemoRelationshipsFileSchema = z.object({
       }),
     ]),
   ),
-  operators: z.array(key),
+  /** Who runs the platform (P3.26): with the date of the agreement a volunteer, `support` only. */
+  operators: z.array(
+    z.object({
+      person: key,
+      label: z.string(),
+      agreementSignedOn: RelativeTimeSchema.nullable(),
+    }),
+  ),
   supportGrants: z.array(
     z.object({
       operator: key,

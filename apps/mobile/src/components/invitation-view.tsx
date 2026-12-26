@@ -6,7 +6,7 @@
 import { router } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
-import { useTranslations } from "use-intl";
+import { useFormatter, useTranslations } from "use-intl";
 
 import { type InvitationSecret, useAcceptInvitation, useInvitationLookup } from "../api/joining.ts";
 import { appConfig } from "../config.ts";
@@ -18,6 +18,7 @@ import { Banner, Body, Button, EmptyState, Loading, Muted } from "./ui.tsx";
 
 export function InvitationView({ secret }: { secret: InvitationSecret }) {
   const t = useTranslations();
+  const format = useFormatter();
   const theme = useTheme();
   const texts = useRoleTexts();
   const online = useOnline();
@@ -84,7 +85,16 @@ export function InvitationView({ secret }: { secret: InvitationSecret }) {
         <Banner>{t("pending.joined")}</Banner>
       ) : null}
       {!online ? <Muted>{t("mobile.admin.offline")}</Muted> : null}
-      {status === "signedIn" ? (
+      {invitation.acceptableFrom ? (
+        <Banner testID="invitation-waits">
+          {t("joinLanding.waits", {
+            date: format.dateTime(new Date(invitation.acceptableFrom), {
+              dateStyle: "long",
+              timeZone: "UTC",
+            }),
+          })}
+        </Banner>
+      ) : status === "signedIn" ? (
         <Button
           label={t("joinLanding.accept", { club: invitation.clubName })}
           onPress={join}

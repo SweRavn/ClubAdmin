@@ -33,4 +33,5 @@ export {
 } from "./database-report.ts";
 export { type AdminQuery, recreateDatabase, withAdminConnection } from "./dev-admin.ts";
 export { migrate, type MigrateResult } from "./migrate.ts";
+export { appointOperator, type OperatorAppointment } from "./operator-admin.ts";
 export { ROLE_PASSWORD_ENV, ROLES } from "./roles.ts";

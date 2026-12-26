@@ -81,6 +81,8 @@ export const MeResponseSchema = z
     preferences: PreferencesSchema,
     /** The account is to be deleted then (P1.8b; cancel with DELETE /me/account/deletion). */
     pendingDeletion: z.object({ scheduledFor: z.iso.datetime() }).nullable().optional(),
+    /** Runs this installation: the app shows the way to the operator console (P3.26). */
+    operator: z.boolean().optional(),
   })
   .openapi("Me");
 export type MeResponse = z.infer<typeof MeResponseSchema>;

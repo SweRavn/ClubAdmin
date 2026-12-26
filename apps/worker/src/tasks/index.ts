@@ -61,6 +61,7 @@ import { deleteHostingLogoTask, processHostingLogoTask } from "./hosting.ts";
 import { joiningRetentionTask } from "./joining.ts";
 import { deleteNoteAudioTask, matchNotesRetentionTask, noteAudioTask } from "./match-notes.ts";
 import { expireMemberExportsTask, memberExportTask, purgeMemberImportsTask } from "./members.ts";
+import { consoleNumbersTask } from "./operator-console.ts";
 import { paymentsRetentionTask, renderReceiptTask } from "./payments.ts";
 import {
   cleanupTask as pictureCleanupTask,
@@ -188,7 +189,9 @@ export function createTaskList(deps: TaskDependencies): TaskList {
       defaultCountry: deps.defaultCountry ?? "SE",
     }),
     "ops:backup_metrics": backupMetricsTask(deps.db),
-    "ops:database_metrics": databaseMetricsTask(deps.db),
+    "ops:database_metrics": databaseMetricsTask(deps.db, Boolean(deps.billing)),
+    // Per club and applet, for the operator console (P3.26).
+    "ops:console_numbers": consoleNumbersTask(deps.db, deps.privacy?.auditRetentionMonths ?? 24),
     // What statements, indexes and tables cost per day (P3.26).
     "ops:database_statistics": databaseStatisticsTask(deps.db, deps.privacy?.retentionDb ?? null),
     "audit:stream": auditStreamTask(deps.db, deps.auditStreamStorage ?? null),
@@ -386,7 +389,8 @@ function notificationTasks(deps: TaskDependencies): TaskList {
  * their time (P3.15) daily at 04:57 UTC; receipts uploaded but
  * never recorded (P3.9) daily at 03:33 UTC, and payout accounts of people
  * who left a club and are owed nothing daily at 05:21 UTC; the database's
- * statistics of the day that ended (P3.26) at 00:09 UTC.
+ * statistics of the day that ended (P3.26) at 00:09 UTC, and the operator
+ * console's numbers per club and applet at 00:37 UTC.
  */
 export const crontab = [
   "* * * * * heartbeat ?max=1",
@@ -395,6 +399,7 @@ export const crontab = [
   "*/5 * * * * ops:backup_metrics ?max=1",
   "*/5 * * * * ops:database_metrics ?max=1",
   "9 0 * * * ops:database_statistics ?fill=2d",
+  "37 0 * * * ops:console_numbers ?fill=2d",
   "*/2 * * * * audit:stream ?max=1",
   "53 4 * * * joining:retention ?fill=2d",
   "57 4 * * * bookings:retention ?fill=2d",

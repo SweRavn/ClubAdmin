@@ -15,6 +15,9 @@ import { createCoreServices } from "../../testing/services.ts";
 import { createTestApp, NO_RATE_LIMITS, type TestApp } from "../../testing/test-app.ts";
 import { RequiresEntitlement } from "./requires-entitlement.decorator.ts";
 
+/** What an operator writes: for the operators, and for the club (P3.26). */
+const NOTE = { reason: "Test of the endpoint", explanation: "A test, nothing is wrong" };
+
 /** Sample endpoints: a streaming write, a plain write and an export. */
 @Controller("test-entitlements/clubs/:clubId")
 class SampleController {
@@ -133,7 +136,7 @@ const setAccessState = (app: TestApp, accessState: string) =>
   request(app, m.operator.id, {
     method: "PUT",
     url: `/api/v1/clubs/${m.clubA.id}/access-state`,
-    payload: { accessState },
+    payload: { accessState, ...NOTE },
     mfa: true,
   });
 
@@ -182,7 +185,7 @@ describe("billing off (self-hosted)", () => {
     const byManager = await request(app, m.manager.id, {
       method: "PUT",
       url: `/api/v1/clubs/${m.clubA.id}/access-state`,
-      payload: { accessState: "read_only" },
+      payload: { accessState: "read_only", ...NOTE },
       mfa: true,
     });
     expect(byManager.statusCode).toBe(403);
@@ -241,14 +244,14 @@ describe("billing on (hosted)", () => {
     request(app, m.operator.id, {
       method: "PUT",
       url: `/api/v1/clubs/${m.clubA.id}/subscription`,
-      payload: { planKey, addOns },
+      payload: { planKey, addOns, ...NOTE },
       mfa: true,
     });
   const setStatus = (status: string) =>
     request(app, m.operator.id, {
       method: "PUT",
       url: `/api/v1/clubs/${m.clubA.id}/subscription/status`,
-      payload: { status },
+      payload: { status, ...NOTE },
       mfa: true,
     });
 

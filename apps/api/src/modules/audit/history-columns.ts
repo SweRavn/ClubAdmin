@@ -797,6 +797,7 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       max_uses: "name_only",
       uses: "name_only",
       created_by_person_id: "hidden",
+      by_operator: "hidden",
       accepted_by_person_id: "hidden",
       accepted_at: "name_only",
       revoked_at: datetime("revoked_at"),
@@ -893,6 +894,7 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "how far a new club has come in its guide (ADR 0087): names of steps, no people and no settings",
   "public.people_merges": "global merge bookkeeping; its effect shows on the merged records",
   "public.platform_operators": "the platform's operators; never shown to clubs",
+  "public.platform_operator_capabilities": "what the operators may do; never shown to clubs",
   "public.suspicious_networks": "the operators' address ranges (S.1); never shown to clubs",
   "public.hosting_organizations":
     "the installation's hosting organisation (global, operators); changes are in the audit log (hosting_organization.*)",

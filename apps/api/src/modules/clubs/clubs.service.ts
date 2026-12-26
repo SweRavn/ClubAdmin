@@ -8,6 +8,7 @@ import {
   audit,
   type Database,
   isUniqueViolation,
+  operatorActions,
   outbox,
   sql,
   type TenantContext,
@@ -18,6 +19,7 @@ import {
   type ClubAccessState,
   type CreateClubInput,
   CreateClubSchema,
+  type OperatorNote,
   type SetClubPhoneNumbersInput,
   SetClubPhoneNumbersSchema,
   type UpdateClubSettingsInput,
@@ -298,10 +300,40 @@ export class ClubsService {
     return true;
   }
 
-  setAccessState(context: TenantContext, accessState: ClubAccessState): Promise<boolean> {
-    return this.db.withTenant(context, (tx) =>
-      this.setAccessStateInTx(tx, context.clubId, accessState),
-    );
+  /** The operators' list of clubs (P3.26): state and names, nothing about people. */
+  operatorClubsInTx(
+    tx: Tx,
+    filter: Parameters<typeof repo.operatorClubs>[1],
+    cursor: string | null,
+    limit: number,
+  ): Promise<repo.OperatorClubRow[]> {
+    return repo.operatorClubs(tx, filter, cursor, limit);
+  }
+
+  operatorClubInTx(tx: Tx, clubId: string): Promise<repo.OperatorClubRow | null> {
+    return repo.operatorClubById(tx, clubId);
+  }
+
+  /** By an operator, who says why: internally and to the club (P3.26). */
+  setAccessState(
+    context: TenantContext,
+    accessState: ClubAccessState,
+    { reason, explanation }: OperatorNote,
+  ): Promise<boolean> {
+    return this.db.withTenant(context, async (tx) => {
+      await operatorActions.explain(tx, { explanation });
+      const changed = await this.setAccessStateInTx(tx, context.clubId, accessState);
+      if (changed) {
+        await operatorActions.record(tx, {
+          action: "club.access_state.changed",
+          resourceType: "club",
+          resourceId: context.clubId,
+          reason,
+          explanation,
+        });
+      }
+      return changed;
+    });
   }
 
   setJoinPolicy(context: TenantContext, joinPolicy: Club["joinPolicy"]): Promise<Club> {

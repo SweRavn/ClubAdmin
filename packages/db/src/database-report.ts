@@ -94,81 +94,95 @@ async function genericPlan(
   }
 }
 
-export async function readDatabaseReport(options: ReportOptions): Promise<DatabaseReport> {
-  const report = await withClient(options.url, async (client): Promise<DatabaseReport> => {
-    // index_stats has a row per index and day, also when nothing was used.
-    const { rows: periods } = await client.query<{
-      from: string | null;
-      to: string | null;
-      days: number;
-    }>(
-      `SELECT min(day)::text AS "from", max(day)::text AS "to", count(DISTINCT day)::int AS days
-       FROM ops.index_stats
-       WHERE day > (SELECT max(day) FROM ops.index_stats) - $1::int`,
-      [options.days],
-    );
-    const { from, to, days } = periods[0]!;
-    if (!from || !to) {
-      return { period: null, statements: [], unused: { since: null, indexes: [] }, tables: [] };
-    }
+/** Runs a statement: a client of its own, or a transaction of the API's. */
+export type ReportQuery = <T extends Record<string, unknown>>(
+  text: string,
+  values: readonly unknown[],
+) => Promise<{ rows: T[] }>;
 
-    const { rows: statements } = await client.query<
-      Omit<StatementCost, "plan" | "noPlan"> & {
-        complete: boolean | null;
-      }
-    >(
-      `SELECT s.query_id::text AS "queryId", t.role, t.text, t.complete,
-         sum(s.calls)::float8 AS calls, sum(s.total_ms) AS "totalMs", sum(s.pages)::float8 AS pages,
-         sum(s.total_ms) / nullif(sum(sum(s.total_ms)) OVER (), 0) AS share,
-         count(*) FILTER (WHERE s.slower)::int AS "slowerDays",
-         count(*) FILTER (WHERE s.more_pages)::int AS "morePagesDays"
-       FROM ops.statement_stats s LEFT JOIN ops.statement_texts t USING (query_id)
-       WHERE s.day BETWEEN $1::date AND $2::date
-       GROUP BY s.query_id, t.role, t.text, t.complete
-       -- What an alert was about first, then the dearest.
-       ORDER BY bool_or(s.slower OR s.more_pages) DESC, sum(s.total_ms) DESC
-       LIMIT $3`,
-      [from, to, options.top],
-    );
-    // Whole period: an index used once a year is still used, so the more days the better.
-    // Unique indexes and those behind constraints do their work without being read.
-    const { rows: unused } = await client.query<{ name: string; table: string; sizeBytes: number }>(
-      `WITH counted AS (
-         SELECT index_name, sum(scans) AS scans FROM ops.index_stats
-         WHERE $1::date IS NULL OR day >= $1::date GROUP BY index_name)
-       SELECT i.index_name AS name, i.table_name AS "table", i.size_bytes::float8 AS "sizeBytes"
-       FROM ops.index_stats i JOIN counted c USING (index_name)
-       JOIN pg_namespace n ON n.nspname = split_part(i.index_name, '.', 1)
-       JOIN pg_class r ON r.relnamespace = n.oid AND r.relname = split_part(i.index_name, '.', 2)
-       JOIN pg_index x ON x.indexrelid = r.oid
-       WHERE i.day = $2::date AND c.scans = 0 AND NOT x.indisunique AND NOT x.indisexclusion
-         AND i.table_name NOT LIKE 'graphile_worker.%'
-       ORDER BY i.size_bytes DESC, i.index_name`,
-      [options.unusedSince ?? null, to],
-    );
-    const { rows: since } = await client.query<{ since: string | null }>(
-      "SELECT min(day)::text AS since FROM ops.index_stats WHERE $1::date IS NULL OR day >= $1::date",
-      [options.unusedSince ?? null],
-    );
-    const { rows: tables } = await client.query<DatabaseReport["tables"][number]>(
-      `SELECT table_name AS name, sum(full_scans)::float8 AS scans, sum(rows_read)::float8 AS "rowsRead",
-         max(live_rows)::float8 AS "liveRows", max(size_bytes)::float8 AS "sizeBytes"
-       FROM ops.table_stats WHERE day BETWEEN $1::date AND $2::date
-       GROUP BY table_name HAVING sum(full_scans) > 0 AND max(live_rows) >= $3
-       ORDER BY sum(rows_read) DESC LIMIT $4`,
-      [from, to, LARGE_TABLE_ROWS, options.top],
-    );
-    return {
-      period: { from, to, days },
-      statements: statements.map(({ complete, ...s }) => ({
-        ...s,
-        plan: null,
-        noPlan: complete ? null : "its text is not complete",
-      })),
-      unused: { since: since[0]!.since, indexes: unused },
-      tables,
-    };
-  });
+/** The report without plans, from the stored numbers alone (also the console's page). */
+export async function readStoredReport(
+  query: ReportQuery,
+  options: Pick<ReportOptions, "days" | "unusedSince" | "top">,
+): Promise<DatabaseReport> {
+  // index_stats has a row per index and day, also when nothing was used.
+  const { rows: periods } = await query<{
+    from: string | null;
+    to: string | null;
+    days: number;
+  }>(
+    `SELECT min(day)::text AS "from", max(day)::text AS "to", count(DISTINCT day)::int AS days
+     FROM ops.index_stats
+     WHERE day > (SELECT max(day) FROM ops.index_stats) - $1::int`,
+    [options.days],
+  );
+  const { from, to, days } = periods[0]!;
+  if (!from || !to) {
+    return { period: null, statements: [], unused: { since: null, indexes: [] }, tables: [] };
+  }
+
+  const { rows: statements } = await query<
+    Omit<StatementCost, "plan" | "noPlan"> & {
+      complete: boolean | null;
+    }
+  >(
+    `SELECT s.query_id::text AS "queryId", t.role, t.text, t.complete,
+       sum(s.calls)::float8 AS calls, sum(s.total_ms) AS "totalMs", sum(s.pages)::float8 AS pages,
+       sum(s.total_ms) / nullif(sum(sum(s.total_ms)) OVER (), 0) AS share,
+       count(*) FILTER (WHERE s.slower)::int AS "slowerDays",
+       count(*) FILTER (WHERE s.more_pages)::int AS "morePagesDays"
+     FROM ops.statement_stats s LEFT JOIN ops.statement_texts t USING (query_id)
+     WHERE s.day BETWEEN $1::date AND $2::date
+     GROUP BY s.query_id, t.role, t.text, t.complete
+     -- What an alert was about first, then the dearest.
+     ORDER BY bool_or(s.slower OR s.more_pages) DESC, sum(s.total_ms) DESC
+     LIMIT $3`,
+    [from, to, options.top],
+  );
+  // Whole period: an index used once a year is still used, so the more days the better.
+  // Unique indexes and those behind constraints do their work without being read.
+  const { rows: unused } = await query<{ name: string; table: string; sizeBytes: number }>(
+    `WITH counted AS (
+       SELECT index_name, sum(scans) AS scans FROM ops.index_stats
+       WHERE $1::date IS NULL OR day >= $1::date GROUP BY index_name)
+     SELECT i.index_name AS name, i.table_name AS "table", i.size_bytes::float8 AS "sizeBytes"
+     FROM ops.index_stats i JOIN counted c USING (index_name)
+     JOIN pg_namespace n ON n.nspname = split_part(i.index_name, '.', 1)
+     JOIN pg_class r ON r.relnamespace = n.oid AND r.relname = split_part(i.index_name, '.', 2)
+     JOIN pg_index x ON x.indexrelid = r.oid
+     WHERE i.day = $2::date AND c.scans = 0 AND NOT x.indisunique AND NOT x.indisexclusion
+       AND i.table_name NOT LIKE 'graphile_worker.%'
+     ORDER BY i.size_bytes DESC, i.index_name`,
+    [options.unusedSince ?? null, to],
+  );
+  const { rows: since } = await query<{ since: string | null }>(
+    "SELECT min(day)::text AS since FROM ops.index_stats WHERE $1::date IS NULL OR day >= $1::date",
+    [options.unusedSince ?? null],
+  );
+  const { rows: tables } = await query<DatabaseReport["tables"][number]>(
+    `SELECT table_name AS name, sum(full_scans)::float8 AS scans, sum(rows_read)::float8 AS "rowsRead",
+       max(live_rows)::float8 AS "liveRows", max(size_bytes)::float8 AS "sizeBytes"
+     FROM ops.table_stats WHERE day BETWEEN $1::date AND $2::date
+     GROUP BY table_name HAVING sum(full_scans) > 0 AND max(live_rows) >= $3
+     ORDER BY sum(rows_read) DESC LIMIT $4`,
+    [from, to, LARGE_TABLE_ROWS, options.top],
+  );
+  return {
+    period: { from, to, days },
+    statements: statements.map(({ complete, ...s }) => ({
+      ...s,
+      plan: null,
+      noPlan: complete ? null : "its text is not complete",
+    })),
+    unused: { since: since[0]!.since, indexes: unused },
+    tables,
+  };
+}
+
+export async function readDatabaseReport(options: ReportOptions): Promise<DatabaseReport> {
+  const report = await withClient(options.url, (client) =>
+    readStoredReport((text, values) => client.query(text, [...values]), options),
+  );
 
   if (options.plans) {
     const urls: [string, string | undefined][] = [

@@ -548,6 +548,15 @@ export const AUDIT_ACTIONS = [
   "training_item.deleted",
   "activity.training_plans.changed",
   "activity.series.training_plans_changed",
+  // The operator console (P3.26); the reasons are in ops.operator_actions.
+  "club.manager.invited",
+  "invitation.resent",
+  "account.sessions.ended",
+  "job.retried",
+  "job.dropped",
+  "notification.retried",
+  "platform.operator.changed",
+  "platform.operator.ended",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

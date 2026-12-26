@@ -133,6 +133,13 @@ export const NOTIFICATION_TYPES = {
   },
   "administrator.suspended": { category: "club_admin", mandatoryEmail: true, immediate: true },
   "administrator.suspension.closed": { category: "club_admin" },
+  // An operator's invitation to become manager (P3.26): cannot be turned off.
+  "club.manager.invited": { category: "club_admin", mandatoryEmail: true, immediate: true },
+  "club.manager.invitation_accepted": {
+    category: "club_admin",
+    mandatoryEmail: true,
+    immediate: true,
+  },
   "administrator.added": { category: "club_admin", mandatoryEmail: true, immediate: true },
   "club.administrators.grace_started": {
     category: "club_admin",

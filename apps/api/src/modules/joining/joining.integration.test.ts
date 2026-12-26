@@ -3,7 +3,7 @@
 // completion, club search, join requests, invitations, club creation in all
 // three CLUB_CREATION modes, and club managers.
 
-import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { addOperator, createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import { emailInvitationToken } from "@laganda/server-kit/invitations";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -521,9 +521,7 @@ describe("club creation", () => {
     try {
       const person = await buildPerson(s);
       const operator = await buildPerson(s);
-      await t.query("admin", "INSERT INTO platform_operators (person_id) VALUES ($1)", [
-        operator.id,
-      ]);
+      await addOperator(t, operator.id);
       const slug = `approval-${Date.now().toString(36)}`;
       const res = await call(approvalApp, person.id, "POST", "/clubs", {
         body: { ...body(slug), administratorEmails: ["One@later.test", "two@later.test"] },
@@ -599,9 +597,7 @@ describe("club creation", () => {
     try {
       const person = await buildPerson(s);
       const operator = await buildPerson(s);
-      await t.query("admin", "INSERT INTO platform_operators (person_id) VALUES ($1)", [
-        operator.id,
-      ]);
+      await addOperator(t, operator.id);
       const slug = `ops-${Date.now().toString(36)}`;
       expect(
         (await call(closedApp, person.id, "POST", "/clubs", { body: body(slug) })).statusCode,
@@ -676,27 +672,53 @@ describe("club managers", () => {
     expect(alone.statusCode).toBe(409);
     expect(detail(alone)).toBe("administrators_minimum");
 
-    // Recovery: the chair cannot claim while a manager exists; an operator reassigns with a reason.
+    // Recovery: neither the chair nor an operator appoints while a manager
+    // exists (an operator's invitation waits instead, P3.26).
     const chair = await buildPerson(s);
     await s.memberships.addMember(actor(member.id, club.id), chair.id);
     await s.roles.assignRole(actor(member.id, club.id), chair.id, "chair");
     const claim = await api(chair.id, "POST", `/clubs/${club.id}/managers/claim`, { mfa: true });
     expect(detail(claim)).toBe("club_has_manager");
     const operator = await buildPerson(s);
-    await t.query("admin", "INSERT INTO platform_operators (person_id) VALUES ($1)", [operator.id]);
-    const reassigned = await api(operator.id, "POST", `/ops/clubs/${club.id}/managers`, {
-      body: { personId: chair.id, reason: "Board minutes 2026-10-01, item 4" },
+    await addOperator(t, operator.id);
+    const reason = "Board minutes 2026-10-01, item 4";
+    const refused = await api(operator.id, "POST", `/ops/clubs/${club.id}/managers`, {
+      body: { personId: chair.id, reason, explanation: "The board asked for a new manager" },
       mfa: true,
     });
-    expect(reassigned.statusCode).toBe(201);
+    expect(refused.statusCode).toBe(409);
+    expect(detail(refused)).toBe("club_has_manager");
+    const abandoned = await buildClub(s);
+    await s.memberships.addMember(abandoned.ctx, chair.id);
+    const c = await t.connect("admin");
+    try {
+      await c.query("SET session_replication_role = replica");
+      await c.query(
+        "UPDATE club_role_assignments SET valid_to = now() WHERE club_id = $1 AND valid_to IS NULL",
+        [abandoned.id],
+      );
+    } finally {
+      await c.end();
+    }
+    const reassigned = await api(operator.id, "POST", `/ops/clubs/${abandoned.id}/managers`, {
+      body: { personId: chair.id, reason, explanation: "The board asked for a new manager" },
+      mfa: true,
+    });
+    expect(reassigned.statusCode, reassigned.body).toBe(201);
     const { rows } = await t.query<{ reason: string; operator_person_id: string }>(
       "admin",
       "SELECT reason, operator_person_id FROM club_manager_reassignments WHERE club_id = $1",
-      [club.id],
+      [abandoned.id],
     );
-    expect(rows).toEqual([
-      { reason: "Board minutes 2026-10-01, item 4", operator_person_id: operator.id },
-    ]);
+    expect(rows).toEqual([{ reason, operator_person_id: operator.id }]);
+    expect(
+      (
+        await api(member.id, "POST", `/clubs/${club.id}/managers`, {
+          body: { personId: chair.id },
+          mfa: true,
+        })
+      ).statusCode,
+    ).toBe(201);
     // With a third administrator the old manager steps down.
     expect(
       (await api(manager, "DELETE", `/clubs/${club.id}/managers/${manager}`, { mfa: true }))
@@ -711,7 +733,7 @@ describe("club managers", () => {
     expect(changes.map((c) => c.change)).toEqual([
       "handed_over",
       "appointed",
-      "reassigned",
+      "appointed",
       "removed",
     ]);
   });

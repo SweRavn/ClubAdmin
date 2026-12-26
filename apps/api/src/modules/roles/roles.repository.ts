@@ -96,6 +96,31 @@ export async function activeHolders(tx: Tx, clubId: string, role: ClubRole): Pro
   return rows.map((r) => r.personId);
 }
 
+/** Whether anyone holds club.roles.manage in the club, by whatever role. */
+export async function hasAdministrator(tx: Tx, clubId: string): Promise<boolean> {
+  const { rows } = await tx.execute<{ found: boolean }>(sql`
+    SELECT EXISTS (
+      SELECT 1 FROM public.club_role_assignments r
+      JOIN public.role_permissions rp ON rp.club_id = r.club_id AND rp.role_id = r.role_id
+      WHERE r.club_id = ${clubId} AND r.valid_to IS NULL
+        AND rp.permission = 'club.roles.manage') AS found`);
+  return rows[0]!.found;
+}
+
+/** Clubs with an operator's open invitation that nobody who manages the club has seen. */
+export async function clubsWithUnseenInvitation(tx: Tx): Promise<Set<string>> {
+  const { rows } = await tx.execute<{ club_id: string }>(sql`
+    SELECT DISTINCT i.club_id FROM public.invitations i
+    WHERE i.by_operator AND i.revoked_at IS NULL AND i.accepted_at IS NULL AND i.expires_at > now()
+      AND NOT EXISTS (SELECT 1 FROM ops.invitations_seen s WHERE s.invitation_id = i.id)`);
+  return new Set(rows.map((r) => r.club_id));
+}
+
+/** ops.invitations_seen: the caller administers the clubs (the function checks). */
+export async function noteManagerActive(tx: Tx, clubIds: readonly string[]): Promise<void> {
+  await tx.execute(sql`SELECT ops.note_manager_active(${`{${clubIds.join(",")}}`}::uuid[])`);
+}
+
 export async function endAssignment(tx: Tx, id: string, endedBy: string | null): Promise<void> {
   await tx
     .update(roles)

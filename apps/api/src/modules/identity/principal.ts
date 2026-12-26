@@ -9,17 +9,13 @@ import type { FastifyRequest } from "fastify";
 import type { Principal } from "../../platform/http/principal.ts";
 import { ProblemError } from "../../platform/http/problem-error.ts";
 
+export { RECENT_AUTH, RecentAuth } from "../../platform/http/recent-auth.ts";
 export type { Principal };
 
 export const REQUIRE_MFA = "laganda:require-mfa";
-export const RECENT_AUTH = "laganda:recent-auth";
 
 /** The endpoint needs a login with a second factor (403 mfa-required otherwise). */
 export const RequireMfa = (): MethodDecorator & ClassDecorator => SetMetadata(REQUIRE_MFA, true);
-
-/** The endpoint needs a login within the last `minutes` (403 reauthentication-required otherwise). */
-export const RecentAuth = (minutes: number): MethodDecorator & ClassDecorator =>
-  SetMetadata(RECENT_AUTH, minutes);
 
 /** The authenticated principal (endpoints with access `authenticated` or a permission). */
 export const CurrentPrincipal = createParamDecorator(
