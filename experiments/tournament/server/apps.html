@@ -1,0 +1,78 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- The front page: the small apps behind this address. A new app is one more <li>. -->
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Småappar från Laganda</title>
+    <link rel="icon" href="/look/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/look/laganda.css" />
+    <style>
+      :root {
+        --page: 720px;
+      }
+      main {
+        box-sizing: content-box;
+        max-width: var(--page);
+        margin: 0 auto;
+        padding: 28px max(5vw, 16px);
+      }
+      h1 {
+        margin: 0;
+        font-size: 32px;
+        font-weight: 800;
+        line-height: 1.1;
+      }
+      ul {
+        display: grid;
+        gap: 12px;
+        margin: 24px 0;
+        padding: 0;
+        list-style: none;
+      }
+      li a {
+        display: block;
+        padding: 16px 20px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--card);
+        color: inherit;
+        text-decoration: none;
+      }
+      li a:hover,
+      li a:focus-visible {
+        border-color: var(--accent);
+        outline: 2px solid var(--accent);
+      }
+      li strong {
+        display: block;
+        color: var(--accent);
+        font-size: 20px;
+      }
+      p {
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="brand noprint">
+      <a href="/"><img src="/look/icon.svg" alt="" />Laganda</a>
+    </div>
+    <main>
+      <h1>Småappar från Laganda</h1>
+      <p>
+        Små verktyg för föreningar, utan inloggning. De som visar sig användbara kan bli en del av
+        Laganda längre fram.
+      </p>
+      <ul>
+        <li>
+          <a href="/turnering">
+            <strong>Turnering</strong>
+            Jämna lag, gruppspel och slutspel. Lagen rapporterar själva från mobilen.
+          </a>
+        </li>
+      </ul>
+    </main>
+  </body>
+</html>

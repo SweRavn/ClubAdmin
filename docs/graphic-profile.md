@@ -21,6 +21,22 @@ original. Keep a margin of at least one tenth around it, never change its
 proportions, and use the one-colour version (all white or all lilac) where
 colours are few. A change of the app's icon needs a new build for the stores.
 
+## The typeface: Figtree
+All of Laganda is set in Figtree (decided 2026-12-26), a free typeface under the
+[SIL Open Font License 1.1](https://openfontlicense.org), whose text lies beside
+the font files. The product's name beside the mark is Figtree ExtraBold (800).
+Headings are bold, buttons and the chosen tab semibold, running text regular.
+
+The files come from our own server or lie in the app, so no font company learns
+who uses Laganda. Figtree has the Latin letters; Greek, Cyrillic and Arabic names
+are shown in the device's own typeface.
+
+| Where | Files |
+|---|---|
+| The web, also the clubs' public pages | `apps/web/src/fonts/` |
+| The app | `apps/mobile/assets/fonts/` (static files), `app.config.ts`, `src/components/text.tsx` |
+| The small apps (tournament), with the colours and the mark | `experiments/tournament/look/` |
+
 ## The colours: "Syren"
 | Name | Light | Dark | Used for |
 |---|---|---|---|
