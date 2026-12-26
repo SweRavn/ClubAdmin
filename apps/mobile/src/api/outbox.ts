@@ -4,9 +4,11 @@
 // pause while offline and run when the phone is online again, one after
 // another in the order they were made (one mutation scope). Each is written
 // to the account's encrypted store at once, by itself, and is there until
-// the API has answered; the paused mutations also follow the query cache. Each write carries an Idempotency-Key and the time
-// it was made: the API's writes are idempotent by content, marks are
-// ordered by that time (a newer mark wins), answers by when they arrive. A
+// the API has answered; the paused mutations also follow the query cache.
+// Attendance marks are collected per activity first (attendance-outbox.ts).
+// Each write carries an Idempotency-Key and the time it was made (a mark its
+// own): the API's writes are idempotent by content, marks are ordered by
+// that time (a newer mark wins), answers by when they arrive. A
 // write the API refuses (a closed deadline, a locked list) is kept as a
 // failure with its reason until the user dismisses it. A team cash desk's
 // deposit or cost (P3.8) is recorded first and its receipt photos, kept on
@@ -18,11 +20,22 @@ import { type QueryClient, useMutation, useMutationState, useQuery } from "@tans
 import { randomUUID } from "expo-crypto";
 
 import { dropWrite, keepWrite, keptWrites } from "../cache/account-cache.ts";
+import {
+  applyAttendance,
+  type AttendanceWrite,
+  isStopped,
+  OUTBOX_KEY,
+  registerAttendance,
+  restoreAttendance,
+  settleAttendance,
+  staysOnPhone,
+  useWaitingAttendance,
+} from "./attendance-outbox.ts";
 import { type CashDeskEntryWrite, sendCashDeskEntry } from "./cash-desk-receipts.ts";
 import { type PurchaseClaimWrite, sendPurchaseClaim } from "./purchase-claims.ts";
 import { retryDelay, shouldRetry } from "./query-client.ts";
 
-export const OUTBOX_KEY = ["outbox"] as const;
+export { OUTBOX_KEY };
 const FAILURES_KEY = ["outbox", "failures"] as const;
 
 export type OutboxWrite =
@@ -47,18 +60,7 @@ export type OutboxWrite =
       key: string;
       madeAt: string;
     }
-  | {
-      kind: "attendance";
-      activityId: string;
-      marks: {
-        personId: string;
-        status: "present" | "absent" | "excused";
-        role: "participant" | "leader";
-      }[];
-      correctedReason?: string;
-      key: string;
-      madeAt: string;
-    }
+  | AttendanceWrite
   | (CashDeskEntryWrite & { key: string; madeAt: string })
   | (PurchaseClaimWrite & { key: string; madeAt: string });
 
@@ -100,7 +102,10 @@ export async function sendWrite(api: ApiClient, write: OutboxWrite): Promise<unk
       params: { path: { activityId: write.activityId } },
       headers,
       body: {
-        marks: write.marks.map((m) => ({ ...m, recordedAt: write.madeAt })),
+        marks: write.marks.map(({ madeAt, ...m }) => ({
+          ...m,
+          recordedAt: madeAt ?? write.madeAt,
+        })),
         ...(write.correctedReason ? { correctedReason: write.correctedReason } : {}),
       },
     });
@@ -128,14 +133,24 @@ export async function sendWrite(api: ApiClient, write: OutboxWrite): Promise<unk
  * (paused writes from an earlier run resume with these defaults).
  */
 export function registerOutbox(client: QueryClient, api: ApiClient): void {
+  registerAttendance(client);
   client.setMutationDefaults(OUTBOX_KEY, {
-    mutationFn: (write: OutboxWrite) => sendWrite(api, write),
+    mutationFn: (write: OutboxWrite) => {
+      // Never with the login of whoever signed in afterwards.
+      if (isStopped(client)) throw new Error("signed out");
+      return sendWrite(api, write);
+    },
     scope: { id: "outbox" },
     // Network failures and 5xx are retried; a refusal (4xx) is final. While
     // offline the writes pause instead (and keep their place in the queue).
     retry: (count, error) => (error instanceof ApiError ? shouldRetry(count, error) : count < 10),
     retryDelay,
+    onSuccess: (result, write) =>
+      write.kind === "attendance"
+        ? applyAttendance(client, write, result as Parameters<typeof applyAttendance>[2])
+        : undefined,
     onError: (error, write) => {
+      if (staysOnPhone(write, error)) return;
       const code =
         error instanceof ApiError && typeof error.problem?.detail === "string"
           ? error.problem.detail
@@ -152,8 +167,9 @@ export function registerOutbox(client: QueryClient, api: ApiClient): void {
         },
       ]);
     },
-    onSettled: (_data, _error, write) => {
-      dropWrite(write.key);
+    onSettled: (_data, error, write) => {
+      if (write.kind === "attendance") settleAttendance(client, write, error);
+      else dropWrite(write.key);
       if (write.kind === "chatMessage") {
         void client.invalidateQueries({ queryKey: ["chat"] });
         void client.invalidateQueries({ queryKey: ["chats"] });
@@ -200,7 +216,10 @@ export function restoreWrites(client: QueryClient): void {
   const missing = (keptWrites() as OutboxWrite[])
     .filter((write) => !queued.has(write.key))
     .sort((a, b) => a.madeAt.localeCompare(b.madeAt));
-  for (const write of missing) {
+  const isMarks = (write: OutboxWrite): write is AttendanceWrite =>
+    write.kind === "attendance" && !write.correctedReason;
+  restoreAttendance(client, missing.filter(isMarks));
+  for (const write of missing.filter((w) => !isMarks(w))) {
     mutations
       .build<unknown, Error, OutboxWrite, unknown>(
         client,
@@ -213,22 +232,32 @@ export function restoreWrites(client: QueryClient): void {
 
 /** Writes not yet sent (waiting for coverage or in flight). */
 export function usePendingWrites(): OutboxWrite[] {
-  return useMutationState({
+  const waiting = useWaitingAttendance();
+  const queued = useMutationState({
     filters: { mutationKey: OUTBOX_KEY, status: "pending" },
     select: (m) => m.state.variables as OutboxWrite,
   });
+  return waiting.length > 0 ? [...queued, ...waiting] : queued;
 }
 
 /** Refused writes, until dismissed. */
 export function useOutboxFailures() {
   return useQuery<OutboxFailure[]>({
     queryKey: FAILURES_KEY,
-    queryFn: () => [],
+    // Nothing to fetch: a refetch of everything (changed permissions, which
+    // is also why a write is refused) must not empty the list, nor the start
+    // of the app hide what the last run left.
+    enabled: false,
     staleTime: Number.POSITIVE_INFINITY,
     initialData: [],
+    initialDataUpdatedAt: 0,
   });
 }
 
-export function dismissOutboxFailures(client: QueryClient): void {
-  client.setQueryData<OutboxFailure[]>(FAILURES_KEY, []);
+/** All of them, or those that `seen` picks. */
+export function dismissOutboxFailures(
+  client: QueryClient,
+  seen: (failure: OutboxFailure) => boolean = () => true,
+): void {
+  client.setQueryData<OutboxFailure[]>(FAILURES_KEY, (old = []) => old.filter((f) => !seen(f)));
 }

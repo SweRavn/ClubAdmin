@@ -1,23 +1,33 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Taking attendance in the hall (P1.5): the roster and the leaders with
-// large present / absent / excused buttons, prefilled from the answers. The
-// marks go through the offline outbox: saved on the phone, sent in order
-// when online (the newer mark wins on the server). The sheet itself comes
-// from the persisted cache when there is no coverage. Guests (P2.7g): a
-// member of my other groups in the club, found as one types, marked like
-// the others. Screenshots are blocked while protected people are shown.
-// Compact (P3.1): one line per person with short labels, the sections'
-// counts next to their titles, a swipe right for "Här" and left for "Borta".
+// large present / absent / excused buttons. Each tap is on the phone at once
+// and is sent a few seconds later, or when the leader leaves (P3.34 part A,
+// attendance-outbox.ts); the bar at the bottom, always in view, says which.
+// An answer is shown and never becomes a mark by itself: one button marks
+// everyone who answered yes and has no mark. Corrections after the lock are
+// collected here and sent with their reason. The sheet itself comes from
+// the persisted cache when there is no coverage. Guests (P2.7g): a member of
+// my other groups in the club, found as one types, marked like the others.
+// Screenshots are blocked while protected people are shown. Compact (P3.1):
+// one line per person with short labels, the sections' counts next to their
+// titles, a swipe right for "Här" and left for "Borta".
 
 import { enumKey } from "@laganda/i18n";
 import { personLabel, type PersonSummary } from "@laganda/shared";
 import { useQueryClient } from "@tanstack/react-query";
-import { Stack } from "expo-router";
-import { useEffect, useState } from "react";
+import { Stack, useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
 import { Pressable, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslations } from "use-intl";
 
-import { useOutbox, usePendingWrites } from "../../../api/outbox.ts";
+import { useAttendanceMarks } from "../../../api/attendance-outbox.ts";
+import {
+  dismissOutboxFailures,
+  type OutboxFailure,
+  useOutbox,
+  useOutboxFailures,
+} from "../../../api/outbox.ts";
 import {
   type Attendance,
   useActivity,
@@ -28,12 +38,21 @@ import {
 import { isLeaderFunction } from "../../../components/attendance-logic.ts";
 import { ErrorView } from "../../../components/error-view.tsx";
 import { useOnline } from "../../../components/form.tsx";
-import { OutboxBanner } from "../../../components/outbox-banner.tsx";
 import { PersonName } from "../../../components/person-name.tsx";
 import { useProtectScreen } from "../../../components/protect-screen.ts";
 import { useIdParam } from "../../../components/route-id.ts";
 import { Text, TextInput } from "../../../components/text.tsx";
-import { Body, Button, Loading, Muted, Row, Screen, Section } from "../../../components/ui.tsx";
+import {
+  Banner,
+  Body,
+  Button,
+  LinkButton,
+  Loading,
+  Muted,
+  Row,
+  Screen,
+  Section,
+} from "../../../components/ui.tsx";
 import { useSession } from "../../../state/session.tsx";
 import { useTheme } from "../../../theme.ts";
 import NotFound from "../../+not-found.tsx";
@@ -54,30 +73,17 @@ function Sheet({ activityId }: { activityId: string }) {
   const client = useQueryClient();
   const { personId, viewingAs } = useSession();
   const sheet = useAttendance(activityId);
-  const send = useOutbox();
-  const online = useOnline();
-  const waiting = usePendingWrites().filter(
-    (w) => w.kind === "attendance" && w.activityId === activityId,
-  ).length;
-  const [marks, setMarks] = useState<Record<string, Status>>({});
+  const sendCorrection = useOutbox();
+  const { unsent, stale, add, flush, dismissStale } = useAttendanceMarks(activityId);
+  /** Corrections after the lock, until they are sent with their reason. */
+  const [corrections, setCorrections] = useState<Record<string, Status>>({});
   const [reason, setReason] = useState("");
   /** Guests added on this phone (shown until the sheet lists them). */
   const [guests, setGuests] = useState<PersonSummary[]>([]);
   const data = sheet.data;
   useProtectScreen(data?.hasProtected === true, `attendance-${activityId}`);
-
-  // The sheet's marks (or the answers' suggestions) until the leader changes them.
-  useEffect(() => {
-    if (!data) return;
-    setMarks((current) => {
-      const next = { ...current };
-      for (const m of [...data.participants, ...data.leaders]) {
-        const initial = m.status ?? m.suggested;
-        if (!(m.person.id in next) && initial) next[m.person.id] = initial;
-      }
-      return next;
-    });
-  }, [data]);
+  // Leaving the screen, in any way: what waits is sent at once.
+  useFocusEffect(useCallback(() => flush, [flush]));
 
   if (!data) {
     if (sheet.isError)
@@ -91,46 +97,36 @@ function Sheet({ activityId }: { activityId: string }) {
 
   const editable = data.canRecord || data.canCorrect;
   const onSheet = new Set([...data.participants, ...data.leaders].map((m) => m.person.id));
-  const newGuests: Mark[] = guests
-    .filter((p) => !onSheet.has(p.id))
-    .map((person) => ({
-      // A shared PersonSummary may lack the picture; the API's type has it or null.
-      person: { ...person, picture: person.picture ?? null },
-      role: "participant",
-      status: null,
-      suggested: null,
-      guest: true,
-      recordedAt: null,
-      correctedReason: null,
-    }));
+  const newGuests: Mark[] = guests.filter((p) => !onSheet.has(p.id)).map(guestMark);
   const everyone = [...data.participants, ...data.leaders, ...newGuests];
-  const save = () => {
-    const list = everyone.flatMap((m) => {
-      const status = marks[m.person.id];
-      return status ? [{ personId: m.person.id, status, role: m.role }] : [];
-    });
-    if (list.length === 0) return;
-    send({
-      kind: "attendance",
-      activityId,
-      marks: list,
-      ...(data.canCorrect && reason.trim() ? { correctedReason: reason.trim() } : {}),
-    });
-    // The cached sheet shows the marks at once (also after a restart offline).
+  /** What this phone knows: what is not sent yet goes before the sheet. */
+  const statusOf = (m: Mark): Status | null =>
+    corrections[m.person.id] ?? unsent[m.person.id] ?? m.status;
+  const mark = (m: Mark, status: Status) => {
+    if (statusOf(m) === status) return;
+    if (data.canCorrect) setCorrections((old) => ({ ...old, [m.person.id]: status }));
+    else add([{ personId: m.person.id, status, role: m.role }]);
+  };
+  const saidYes = everyone.filter((m) => m.suggested === "present");
+  const toMark = saidYes.filter((m) => statusOf(m) === null);
+  const addGuest = (person: PersonSummary) => {
+    setGuests((old) => [...old, person]);
+    if (data.canCorrect) setCorrections((old) => ({ ...old, [person.id]: "present" }));
+    else add([{ personId: person.id, status: "present", role: "participant" }]);
+    // On the cached sheet too: also there after a restart without coverage.
     client.setQueryData<Attendance>(
       ["attendance", activityId, personId, viewingAs ?? "self"],
-      (old) =>
-        old
-          ? {
-              ...old,
-              participants: old.participants.map((m) => ({
-                ...m,
-                status: marks[m.person.id] ?? m.status,
-              })),
-              leaders: old.leaders.map((m) => ({ ...m, status: marks[m.person.id] ?? m.status })),
-            }
-          : old,
+      (old) => (old ? { ...old, participants: [...old.participants, guestMark(person)] } : old),
     );
+  };
+  const correct = () => {
+    const marks = everyone.flatMap((m) => {
+      const status = corrections[m.person.id];
+      return status ? [{ personId: m.person.id, status, role: m.role }] : [];
+    });
+    sendCorrection({ kind: "attendance", activityId, marks, correctedReason: reason.trim() });
+    setCorrections({});
+    setReason("");
   };
 
   // By part of the group where it is divided (P3.23); those in none last.
@@ -145,177 +141,322 @@ function Sheet({ activityId }: { activityId: string }) {
   ].filter((p) => p.marks.length > 0);
 
   const compact = theme.density === "compact";
-  const mark = (personId: string, status: Status) =>
-    setMarks((current) => ({ ...current, [personId]: status }));
   const summary = (list: readonly Mark[]) => {
-    const count = (status: Status) => list.filter((m) => marks[m.person.id] === status).length;
+    const count = (status: Status) => list.filter((m) => statusOf(m) === status).length;
     return t("attendance.markSummary", {
       present: count("present"),
       absent: count("absent"),
-      open: list.filter((m) => !marks[m.person.id]).length,
+      open: list.filter((m) => statusOf(m) === null).length,
     });
   };
-  const row = (m: Mark, index: number, list: readonly Mark[]) => (
-    <Row
-      key={m.person.id}
-      last={index === list.length - 1}
-      testID={`attendance-${m.person.id}`}
-      {...(editable
-        ? {
-            actionsTitle: personLabel(m.person),
-            actions: [
-              {
-                key: "present",
-                label: t("attendanceShort.present"),
-                onAction: () => mark(m.person.id, "present"),
-              },
-              {
-                key: "absent",
-                label: t("attendanceShort.absent"),
-                onAction: () => mark(m.person.id, "absent"),
-              },
-            ],
-          }
-        : {})}
-    >
-      <View
-        style={{
-          flexDirection: compact ? "row" : "column",
-          flexWrap: "wrap",
-          alignItems: compact ? "center" : "stretch",
-          gap: theme.space(2),
-        }}
+  const row = (m: Mark, index: number, list: readonly Mark[]) => {
+    const current = statusOf(m);
+    const name = personLabel(m.person);
+    const state = current
+      ? t(enumKey("attendanceStatus", current))
+      : t("attendanceMarks.notMarked");
+    // The answer stays when a mark is made: a row that shrank would move the next tap.
+    const note =
+      stale.includes(m.person.id) && !unsent[m.person.id]
+        ? t("attendanceMarks.newer")
+        : m.suggested
+          ? t("attendanceMarks.answered", {
+              answer: t(
+                m.suggested === "present"
+                  ? "responseStatus.attending"
+                  : "responseStatus.not_attending",
+              ),
+            })
+          : null;
+    return (
+      <Row
+        key={m.person.id}
+        last={index === list.length - 1}
+        accessibilityLabel={[name, state, note].filter(Boolean).join(", ")}
+        testID={`attendance-${m.person.id}`}
+        {...(editable
+          ? {
+              actionsTitle: name,
+              actions: [
+                {
+                  key: "present",
+                  label: t("attendanceShort.present"),
+                  onAction: () => mark(m, "present"),
+                },
+                {
+                  key: "absent",
+                  label: t("attendanceShort.absent"),
+                  onAction: () => mark(m, "absent"),
+                },
+              ],
+            }
+          : {})}
       >
-        <View style={compact ? { flexGrow: 1, flexShrink: 1, minWidth: 120 } : undefined}>
-          <PersonName avatar="xs" person={m.person} />
-        </View>
-        <View style={{ flexDirection: "row", gap: theme.space(compact ? 1 : 2), flexWrap: "wrap" }}>
-          {STATUSES.map((status) => {
-            const selected = marks[m.person.id] === status;
-            return (
-              <Pressable
-                key={status}
-                disabled={!editable}
-                onPress={() => mark(m.person.id, status)}
-                accessibilityRole="radio"
-                accessibilityState={{ selected, disabled: !editable }}
-                accessibilityLabel={t(enumKey("attendanceStatus", status))}
-                testID={`mark-${status}-${m.person.id}`}
-                hitSlop={compact ? { top: 6, bottom: 6 } : undefined}
-                style={{
-                  minHeight: compact ? theme.touch - 12 : 48,
-                  minWidth: compact ? 56 : 96,
-                  paddingHorizontal: compact ? theme.space(2) : 0,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  borderRadius: compact ? 16 : 8,
-                  borderWidth: 1,
-                  borderColor: selected ? theme.colors.accent : theme.colors.border,
-                  backgroundColor: selected ? theme.colors.accent : "transparent",
-                  opacity: editable ? 1 : 0.6,
-                }}
-              >
-                <Text
+        <View
+          style={{
+            flexDirection: compact ? "row" : "column",
+            flexWrap: "wrap",
+            alignItems: compact ? "center" : "stretch",
+            gap: theme.space(2),
+          }}
+        >
+          <View style={compact ? { flexGrow: 1, flexShrink: 1, minWidth: 120 } : undefined}>
+            <PersonName avatar="xs" person={m.person} />
+            {note ? <Muted testID={`attendance-note-${m.person.id}`}>{note}</Muted> : null}
+          </View>
+          <View
+            style={{ flexDirection: "row", gap: theme.space(compact ? 1 : 2), flexWrap: "wrap" }}
+          >
+            {STATUSES.map((status) => {
+              const selected = current === status;
+              return (
+                <Pressable
+                  key={status}
+                  disabled={!editable}
+                  onPress={() => mark(m, status)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: selected, selected, disabled: !editable }}
+                  accessibilityLabel={`${name}: ${t(enumKey("attendanceStatus", status))}`}
+                  testID={`mark-${status}-${m.person.id}`}
                   style={{
-                    color: selected ? theme.colors.accentFg : theme.colors.fg,
-                    fontSize: compact ? theme.type.small : theme.type.body,
-                    fontWeight: "600",
+                    minHeight: compact ? theme.touch : 48,
+                    minWidth: compact ? 56 : 96,
+                    paddingHorizontal: compact ? theme.space(2) : 0,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    borderRadius: compact ? 16 : 8,
+                    borderWidth: 1,
+                    borderColor: selected ? theme.colors.accent : theme.colors.border,
+                    backgroundColor: selected ? theme.colors.accent : "transparent",
+                    opacity: editable ? 1 : 0.6,
                   }}
                 >
-                  {compact
-                    ? t(`attendanceShort.${status}`)
-                    : t(enumKey("attendanceStatus", status))}
-                </Text>
-              </Pressable>
-            );
-          })}
+                  <Text
+                    style={{
+                      color: selected ? theme.colors.accentFg : theme.colors.fg,
+                      fontSize: compact ? theme.type.small : theme.type.body,
+                      fontWeight: "600",
+                    }}
+                  >
+                    {compact
+                      ? t(`attendanceShort.${status}`)
+                      : t(enumKey("attendanceStatus", status))}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
         </View>
-      </View>
-    </Row>
-  );
+      </Row>
+    );
+  };
 
   return (
-    <Screen
-      refreshing={sheet.isRefetching}
-      onRefresh={() => void sheet.refetch()}
-      testID="attendance-screen"
-    >
-      <Stack.Screen options={{ title: t("attendance.title") }} />
-      <OutboxBanner />
-      {!online ? <Muted>{t("mobile.attendanceOffline")}</Muted> : null}
-      {data.hasProtected ? <Muted>{t("attendance.protectedNotice")}</Muted> : null}
-      {!data.open ? <Body>{t("attendance.notOpen")}</Body> : null}
-      {data.locked ? <Body>{t("attendance.locked")}</Body> : null}
-      {data.hints.map((h) => (
-        <Muted key={h.code}>{t(enumKey("grantHints.lok", h.code))}</Muted>
-      ))}
-      <Section
-        title={t("attendance.participants")}
-        collapsible
-        summary={summary(data.participants)}
-        testID="attendance-participants"
+    <View style={{ flex: 1 }}>
+      <Screen
+        refreshing={sheet.isRefetching}
+        onRefresh={() => void sheet.refetch()}
+        testID="attendance-screen"
       >
-        {divided.map((part) => (
-          <View key={part.id} testID={`attendance-part-${part.id}`}>
-            {part.name ? (
-              <Body style={{ fontWeight: "600", paddingTop: theme.space(3) }}>
-                {`${part.name} · ${summary(part.marks)}`}
-              </Body>
-            ) : null}
-            {part.marks.map(row)}
-          </View>
+        <Stack.Screen options={{ title: t("attendance.title") }} />
+        {data.hasProtected ? <Muted>{t("attendance.protectedNotice")}</Muted> : null}
+        {!data.open ? <Body>{t("attendance.notOpen")}</Body> : null}
+        {data.locked ? <Body>{t("attendance.locked")}</Body> : null}
+        {data.hints.map((h) => (
+          <Muted key={h.code}>{t(enumKey("grantHints.lok", h.code))}</Muted>
         ))}
-      </Section>
-      <Section
-        title={t("attendance.leaders")}
-        collapsible
-        storageKey="attendance.leaders"
-        summary={summary(data.leaders)}
-        testID="attendance-leaders"
-      >
-        {data.leaders.map(row)}
-      </Section>
-      {newGuests.length > 0 ? (
-        <Section title={t("attendance.guests")} summary={summary(newGuests)} collapsible>
-          {newGuests.map(row)}
+        {data.canRecord && saidYes.length > 0 ? (
+          <Button
+            kind="secondary"
+            label={
+              toMark.length > 0 ? t("attendanceMarks.allYes") : t("attendanceMarks.allYesDone")
+            }
+            disabled={toMark.length === 0}
+            onPress={() =>
+              add(toMark.map((m) => ({ personId: m.person.id, status: "present", role: m.role })))
+            }
+            testID="mark-all-yes"
+          />
+        ) : null}
+        <Section
+          title={t("attendance.participants")}
+          collapsible
+          summary={summary(data.participants)}
+          testID="attendance-participants"
+        >
+          {divided.map((part) => (
+            <View key={part.id} testID={`attendance-part-${part.id}`}>
+              {part.name ? (
+                <Body style={{ fontWeight: "600", paddingTop: theme.space(3) }}>
+                  {`${part.name} · ${summary(part.marks)}`}
+                </Body>
+              ) : null}
+              {part.marks.map(row)}
+            </View>
+          ))}
         </Section>
+        <Section
+          title={t("attendance.leaders")}
+          collapsible
+          storageKey="attendance.leaders"
+          summary={summary(data.leaders)}
+          testID="attendance-leaders"
+        >
+          {data.leaders.map(row)}
+        </Section>
+        {newGuests.length > 0 ? (
+          <Section title={t("attendance.guests")} summary={summary(newGuests)} collapsible>
+            {newGuests.map(row)}
+          </Section>
+        ) : null}
+        {editable ? (
+          <GuestPicker
+            activityId={activityId}
+            exclude={new Set([...onSheet, ...guests.map((g) => g.id)])}
+            onAdd={addGuest}
+          />
+        ) : null}
+        {data.canCorrect ? (
+          <TextInput
+            value={reason}
+            onChangeText={setReason}
+            placeholder={t("attendance.correctionReason")}
+            accessibilityLabel={t("attendance.correctionReason")}
+            placeholderTextColor={theme.colors.muted}
+            maxLength={300}
+            testID="correction-reason"
+            style={{
+              minHeight: theme.touch,
+              borderWidth: 1,
+              borderColor: theme.colors.border,
+              borderRadius: 8,
+              padding: theme.space(3),
+              color: theme.colors.fg,
+            }}
+          />
+        ) : null}
+        {data.canCorrect ? (
+          <Button
+            label={t("attendance.correct")}
+            onPress={correct}
+            disabled={reason.trim() === "" || Object.keys(corrections).length === 0}
+            testID="attendance-correct"
+          />
+        ) : null}
+      </Screen>
+      <StateBar
+        activityId={activityId}
+        waiting={Object.keys(unsent).length > 0}
+        recorded={everyone.some((m) => m.status !== null)}
+        editable={editable}
+        stale={stale.length}
+        onStaleSeen={dismissStale}
+      />
+    </View>
+  );
+}
+
+/** A guest as a row before the sheet has them. */
+const guestMark = (person: PersonSummary): Mark => ({
+  // A shared PersonSummary may lack the picture; the API's type has it or null.
+  person: { ...person, picture: person.picture ?? null },
+  role: "participant",
+  status: null,
+  suggested: null,
+  guest: true,
+  recordedAt: null,
+  correctedReason: null,
+});
+
+/**
+ * Always in view, under the list so that nothing moves while one marks:
+ * whether the marks are on the phone or sent, and what the server refused
+ * or already had a newer mark for.
+ */
+function StateBar({
+  activityId,
+  waiting,
+  recorded,
+  editable,
+  stale,
+  onStaleSeen,
+}: {
+  activityId: string;
+  waiting: boolean;
+  recorded: boolean;
+  editable: boolean;
+  stale: number;
+  onStaleSeen: () => void;
+}) {
+  const t = useTranslations();
+  const theme = useTheme();
+  const insets = useSafeAreaInsets();
+  const client = useQueryClient();
+  const online = useOnline();
+  const ours = (f: OutboxFailure) => f.kind === "attendance" && f.activityId === activityId;
+  const refused = useOutboxFailures().data.filter(ours);
+  const reasons = [...new Set(refused.map((f) => f.code))].map((code) => {
+    const key = enumKey("joinErrors", code);
+    return key === "common.other" ? t("joinErrors.failed") : t(key);
+  });
+  const [state, text] = waiting
+    ? ["phone", online ? t("attendanceMarks.onPhone") : t("mobile.attendanceOffline")]
+    : recorded
+      ? ["sent", t("attendanceMarks.sent")]
+      : ["none", online ? t("attendanceMarks.hint") : t("mobile.attendanceOffline")];
+  return (
+    <View
+      style={{
+        backgroundColor: theme.colors.surface,
+        borderTopWidth: 1,
+        borderTopColor: theme.colors.border,
+        paddingBottom: insets.bottom,
+      }}
+    >
+      {refused.length > 0 ? (
+        <Banner
+          tone="warning"
+          testID="attendance-refused"
+          action={
+            <LinkButton
+              label={t("mobile.outboxDismiss")}
+              onPress={() => dismissOutboxFailures(client, ours)}
+              testID="attendance-refused-dismiss"
+            />
+          }
+        >
+          {t("attendanceMarks.refused", { reason: reasons.join(" ") })}
+        </Banner>
       ) : null}
-      {editable ? (
-        <GuestPicker
-          activityId={activityId}
-          exclude={new Set([...onSheet, ...guests.map((g) => g.id)])}
-          onAdd={(person) => {
-            setGuests((old) => [...old, person]);
-            setMarks((old) => ({ ...old, [person.id]: "present" }));
-          }}
-        />
+      {stale > 0 ? (
+        <Banner
+          testID="attendance-stale"
+          action={
+            <LinkButton
+              label={t("mobile.outboxDismiss")}
+              onPress={onStaleSeen}
+              testID="attendance-stale-dismiss"
+            />
+          }
+        >
+          {t("attendance.stale", { count: stale })}
+        </Banner>
       ) : null}
-      {data.canCorrect ? (
-        <TextInput
-          value={reason}
-          onChangeText={setReason}
-          placeholder={t("attendance.correctionReason")}
-          maxLength={300}
-          testID="correction-reason"
+      {editable || waiting ? (
+        <View
+          accessible
+          accessibilityLiveRegion="polite"
           style={{
-            borderWidth: 1,
-            borderColor: theme.colors.border,
-            borderRadius: 8,
-            padding: theme.space(3),
-            color: theme.colors.fg,
+            minHeight: theme.touch,
+            justifyContent: "center",
+            paddingHorizontal: theme.layout.screen,
           }}
-        />
+          testID={`attendance-state-${state}`}
+        >
+          <Body>{text}</Body>
+        </View>
       ) : null}
-      {editable ? (
-        <Button
-          label={data.canCorrect ? t("attendance.correct") : t("attendance.save")}
-          onPress={save}
-          disabled={data.canCorrect && reason.trim() === ""}
-          testID="attendance-save"
-        />
-      ) : null}
-      {waiting > 0 ? <Muted>{t("mobile.outboxWaiting", { count: waiting })}</Muted> : null}
-    </Screen>
+    </View>
   );
 }
 

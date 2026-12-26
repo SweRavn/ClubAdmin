@@ -1,9 +1,11 @@
-# Taking attendance without coverage (P1.5): Erik opens "Närvaro" (P2.7g)
-# from the Mer tab, where the F2017 session going on now (seeded half an
-# hour before `pnpm db:reset`: run soon after) waits for its marks, opens it,
-# goes offline, marks Alva absent and saves; the change waits in the outbox,
-# also after the app is killed and started again, and is sent when the phone is online again. The activity's own page leads
-# to the same screen.
+# Taking attendance without coverage (P1.5, P3.34 part A): Erik opens
+# "Närvaro" (P2.7g) from the Mer tab, where the F2017 session going on now
+# (seeded half an hour before `pnpm db:reset`: run soon after) waits for its
+# marks, opens it, goes offline and marks Alva absent. There is no save
+# button: the mark is there after going back, after the app was in the
+# background and after it was killed, and is sent when the phone is online
+# again. Then one more mark with coverage, left at once with "back", is on
+# the server's list. The activity's own page leads to the same screen.
 appId: ${APP_ID}
 name: Offline attendance
 ---
@@ -31,20 +33,50 @@ name: Offline attendance
       id: "mark-absent-0199a000-0000-7000-8000-000000000008"
     direction: DOWN
     timeout: 20000
+    visibilityPercentage: 100
+    centerElement: true
 - tapOn:
     id: "mark-absent-0199a000-0000-7000-8000-000000000008"
+- extendedWaitUntil:
+    visible:
+      id: "mark-absent-0199a000-0000-7000-8000-000000000008"
+      selected: true
+    timeout: 10000
+# The bar at the bottom is always in view.
+- assertVisible:
+    id: "attendance-state-phone"
+# Back, at once, and in again.
+- back
+- extendedWaitUntil:
+    visible:
+      id: "attendance-list-screen"
+    timeout: 20000
+- tapOn: "Extrapass inför matchen"
+- extendedWaitUntil:
+    visible:
+      id: "attendance-state-phone"
+    timeout: 20000
 - scrollUntilVisible:
     element:
-      id: "attendance-save"
+      id: "mark-absent-0199a000-0000-7000-8000-000000000008"
     direction: DOWN
     timeout: 20000
-- tapOn:
-    id: "attendance-save"
-- scrollUntilVisible:
-    element:
-      id: "outbox-pending"
-    direction: UP
-    timeout: 20000
+    visibilityPercentage: 100
+    centerElement: true
+- assertVisible:
+    id: "mark-absent-0199a000-0000-7000-8000-000000000008"
+    selected: true
+# The phone put away and taken out again.
+- pressKey: Home
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: "attendance-state-phone"
+    timeout: 60000
+- assertVisible:
+    id: "mark-absent-0199a000-0000-7000-8000-000000000008"
+    selected: true
 # Killed without coverage: the marks are on the phone after a restart.
 - stopApp
 - launchApp
@@ -70,12 +102,49 @@ name: Offline attendance
 - tapOn: "Extrapass inför matchen"
 - extendedWaitUntil:
     visible:
-      id: "outbox-pending"
+      id: "attendance-state-phone"
     timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "mark-absent-0199a000-0000-7000-8000-000000000008"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 100
+    centerElement: true
+- assertVisible:
+    id: "mark-absent-0199a000-0000-7000-8000-000000000008"
+    selected: true
 - setAirplaneMode: disabled
 - extendedWaitUntil:
-    notVisible:
-      id: "outbox-pending"
+    visible:
+      id: "attendance-state-sent"
     timeout: 60000
 - assertNotVisible:
-    id: "outbox-failed"
+    id: "attendance-refused"
+- assertVisible:
+    id: "mark-absent-0199a000-0000-7000-8000-000000000008"
+    selected: true
+# With coverage: a change left at once is sent without waiting.
+- tapOn:
+    id: "mark-excused-0199a000-0000-7000-8000-000000000008"
+- back
+- extendedWaitUntil:
+    visible:
+      id: "attendance-list-screen"
+    timeout: 20000
+# By its link: a session with marks is no longer in the list.
+- openLink: ${APP_SCHEME}://attendance/0199a000-0000-7000-8015-000000000001
+- extendedWaitUntil:
+    visible:
+      id: "attendance-state-sent"
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: "mark-excused-0199a000-0000-7000-8000-000000000008"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 100
+    centerElement: true
+- assertVisible:
+    id: "mark-excused-0199a000-0000-7000-8000-000000000008"
+    selected: true

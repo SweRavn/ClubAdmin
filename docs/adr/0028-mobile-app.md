@@ -73,7 +73,9 @@ had to be decided:
   Writes go through an offline outbox (P1.5, ADR 0035): mutations that
   pause offline, are persisted with this cache and run in order when
   online, each with an Idempotency-Key and the time it was made; signing
-  out with unsent writes asks first.
+  out with unsent writes asks first. Attendance marks are first collected
+  into one write per activity and never given up for want of a network or a
+  server (ADR 0035, "Attendance is never lost").
 - **Protected people on screen:** screens that show people with protected
   identity block screenshots and screen recordings on Android (`FLAG_SECURE`)
   and blur the app switcher snapshot on iOS, while they are shown.

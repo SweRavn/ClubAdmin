@@ -18,7 +18,7 @@ are personal data about children and must never reveal a protected member
   correction). One row per activity and person in each. An answer never
   becomes attendance by itself: the attendance screen suggests marks from
   the answers (attending → present, not attending → excused) and nothing
-  is saved until the leader sends it.
+  is saved until the leader sends it (the app: amended by P3.34 below).
 - **The roster is who was in the activity's groups on its start**
   (`group_memberships` valid at `starts_at`): members are participants, the
   other functions leaders. Someone who joined later or left earlier is not
@@ -150,3 +150,34 @@ that; a second group role per leader would also have to be kept in step.
 *Who is asked* is separated from *the role on the roster* instead. In a
 board or committee group where everyone is an equal member, the members
 simply hold a participating role.
+
+## Attendance is never lost (decided 2026-12-26, P3.34 part A)
+
+In the app the marks were only in the screen's memory until "Save" was
+pressed: going back, a killed app or a phone put away lost them. Now
+(`apps/mobile/src/api/attendance-outbox.ts`):
+
+- **Each tap is in the outbox, on the disk, before it is over**: one waiting
+  write per activity, which a new tap joins. Every mark carries the time it
+  was made and is sent with it as `recordedAt`; the write's own time is only
+  used for marks an earlier version of the app stored. The write gets a new
+  idempotency key whenever its content changes, and keeps it when it is only
+  tried again.
+- **It is sent 4 seconds after the last tap**, at once when the leader
+  leaves the screen or the app, and when there is coverage. One write per
+  activity is sent at a time; what is tapped meanwhile is the next one. A
+  request takes at most 200 marks, so a larger group goes in parts.
+- **Only a refusal ends a write.** No network, a 5xx, 401, 408 or 429 puts
+  the marks back to wait, under what was tapped since, and they are tried
+  again after a minute, at the next tap, when the app is opened and after a
+  restart. Other outbox writes still give up after their retries and say so.
+  A refusal is shown with its reason and the marks are undone. A mark in
+  `stale` shows the newer value, and the row says so.
+- **An answer is not shown as a mark.** With every tap saved, a prefilled
+  "present" would look saved and not be. The app shows the answer beside the
+  name, and a button marks everyone who answered yes and has no mark that
+  this phone knows of. The API's `suggested` is unchanged.
+- **Corrections after the lock** are collected on the screen and sent with
+  their reason by a button, only those changed.
+- After signing out nothing is sent any more, also not from timers and
+  retries already running: the marks are erased with the account's store.
