@@ -9,6 +9,8 @@ import {
   MATCH_TOOL_PERMISSIONS,
   MATCH_TOOLS,
   type MatchToolKey,
+  OPERATOR_PERMISSIONS,
+  type OperatorPermission,
   type Permission,
   PERMISSIONS,
   type RegisterAccess,
@@ -572,6 +574,17 @@ const holdsInClub =
   ({ actor, resource }: { actor: Actor; resource: { clubId: string } }) =>
     actor.holds(permission, resource.clubId);
 
+/**
+ * A permission of the platform's operators (P3.26, ADR 0084 decision 4): held
+ * with the capability the permission belongs to, always with a second factor.
+ */
+const operatorPolicy = (permission: OperatorPermission, resource: "platform" | "club"): Policy => {
+  const capability = OPERATOR_PERMISSIONS[permission];
+  return definePolicy(permission, resource, ({ actor }) => actor.hasCapability(capability), {
+    mfa: true,
+  });
+};
+
 export const POLICIES: readonly Policy[] = [
   definePolicy("club.read", "club", ({ actor, resource }) =>
     actor.hasClubRelationship(resource.clubId),
@@ -957,24 +970,20 @@ export const POLICIES: readonly Policy[] = [
   ),
   // Operator endpoints (backup status): platform operators, who are also the
   // administrators of a self-hosted installation; with a second factor.
-  definePolicy("ops.backup.read", "platform", ({ actor }) => actor.isOperator(), { mfa: true }),
+  operatorPolicy("ops.backup.read", "platform"),
   // Read-only and suspended clubs (P0.12): operators only, also with billing off.
-  definePolicy("club.access_state.update", "club", ({ actor }) => actor.isOperator(), {
-    mfa: true,
-  }),
+  operatorPolicy("club.access_state.update", "club"),
   // Billing (routes only with BILLING_ENABLED=true): the catalogue and changes
   // for operators; a club's subscription also for its managers and treasurers.
-  definePolicy("billing.plans.read", "platform", ({ actor }) => actor.isOperator(), { mfa: true }),
+  operatorPolicy("billing.plans.read", "platform"),
   definePolicy(
     "billing.subscription.read",
     "club",
     ({ actor, resource }) =>
-      actor.isOperator() || actor.holds("billing.subscription.read", resource.clubId),
-    { mfa: ({ actor }) => actor.isOperator() },
+      actor.hasCapability("billing") || actor.holds("billing.subscription.read", resource.clubId),
+    { mfa: ({ actor }) => actor.hasCapability("billing") },
   ),
-  definePolicy("billing.subscription.manage", "club", ({ actor }) => actor.isOperator(), {
-    mfa: true,
-  }),
+  operatorPolicy("billing.subscription.manage", "club"),
   // Billing (P1.13, ADR 0045): club managers choose the plan; club managers
   // and treasurers keep the billing details and read invoices (operators
   // too); the platform tools are for operators. All with a second factor
@@ -997,21 +1006,13 @@ export const POLICIES: readonly Policy[] = [
     "billing.invoices.read",
     "club",
     ({ actor, resource }) =>
-      actor.isOperator() || actor.holds("billing.invoices.read", resource.clubId),
-    { mfa: ({ actor }) => actor.isOperator() },
+      actor.hasCapability("billing") || actor.holds("billing.invoices.read", resource.clubId),
+    { mfa: ({ actor }) => actor.hasCapability("billing") },
   ),
-  definePolicy("billing.plans.manage", "platform", ({ actor }) => actor.isOperator(), {
-    mfa: true,
-  }),
-  definePolicy("billing.subscriptions.list", "platform", ({ actor }) => actor.isOperator(), {
-    mfa: true,
-  }),
-  definePolicy("billing.invoices.list", "platform", ({ actor }) => actor.isOperator(), {
-    mfa: true,
-  }),
-  definePolicy("billing.invoices.manage", "platform", ({ actor }) => actor.isOperator(), {
-    mfa: true,
-  }),
+  operatorPolicy("billing.plans.manage", "platform"),
+  operatorPolicy("billing.subscriptions.list", "platform"),
+  operatorPolicy("billing.invoices.list", "platform"),
+  operatorPolicy("billing.invoices.manage", "platform"),
   // Joining (P1.1, ADR 0018). Club creation follows CLUB_CREATION: anyone
   // logged in (open, approval: the service then files a request), only
   // operators (operators_only, with a second factor). The service also
@@ -1019,12 +1020,11 @@ export const POLICIES: readonly Policy[] = [
   definePolicy(
     "club.create",
     "platform",
-    ({ actor, resource }) => resource.clubCreation !== "operators_only" || actor.isOperator(),
+    ({ actor, resource }) =>
+      resource.clubCreation !== "operators_only" || actor.hasCapability("clubs"),
     { mfa: ({ resource }) => resource.clubCreation === "operators_only" },
   ),
-  definePolicy("club.creation.decide", "platform", ({ actor }) => actor.isOperator(), {
-    mfa: true,
-  }),
+  operatorPolicy("club.creation.decide", "platform"),
   // All waiting lists and the out-of-order decisions (P1.10b): managers and
   // registrars (they approve the club memberships that follow); owners see
   // their own lists only.
@@ -1056,9 +1056,7 @@ export const POLICIES: readonly Policy[] = [
   definePolicy("club.managers.claim", "club", holdsInClub("club.managers.claim"), { mfa: true }),
   // Recovery by an operator on the club's documented request; gives the
   // operator no access to club data.
-  definePolicy("club.managers.reassign", "club", ({ actor }) => actor.isOperator(), {
-    mfa: true,
-  }),
+  operatorPolicy("club.managers.reassign", "club"),
   // The two-person rule (P1.15 A3): never the target or the initiator; an
   // administrator, the chair when the club has exactly two administrators,
   // or an operator through the documented recovery when it has two or fewer
@@ -1073,16 +1071,14 @@ export const POLICIES: readonly Policy[] = [
       !actor.isSelf(resource.requestedByPersonId) &&
       (actor.holds("club.roles.manage", resource.clubId) ||
         (actor.holds("club.managers.claim", resource.clubId) && resource.administrators === 2) ||
-        (actor.isOperator() && resource.administrators <= 2)),
+        (actor.hasCapability("clubs") && resource.administrators <= 2)),
     { mfa: true },
   ),
   // An operator gives a club with fewer than two administrators more time, once (audited).
-  definePolicy("club.administrators.extend_grace", "club", ({ actor }) => actor.isOperator(), {
-    mfa: true,
-  }),
+  operatorPolicy("club.administrators.extend_grace", "club"),
   // Club types and their templates (P1.15 B): operators, with a second factor.
-  definePolicy("club_types.read", "platform", ({ actor }) => actor.isOperator(), { mfa: true }),
-  definePolicy("club_types.manage", "platform", ({ actor }) => actor.isOperator(), { mfa: true }),
+  operatorPolicy("club_types.read", "platform"),
+  operatorPolicy("club_types.manage", "platform"),
   // Chat (P2.1, ADR 0047). Who is added, and the child-safety rules, are
   // checked by the chat service; these decide who may ask.
   definePolicy(
@@ -1318,10 +1314,10 @@ export const POLICIES: readonly Policy[] = [
   // a club's plugins are enabled and configured with a second factor;
   // grant reports are read by those who report them too; background checks
   // by those who follow them up.
-  definePolicy("ops.plugins.manage", "platform", ({ actor }) => actor.isOperator(), { mfa: true }),
+  operatorPolicy("ops.plugins.manage", "platform"),
   // Automations (P3.18, ADR 0066): offered applets are reviewed, and harmful
   // ones blocked, by operators; they see the manifest, never a club's data.
-  definePolicy("ops.applets.review", "platform", ({ actor }) => actor.isOperator(), { mfa: true }),
+  operatorPolicy("ops.applets.review", "platform"),
   definePolicy(
     "club.plugins.manage",
     "club",
@@ -1473,13 +1469,11 @@ export const POLICIES: readonly Policy[] = [
     ({ actor, resource }) =>
       !actor.onBehalfOf && actor.holds("club.watches.manage", resource.clubId),
   ),
-  definePolicy("ops.sources.manage", "platform", ({ actor }) => actor.isOperator(), { mfa: true }),
+  operatorPolicy("ops.sources.manage", "platform"),
   // Suspicious address ranges (S.1 part B).
-  definePolicy("ops.anti_abuse.manage", "platform", ({ actor }) => actor.isOperator(), {
-    mfa: true,
-  }),
+  operatorPolicy("ops.anti_abuse.manage", "platform"),
   // The hosting organisation at the bottom of every web page.
-  definePolicy("ops.hosting.manage", "platform", ({ actor }) => actor.isOperator(), { mfa: true }),
+  operatorPolicy("ops.hosting.manage", "platform"),
   // Team cash desks (P3.8): the group's keepers and readers, every desk for
   // the club's readers and the treasurer; the families' summary when the
   // desk shares it. Owners of a group derive nothing (a club gives it).
@@ -1816,6 +1810,17 @@ export const POLICIES: readonly Policy[] = [
     ({ actor, resource }) =>
       !actor.onBehalfOf && actor.holds("club.background_checks.verify", resource.clubId),
   ),
+  // The operator console (P3.26): the first page for every operator, showing
+  // what their capabilities cover.
+  definePolicy("ops.overview.read", "platform", ({ actor }) => actor.isOperator(), { mfa: true }),
+  operatorPolicy("ops.clubs.read", "platform"),
+  operatorPolicy("ops.clubs.manage", "club"),
+  operatorPolicy("ops.sessions.end", "platform"),
+  operatorPolicy("ops.jobs.read", "platform"),
+  operatorPolicy("ops.jobs.manage", "platform"),
+  operatorPolicy("ops.database.read", "platform"),
+  operatorPolicy("ops.operators.read", "platform"),
+  operatorPolicy("ops.operators.manage", "platform"),
 ];
 
 const byPermission = new Map<Permission, Policy>(POLICIES.map((p) => [p.permission, p]));

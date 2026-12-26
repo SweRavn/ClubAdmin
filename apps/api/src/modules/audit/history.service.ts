@@ -342,6 +342,7 @@ export class HistoryService {
           name,
           labelKey: FIELD_LABELS.get(name) ?? null,
         })),
+        explanation: e.explanation,
       };
     });
     const last = events.items.at(-1);

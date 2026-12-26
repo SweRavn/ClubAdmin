@@ -19,6 +19,9 @@ import { buildMatrixScenario, type MatrixScenario } from "../../testing/scenario
 import { createCoreServices } from "../../testing/services.ts";
 import { createTestApp, NO_RATE_LIMITS, type TestApp } from "../../testing/test-app.ts";
 
+/** What an operator writes: for the operators, and for the club (P3.26). */
+const NOTE = { reason: "Test of the endpoint", explanation: "A test, nothing is wrong" };
+
 let t: TestDatabase;
 let m: MatrixScenario;
 let app: TestApp;
@@ -242,7 +245,7 @@ describe("invoices", () => {
       call(m.operator.id, {
         method: "POST",
         url: `/api/v1/billing/invoices/${invoiceId}/payments`,
-        payload: { amountMinor, receivedOn: "2026-11-07", reference },
+        payload: { amountMinor, receivedOn: "2026-11-07", reference, ...NOTE },
         mfa: true,
       });
     // Without a second factor: refused.
@@ -251,7 +254,7 @@ describe("invoices", () => {
         await call(m.operator.id, {
           method: "POST",
           url: `/api/v1/billing/invoices/${invoiceId}/payments`,
-          payload: { amountMinor: 100, receivedOn: "2026-11-07", reference: "X" },
+          payload: { amountMinor: 100, receivedOn: "2026-11-07", reference: "X", ...NOTE },
         })
       ).statusCode,
     ).toBe(403);
@@ -274,11 +277,35 @@ describe("invoices", () => {
     const credit = await call(m.operator.id, {
       method: "POST",
       url: `/api/v1/billing/invoices/${invoiceId}/credit-note`,
-      payload: { reason: "duplicate", lines: [1] },
+      payload: {
+        reason: "duplicate",
+        lines: [1],
+        internalReason: NOTE.reason,
+        explanation: NOTE.explanation,
+      },
       mfa: true,
     });
     expect(credit.statusCode).toBe(201);
     expect(credit.json()).toMatchObject({ kind: "credit_note", creditedInvoiceId: invoiceId });
+
+    // The club reads the explanation in its log; the reason stays with the operators.
+    const { rows: told } = await t.query<{ action: string; explanation: string }>(
+      "admin",
+      `SELECT action, explanation FROM audit.events
+       WHERE club_id = $1 AND explanation IS NOT NULL AND action = ANY ($2) ORDER BY id`,
+      [m.clubA.id, ["billing.payment.recorded", "billing.credit_note.issued"]],
+    );
+    expect(told).toEqual([
+      { action: "billing.payment.recorded", explanation: NOTE.explanation },
+      { action: "billing.credit_note.issued", explanation: NOTE.explanation },
+    ]);
+    const { rows: recorded } = await t.query<{ n: number }>(
+      "admin",
+      `SELECT count(*)::int AS n FROM ops.operator_actions
+       WHERE club_id = $1 AND reason = $2 AND explanation = $3`,
+      [m.clubA.id, NOTE.reason, NOTE.explanation],
+    );
+    expect(recorded[0]!.n).toBeGreaterThanOrEqual(3);
 
     const list = await call(m.operator.id, {
       method: "GET",
@@ -323,14 +350,14 @@ describe("invoices", () => {
     const trial = await call(m.operator.id, {
       method: "PUT",
       url: `/api/v1/clubs/${m.clubB.id}/subscription/trial`,
-      payload: { trialEndsAt: ends },
+      payload: { trialEndsAt: ends, ...NOTE },
       mfa: true,
     });
     expect(trial.json()).toMatchObject({ subscription: { trialEndsAt: ends } });
     const cancel = await call(m.operator.id, {
       method: "PUT",
       url: `${club()}/subscription/status`,
-      payload: { status: "cancelled" },
+      payload: { status: "cancelled", ...NOTE },
       mfa: true,
     });
     expect(cancel.json()).toMatchObject({ detail: "open_invoices" });

@@ -121,7 +121,8 @@ Billing must be easy to ignore. It is built in two layers (ADR 0013, ADR 0031):
      buttons) and the operator console `/ops/billing` (subscriptions with
      filters, latest invoices and payments, CSV exports for bookkeeping,
      plans; per club: assign a plan, change the status, extend the trial,
-     record a bank payment, credit note, resend). The mobile app shows the
+     record a bank payment, credit note, resend; each with an internal reason
+     and an explanation the club reads in its log, ADR 0084). The mobile app shows the
      read-only and past-due notices as text only (no plans or payments in
      the app),
    - operator routes: `GET/POST /api/v1/billing/plans`,

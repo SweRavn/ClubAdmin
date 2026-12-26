@@ -21,6 +21,17 @@ export function InvitationText({ invitation }: { invitation: InvitationLookup })
             <h2 className="text-lg font-semibold">{t("joinLanding.title", { club })}</h2>
           )}
           <p>{t("joinLanding.intro", { club })}</p>
+          {invitation.acceptableFrom ? (
+            // An operator's invitation waits while the club has a manager (P3.26).
+            <p data-testid={first ? "invitation-waits" : undefined}>
+              {t("joinLanding.waits", {
+                date: new Intl.DateTimeFormat(locale, {
+                  dateStyle: "long",
+                  timeZone: "UTC",
+                }).format(new Date(invitation.acceptableFrom)),
+              })}
+            </p>
+          ) : null}
           {invitation.groups.length === 0 && !invitation.clubRole ? null : (
             <div className="space-y-1" data-testid={first ? "invitation-gifts" : undefined}>
               <p className="font-semibold">{t("joinLanding.gives")}</p>

@@ -260,6 +260,7 @@ function Invitations({ clubId }: { clubId: string }) {
                   }),
                 ].join(" · ")}
               </Muted>
+              {i.byOperator ? <Body>{t("invitations.byOperator")}</Body> : null}
               <Button
                 kind="secondary"
                 label={t("invitations.revoke")}

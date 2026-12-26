@@ -34,12 +34,14 @@ export default async function JoinWithCodePage({ searchParams }: Props) {
         <>
           <InvitationText invitation={invitation} />
           <FormError code={query.error} />
-          <JoinActions
-            clubLocale={invitation.clubLocale}
-            clubName={invitation.clubName}
-            here={here}
-            secret={{ code }}
-          />
+          {invitation.acceptableFrom ? null : (
+            <JoinActions
+              clubLocale={invitation.clubLocale}
+              clubName={invitation.clubName}
+              here={here}
+              secret={{ code }}
+            />
+          )}
         </>
       ) : answer?.state === "challenge" ? (
         <InvitationChallenge challenge={answer.challenge} here={here} proof={proof} />

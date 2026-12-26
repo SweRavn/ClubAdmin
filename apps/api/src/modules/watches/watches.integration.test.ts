@@ -9,7 +9,7 @@
 // the club's announcement draft; the operators see health and follower
 // counts and disable sources; another club gets 404 and no items.
 
-import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { addOperator, createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import type {
   ForwardedWatchItem,
   OpsWatchSourcePage,
@@ -119,7 +119,7 @@ beforeAll(async () => {
   await s.memberships.addMember(clubA.ctx, treasurer.id);
   await s.roles.assignRole(clubA.ctx, treasurer.id, "treasurer");
   operator = await buildPerson(s);
-  await t.query("admin", "INSERT INTO platform_operators (person_id) VALUES ($1)", [operator.id]);
+  await addOperator(t, operator.id);
 });
 afterAll(async () => {
   await app?.close();

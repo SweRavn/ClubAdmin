@@ -74,6 +74,8 @@ export const UNINDEXED_FOREIGN_KEYS: Record<string, string> = {
   "public.people(merged_into_person_id)":
     "read from the duplicate, never from the person kept; people are never deleted",
   "public.people_merges(undone_by_person_id)": WHO_DID_IT,
+  "public.platform_operator_capabilities(granted_by_person_id)": SMALL,
+  "public.platform_operator_capabilities(person_id)": SMALL,
   "public.platform_operators(person_id)": SMALL,
   "public.support_access_grants(granted_by_person_id)": WHO_DID_IT,
   "public.support_access_grants(operator_person_id)": SMALL,

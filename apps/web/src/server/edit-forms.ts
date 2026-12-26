@@ -100,6 +100,7 @@ export const EDIT_ACTIONS: ReadonlySet<string> = new Set([
   "save-applet",
   "save-automation",
   "ops-update-club-type",
+  "ops-operator-capabilities",
   "ops-update-club-type-role",
 ]);
 

@@ -2,7 +2,7 @@
 // Zitadel's login events are counted for the alerts (S.3), without names,
 // addresses or anything else from the event.
 
-import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { addOperator, createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import { LOGIN_EVENTS_PATH } from "@laganda/shared";
 import { metrics } from "@opentelemetry/api";
 import {
@@ -100,11 +100,7 @@ describe("Zitadel's login events", () => {
     await s.memberships.addMember(club.ctx, registrar.id);
     await s.roles.assignRole(club.ctx, registrar.id, "registrar");
     const operator = await personWithSubject("201");
-    await t.query(
-      "owner",
-      "INSERT INTO public.platform_operators (id, person_id) VALUES ($1, $1)",
-      [operator.id],
-    );
+    await addOperator(t, operator.id);
     const member = await personWithSubject("202");
     await s.memberships.addMember(club.ctx, member.id);
 

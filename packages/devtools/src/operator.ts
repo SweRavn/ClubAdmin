@@ -4,13 +4,13 @@
 //     must be changed at the first login;
 //  2. once that person has logged in (the API creates the account and person
 //     at the first login, ADR 0005), the platform operator role
-//     (platform_operators), with an audit event in the same transaction.
+//     (platform_operators) with every capability (P3.26), with an audit event in the same transaction.
 // Both steps are idempotent; install.sh runs them on every run, so running
 // it again after the first login finishes the job.
 
 import { randomBytes } from "node:crypto";
 
-import type { AdminQuery } from "@laganda/db/admin";
+import { type AdminQuery, appointOperator } from "@laganda/db/admin";
 import { OPERATOR_GIVEN_NAME, PRODUCT_NAME } from "@laganda/shared/product-name";
 
 import { ZitadelError } from "./zitadel.ts";
@@ -94,13 +94,7 @@ export async function grantOperator(query: AdminQuery, subject: string): Promise
       `SELECT set_config('app.actor_kind', 'system_job', true),
               set_config('app.request_id', 'install:operator', true)`,
     );
-    const inserted = await query<{ id: string }>(
-      `INSERT INTO public.platform_operators (person_id) VALUES ($1)
-       ON CONFLICT (person_id) WHERE valid_to IS NULL DO NOTHING
-       RETURNING id`,
-      [personId],
-    );
-    const id = inserted.rows[0]?.id;
+    const id = await appointOperator(query, personId);
     if (id) {
       await query(
         `INSERT INTO audit.events (actor_kind, action, resource_type, resource_id, changed_fields, request_id)

@@ -448,7 +448,7 @@
       "gender": null,
       "login": "account",
       "email": "platform.operator@example.test",
-      "description": "Platform operator: no club access except a time-limited support grant from IKN.",
+      "description": "Platform operator with every capability: no club access except a time-limited support grant from IKN.",
       "tags": [
         "operator",
         "support access"
@@ -948,6 +948,24 @@
         "waiting list"
       ],
       "id": "0199a000-0000-7000-8000-000000000043"
+    },
+    {
+      "key": "volunteer",
+      "number": 44,
+      "givenName": "Selma",
+      "familyName": "Lindh",
+      "age": 48,
+      "birthday": "03-22",
+      "gender": "female",
+      "login": "account",
+      "email": "selma.lindh@example.test",
+      "description": "Volunteer who helps clubs with support: an operator with support only, in no club.",
+      "tags": [
+        "operator",
+        "volunteer"
+      ],
+      "createdAt": "-3mo",
+      "id": "0199a000-0000-7000-8000-000000000044"
     }
   ]
 }

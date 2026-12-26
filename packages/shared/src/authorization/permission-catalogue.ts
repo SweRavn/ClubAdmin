@@ -347,6 +347,16 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "ops.sources.manage": builtIn,
   "ops.anti_abuse.manage": builtIn,
   "ops.hosting.manage": builtIn,
+  // The operator console (P3.26): by capability, never by a club's role.
+  "ops.overview.read": builtIn,
+  "ops.clubs.read": builtIn,
+  "ops.clubs.manage": builtIn,
+  "ops.sessions.end": builtIn,
+  "ops.jobs.read": builtIn,
+  "ops.jobs.manage": builtIn,
+  "ops.database.read": builtIn,
+  "ops.operators.read": builtIn,
+  "ops.operators.manage": builtIn,
 };
 
 /** Permissions a role can hold, in catalogue order. */

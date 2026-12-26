@@ -24,6 +24,7 @@ import {
   type ActorContext,
   audit,
   type Database,
+  operatorActions,
   outbox,
   sql,
   type TenantContext,
@@ -383,6 +384,18 @@ export class AutomationsService {
     return this.db.withActor(operator, (tx) => repo.submittedApplets(tx));
   }
 
+  /** The operators' overview of the catalogue (P3.26): manifests, never a club's data. */
+  catalogueForOperatorsInTx(
+    tx: Tx,
+    page: { cursor: string | null; limit: number },
+  ): Promise<repo.AppletRow[]> {
+    return repo.catalogueApplets(tx, page);
+  }
+
+  submittedCountInTx(tx: Tx): Promise<number> {
+    return repo.countSubmittedApplets(tx);
+  }
+
   /**
    * An operator's decision: approve (listed for every club, the publisher
    * named), reject or ask for changes (with a note), block (every
@@ -428,6 +441,12 @@ export class AutomationsService {
             resourceType: "applet",
             resourceId: appletId,
           });
+          await operatorActions.record(tx, {
+            action: "applet.reviewed",
+            resourceType: "applet",
+            resourceId: appletId,
+            reason: note,
+          });
           if (applet.publisherClubId) {
             await outbox.publish(tx, "applet.reviewed", {
               appletId,
@@ -449,6 +468,12 @@ export class AutomationsService {
             resourceType: "applet",
             resourceId: appletId,
           });
+          await operatorActions.record(tx, {
+            action: "applet.blocked",
+            resourceType: "applet",
+            resourceId: appletId,
+            reason: note,
+          });
           return true;
         }
         case "unblock": {
@@ -458,6 +483,12 @@ export class AutomationsService {
             action: "applet.unblocked",
             resourceType: "applet",
             resourceId: appletId,
+          });
+          await operatorActions.record(tx, {
+            action: "applet.unblocked",
+            resourceType: "applet",
+            resourceId: appletId,
+            reason: note,
           });
           return false;
         }

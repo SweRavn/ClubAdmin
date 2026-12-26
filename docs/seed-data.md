@@ -215,6 +215,7 @@ club has roughly 10 named/central users plus generated players.
 | 41 | **Aron Nyström** | 36 | yes | Ekudden SK's second administrator next to Britt; sings bass in Strandkören, and is Musikföreningen's second administrator; founded **Sjöviks Scoutkår** and leads its troop Spejarna (P3.23) |
 | 42 | **Patrik Forsberg** | 39 | yes | Wilma's father: her place in SVK F2017 is offered (three days left), so he can accept it on "Mina köer" (P2.7b) |
 | 43 | **Wilma Forsberg** | 9 | no | Patrik's daughter, offered a place in SVK F2017 (a pending join request) |
+| 44 | **Selma Lindh** | 48 | yes | Volunteer in support (P3.26): an operator with `support` only, after signing the confidentiality agreement two months ago; in no club. Opens `/ops` and nothing behind it |
 
 Ahmed is Liam's parent; Liam, like Oskar, was created as a child and got his
 own login (half a year ago). The waiting list of F2017 has five waiting, one
@@ -764,7 +765,7 @@ schedule (Ola left two years ago).
   `/clubs/<svk>/watches` as Anna (forward an item) or Sara (Källor) and
   `/ops/watch-sources` as the operator.
 - **Automations** (P3.18, ADR 0066, `apps/api/src/seed/steps/automations.ts`,
-  the last step): the official applets from `applets/` are loaded. Sara
+  near the end): the official applets from `applets/` are loaded. Sara
   installed "Välkommen till föreningen" in SVK with a short text of the
   club's own and the folder "Välkommen" (the statutes and a leaflet for
   parents) attached; the run log shows the letter sent to the three
@@ -781,6 +782,13 @@ schedule (Ola left two years ago).
   does not welcome every seeded member; the messages' events still reach
   the worker, which makes their notices. With billing on, IKN's free plan
   has no automations, as it has no documents: the demo shows them anyway.
+- **The operator console** (P3.26, ADR 0084,
+  `apps/api/src/seed/steps/operator-console.ts`, the last step): two
+  operators, "Drift" (persona 20, every capability) and "Support (ideell)"
+  (Selma); last night's numbers for clubs and automations; and one job that
+  was given up on, `members:purge_imports`, because a service could not be
+  reached. Try `/ops` as both, with a second factor. The state, the
+  scheduled jobs and the version appear once the worker runs.
 
 ## Club-defined roles (P1.15)
 

@@ -10,6 +10,7 @@ import {
 import { Body, Controller } from "@nestjs/common";
 
 import { Endpoint } from "../../platform/http/endpoint.ts";
+import { OPERATOR_RECENT_LOGIN_MINUTES, RecentAuth } from "../../platform/http/recent-auth.ts";
 import {
   CurrentAuthorization,
   type RequestAuthorization,
@@ -56,6 +57,7 @@ export class EntitlementsController {
     status: 200,
     clubAccess: "exempt",
   })
+  @RecentAuth(OPERATOR_RECENT_LOGIN_MINUTES)
   async setAccessState(
     @CurrentAuthorization() authorization: RequestAuthorization,
     @Body() body: ClubAccessStateRequest,
@@ -64,6 +66,7 @@ export class EntitlementsController {
     await this.clubs.setAccessState(
       operatorTenant(authorization.context, clubId),
       body.accessState,
+      body,
     );
     await this.entitlements.invalidate(clubId);
     return { clubId, accessState: body.accessState };

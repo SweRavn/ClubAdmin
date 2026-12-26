@@ -47,6 +47,10 @@ const BUDGETS: Record<string, Partial<Budget> & { why: string }> = {
     why: "the catalogue, for each partitioned table (209)",
   },
   "ops:database_metrics": { pages: 200, why: "the statistics of every table (96)" },
+  "ops:console_numbers": {
+    perClub: { statements: 3, pages: 60 },
+    why: "each club's members, managers, files and automations, once a night",
+  },
   "ops:database_statistics": {
     statements: 30,
     pages: 45_000,

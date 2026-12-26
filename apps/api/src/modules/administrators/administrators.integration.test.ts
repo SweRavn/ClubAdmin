@@ -5,6 +5,7 @@
 // the two-person rule, and the second administrator invited at creation.
 
 import { isCheckViolation } from "@laganda/db";
+import { addOperator } from "@laganda/db/testing";
 import { emailInvitationToken } from "@laganda/server-kit/invitations";
 import { describe, expect, it } from "vitest";
 
@@ -264,14 +265,14 @@ describe("suspending an administrator (A3.4)", () => {
   it("an operator extends a grace period once", async () => {
     const club = await buildClub(c.s);
     const operator = await buildPerson(c.s);
-    await c.t.query("admin", "INSERT INTO platform_operators (person_id) VALUES ($1)", [
-      operator.id,
-    ]);
+    await addOperator(c.t, operator.id);
     const before = (await overview(club)).graceUntil!;
-    const extended = await c.s.administrators.extendGrace(actor(operator.id, club.id));
+    const context = { ...actor(operator.id, club.id), actorKind: "operator" as const };
+    const note = { reason: "On holiday until January", explanation: "You have more time" };
+    const extended = await c.s.administrators.extendGrace(context, note);
     expect(extended.getTime()).toBeGreaterThan(before.getTime() + 29 * 86_400_000);
-    await expect(c.s.administrators.extendGrace(actor(operator.id, club.id))).rejects.toSatisfy(
-      (e) => isDomainError(e, "grace_already_extended"),
+    await expect(c.s.administrators.extendGrace(context, note)).rejects.toSatisfy((e) =>
+      isDomainError(e, "grace_already_extended"),
     );
   });
 });

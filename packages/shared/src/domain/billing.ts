@@ -4,6 +4,7 @@
 // and credit notes, payments, and the operators' tools. Amounts are integer
 // minor units with an ISO 4217 currency; VAT rates in basis points.
 
+import { operatorNoteFields, OperatorReasonSchema } from "../ops/note.ts";
 import { z } from "../zod.ts";
 import { PostalAddressSchema } from "./schemas.ts";
 
@@ -328,7 +329,7 @@ export const OperatorSubscriptionPageSchema = z
   .openapi("OperatorSubscriptionPage");
 
 export const TrialChangeSchema = z
-  .object({ trialEndsAt: z.iso.datetime() })
+  .object({ trialEndsAt: z.iso.datetime(), ...operatorNoteFields })
   .strict()
   .openapi("TrialChange");
 
@@ -357,6 +358,7 @@ export const RecordPaymentSchema = z
     receivedOn: z.iso.date(),
     /** The bank's reference of the payment; recording the same one twice changes nothing. */
     reference: z.string().trim().min(1).max(100),
+    ...operatorNoteFields,
   })
   .strict()
   .openapi("RecordPayment");
@@ -367,6 +369,9 @@ export const CreditNoteSchema = z
     reason: z.enum(CREDIT_REASONS),
     /** Line indexes of the invoice to credit; all lines when absent. */
     lines: z.array(z.number().int().min(0)).max(50).optional(),
+    /** `reason` above is what the credit note says; this one is for the operators. */
+    internalReason: OperatorReasonSchema,
+    explanation: operatorNoteFields.explanation,
   })
   .strict()
   .openapi("CreditNote");

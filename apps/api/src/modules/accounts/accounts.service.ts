@@ -421,6 +421,14 @@ export class AccountsService {
     return this.db.withSystem("auth:resolve", {}, (tx) => repo.findBySubject(tx, idpSubject));
   }
 
+  /**
+   * Account by login email, for an operator's prepared actions (P3.26). Never
+   * tell the operator whether there is one, except when appointing an operator.
+   */
+  findByEmailForOperators(email: string): Promise<Account | null> {
+    return this.db.withSystem("ops:account", {}, (tx) => repo.findByEmail(tx, email));
+  }
+
   /** Account of a person, without an actor (DEV_AUTH logins). */
   findByPerson(personId: string): Promise<Account | null> {
     return this.db.withSystem("auth:resolve", {}, (tx) => repo.findByPersonId(tx, personId));

@@ -6,6 +6,7 @@
 // page compares with the template, copies from it (restoring a deleted
 // role) and resets to it; creation requests keep the chosen type.
 
+import { addOperator } from "@laganda/db/testing";
 import { BUILT_IN_CLUB_TYPE, type ClubTypeNames } from "@laganda/shared";
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -24,7 +25,7 @@ const rejects = (code: string) => (e: unknown) => isDomainError(e, code as never
 
 beforeAll(async () => {
   const person = await buildPerson(c.s);
-  await c.t.query("admin", "INSERT INTO platform_operators (person_id) VALUES ($1)", [person.id]);
+  await addOperator(c.t, person.id);
   operator = { actorKind: "operator", personId: person.id, requestId: "test-club-types" };
   chess = await c.s.clubTypes.createType(operator, {
     key: `chess_${Date.now()}`,

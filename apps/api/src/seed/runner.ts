@@ -35,6 +35,7 @@ import { governingDemoStep } from "./steps/governing.ts";
 import { importsDemoStep } from "./steps/imports.ts";
 import { matchesDemoStep } from "./steps/matches.ts";
 import { notificationsDemoStep } from "./steps/notifications.ts";
+import { operatorConsoleDemoStep } from "./steps/operator-console.ts";
 import { paymentsDemoStep } from "./steps/payments.ts";
 import { payoutsDemoStep } from "./steps/payouts.ts";
 import { picturesDemoStep } from "./steps/pictures.ts";
@@ -123,6 +124,8 @@ export const DEMO_STEPS: readonly (DemoStep | readonly DemoStep[])[] = [
   watchesDemoStep,
   // Automations (P3.18) last: the earlier events are history to them.
   automationsDemoStep,
+  // The operator console (P3.26): counts what the steps before it made.
+  operatorConsoleDemoStep,
   // Bookkeeping (P3.5): SVK and FIL keep their books.
 ];
 

@@ -11,19 +11,10 @@ import { type Database, sql } from "@laganda/db";
 import { metrics } from "@opentelemetry/api";
 import type { Task } from "graphile-worker";
 
+import { type DatabaseMetricsSnapshot, writeSystemStatus } from "./operator-console.ts";
+
 /** Fewer dead rows than this cost nothing, whatever the table's own limit says. */
 export const DEAD_ROWS_THAT_MATTER = 10_000;
-
-export interface DatabaseMetricsSnapshot {
-  /** Dead rows over the number at which autovacuum starts; above 1 it is due. */
-  vacuumBacklog: number;
-  /** Transactions since the oldest one not yet frozen (multixacts likewise). */
-  transactionIdAge: number;
-  /** Statements three times slower than their four-week median, the last day measured. */
-  statementsSlower: number;
-  /** Statements that read three times as many pages. */
-  statementsMorePages: number;
-}
 
 let snapshot: DatabaseMetricsSnapshot | null = null;
 let registered = false;
@@ -91,9 +82,11 @@ export async function readDatabaseMetrics(db: Database): Promise<DatabaseMetrics
   });
 }
 
-export function databaseMetricsTask(db: Database): Task {
+export function databaseMetricsTask(db: Database, billing = false): Task {
   registerGauges();
   return async () => {
     snapshot = await readDatabaseMetrics(db);
+    // The same numbers for the operator console (P3.26 part B).
+    await writeSystemStatus(db, snapshot, billing);
   };
 }

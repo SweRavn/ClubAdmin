@@ -254,6 +254,11 @@ export const DOMAIN_EVENTS = {
   "announcement.sent": z.object({ clubId: id, announcementId: id }),
   /** An announcement was withdrawn or deleted (P2.3): what is not delivered yet is not. */
   "announcement.withdrawn": z.object({ clubId: id, announcementId: id }),
+  /** What a platform operator may do changed (P3.26): their cached permissions go. */
+  "platform.operator.changed": z.object({ personId: id }),
+  /** An operator's invitation to become manager was sent or accepted (P3.26): the managers are told. */
+  "club.manager.invited": z.object({ clubId: id, invitationId: id }),
+  "club.manager.invitation_accepted": z.object({ clubId: id, invitationId: id, personId: id }),
   "administrator.suspended": z.object({ clubId: id, suspensionId: id, personId: id }),
   /** An open request was cancelled by its initiator or expired: target and initiator are told. */
   "administrator.suspension.closed": z.object({

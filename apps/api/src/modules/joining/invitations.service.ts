@@ -9,6 +9,7 @@ import {
   audit,
   type Database,
   isUniqueViolation,
+  operatorInvitationWait,
   outbox,
   savepoint,
   type TenantContext,
@@ -257,7 +258,8 @@ export class InvitationsService {
     clubId: string,
     createdByPersonId: string,
     email: string,
-  ): Promise<{ delivery: MailDelivery; url: string | null } | null> {
+    options: { byOperator?: boolean } = {},
+  ): Promise<{ id: string; delivery: MailDelivery; url: string | null } | null> {
     if (!this.tokenKey) return null;
     const id = uuidv7();
     const token = emailInvitationToken(this.tokenKey, id);
@@ -269,6 +271,7 @@ export class InvitationsService {
       rolePreset: "club_manager",
       expiresAt: new Date(Date.now() + ADMINISTRATOR_INVITATION_DAYS * 86_400_000),
       createdByPersonId,
+      byOperator: options.byOperator ?? false,
       email,
       maxUses: 1,
       tokenHash: hashInvitationSecret(token),
@@ -281,7 +284,68 @@ export class InvitationsService {
       changedFields: ["kind", "role_preset", "expires_at", "max_uses"],
     });
     const { delivery, url } = this.undelivered(invitation);
-    return { delivery: delivery ?? "sent", url };
+    return { id, delivery: delivery ?? "sent", url };
+  }
+
+  /** The club's unanswered invitations to become manager (operators see no address). */
+  async openManagerInvitationsInTx(
+    tx: Tx,
+    clubId: string,
+  ): Promise<(repo.OpenManagerInvitation & { acceptableFrom: string | null })[]> {
+    const open = await repo.openManagerInvitations(tx, clubId);
+    // An operator's earlier invitation ends when a new one is sent: at most one.
+    const ours = open.find((i) => i.byOperator);
+    const wait = ours ? await operatorInvitationWait(tx, ours.id) : null;
+    return open.map((i) => ({ ...i, acceptableFrom: i === ours ? (wait?.from ?? null) : null }));
+  }
+
+  /**
+   * An operator invites a manager to a club whose last one is gone (P3.26).
+   * An earlier invitation of an operator's ends: the address may have been
+   * wrong. The club's managers are told at once, never by which operator, and
+   * it opens only after a week while there is one (operatorInvitationWait).
+   * False without INVITATION_TOKEN_KEY.
+   */
+  async inviteManagerByOperatorInTx(
+    tx: Tx,
+    clubId: string,
+    operatorPersonId: string,
+    email: string,
+  ): Promise<boolean> {
+    if (!this.tokenKey) return false;
+    for (const earlier of await repo.openManagerInvitations(tx, clubId)) {
+      if (!earlier.byOperator) continue;
+      await repo.revokeInvitation(tx, earlier.id);
+      await audit.record(tx, {
+        action: "invitation.revoked",
+        resourceType: "invitation",
+        resourceId: earlier.id,
+        changedFields: ["revoked_at"],
+      });
+    }
+    const made = await this.createAdministratorInvitationInTx(tx, clubId, operatorPersonId, email, {
+      byOperator: true,
+    });
+    if (!made) return false;
+    await outbox.publish(tx, "club.manager.invited", { clubId, invitationId: made.id });
+    return true;
+  }
+
+  /** Sends an unanswered manager invitation's email once more; false when it is not open. */
+  async resendManagerInvitationInTx(
+    tx: Tx,
+    clubId: string,
+    invitationId: string,
+  ): Promise<boolean> {
+    const open = await repo.openManagerInvitations(tx, clubId);
+    if (!open.some((i) => i.id === invitationId)) return false;
+    await outbox.publish(tx, "invitation.created", { invitationId, clubId });
+    await audit.record(tx, {
+      action: "invitation.resent",
+      resourceType: "invitation",
+      resourceId: invitationId,
+    });
+    return true;
   }
 
   /** The club's invitations; `ownOnly`: only the caller's (group owners, P1.15 A4). */
@@ -363,6 +427,7 @@ export class InvitationsService {
     kind: "email" | "link" | "code";
     groups: { groupId: string; groupName: string; role: InvitationRole }[];
     clubRole: InvitationRole | null;
+    acceptableFrom: string | null;
   }> {
     const found = await this.db.withActor({ actorKind: "anonymous" }, (tx) =>
       repo.findUsableInvitation(tx, secretHash(secret)),
@@ -374,11 +439,13 @@ export class InvitationsService {
       async (tx) => {
         const clubLocale = (await this.clubs.getClubInTx(tx, found.clubId)).defaultLocale;
         const invitation = await repo.findInvitation(tx, found.invitationId);
-        if (!invitation) return { clubLocale, groups: [], clubRole: null };
+        if (!invitation) return { clubLocale, groups: [], clubRole: null, acceptableFrom: null };
+        const wait = invitation.byOperator ? await operatorInvitationWait(tx, invitation.id) : null;
+        const acceptableFrom = wait && !wait.open ? wait.from : null;
         const [withGroups] = await this.withGroupsInTx(tx, [invitation]);
         const rows = withGroups!.groups;
         if (rows.length === 0 && !invitation.clubRoleId && !invitation.rolePreset) {
-          return { clubLocale, groups: [], clubRole: null };
+          return { clubLocale, groups: [], clubRole: null, acceptableFrom };
         }
         const [groups, roles] = await Promise.all([
           this.groups.findGroupsInTx(
@@ -404,6 +471,7 @@ export class InvitationsService {
               : [];
           }),
           clubRole: clubRole ? roleView(clubRole) : null,
+          acceptableFrom,
         };
       },
     );
@@ -439,6 +507,11 @@ export class InvitationsService {
       if (!invitation || invitationState(invitation) !== "active") {
         throw new DomainError("invitation_invalid");
       }
+      // While somebody manages the club they have a week to say no (P3.26).
+      if (invitation.byOperator) {
+        const wait = await operatorInvitationWait(tx, invitation.id);
+        if (wait && !wait.open) throw new DomainError("invitation_not_yet");
+      }
       const alreadyMember = await this.memberships.hasOpenMembershipInTx(tx, found.clubId, me);
       const roles = await this.clubRoles.rolesOfClubInTx(tx, found.clubId);
       const clubRole = invitation.clubRoleId
@@ -473,6 +546,13 @@ export class InvitationsService {
           resourceId: invitation.id,
           changedFields: ["uses"],
         });
+        if (invitation.byOperator) {
+          await outbox.publish(tx, "club.manager.invitation_accepted", {
+            clubId: found.clubId,
+            invitationId: invitation.id,
+            personId: me,
+          });
+        }
       }
       return { clubId: found.clubId, clubName: found.clubName, alreadyMember };
     });

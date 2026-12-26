@@ -41,6 +41,15 @@ export async function findByPersonId(tx: Tx, personId: string): Promise<AccountR
   return row ?? null;
 }
 
+/** By login email, whatever its case (the unique index on lower(email)). */
+export async function findByEmail(tx: Tx, email: string): Promise<AccountRow | null> {
+  const [row] = await tx
+    .select()
+    .from(accounts)
+    .where(sql`lower(${accounts.email}) = lower(${email})`);
+  return row ?? null;
+}
+
 /** Login emails of these people (P2.7d: shown to the club's registrars; system read). */
 export async function emailsOf(
   tx: Tx,

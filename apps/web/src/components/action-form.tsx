@@ -132,6 +132,7 @@ const NOTICE_PARAMS = [
   "linked",
   "resent",
   "ended",
+  "done",
   "accepted",
   "ownLogin",
   "merged",

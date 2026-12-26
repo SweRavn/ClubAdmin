@@ -5,6 +5,7 @@
 // email an invoice again. Club name and country only, never member data.
 import { enumKey } from "@laganda/i18n";
 import { CREDIT_REASONS, SUBSCRIPTION_STATUSES } from "@laganda/shared";
+import { openerClass } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -16,6 +17,7 @@ import {
 } from "../../../../../../components/action-form.tsx";
 import { day, money, period } from "../../../../../../components/billing.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
+import { ClubNoteFields } from "../../../../../../components/ops.tsx";
 import {
   getBillingAccount,
   getInvoices,
@@ -70,56 +72,68 @@ export default async function OpsClubBillingPage({ params, searchParams }: Props
             : ""}
         </p>
         <div className="flex flex-wrap gap-6">
-          <ActionForm action="ops-assign-plan" className="flex items-end gap-2">
-            <input type="hidden" name="clubId" value={clubId} />
-            <label className="space-y-1">
-              <span className="block text-sm">{t("billing.ops.assignPlan")}</span>
-              <select name="planKey" defaultValue={subscription.planKey} className={inputClass}>
-                {plans
-                  .filter((p) => p.kind === "base" && p.active)
-                  .map((p) => (
-                    <option key={p.key} value={p.key}>
-                      {p.name}
-                    </option>
-                  ))}
-              </select>
-            </label>
-            <button type="submit" className={secondaryButtonClass}>
-              {t("billing.ops.apply")}
-            </button>
-          </ActionForm>
-          <ActionForm action="ops-subscription-status" className="flex items-end gap-2">
-            <input type="hidden" name="clubId" value={clubId} />
-            <label className="space-y-1">
-              <span className="block text-sm">{t("billing.ops.changeStatus")}</span>
-              <select name="status" defaultValue={subscription.status} className={inputClass}>
-                {SUBSCRIPTION_STATUSES.map((s) => (
-                  <option key={s} value={s}>
-                    {t(enumKey("billing.statuses", s))}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button type="submit" className={secondaryButtonClass}>
-              {t("billing.ops.apply")}
-            </button>
-          </ActionForm>
-          {subscription.status === "trial" ? (
-            <ActionForm action="ops-set-trial" className="flex items-end gap-2">
+          <details>
+            <summary className={openerClass}>{t("billing.ops.assignPlan")}</summary>
+            <ActionForm action="ops-assign-plan" className="mt-2 max-w-prose space-y-3">
               <input type="hidden" name="clubId" value={clubId} />
               <label className="space-y-1">
-                <span className="block text-sm">{t("billing.ops.trialEndsOn")}</span>
-                <input
-                  type="date"
-                  name="trialEndsOn"
-                  defaultValue={subscription.trialEndsAt?.slice(0, 10)}
-                  className={inputClass}
-                />
+                <span className="block text-sm">{t("billing.ops.assignPlan")}</span>
+                <select name="planKey" defaultValue={subscription.planKey} className={inputClass}>
+                  {plans
+                    .filter((p) => p.kind === "base" && p.active)
+                    .map((p) => (
+                      <option key={p.key} value={p.key}>
+                        {p.name}
+                      </option>
+                    ))}
+                </select>
               </label>
+              <ClubNoteFields />
               <button type="submit" className={secondaryButtonClass}>
                 {t("billing.ops.apply")}
               </button>
             </ActionForm>
+          </details>
+          <details>
+            <summary className={openerClass}>{t("billing.ops.changeStatus")}</summary>
+            <ActionForm action="ops-subscription-status" className="mt-2 max-w-prose space-y-3">
+              <input type="hidden" name="clubId" value={clubId} />
+              <label className="space-y-1">
+                <span className="block text-sm">{t("billing.ops.changeStatus")}</span>
+                <select name="status" defaultValue={subscription.status} className={inputClass}>
+                  {SUBSCRIPTION_STATUSES.map((s) => (
+                    <option key={s} value={s}>
+                      {t(enumKey("billing.statuses", s))}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <ClubNoteFields />
+              <button type="submit" className={secondaryButtonClass}>
+                {t("billing.ops.apply")}
+              </button>
+            </ActionForm>
+          </details>
+          {subscription.status === "trial" ? (
+            <details>
+              <summary className={openerClass}>{t("billing.ops.changeTrial")}</summary>
+              <ActionForm action="ops-set-trial" className="mt-2 max-w-prose space-y-3">
+                <input type="hidden" name="clubId" value={clubId} />
+                <label className="space-y-1">
+                  <span className="block text-sm">{t("billing.ops.trialEndsOn")}</span>
+                  <input
+                    type="date"
+                    name="trialEndsOn"
+                    defaultValue={subscription.trialEndsAt?.slice(0, 10)}
+                    className={inputClass}
+                  />
+                </label>
+                <ClubNoteFields />
+                <button type="submit" className={secondaryButtonClass}>
+                  {t("billing.ops.apply")}
+                </button>
+              </ActionForm>
+            </details>
           ) : null}
         </div>
       </section>
@@ -160,59 +174,71 @@ export default async function OpsClubBillingPage({ params, searchParams }: Props
                   : ""}
               </p>
               {i.kind === "invoice" && i.status === "open" ? (
-                <ActionForm action="ops-record-payment" className="flex flex-wrap items-end gap-2">
-                  <input type="hidden" name="invoiceId" value={i.id} />
-                  <label className="space-y-1">
-                    <span className="block text-sm">{t("billing.amount")}</span>
-                    <input
-                      name="amount"
-                      inputMode="decimal"
-                      defaultValue={(i.balanceMinor / 100).toFixed(2)}
-                      className={inputClass}
-                    />
-                  </label>
-                  <label className="space-y-1">
-                    <span className="block text-sm">{t("billing.ops.receivedOn")}</span>
-                    <input
-                      type="date"
-                      name="receivedOn"
-                      defaultValue={today}
-                      className={inputClass}
-                    />
-                  </label>
-                  <label className="space-y-1">
-                    <span className="block text-sm">{t("billing.ops.reference")}</span>
-                    <input name="reference" required className={inputClass} />
-                  </label>
-                  <button type="submit" className={buttonClass}>
-                    {t("billing.ops.recordPayment")}
-                  </button>
-                </ActionForm>
+                <details>
+                  <summary className={openerClass}>{t("billing.ops.recordPayment")}</summary>
+                  <ActionForm action="ops-record-payment" className="mt-2 max-w-prose space-y-3">
+                    <input type="hidden" name="invoiceId" value={i.id} />
+                    <label className="space-y-1">
+                      <span className="block text-sm">{t("billing.amount")}</span>
+                      <input
+                        name="amount"
+                        inputMode="decimal"
+                        defaultValue={(i.balanceMinor / 100).toFixed(2)}
+                        className={inputClass}
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="block text-sm">{t("billing.ops.receivedOn")}</span>
+                      <input
+                        type="date"
+                        name="receivedOn"
+                        defaultValue={today}
+                        className={inputClass}
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="block text-sm">{t("billing.ops.reference")}</span>
+                      <input name="reference" required className={inputClass} />
+                    </label>
+                    <ClubNoteFields />
+                    <button type="submit" className={buttonClass}>
+                      {t("billing.ops.recordPayment")}
+                    </button>
+                  </ActionForm>
+                </details>
               ) : null}
               {i.kind === "invoice" && i.status !== "void" ? (
                 <div className="flex flex-wrap gap-3">
-                  <ActionForm action="ops-credit-note" className="flex items-end gap-2">
-                    <input type="hidden" name="invoiceId" value={i.id} />
-                    <label className="space-y-1">
-                      <span className="block text-sm">{t("billing.ops.creditReason")}</span>
-                      <select name="reason" className={inputClass}>
-                        {CREDIT_REASONS.map((r) => (
-                          <option key={r} value={r}>
-                            {t(enumKey("billing.ops.reasons", r))}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <button type="submit" className={secondaryButtonClass}>
-                      {t("billing.ops.creditAll")}
-                    </button>
-                  </ActionForm>
-                  <ActionForm action="ops-resend-invoice">
-                    <input type="hidden" name="invoiceId" value={i.id} />
-                    <button type="submit" className={secondaryButtonClass}>
-                      {t("billing.ops.resend")}
-                    </button>
-                  </ActionForm>
+                  <details>
+                    <summary className={openerClass}>{t("billing.ops.credit")}</summary>
+                    <ActionForm action="ops-credit-note" className="mt-2 max-w-prose space-y-3">
+                      <input type="hidden" name="invoiceId" value={i.id} />
+                      <label className="space-y-1">
+                        <span className="block text-sm">{t("billing.ops.creditReason")}</span>
+                        <select name="reason" className={inputClass}>
+                          {CREDIT_REASONS.map((r) => (
+                            <option key={r} value={r}>
+                              {t(enumKey("billing.ops.reasons", r))}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <ClubNoteFields name="internalReason" />
+                      <button type="submit" className={secondaryButtonClass}>
+                        {t("billing.ops.creditAll")}
+                      </button>
+                    </ActionForm>
+                  </details>
+                  <details>
+                    <summary className={openerClass}>{t("billing.ops.resend")}</summary>
+                    <ActionForm action="ops-resend-invoice" className="mt-2 max-w-prose space-y-3">
+                      <input type="hidden" name="invoiceId" value={i.id} />
+                      <ClubNoteFields />
+                      <button type="submit" className={secondaryButtonClass}>
+                        {t("billing.ops.resend")}
+                      </button>
+                    </ActionForm>
+                  </details>
                 </div>
               ) : null}
             </li>

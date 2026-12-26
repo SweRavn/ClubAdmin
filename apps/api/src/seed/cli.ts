@@ -13,6 +13,7 @@
 import { createDatabase } from "@laganda/db";
 import {
   type AdminQuery,
+  appointOperator,
   bootstrap,
   migrate,
   passwordsFromEnv,
@@ -149,14 +150,14 @@ async function main(command: string | undefined, argv: string[]): Promise<number
           invitationTokenKey:
             process.env.INVITATION_TOKEN_KEY ?? "seed-only-invitation-token-key-0000000000",
         }),
-        addPlatformOperator: (personId) =>
+        addPlatformOperator: (personId, appointment) =>
           asAdmin(async (query) => {
             await query("BEGIN");
             await query(
               "SELECT set_config('app.actor_kind', 'operator', true), set_config('app.person_id', $1, true), set_config('app.request_id', 'seed:demo', true)",
               [personId],
             );
-            await query("INSERT INTO platform_operators (person_id) VALUES ($1)", [personId]);
+            await appointOperator(query, personId, appointment);
             await query("COMMIT");
           }),
         admin: (sql) => asAdmin(async (query) => void (await query(sql))),

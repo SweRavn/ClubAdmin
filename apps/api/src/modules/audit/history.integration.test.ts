@@ -4,7 +4,8 @@
 // entries show, field visibility, erased and protected people, paging and
 // the period limits.
 
-import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import type { OperatorAppointment } from "@laganda/db/admin";
+import { addOperator, createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import type { AuditPage, HistoryItem, HistoryPage } from "@laganda/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -49,10 +50,8 @@ beforeAll(async () => {
       db: t.db,
       services: createCoreServices(t.db),
       clock: new SeedClock(),
-      addPlatformOperator: async (personId: string) => {
-        await t.query("admin", "INSERT INTO platform_operators (person_id) VALUES ($1)", [
-          personId,
-        ]);
+      addPlatformOperator: async (personId: string, appointment?: OperatorAppointment) => {
+        await addOperator(t, personId, appointment);
       },
       admin: async (sql: string) => {
         await t.query("admin", sql);

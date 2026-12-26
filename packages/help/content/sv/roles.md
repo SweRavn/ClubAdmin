@@ -22,6 +22,10 @@ En grupproll gäller i gruppen där den ges, inte i dess undergrupper. Ge rollen
 
 Föreningsansvariga ser alltid vilka medlemmar som har skyddad identitet, men inte deras uppgifter, om de inte också har en roll som ger det. Det behövs för att kunna hitta alla medlemmar och ge dem roller.
 
+## Har driften bjudit in en ny ansvarig? {#operator-invitation}
+
+Styrelsen kan be driften om hjälp när den sista ansvariga är borta. Är du kvar får du ett mejl och en notis. Inbjudan kan tas emot tidigast efter en vecka. Driftens förklaring står i föreningens logg. Stämmer det inte? Öppna Inbjudningar, välj ”Återkalla” och skriv till driften.
+
 ## Vem som kan ge roller {#giving}
 
 Den som administrerar roller kan ge vilken roll som helst, även till sig själv. Det syns på rollsidan och berättas för de andra administratörerna och ordföranden.

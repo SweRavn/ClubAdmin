@@ -48,7 +48,9 @@ team preferences as a hint.
   action; the new manager must accept before the old one is removed.
 - **Recovery:** if all managers are gone (deceased, unreachable, accounts
   deleted), the board chair can claim the role, or an operator can reassign it
-  on documented request from the club (e.g. board minutes), audited.
+  on documented request from the club (e.g. board minutes), audited. Since
+  P3.26 an operator appoints only in a club nobody administers, and otherwise
+  invites, with a week for the managers to say no (ADR 0084).
 
 **Consequences.** Hosted service needs anti-spam and abandoned-club handling
 (clubs without activity for 12 months get a warning and then are archived,

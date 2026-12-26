@@ -8,6 +8,7 @@ import { expect } from "vitest";
 
 import type { TenantContext } from "../context.ts";
 import { createDatabase, type Database, type Tx } from "../database.ts";
+import { appointOperator, type OperatorAppointment } from "../operator-admin.ts";
 import type { ROLES } from "../roles.ts";
 import { withDatabase } from "../urls.ts";
 import { testEnv } from "./env.ts";
@@ -15,6 +16,17 @@ import { cloneTemplate, dropDatabase, withAdmin } from "./template.ts";
 
 export { countQueries } from "./query-counter.ts";
 export { cheapestCost, costDetails, type StatementCost } from "./statement-cost.ts";
+
+/** A platform operator, with every capability unless some are named (P3.26). */
+export async function addOperator(
+  t: Pick<TestDatabase, "query">,
+  personId: string,
+  appointment?: OperatorAppointment,
+): Promise<string> {
+  const id = await appointOperator((text, v) => t.query("admin", text, v), personId, appointment);
+  if (!id) throw new Error("already an operator");
+  return id;
+}
 
 export interface TestDatabase {
   name: string;

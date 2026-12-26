@@ -251,3 +251,39 @@ export async function messageAutomations(tx: Tx): Promise<MessageAutomations["cl
   }
   return [...clubs.values()];
 }
+
+/** What was given up on in the last week, by channel and code (P3.26; the failed rows' own index). */
+export async function failedDeliveries(
+  tx: Tx,
+): Promise<{ channel: "email" | "push"; code: string; count: number; lastAt: Date }[]> {
+  const { rows } = await tx.execute<{
+    channel: "email" | "push";
+    code: string;
+    count: number;
+    last_at: string;
+  }>(sql`
+    SELECT channel, coalesce(error_code, 'unknown') AS code, count(*)::int AS count,
+      max(updated_at)::text AS last_at
+    FROM public.notification_deliveries
+    WHERE status = 'failed' AND created_at > now() - interval '7 days'
+    GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 50`);
+  return rows.map((r) => ({
+    channel: r.channel,
+    code: r.code,
+    count: r.count,
+    lastAt: new Date(r.last_at),
+  }));
+}
+
+/** Queues them once more, with all their attempts back; the number queued. */
+export async function retryDeliveries(
+  tx: Tx,
+  group: { channel: "email" | "push"; code: string },
+): Promise<number> {
+  const { rowCount } = await tx.execute(sql`
+    UPDATE public.notification_deliveries
+    SET status = 'queued', attempts = 0, error_code = NULL, send_after = now()
+    WHERE status = 'failed' AND created_at > now() - interval '7 days'
+      AND channel = ${group.channel} AND coalesce(error_code, 'unknown') = ${group.code}`);
+  return rowCount ?? 0;
+}

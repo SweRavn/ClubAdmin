@@ -98,6 +98,7 @@ test("the club manager adds a feed with a keyword and sees it under Källor", as
 
 test("the operator sees the sources with their health and followers", async ({ page }) => {
   await loginAs(page, PERSONAS.operator, { returnTo: "/ops/club-types", mfa: true });
+  await page.getByRole("link", { name: "Automatiseringar och källor" }).click();
   await page.getByRole("link", { name: "Bevakade källor" }).click();
   await page.waitForURL(/\/ops\/watch-sources$/);
   const rf = page.getByTestId("ops-watch-source").filter({ hasText: "Riksidrottsförbundet" });

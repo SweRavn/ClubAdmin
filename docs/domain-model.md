@@ -654,6 +654,12 @@ missing one ("Lägg till från mallen"; a deleted one is restored).
   group as participants; another role needs `group.members.manage` in the
   group and passes the no-escalation rule; group owners invite to their
   own groups only and see their own invitations (ADR 0046, part A4).
+  `by_operator` (P3.26, ADR 0084): sent by a platform operator to a club whose
+  managers are gone or down to one. While anyone holds `club.roles.manage` it
+  can be accepted only after `OPERATOR_INVITATION_WAIT_DAYS` whole days
+  (`operatorInvitationWait` in `packages/db`, `invitation_not_yet` before), and
+  they are told when it is sent and accepted (`club.manager.invited`,
+  `club.manager.invitation_accepted`).
 - Club creation is governed by `CLUB_CREATION` (`open` | `approval` |
   `operators_only`; default open when hosted, operators only when
   self-hosted). With `approval`, `club_creation_requests` (global: the
@@ -662,7 +668,8 @@ missing one ("Lägg till från mallen"; a deleted one is restored).
   `created_club_id`) are decided by an operator; approving creates the club
   with the requester as its first manager.
 - `club_manager_reassignments`: an operator appointing a manager on the
-  club's documented request, with the reason (recovery, ADR 0018).
+  club's documented request, with the reason (recovery, ADR 0018); refused
+  while anyone administers the club (`club_has_manager`, ADR 0084).
 - Decided join requests and invitations that can no longer be used are
   deleted after 12 months (worker `joining:retention`, `docs/gdpr.md`).
 - Not yet: abandoned-club handling ([#16](https://github.com/SweRavn/Laganda/issues/16)).
@@ -1316,7 +1323,8 @@ the feeds.
 Every table has a trigger writing to `history.record_changes`: table, record
 id, operation, changed columns with old/new values, actor, on-behalf-of,
 request id, time. Separate from `audit_events`, which record business-level
-actions. Actor names pass through the visibility service, so protected
+actions; an operator's action on a club carries the `explanation` written for
+its managers (ADR 0084). Actor names pass through the visibility service, so protected
 persons appear as "Protected member" to those not allowed to see them.
 
 History views (P1.9, ADR 0042): the member (in a club), group, activity,
@@ -1331,14 +1339,25 @@ in "download my data". What each column shows is the history view policy
 columns and only while the viewer may see the field on the current record.
 
 ### Platform tables
-`platform_operators` (`person_id`, validity; written only by operator
-tooling), `support_access_grants` (club-owned: `operator_person_id`,
+`platform_operators` (`person_id`, validity, `label`: the short name other
+operators see, `volunteer`, `agreement_signed_on`; written by
+`scripts/install.sh` and by holders of `ops.operators.manage`),
+`platform_operator_capabilities` (`person_id`, `capability`, validity,
+`granted_by_person_id`; P3.26, ADR 0084: a volunteer holds `support` only, the
+last holder of `operators` stays, both by trigger), `support_access_grants` (club-owned: `operator_person_id`,
 `granted_by_person_id`, `reason`, `expires_at`, `revoked_at`; time-limited,
 club-approved access for support, P0.7), `subscriptions`, `plans`,
 `invoices` (billing module, optional), `feature_flags`,
 `revoked_app_sessions` (`handle`, a hash of the login session's ID,
 `expires_at`; no person or account; read by the system only, deleted by the
 worker's `notifications:retention` after 90 days, ADR 0028).
+
+The operator console's own tables (`ops.*`, no history, operators read):
+`operator_actions` (what an operator did, to which club or resource, why, and
+the explanation the club got; deleted when the audit log is), `system_status` (one row, every five
+minutes), `job_runs` (every scheduled job with its last run), `app_versions`,
+`club_stats` and `applet_stats` (numbers per club and per automation, counted
+at night; no person IDs).
 
 ## Access in the database (ADR 0023)
 
@@ -1361,7 +1380,7 @@ only by the person, their family and the clubs they belong to.
 | `safeguarding_officer` / `club_manager` | Background-check status of leaders; ticking off (`verify`, safeguarding officers and registrars) with MFA |
 | `club_manager` of C | Everything in C's administration: settings, roles (incl. other managers and group owners), members, join requests, waiting lists, history; with MFA |
 | Signed-up person without club | Own profile, add children, search clubs, send join requests, join waiting lists, create a club (if allowed) |
-| Platform operator | Nothing in club data, unless the club grants time-limited support access |
+| Platform operator | Nothing in club data, unless the club grants time-limited support access; on the platform what their capabilities open (P3.26) |
 
 ### Chat (P2.1, ADR 0016, ADR 0047)
 Club-owned tables (tenant RLS; outside a club context a person reads only
@@ -1934,6 +1953,12 @@ each role the permissions listed here.
 | `activity.attendance.manage` | activity | taking attendance: as `activity.responses.read`, club managers and registrars; after the lock only club managers and registrars (corrections) |
 | `group.attendance.read` | group | a group's attendance summary: its leaders and owners (also of parent groups), club managers, registrars |
 | `ops.backup.read` | platform (the installation, no IDs) | platform operators (in a self-hosted installation its administrators), with MFA: `GET /api/v1/ops/backup-status` |
+| `ops.overview.read` | platform | platform operators with any capability, with MFA: the console's first page, with what their capabilities concern (P3.26, ADR 0084) |
+| `ops.clubs.read`, `ops.clubs.manage` | platform, club | capability `clubs`, with MFA: the clubs by name, country, access and numbers, never members; inviting a manager by email while the club has at most one (a recent login) |
+| `ops.sessions.end` | platform | capability `clubs`, with MFA and a recent login: ending a person's sessions by login address |
+| `ops.jobs.read`, `ops.jobs.manage` | platform | capability `maintenance`, with MFA: jobs by task and cause, the automations' numbers; running failed jobs and messages again, dropping jobs |
+| `ops.database.read` | platform | capability `maintenance`, with MFA: the database report |
+| `ops.operators.read`, `ops.operators.manage` | platform | capability `operators`, with MFA (changes: a recent login): who may do what, what operators have done, appointing, changing and ending |
 | `ops.anti_abuse.manage` | platform | platform operators, with MFA: the address ranges whose sign-up and joining requests always meet a challenge (S.1, ADR 0018) |
 | `ops.hosting.manage` | platform | platform operators, with MFA: the hosting organisation's name, link, texts and logo |
 | `ops.sources.manage` | platform | platform operators, with MFA: the watch sources' health and following counts, adding catalogue feeds, disabling a source (P3.19, ADR 0067) |
@@ -1969,7 +1994,7 @@ each role the permissions listed here.
 | `club.invitations.manage` | club | club managers, registrars (a role preset also needs `club.roles.manage`) |
 | `club.handover.respond` | handover | the proposed successor (accept, decline) and the proposer (cancel); nobody else learns that it exists |
 | `club.managers.claim` | club | the board chair, with MFA, when the club has no active manager |
-| `club.managers.reassign` | club | platform operators, with MFA (reason recorded; no access to club data) |
+| `club.managers.reassign` | club | platform operators, with MFA (reason recorded; no access to club data; only in a club nobody administers) |
 | `person.consents.read` | person (`?clubId`) | the person, full guardians, club managers, registrars; status only for owners and leaders of the person's groups (P1.8a) |
 | `person.consents.manage` | person (`?clubId`) | the person (from the consent age), full guardians (giving below the consent age, withdrawing until the adult age, their own contact purposes), registrars and club managers (a paper consent with a note, withdrawing on request) |
 | `group.consents.read` | group | the group's leaders and owners (also of parent groups), club managers, registrars |

@@ -395,6 +395,15 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "training_item.shown",
   "training_item.archived",
   "training_item.deleted",
+  // The operator console (P3.26): a club reads the first two in its own log.
+  "club.manager.invited",
+  "invitation.resent",
+  "account.sessions.ended",
+  "job.retried",
+  "job.dropped",
+  "notification.retried",
+  "platform.operator.changed",
+  "platform.operator.ended",
 ];
 
 /** The verb of an action (`audit.verbs.<verb>`): its last segment. */

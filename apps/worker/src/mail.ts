@@ -12,7 +12,13 @@
 // account (invitations); the account-bound emails go through notifications
 // (notifications/handler.ts), which runs this code to render them.
 
-import { type OutboxEvent, type OutboxHandler, sql, type Tx } from "@laganda/db";
+import {
+  operatorInvitationWait,
+  type OutboxEvent,
+  type OutboxHandler,
+  sql,
+  type Tx,
+} from "@laganda/db";
 import { type Catalogue, catalogues, DEFAULT_LOCALE, type Locale, localeOf } from "@laganda/i18n";
 import {
   accountInvitationToken,
@@ -23,6 +29,7 @@ import {
   guardianInvitationUrl,
   invitationUrl,
 } from "@laganda/server-kit/invitations";
+import { formatDay } from "@laganda/server-kit/notifications";
 import { DOMAIN_EVENTS } from "@laganda/shared";
 import { IntlMessageFormat } from "intl-messageformat";
 
@@ -182,25 +189,35 @@ export function mailHandler(options: MailHandlerOptions): OutboxHandler {
             email: string | null;
             expires_at: string;
             created_by_person_id: string;
+            by_operator: boolean;
             revoked_at: string | null;
           }>(sql`
-            SELECT email, expires_at, created_by_person_id, revoked_at
+            SELECT email, expires_at, created_by_person_id, by_operator, revoked_at
             FROM public.invitations WHERE id = ${invitationId}`);
           const invitation = rows[0];
           const c = await club(tx, clubId);
           if (!invitation?.email || invitation.revoked_at || !c) return;
           const locale = pickLocale(c.default_locale);
-          const inviter = await visibleName(tx, clubId, invitation.created_by_person_id);
+          // Operators are never named to clubs or to those they invite (P3.26).
+          const inviter = invitation.by_operator
+            ? null
+            : await visibleName(tx, clubId, invitation.created_by_person_id);
           const url = invitationUrl(
             options.webUrl,
             emailInvitationToken(options.invitationTokenKey, invitationId),
           );
+          // While the club still has a manager it opens after a week (P3.26).
+          const wait = invitation.by_operator
+            ? await operatorInvitationWait(tx, invitationId)
+            : null;
           await sendInvitation(
             event,
             { personId: invitationId, email: invitation.email, locale: null },
             locale,
             { subject: "invitation.subject", body: "invitation.body" },
             (l) => ({
+              waits: wait && !wait.open ? "yes" : "no",
+              opens: wait ? formatDay(l, wait.from, "UTC") : "",
               club: c.name,
               inviter: inviter ?? "",
               hasInviter: inviter ? "yes" : "no",

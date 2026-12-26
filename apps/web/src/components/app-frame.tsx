@@ -178,6 +178,18 @@ export async function AppFrame({ children }: { children: ReactNode }) {
         })),
       ),
     },
+    // Only for those who run the installation (P3.26); the console asks the API itself.
+    ...(me.operator
+      ? [
+          {
+            kind: "link" as const,
+            key: "ops",
+            label: t("ops.title"),
+            href: "/ops",
+            ...(pathname === "/ops" || pathname.startsWith("/ops/") ? { current: true } : {}),
+          },
+        ]
+      : []),
     { kind: "link", key: "help", label: t("userMenu.help"), href: helpHome(locale) },
     {
       kind: "link",

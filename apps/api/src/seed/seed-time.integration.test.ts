@@ -3,7 +3,8 @@
 // pass, one file at a time (vitest.integration.config.ts). Beside other
 // files loading data in parallel, CI's runner measured itself, not the seed.
 
-import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import type { OperatorAppointment } from "@laganda/db/admin";
+import { addOperator, createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import { afterAll, expect, it } from "vitest";
 
 import { createCoreServices } from "../testing/services.ts";
@@ -29,10 +30,8 @@ it("seeds the demo in under 20 seconds", async () => {
       db: db.db,
       services: createCoreServices(db.db),
       clock: new SeedClock(),
-      addPlatformOperator: async (personId) => {
-        await db.query("admin", "INSERT INTO platform_operators (person_id) VALUES ($1)", [
-          personId,
-        ]);
+      addPlatformOperator: async (personId: string, appointment?: OperatorAppointment) => {
+        await addOperator(db, personId, appointment);
       },
       admin: async (sql) => {
         await db.query("admin", sql);

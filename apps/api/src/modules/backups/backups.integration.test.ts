@@ -2,7 +2,7 @@
 // GET /api/v1/ops/backup-status: platform operators with a second factor see
 // the last backups and restore verification, with warnings when too old.
 
-import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { addOperator, createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import type { BackupStatusResponse } from "@laganda/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -21,7 +21,7 @@ beforeAll(async () => {
   const s = createCoreServices(t.db);
   operator = (await buildPerson(s)).id;
   other = (await buildPerson(s)).id;
-  await t.query("admin", "INSERT INTO platform_operators (person_id) VALUES ($1)", [operator]);
+  await addOperator(t, operator);
   app = await createTestApp(
     {
       NODE_ENV: "development",

@@ -207,7 +207,13 @@ export default defineConfig({
         // paid in Sara's batch, Peter pays Anna by hand, Anna buys out Elsa's second
         // shift, Mikael's credit is used by a run.
         { name: "payouts", testMatch: /payouts\.spec\.ts/, dependencies: ["budgets"] },
-        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["payouts"] },
+        // The operator console (P3.26): the failed job dropped, FIL read only and open again.
+        {
+          name: "operator-console",
+          testMatch: /operator-console\.spec\.ts/,
+          dependencies: ["payouts"],
+        },
+        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["operator-console"] },
         { name: "profile", testMatch: /profile\.spec\.ts/, dependencies: ["cleanup"] },
         // The footer, About, the one privacy page and Erik's name; put back at the end.
         { name: "about", testMatch: /about\.spec\.ts/, dependencies: ["profile"] },
