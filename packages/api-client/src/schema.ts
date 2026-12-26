@@ -23209,6 +23209,7 @@ export interface components {
       canManageCashDesk?: boolean;
       canReadBudget?: boolean;
       canManageAutomations?: boolean;
+      canManagePublicPage?: boolean;
       canManageBudget?: boolean;
       canManagePlayingTime?: boolean;
       canGiveBadges?: boolean;

@@ -38882,6 +38882,9 @@
               "canManageAutomations": {
                 "type": "boolean"
               },
+              "canManagePublicPage": {
+                "type": "boolean"
+              },
               "canManageBudget": {
                 "type": "boolean"
               },

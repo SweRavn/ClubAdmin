@@ -19,7 +19,6 @@ import {
   getGroup,
   getGroupCalendarIfAllowed,
   getGroupPosts,
-  getMyPermissions,
 } from "../server/data.ts";
 import { historyItem, type Parts, pathBelow, SubPageHeader } from "./thing-header.tsx";
 
@@ -81,7 +80,7 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
   const noActivities = GROUP_KINDS_WITHOUT_ACTIVITIES.includes(group.kind);
   const now = new Date();
   const mayHavePage = PUBLIC_GROUP_KINDS.some((kind) => kind === group.kind) && !group.archived;
-  const [t, calendar, entitlements, permissions] = await Promise.all([
+  const [t, calendar, entitlements] = await Promise.all([
     getTranslations(),
     // What the viewer may do with the activities is said with the calendar: a minute of it.
     noActivities
@@ -92,7 +91,6 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
           new Date(now.getTime() + 60_000).toISOString(),
         ),
     mayHavePage ? getEntitlements(group.clubId) : null,
-    mayHavePage ? getMyPermissions(group.clubId) : null,
   ]);
   const onSite = entitlements?.features.public_pages === true;
   const posts = onSite ? await getGroupPosts(group.id, "limit=1") : null;
@@ -238,13 +236,8 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
         ...when(group.canManageAutomations && !group.archived, () =>
           row("automations", t("automations.title"), t("group.rows.automations")),
         ),
-        ...when(
-          onSite &&
-            (group.canManage ||
-              permissions?.groups.some(
-                (g) => g.groupId === group.id && g.permissions.includes("group.public_page.manage"),
-              )),
-          () => row("public-page", t("publicSiteAdmin.team.link"), t("group.rows.publicPage")),
+        ...when(onSite && group.canManagePublicPage, () =>
+          row("public-page", t("publicSiteAdmin.team.link"), t("group.rows.publicPage")),
         ),
         ...when(group.canManage && !group.archived && group.kind !== "collection", () =>
           row(

@@ -228,6 +228,8 @@ export const GroupDetailSchema = GroupSchema.extend({
   canReadBudget: z.boolean().optional(),
   /** May install automations for this group alone (P3.10). */
   canManageAutomations: z.boolean().optional(),
+  /** The viewer decides what the team shows to everyone (group.public_page.manage, P3.11). */
+  canManagePublicPage: z.boolean().optional(),
   canManageBudget: z.boolean().optional(),
   /** The viewer documents the team's matches and sees playing time (group.playing_time.manage, P3.22). */
   canManagePlayingTime: z.boolean().optional(),

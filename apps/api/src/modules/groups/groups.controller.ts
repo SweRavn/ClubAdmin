@@ -262,6 +262,7 @@ export class GroupsController {
         (authz.actor.holds("group.cash_desk.manage", resource) ||
           authz.actor.holds("club.cash_desks.manage", resource.clubId)),
       canReadBudget: finance && permits(authz.actor, "group.budget.read", resource),
+      canManagePublicPage: permits(authz.actor, "group.public_page.manage", resource),
       canManageAutomations:
         automations && permits(authz.actor, "group.automations.manage", resource),
       canManageBudget: finance && permits(authz.actor, "group.budget.manage", resource),
