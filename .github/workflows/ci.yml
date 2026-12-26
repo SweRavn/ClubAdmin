@@ -122,6 +122,14 @@ jobs:
       - name: Start services (without ClamAV)
         run: pnpm dev:services
 
+      # A runner's disk sometimes stands still for ten seconds, and every save
+      # with it. Test data need not survive a power cut (never in production,
+      # and not in the backup job, whose restores are the test).
+      - name: Do not wait for the disk
+        run: >-
+          docker compose --project-name laganda exec -T postgres psql -U postgres
+          -c "ALTER SYSTEM SET fsync = off" -c "SELECT pg_reload_conf()"
+
       - name: Integration tests against the services
         env:
           BILLING_ENABLED: ${{ matrix.billing }}
@@ -153,6 +161,11 @@ jobs:
 
       - name: Start services (without ClamAV)
         run: pnpm dev:services
+
+      - name: Do not wait for the disk (see the integration job)
+        run: >-
+          docker compose --project-name laganda exec -T postgres psql -U postgres
+          -c "ALTER SYSTEM SET fsync = off" -c "SELECT pg_reload_conf()"
 
       - name: Smoke test
         run: pnpm dev:smoke
@@ -338,10 +351,16 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'apps/mobile/app.config.ts') }}
           restore-keys: gradle-${{ runner.os }}-
 
-      - name: Start services and seed the demo scenario
-        run: |
-          pnpm dev:services
-          pnpm db:reset
+      - name: Start services
+        run: pnpm dev:services
+
+      - name: Do not wait for the disk (see the integration job)
+        run: >-
+          docker compose --project-name laganda exec -T postgres psql -U postgres
+          -c "ALTER SYSTEM SET fsync = off" -c "SELECT pg_reload_conf()"
+
+      - name: Seed the demo scenario
+        run: pnpm db:reset
 
       # The worker too: it invalidates the authorization cache after a change
       # (ADR 0025), so an accepted invitation or a changed role shows at once.
